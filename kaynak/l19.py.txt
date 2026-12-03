@@ -1,0 +1,90 @@
+from dsl import *
+
+# SES NOTU (birleştirme sohbeti için): "live" bu ünitede hep fiildir ve "liv" okunur. Ses motoru tek başına "live" kelimesini ve
+# bazı cümleleri (ör. "Where does she live?") "layv" diye okuyor; konuşma tanıma bu hatayı yakalayamaz (ikisini de "live" yazar).
+# Bu dalın sesleri, gen.py render() içine şu satır eklenerek üretildi; yeniden üretilecekse aynı satır gerekir:
+#   ph = ph.replace('lˈaɪv', 'lˈɪv').replace('klˈoʊs', 'klˈoʊz')
+
+WORDS = [
+ ("live", "liv", "yaşamak, oturmak"), ("work", "vörk", "çalışmak; iş"), ("study", "stadi", "ders çalışmak"),
+ ("like", "layk", "sevmek, hoşlanmak"), ("want", "vant", "istemek"), ("go", "gou", "gitmek"), ("eat", "iit", "yemek"), ("drink", "drink", "içmek"),
+ ("every day", "evri dey", "her gün"), ("at home", "et houm", "evde"), ("at work", "et vörk", "işte"),
+ ("I live in Ankara.", "ay liv in Ankara", "Ankara'da yaşıyorum."), ("I go to work.", "ay gou tu vörk", "İşe giderim."),
+ ("I work every day.", "ay vörk evri dey", "Her gün çalışırım."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Otelde resepsiyona rezervasyonun olduğunu söyleyeceksin. Hangisi doğru?", ["I have a reservation.", "I am a reservation.", "I has a reservation.", "I have reservation a."], "I ile have gelir: I have a reservation.", say="I have a reservation."),
+ au(0, "Can I pay by card?", ["Can I pay by card?", "Can you help me?", "Can I see the menu?", "Can I have the bill?"], "“Kartla ödeyebilir miyim?” hangisi?", "Pay: ödemek. By card: kartla."),
+ mc(0, "Boşluğu doldur: <b>She ___ a double room.</b>", ["has", "have", "is", "do"], "He, she, it ile has gelir: She has a double room.", say="She has a double room."),
+ build(0, "“Biraz İngilizce konuşabilirim” cümlesini kur.", "I can speak a little English.", ["am", "can't"], "I can speak a little English. Can'den sonra fiil yalın gelir."),
+ mc(0, "<b>I don't have cash, but I have a card</b> ne demek?", ["Nakit param yok ama kartım var", "Kartım yok ama nakit param var", "Nakit param da kartım da var", "Nakit param da kartım da yok"], "Don't have: yok. But: ama.", say="I don't have cash, but I have a card."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("room", "oda"), ("key", "anahtar"), ("money", "para"), ("water", "su")], "Ünite 3'ün kelimeleri. Bu ünitede günlük hayatını anlatmaya başlıyorsun."),
+ typ(0, "Coffee.", "“Kahve” kelimesini İngilizce yaz.", "coffee: çift f ve çift e ile yazılır."),
+ # --- 1 · live, work, study
+ info(1, "Her gün yaptıkların", ["Şimdiye kadar <b>am, is, are</b> ve <b>have</b> ile konuştun. Sıra öteki fiillerde: <b>live</b> yaşamak, <b>work</b> çalışmak, <b>study</b> ders çalışmak.", "Türkçede fiilin sonuna ek gelir: yaşa-r-ım, yaşa-r-sın. İngilizcede <b>I, you, we, they</b> ile fiil hiç değişmez: <b>I live, you live, we live, they live</b>.", "Bu kalıp, hep doğru olan ya da düzenli yaptığın şeyleri anlatır. Fiilin önüne <b>am</b> ya da <b>are</b> gelmez: <b>I live in Ankara.</b>"],
+  [("live", "liv", "yaşamak, oturmak"), ("work", "vörk", "çalışmak"), ("study", "stadi", "ders çalışmak"), ("I live in Ankara.", "ay liv in Ankara", "Ankara'da yaşıyorum."), ("I work in a bank.", "ay vörk in ı benk", "Bir bankada çalışıyorum."), ("We study English.", "vi stadi ingliş", "İngilizce çalışıyoruz.")]),
+ mc(1, "<b>Live</b> ne demek?", ["Yaşamak, oturmak", "Çalışmak", "Sevmek", "Gitmek"], "Live: yaşamak, bir yerde oturmak. Okunuşu “liv”.", say="live"),
+ mc(1, "“Çalışmak” nasıl denir?", ["work", "live", "study", "have"], "Work: çalışmak. Okunuşu “vörk”.", say="work"),
+ mc(1, "<b>I live in Ankara</b> ne demek?", ["Ankara'da yaşıyorum", "Ankaralıyım", "Ankara'ya gidiyorum", "Ankara'da çalışıyorum"], "Live in…: …-de yaşamak. “Ankaralıyım” demek için I'm from Ankara denir.", say="I live in Ankara."),
+ mc(1, "Boşluğu doldur: <b>We ___ in Canada.</b> (Kanada'da yaşıyoruz.)", ["live", "are live", "am live", "is live"], "We ile fiil yalın gelir; araya are girmez: We live in Canada.", say="We live in Canada."),
+ build(1, "“Bir bankada çalışıyorum” cümlesini kur.", "I work in a bank.", ["am", "live"], "I work in a bank. Önce kim, sonra fiil, sonra yer."),
+ mc(1, "Hangisi YANLIŞ?", ["I am work in a hospital.", "I work in a hospital.", "We work in a hospital.", "They work in a hospital."], "Fiilin önüne am gelmez. Doğrusu: I work in a hospital."),
+ au(1, "They study English.", ["They study English.", "They speak English.", "We study English.", "They study Turkish."], "“Onlar İngilizce çalışıyor” hangisi?", "Study: ders çalışmak. Speak: konuşmak."),
+ match(1, "Fiilleri anlamlarıyla eşleştir.", [("live", "yaşamak"), ("work", "çalışmak"), ("study", "ders çalışmak"), ("have", "sahip olmak")], "Dördü de I, you, we, they ile hiç değişmeden kullanılır."),
+ typ(1, "I live in Ankara.", "“Ankara'da yaşıyorum” cümlesini İngilizce yaz (dört kelime).", "I live in Ankara. Live: l-i-v-e."),
+ # --- 2 · like, want
+ info(2, "Sevmek ve istemek", ["<b>Like</b> sevmek, hoşlanmak; <b>want</b> istemek. Sevdiğin ya da istediğin şey fiilden sonra gelir: <b>I like coffee.</b> Türkçedeki sıranın tersi: “Kahve severim.”", "Genel olarak sevdiğin şeyi söylerken a ya da the kullanmazsın: <b>I like tea.</b> Tek bir şey isterken a gelir: <b>I want a sandwich.</b>", "<b>I like</b> ile <b>I'd like</b> karışmasın. <b>I like coffee</b>: kahve severim. <b>I'd like a coffee</b>: bir kahve istiyorum. <b>I want</b> de “istiyorum” demek ama daha düz; sipariş verirken I'd like daha kibardır."],
+  [("like", "layk", "sevmek, hoşlanmak"), ("want", "vant", "istemek"), ("I like coffee.", "ay layk kafi", "Kahve severim."), ("We like Ankara.", "vi layk Ankara", "Ankara'yı seviyoruz."), ("I want a sandwich.", "ay vant ı sendviç", "Bir sandviç istiyorum."), ("They want a double room.", "dey vant ı dabıl ruum", "Çift kişilik oda istiyorlar.")]),
+ mc(2, "<b>Like</b> ne demek?", ["Sevmek, hoşlanmak", "İstemek", "Yaşamak", "Bakmak"], "Like: sevmek, hoşlanmak.", say="like"),
+ mc(2, "“İstemek” nasıl denir?", ["want", "like", "work", "have"], "Want: istemek. Okunuşu “vant”.", say="want"),
+ mc(2, "<b>I like tea</b> ne demek?", ["Çay severim", "Bir çay istiyorum", "Çayım var", "Çay içiyorum"], "I like…: … severim.", say="I like tea."),
+ mc(2, "<b>I like coffee</b> ile <b>I'd like a coffee</b> arasındaki fark ne?", ["I like coffee: Kahve severim · I'd like a coffee: Bir kahve istiyorum", "I like coffee: Bir kahve istiyorum · I'd like a coffee: Kahve severim", "İkisi de “kahve severim” demek", "İkisi de “bir kahve istiyorum” demek"], "I like, genel olarak sevdiğini söyler. I'd like, kibar bir istektir."),
+ build(2, "“Bir sandviç istiyorum” cümlesini kur.", "I want a sandwich.", ["like", "am"], "I want a sandwich. İstemek: want."),
+ mc(2, "Boşluğu doldur: <b>They ___ a single room.</b> (Tek kişilik oda istiyorlar.)", ["want", "are want", "like", "live"], "İstemek: want. They ile fiil yalın gelir.", say="They want a single room."),
+ au(2, "We like soup.", ["We like soup.", "We want soup.", "We have soup.", "They like soup."], "“Çorba severiz” hangisi?", "Like: sevmek. Want olsaydı “istiyoruz” olurdu."),
+ mc(2, "Hangisi doğru?", ["I like bread.", "I bread like.", "Like I bread.", "I am like bread."], "Önce kim, sonra fiil, sonra sevilen şey: I like bread.", say="I like bread."),
+ typ(2, "I like coffee.", "“Kahve severim” cümlesini İngilizce yaz (üç kelime).", "I like coffee. Like: l-i-k-e."),
+ # --- 3 · go, eat, drink
+ info(3, "Gitmek, yemek, içmek", ["<b>Go</b> gitmek, <b>eat</b> yemek, <b>drink</b> içmek.", "Bir yere giderken <b>go</b>'dan sonra <b>to</b> gelir; Türkçedeki -e, -a ekinin karşılığıdır: <b>We go to the bank.</b> Bankaya gideriz.", "<b>Work</b> hem “çalışmak” hem “iş” demek. <b>Go to work</b>: işe gitmek. Bu kalıpta the kullanılmaz."],
+  [("go", "gou", "gitmek"), ("eat", "iit", "yemek"), ("drink", "drink", "içmek"), ("We go to the bank.", "vi gou tu dı benk", "Bankaya gideriz."), ("I go to work.", "ay gou tu vörk", "İşe giderim."), ("I eat bread and cheese.", "ay iit bred end çiiz", "Ekmek ve peynir yerim."), ("They drink tea.", "dey drink tii", "Çay içerler.")]),
+ mc(3, "<b>Go</b> ne demek?", ["Gitmek", "Gelmek", "Yemek", "İstemek"], "Go: gitmek. Come: gelmek.", say="go"),
+ mc(3, "“İçmek” nasıl denir?", ["drink", "eat", "want", "like"], "Drink: içmek. Eat: yemek.", say="drink"),
+ mc(3, "<b>Eat</b> nasıl okunur?", ["“iit”", "“eat”", "“et”", "“ayt”"], "ea burada uzun i gibi okunur: iit. Tea ve speak kelimelerindeki gibi.", say="eat"),
+ mc(3, "Boşluğu doldur: <b>I go ___ work.</b> (İşe giderim.)", ["to", "in", "at", "the"], "Bir yere giderken go to: I go to work.", say="I go to work."),
+ build(3, "“Bankaya gideriz” cümlesini kur.", "We go to the bank.", ["in", "are"], "We go to the bank. Go'dan sonra to, sonra gidilen yer."),
+ mc(3, "<b>They drink tea with milk</b> ne demek?", ["Çayı sütlü içerler", "Çayı sütsüz içerler", "Çay ve süt isterler", "Sütlü çay severler"], "Drink: içmek. With milk: sütlü.", say="They drink tea with milk."),
+ au(3, "I eat bread and cheese.", ["I eat bread and cheese.", "I like bread and cheese.", "I eat bread with cheese.", "We eat bread and cheese."], "“Ekmek ve peynir yerim” hangisi?", "Eat: yemek. And: ve."),
+ match(3, "Fiilleri anlamlarıyla eşleştir.", [("go", "gitmek"), ("come", "gelmek"), ("eat", "yemek"), ("drink", "içmek")], "Go ile come birbirinin tersidir: gitmek, gelmek."),
+ mc(3, "Hangisi doğru?", ["We go to the supermarket.", "We go the supermarket.", "We are go to the supermarket.", "We to go the supermarket."], "go + to + gidilen yer: We go to the supermarket.", say="We go to the supermarket."),
+ typ(3, "I go to work.", "“İşe giderim” cümlesini İngilizce yaz (dört kelime).", "I go to work. Work'ün önünde the yok."),
+ # --- 4 · every day, at home, at work
+ info(4, "Ne zaman, nerede?", ["<b>Every day</b> “her gün” demek ve cümlenin sonuna gelir: <b>I work every day.</b>", "<b>At home</b> evde, <b>at work</b> işte. Bunlar hazır kalıplardır; araya the girmez.", "İkisi birlikteyse önce yer, sonra zaman söylenir: <b>I study at home every day.</b> Türkçedeki sıranın tersi: “Her gün evde ders çalışırım.”"],
+  [("every day", "evri dey", "her gün"), ("at home", "et houm", "evde"), ("at work", "et vörk", "işte"), ("I work every day.", "ay vörk evri dey", "Her gün çalışırım."), ("We eat at home.", "vi iit et houm", "Evde yeriz."), ("I study at home every day.", "ay stadi et houm evri dey", "Her gün evde ders çalışırım.")]),
+ mc(4, "<b>Every day</b> ne demek?", ["Her gün", "Bugün", "Bütün gün", "Bir gün"], "Every: her. Every day: her gün.", say="every day"),
+ mc(4, "“Evde” nasıl denir?", ["at home", "at work", "in home", "to home"], "At home: evde. Kalıp olarak öğren; the yok.", say="at home"),
+ mc(4, "<b>I'm at work</b> ne demek?", ["İşteyim", "Evdeyim", "İşe gidiyorum", "Çalışmak istiyorum"], "At work: işte.", say="I'm at work."),
+ build(4, "“Her gün çalışırım” cümlesini kur.", "I work every day.", ["at", "am"], "I work every day. Zaman sözü sonda."),
+ mc(4, "Boşluğu doldur: <b>We drink coffee ___ work.</b> (İşte kahve içeriz.)", ["at", "to", "on", "every"], "At work: işte.", say="We drink coffee at work."),
+ mc(4, "Hangisi doğru?", ["I study English every day.", "I every day study English.", "Every day I English study.", "I study every day English."], "Önce kim, sonra fiil, sonra ne; zaman sözü en sonda: I study English every day.", say="I study English every day."),
+ au(4, "They eat at home every day.", ["They eat at home every day.", "They eat at work every day.", "They are at home every day.", "We eat at home every day."], "“Her gün evde yerler” hangisi?", "At home: evde. Önce yer, sonra zaman."),
+ tf(4, "<b>I go to work every day</b> cümlesinde <b>work</b> “iş” anlamındadır.", True, "Go to work: işe gitmek. Burada work “iş”, I work cümlesinde ise “çalışmak” demek.", say="I go to work every day."),
+ build(4, "“Her gün işe giderim” cümlesini kur.", "I go to work every day.", ["at", "home"], "I go to work every day.", listen=True),
+ order(4, "Tanışma konuşmasını sıraya diz.", ["Hello, I'm Emma. Where are you from?", "Hi, Emma. I'm Ali. I'm from Türkiye, but I live in Canada.", "Are you a student?", "No, I'm not. I work in a bank and I study English every day."], "Selam ve soru, cevap, ikinci soru, cevap.", say="@d19"),
+ # --- 5 · Karma tekrar
+ rep(5, [("I live in Ankara.", "ay liv in Ankara", "Ankara'da yaşıyorum."), ("I work in a bank.", "ay vörk in ı benk", "Bir bankada çalışıyorum."), ("I go to work every day.", "ay gou tu vörk evri dey", "Her gün işe giderim."), ("I like coffee.", "ay layk kafi", "Kahve severim."), ("We eat at home.", "vi iit et houm", "Evde yeriz.")]),
+ mc(5, "Hangisi YANLIŞ?", ["We are live in Ankara.", "We live in Ankara.", "We are in Ankara.", "We work in Ankara."], "Live'ın önüne are gelmez. We are in Ankara ise doğrudur; orada fiil yok, yalnız to be var."),
+ mc(5, "<b>They want coffee without sugar</b> ne demek?", ["Şekersiz kahve istiyorlar", "Şekerli kahve istiyorlar", "Şekersiz kahve seviyorlar", "Kahve ve şeker istiyorlar"], "Want: istemek. Without sugar: şekersiz.", say="They want coffee without sugar."),
+ build(5, "“Her gün evde ders çalışırım” cümlesini kur.", "I study at home every day.", ["to", "am"], "I study at home every day. Önce yer, sonra zaman."),
+ au(5, "We go to the supermarket every day.", ["We go to the supermarket every day.", "We go to the restaurant every day.", "We go to the supermarket.", "They go to the supermarket every day."], "“Her gün süpermarkete gideriz” hangisi?", "Go to the supermarket: süpermarkete gitmek."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I like tea.", "Çay severim."), ("I want tea.", "Çay istiyorum."), ("I drink tea.", "Çay içerim."), ("I have tea.", "Çayım var.")], "Aynı kelimeler, dört ayrı fiil. Fiil değişince anlam değişir."),
+ typ(5, "Every day.", "“Her gün” ifadesini İngilizce yaz (iki kelime).", "every day: iki ayrı kelime olarak yazılır."),
+ mc(5, "Biri <b>Where are you from?</b> diye sordu. Türkiyelisin ama Almanya'da yaşıyorsun. Ne dersin?", ["I'm from Türkiye, but I live in Germany.", "I'm from Germany, but I live in Türkiye.", "I live from Türkiye, but I'm in Germany.", "I'm in Türkiye, but I from Germany."], "Memleket: I'm from… Yaşadığın yer: I live in…", say="I'm from Türkiye, but I live in Germany."),
+ mc(5, "Gününü doğru anlatan hangisi?", ["I live in Ankara. I work in a bank. I go to work every day.", "I am live in Ankara. I work in a bank. I go work every day.", "I live in Ankara. I am work in a bank. I go to work every day.", "I live Ankara in. I work a bank in. I go to work every day."], "Üç cümle, üç fiil: live, work, go. Hiçbirinin önünde am yok.", say="I live in Ankara. I work in a bank. I go to work every day."),
+]
+
+LESSON = lesson(19, "Her gün", "geniş zaman: I, you, we, they · live, work, like, want, go · every day",
+  ["Tekrar · Ders 1–18", "19.1 · live, work, study", "19.2 · like, want", "19.3 · go, eat, drink", "19.4 · every day, at home, at work", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–18'in"))
+DIALOGS = {"d19": [("f", "Hello, I'm Emma. Where are you from?"), ("m", "Hi, Emma. I'm Ali. I'm from Türkiye, but I live in Canada."), ("f", "Are you a student?"), ("m", "No, I'm not. I work in a bank and I study English every day.")]}

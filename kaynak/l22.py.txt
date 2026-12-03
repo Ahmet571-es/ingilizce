@@ -1,0 +1,93 @@
+from dsl import *
+
+# SES NOTU (birleştirme sohbeti için): "close" bu ünitede hep fiildir ve "klouz" okunur. Ses motoru tek başına "close" kelimesini ve
+# bazı cümleleri (ör. "What time does it close?") sıfat gibi "klous" diye okuyor; konuşma tanıma bu hatayı yakalayamaz.
+# Bu dalın sesleri, gen.py render() içine şu satır eklenerek üretildi; yeniden üretilecekse aynı satır gerekir:
+#   ph = ph.replace('lˈaɪv', 'lˈɪv').replace('klˈoʊs', 'klˈoʊz')
+
+# "o'clock" tek başına konuşma tanımadan geçmedi (on iki denemenin hepsinde eşseslisi "a clock" yazıldı); bu yüzden kelime satırında
+# hoparlör "nine o'clock" kaydını çalar. Tek başına "o'clock" kaydı üretilmedi.
+WORDS = [
+ ("time", "taym", "zaman, saat"), ("What time is it?", "vat taym iz it", "Saat kaç?"), ("o'clock", "ı klak", "tam saatlerde söylenir", "nine o'clock"),
+ ("It's nine o'clock.", "its nayn ı klak", "Saat dokuz."), ("half past", "hef pest", "buçuk"), ("quarter", "kvortır", "çeyrek"),
+ ("It's half past seven.", "its hef pest sevın", "Saat yedi buçuk."), ("now", "nau", "şimdi"), ("today", "tudey", "bugün"),
+ ("close", "klouz", "kapanmak, kapatmak"), ("start", "start", "başlamak"), ("finish", "finiş", "bitmek, bitirmek"),
+ ("It opens at nine.", "it oupınz et nayn", "Dokuzda açılır."), ("in the morning", "in dı morning", "sabah"),
+ ("in the afternoon", "in di eftırnuun", "öğleden sonra"), ("in the evening", "in di iivning", "akşam"), ("at night", "et nayt", "gece"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Karşındakinin söylediğini anlamadın. Ne dersin?", ["Sorry, I don't understand.", "Sorry, I'm not understand.", "Sorry, I don't remember.", "Sorry, I no understand."], "Anlamadığında: I don't understand.", say="Sorry, I don't understand."),
+ au(0, "Does he speak English?", ["Does he speak English?", "Do you speak English?", "Does she speak English?", "He doesn't speak English."], "“O (erkek) İngilizce konuşuyor mu?” hangisi?", "He ile Does: Does he speak English?"),
+ mc(0, "Olumsuz yap: <b>She eats meat.</b>", ["She doesn't eat meat.", "She doesn't eats meat.", "She don't eat meat.", "She isn't eat meat."], "She ile doesn't; fiildeki -s düşer.", say="She doesn't eat meat."),
+ build(0, "“Vizeye ihtiyacın var mı?” cümlesini kur.", "Do you need a visa?", ["Does", "Are"], "Do you need a visa?"),
+ mc(0, "<b>Seventeen</b> ile <b>seventy</b> hangi sayılar?", ["17 ve 70", "70 ve 17", "7 ve 17", "17 ve 77"], "-teen ile bitenler 13–19, -ty ile bitenler onluklardır. Bu derste sayılarla saati söyleyeceksin."),
+ match(0, "Sayıları rakamlarıyla eşleştir.", [("eleven", "11"), ("twelve", "12"), ("fifteen", "15"), ("thirty", "30")], "Saat söylerken en çok 1'den 12'ye kadar olan sayılar gerekir."),
+ typ(0, "Chicken.", "“Tavuk” kelimesini İngilizce yaz.", "chicken: c-h-i-c-k-e-n."),
+ # --- 1 · What time is it? · o'clock
+ info(1, "Saat kaç?", ["<b>Time</b> zaman, saat demek. Saati sormak için: <b>What time is it?</b>", "Cevap <b>It's</b> ile başlar. Tam saatlerde sayıdan sonra <b>o'clock</b> gelir: <b>It's nine o'clock.</b> Saat dokuz.", "<b>Now</b> “şimdi” demek: <b>It's ten o'clock now.</b>"],
+  [("time", "taym", "zaman, saat"), ("What time is it?", "vat taym iz it", "Saat kaç?"), ("o'clock", "ı klak", "tam saatlerde söylenir", "nine o'clock"), ("It's nine o'clock.", "its nayn ı klak", "Saat dokuz."), ("now", "nau", "şimdi"), ("It's ten o'clock now.", "its ten ı klak nau", "Şimdi saat on.")]),
+ mc(1, "“Saat kaç?” nasıl denir?", ["What time is it?", "How much is it?", "How old is it?", "What is it time?"], "What time is it?: saat kaç?", say="What time is it?"),
+ mc(1, "<b>It's three o'clock</b> ne demek?", ["Saat üç", "Saat üç buçuk", "Üç saat", "Üç tane saat var"], "It's … o'clock: saat tam …", say="It's three o'clock."),
+ mc(1, "Saat tam 8. Ne dersin?", ["It's eight o'clock.", "It's eighteen o'clock.", "It has eight o'clock.", "It's o'clock eight."], "Önce sayı, sonra o'clock: It's eight o'clock.", say="It's eight o'clock."),
+ build(1, "“Saat on bir” cümlesini kur.", "It's eleven o'clock.", ["seven", "time"], "It's eleven o'clock. Eleven 11, seven 7."),
+ mc(1, "<b>Now</b> ne demek?", ["Şimdi", "Hayır", "Bugün", "Yeni"], "Now: şimdi. No ile karıştırma; now “nau” diye okunur.", say="now"),
+ au(1, "It's two o'clock.", ["It's two o'clock.", "It's ten o'clock.", "It's twelve o'clock.", "It's two dollars."], "“Saat iki” hangisi?", "Two: iki. O'clock, saat söylediğini gösterir."),
+ match(1, "Cümleleri saatlerle eşleştir.", [("It's one o'clock.", "1.00"), ("It's five o'clock.", "5.00"), ("It's seven o'clock.", "7.00"), ("It's twelve o'clock.", "12.00")], "Sayıları biliyorsan tam saatleri de biliyorsun."),
+ typ(1, "What time is it?", "“Saat kaç?” sorusunu İngilizce yaz (dört kelime).", "What time is it? Time: t-i-m-e."),
+ # --- 2 · half past, quarter
+ info(2, "Buçuk ve çeyrek", ["<b>Half</b> yarım demek. “Buçuk” için <b>half past</b> denir: <b>It's half past seven.</b> Saat yedi buçuk. Kelime kelime: yediyi yarım geçiyor.", "<b>Quarter</b> çeyrek demek. Çeyrek geçe: <b>quarter past</b>. <b>It's quarter past seven.</b> Yediyi çeyrek geçiyor, yani 7.15.", "Çeyrek var: <b>quarter to</b>. <b>It's quarter to eight.</b> Sekize çeyrek var, yani 7.45. Türkçedeki gibi bir sonraki saat söylenir."],
+  [("half past", "hef pest", "buçuk"), ("It's half past seven.", "its hef pest sevın", "Saat yedi buçuk."), ("quarter", "kvortır", "çeyrek"), ("It's quarter past seven.", "its kvortır pest sevın", "Yediyi çeyrek geçiyor."), ("It's quarter to eight.", "its kvortır tu eyt", "Sekize çeyrek var.")]),
+ mc(2, "<b>It's half past nine</b> ne demek?", ["Saat dokuz buçuk", "Saat dokuz", "Saat sekiz buçuk", "Dokuza çeyrek var"], "Half past nine: dokuz buçuk.", say="It's half past nine."),
+ mc(2, "Saat 6.30. Ne dersin?", ["It's half past six.", "It's half to six.", "It's six half.", "It's quarter past six."], "Buçuk: half past. It's half past six.", say="It's half past six."),
+ mc(2, "<b>Quarter</b> ne demek?", ["Çeyrek", "Yarım", "Tam", "Saat"], "Quarter: çeyrek. Half: yarım.", say="quarter"),
+ mc(2, "<b>It's quarter past four</b> hangi saat?", ["4.15", "3.45", "4.30", "4.45"], "Past: geçiyor. Dördü çeyrek geçiyor: 4.15.", say="It's quarter past four."),
+ mc(2, "<b>It's quarter to four</b> hangi saat?", ["3.45", "4.15", "4.45", "3.15"], "To: var. Dörde çeyrek var: 3.45.", say="It's quarter to four."),
+ build(2, "“Saat on buçuk” cümlesini kur.", "It's half past ten.", ["to", "quarter"], "It's half past ten."),
+ au(2, "It's quarter to nine.", ["It's quarter to nine.", "It's quarter past nine.", "It's half past nine.", "It's quarter to five."], "“Dokuza çeyrek var” hangisi?", "Quarter to: çeyrek var. Quarter past: çeyrek geçiyor."),
+ match(2, "Saatleri eşleştir.", [("half past two", "2.30"), ("quarter past two", "2.15"), ("quarter to two", "1.45"), ("two o'clock", "2.00")], "Aynı sayı, dört ayrı saat. Yalnız quarter to'da bir önceki saatin içindesin."),
+ mc(2, "Saat 11.45. Hangisi doğru?", ["It's quarter to twelve.", "It's quarter to eleven.", "It's quarter past eleven.", "It's half past eleven."], "On ikiye çeyrek var: quarter to twelve.", say="It's quarter to twelve."),
+ typ(2, "Half past.", "“Buçuk” için kullanılan iki kelimeyi İngilizce yaz.", "half past: h-a-l-f, p-a-s-t. Half'taki l okunmaz."),
+ # --- 3 · at + saat · open, close, start, finish
+ info(3, "Kaçta?", ["Bir şeyin kaçta olduğunu söylerken saatin önüne <b>at</b> gelir: <b>at nine o'clock</b>, saat dokuzda. O'clock'u söylemesen de olur: <b>at nine</b>.", "Üç yeni fiil: <b>close</b> kapanmak, <b>start</b> başlamak, <b>finish</b> bitmek, bitirmek. Open'ı biliyorsun: açmak, açılmak.", "Banka, okul, eczane gibi şeyler “it” sayılır; fiil -s alır: <b>It opens at nine. It closes at five.</b> Kaçta olduğunu sormak için: <b>What time does it open?</b>"],
+  [("at nine o'clock", "et nayn ı klak", "saat dokuzda"), ("close", "klouz", "kapanmak, kapatmak"), ("start", "start", "başlamak"), ("finish", "finiş", "bitmek, bitirmek"), ("It opens at nine.", "it oupınz et nayn", "Dokuzda açılır."), ("It closes at five.", "it klouziz et fayv", "Beşte kapanır."), ("I start work at eight.", "ay start vörk et eyt", "İşe sekizde başlarım."), ("School starts at eight and finishes at three.", "skuul starts et eyt end finişiz et trii", "Okul sekizde başlar, üçte biter."), ("What time does it open?", "vat taym daz it oupın", "Kaçta açılıyor?")]),
+ mc(3, "<b>Close</b> ne demek?", ["Kapanmak, kapatmak", "Açmak", "Başlamak", "Bitirmek"], "Close: kapanmak. Tersi: open.", say="close"),
+ mc(3, "Boşluğu doldur: <b>The bank opens ___ nine.</b>", ["at", "in", "on", "to"], "Saatin önüne at gelir: at nine.", say="The bank opens at nine."),
+ mc(3, "<b>The pharmacy closes at half past six</b> ne demek?", ["Eczane altı buçukta kapanır", "Eczane altı buçukta açılır", "Eczane altıda kapanır", "Eczane yedi buçukta kapanır"], "Closes: kapanır. At half past six: altı buçukta.", say="The pharmacy closes at half past six."),
+ build(3, "“Dokuzda açılır” cümlesini kur.", "It opens at nine.", ["closes", "in"], "It opens at nine. It ile fiil -s alır."),
+ mc(3, "Boşluğu doldur: <b>School ___ at half past eight.</b> (Okul sekiz buçukta başlar.)", ["starts", "start", "is start", "are start"], "School tek bir şey, yani it: starts.", say="School starts at half past eight."),
+ au(3, "I finish work at five.", ["I finish work at five.", "I start work at five.", "I finish work at nine.", "We finish work at five."], "“İşi beşte bitiririm” hangisi?", "Finish: bitirmek. Start: başlamak."),
+ mc(3, "“Kaçta kapanıyor?” nasıl denir?", ["What time does it close?", "What time is it close?", "What time it closes?", "What time do it close?"], "What time + does + it + yalın fiil: What time does it close?", say="What time does it close?"),
+ match(3, "Fiilleri anlamlarıyla eşleştir.", [("open", "açılmak"), ("close", "kapanmak"), ("start", "başlamak"), ("finish", "bitmek")], "İki zıt çift: open ve close, start ve finish."),
+ mc(3, "<b>finish</b> fiili it ile nasıl olur?", ["finishes", "finishs", "finishies", "finish"], "sh ile biten fiil -es alır: finishes. Watch → watches gibi.", say="finishes"),
+ typ(3, "It opens at nine.", "“Dokuzda açılır” cümlesini İngilizce yaz (dört kelime).", "It opens at nine. Opens: sonda s var."),
+ # --- 4 · in the morning, at night, today
+ info(4, "Sabah, öğleden sonra, akşam, gece", ["Günün bölümleri <b>in the</b> ile söylenir: <b>in the morning</b> sabah, <b>in the afternoon</b> öğleden sonra, <b>in the evening</b> akşam.", "Gece farklıdır: <b>at night</b>. “In the night” denmez.", "<b>Today</b> bugün demek. Saatle günün bölümü birlikteyse önce saat söylenir: <b>at seven in the morning</b>, sabah yedide."],
+  [("in the morning", "in dı morning", "sabah"), ("in the afternoon", "in di eftırnuun", "öğleden sonra"), ("in the evening", "in di iivning", "akşam"), ("at night", "et nayt", "gece"), ("today", "tudey", "bugün"), ("I work in the morning.", "ay vörk in dı morning", "Sabahları çalışırım."), ("at seven in the morning", "et sevın in dı morning", "sabah yedide")]),
+ mc(4, "<b>In the afternoon</b> ne demek?", ["Öğleden sonra", "Sabah", "Akşam", "Gece"], "Afternoon: öğleden sonra.", say="in the afternoon"),
+ mc(4, "“Gece” nasıl denir?", ["at night", "in the night", "in night", "at the night"], "Kalıp: at night. Öteki üçü in the ile söylenir: in the morning, in the afternoon, in the evening.", say="at night"),
+ mc(4, "Boşluğu doldur: <b>I study English ___ the evening.</b>", ["in", "at", "on", "to"], "Günün bölümü: in the evening.", say="I study English in the evening."),
+ mc(4, "<b>Today</b> ne demek?", ["Bugün", "Şimdi", "Her gün", "Yarın"], "Today: bugün. Now: şimdi.", say="today"),
+ build(4, "“Sabahları kahve içerim” cümlesini kur.", "I drink coffee in the morning.", ["at", "night"], "I drink coffee in the morning."),
+ match(4, "İfadeleri anlamlarıyla eşleştir.", [("in the morning", "sabah"), ("in the afternoon", "öğleden sonra"), ("in the evening", "akşam"), ("at night", "gece")], "Üçü in the ile, yalnız night at ile."),
+ au(4, "She works at night.", ["She works at night.", "She works at nine.", "She works in the evening.", "He works at night."], "“O (kadın) gece çalışır” hangisi?", "At night: gece. At nine olsaydı “dokuzda” olurdu."),
+ build(4, "“Okul sabah sekizde başlar” cümlesini kur.", "School starts at eight in the morning.", ["on", "night"], "School starts at eight in the morning. Önce saat, sonra günün bölümü.", listen=True),
+ typ(4, "At night.", "“Gece” ifadesini İngilizce yaz (iki kelime).", "at night: n-i-g-h-t. gh okunmaz."),
+ order(4, "Otel resepsiyonundaki konuşmayı sıraya diz.", ["Excuse me. What time is it?", "It's half past eight.", "Thank you. What time does the restaurant open?", "It opens at nine in the morning and closes at ten at night."], "Söze giriş ve soru, cevap, teşekkür ve ikinci soru, cevap.", say="@d22"),
+ # --- 5 · Karma tekrar
+ rep(5, [("What time is it?", "vat taym iz it", "Saat kaç?"), ("It's half past seven.", "its hef pest sevın", "Saat yedi buçuk."), ("It's quarter to eight.", "its kvortır tu eyt", "Sekize çeyrek var."), ("It opens at nine.", "it oupınz et nayn", "Dokuzda açılır."), ("I finish work at five.", "ay finiş vörk et fayv", "İşi beşte bitiririm.")]),
+ mc(5, "Hangisi YANLIŞ?", ["The bank opens in nine o'clock.", "The bank opens at nine o'clock.", "The bank opens at nine.", "The bank opens in the morning."], "Saatin önüne at gelir. In the, günün bölümleriyle kullanılır."),
+ mc(5, "Saat 2.15. Ne dersin?", ["It's quarter past two.", "It's quarter to two.", "It's half past two.", "It's two quarter."], "İkiyi çeyrek geçiyor: quarter past two.", say="It's quarter past two."),
+ build(5, "“Süpermarket gece onda kapanır” cümlesini kur.", "The supermarket closes at ten at night.", ["in", "opens"], "Önce saat (at ten), sonra günün bölümü (at night)."),
+ au(5, "It's half past twelve.", ["It's half past twelve.", "It's half past two.", "It's half past ten.", "It's quarter past twelve."], "“Saat on iki buçuk” hangisi?", "Twelve: on iki. Half past twelve: on iki buçuk."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("What time is it?", "Saat kaç?"), ("What time does it open?", "Kaçta açılıyor?"), ("It's five o'clock.", "Saat beş."), ("at five o'clock", "saat beşte")], "It's saati söyler; at, bir şeyin o saatte olduğunu söyler."),
+ typ(5, "It's nine o'clock.", "“Saat dokuz” cümlesini İngilizce yaz (It's ile başla).", "It's nine o'clock. Kesme işaretlerini yazmasan da kabul edilir.", ans=["It's nine o'clock", "It is nine o'clock"]),
+ mc(5, "Eczaneye soracaksın: kaçta kapanıyor?", ["What time does the pharmacy close?", "What time is the pharmacy close?", "What time the pharmacy closes?", "What time do the pharmacy close?"], "What time + does + the pharmacy + yalın fiil.", say="What time does the pharmacy close?"),
+ mc(5, "İş gününü doğru anlatan hangisi?", ["I start work at nine in the morning and finish at six in the evening.", "I start work in nine at the morning and finish in six at the evening.", "I start work at nine on the morning and finish at six on the evening.", "I am start work at nine in the morning and finish at six in the evening."], "Saat: at. Günün bölümü: in the.", say="I start work at nine in the morning and finish at six in the evening."),
+]
+
+LESSON = lesson(22, "Saat kaç?", "What time is it? · half past, quarter · at nine · in the morning, at night",
+  ["Tekrar · Ders 1–21", "22.1 · What time is it?", "22.2 · half past, quarter", "22.3 · at + saat · open, close, start, finish", "22.4 · in the morning, at night", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–21'in"))
+DIALOGS = {"d22": [("m", "Excuse me. What time is it?"), ("f", "It's half past eight."), ("m", "Thank you. What time does the restaurant open?"), ("f", "It opens at nine in the morning and closes at ten at night.")]}

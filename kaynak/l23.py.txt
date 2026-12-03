@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("Monday", "mandey", "pazartesi"), ("Tuesday", "tuuzdey", "salı"), ("Wednesday", "venzdey", "çarşamba"), ("Thursday", "törzdey", "perşembe"),
+ ("Friday", "fraydey", "cuma"), ("Saturday", "setırdey", "cumartesi"), ("Sunday", "sandey", "pazar"),
+ ("day", "dey", "gün"), ("week", "viik", "hafta"), ("weekend", "viikend", "hafta sonu"), ("when", "ven", "ne zaman"), ("tomorrow", "tımarou", "yarın"),
+ ("appointment", "ıpoyntmınt", "randevu"), ("lesson", "lesın", "ders"), ("on Monday", "an mandey", "pazartesi günü"),
+ ("I have an appointment.", "ay hev ın ıpoyntmınt", "Randevum var."), ("See you on Monday.", "sii yu an mandey", "Pazartesi görüşürüz."),
+ ("See you tomorrow.", "sii yu tımarou", "Yarın görüşürüz."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Saat kaç?” nasıl denir?", ["What time is it?", "What is it time?", "How time is it?", "What time it is?"], "What time is it?: saat kaç?", say="What time is it?"),
+ au(0, "It's half past three.", ["It's half past three.", "It's half past two.", "It's quarter past three.", "It's three o'clock."], "“Saat üç buçuk” hangisi?", "Half past three: üç buçuk."),
+ mc(0, "<b>It's quarter to six</b> hangi saat?", ["5.45", "6.15", "6.45", "5.15"], "Altıya çeyrek var: 5.45.", say="It's quarter to six."),
+ build(0, "“Banka dokuzda açılır” cümlesini kur.", "The bank opens at nine.", ["in", "open"], "The bank opens at nine. Saatin önünde at."),
+ mc(0, "Boşluğu doldur: <b>I study English ___ night.</b>", ["at", "in the", "on", "in"], "Kalıp: at night.", say="I study English at night."),
+ match(0, "İfadeleri anlamlarıyla eşleştir.", [("in the morning", "sabah"), ("in the afternoon", "öğleden sonra"), ("today", "bugün"), ("now", "şimdi")], "Ders 22'nin zaman sözleri."),
+ typ(0, "Today.", "“Bugün” kelimesini İngilizce yaz.", "today: t-o-d-a-y. Bu derste haftanın bütün günlerini öğreneceksin."),
+ # --- 1 · Haftanın günleri
+ info(1, "Haftanın yedi günü", ["<b>Day</b> gün, <b>week</b> hafta. Gün adları İngilizcede hep büyük harfle başlar ve hepsi <b>-day</b> ile biter.", "Okunuşu zor olan iki gün: <b>Wednesday</b> “venzdey” (ilk d okunmaz) ve <b>Thursday</b> “törzdey”. <b>Tuesday</b> ile <b>Thursday</b> karışmasın: salı, perşembe.", "Cumartesi ve pazar birlikte <b>weekend</b>: hafta sonu."],
+  [("day", "dey", "gün"), ("week", "viik", "hafta"), ("Monday", "mandey", "pazartesi"), ("Tuesday", "tuuzdey", "salı"), ("Wednesday", "venzdey", "çarşamba"), ("Thursday", "törzdey", "perşembe"), ("Friday", "fraydey", "cuma"), ("Saturday", "setırdey", "cumartesi"), ("Sunday", "sandey", "pazar"), ("weekend", "viikend", "hafta sonu")]),
+ mc(1, "<b>Monday</b> hangi gün?", ["Pazartesi", "Pazar", "Salı", "Cuma"], "Monday: pazartesi. Haftanın ilk iş günü.", say="Monday"),
+ mc(1, "“Cuma” nasıl denir?", ["Friday", "Thursday", "Saturday", "Sunday"], "Friday: cuma.", say="Friday"),
+ mc(1, "<b>Wednesday</b> nasıl okunur?", ["“venzdey”", "“vednesdey”", "“vensidey”", "“vedınzdey”"], "İlk d okunmaz; iki hece: venz-dey.", say="Wednesday"),
+ match(1, "Günleri Türkçeleriyle eşleştir.", [("Monday", "pazartesi"), ("Tuesday", "salı"), ("Wednesday", "çarşamba"), ("Thursday", "perşembe")], "Haftanın ilk dört günü."),
+ mc(1, "<b>Tuesday</b> hangi gün?", ["Salı", "Perşembe", "Çarşamba", "Pazartesi"], "Tuesday: salı. Thursday ise perşembe.", say="Tuesday"),
+ au(1, "Thursday.", ["Thursday", "Tuesday", "Saturday", "thirty"], "“Perşembe” hangisi?", "Thursday: “törzdey”. Tuesday: “tuuzdey”, salı."),
+ match(1, "Günleri Türkçeleriyle eşleştir.", [("Friday", "cuma"), ("Saturday", "cumartesi"), ("Sunday", "pazar"), ("weekend", "hafta sonu")], "Saturday ve Sunday: weekend."),
+ order(1, "Günleri pazartesiden başlayarak sıraya diz.", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "Monday, Tuesday, Wednesday, Thursday, Friday: beş iş günü."),
+ mc(1, "<b>Week</b> ne demek?", ["Hafta", "Gün", "Hafta sonu", "Yarın"], "Week: hafta. Weekend: haftanın sonu.", say="week"),
+ typ(1, "Friday.", "“Cuma” gününü İngilizce yaz.", "Friday: F-r-i-d-a-y."),
+ # --- 2 · on + gün
+ info(2, "Pazartesi günü: on", ["Saatin önüne at geliyordu: at nine. Günün önüne <b>on</b> gelir: <b>on Monday</b>, pazartesi günü.", "Gün ve saat birlikteyse önce gün, sonra saat söylenir: <b>on Monday at nine</b>.", "Hafta sonu için kalıp: <b>at the weekend</b>. (Amerika'da on the weekend de denir.) Her hafta tekrarlanan şey için every: <b>every Friday</b>, her cuma."],
+  [("on Monday", "an mandey", "pazartesi günü"), ("I work on Saturday.", "ay vörk an setırdey", "Cumartesi günü çalışırım."), ("on Monday at nine", "an mandey et nayn", "pazartesi günü dokuzda"), ("at the weekend", "et dı viikend", "hafta sonunda"), ("every Friday", "evri fraydey", "her cuma"), ("I don't work on Sunday.", "ay dount vörk an sandey", "Pazar günü çalışmam.")]),
+ mc(2, "Boşluğu doldur: <b>I work ___ Monday.</b>", ["on", "at", "in", "to"], "Günün önüne on gelir: on Monday.", say="I work on Monday."),
+ mc(2, "Boşluğu doldur: <b>The bank opens ___ nine.</b>", ["at", "on", "in", "to"], "Saatin önüne at, günün önüne on gelir.", say="The bank opens at nine."),
+ mc(2, "<b>on Friday at ten</b> ne demek?", ["Cuma günü saat onda", "Cuma günü on kez", "Her cuma onda", "Cumaya on gün var"], "On Friday: cuma günü. At ten: saat onda.", say="on Friday at ten"),
+ build(2, "“Pazar günü çalışmam” cümlesini kur.", "I don't work on Sunday.", ["at", "in"], "I don't work on Sunday."),
+ mc(2, "<b>The bank doesn't open at the weekend</b> ne demek?", ["Banka hafta sonu açılmıyor", "Banka bu hafta açılmıyor", "Banka her hafta açılıyor", "Banka hafta sonu açılıyor"], "At the weekend: hafta sonunda. Doesn't open: açılmıyor.", say="The bank doesn't open at the weekend."),
+ au(2, "She goes to school on Saturday.", ["She goes to school on Saturday.", "She goes to school on Sunday.", "She goes to school on Thursday.", "He goes to school on Saturday."], "“O (kadın) cumartesi günü okula gider” hangisi?", "Saturday: cumartesi. Sunday: pazar."),
+ mc(2, "<b>at</b>, <b>on</b>, <b>in</b> karışmasın. Hangi üçlü doğru?", ["at nine · on Monday · in the morning", "on nine · at Monday · in the morning", "in nine · on Monday · at the morning", "at nine · in Monday · on the morning"], "Saat: at. Gün: on. Günün bölümü: in the."),
+ mc(2, "<b>Every Friday</b> ne demek?", ["Her cuma", "Bu cuma", "Cuma günü", "Cumaya kadar"], "Every: her. Every Friday: her cuma.", say="every Friday"),
+ typ(2, "On Monday.", "“Pazartesi günü” ifadesini İngilizce yaz (iki kelime).", "on Monday: gün adı büyük harfle başlar, ama küçük yazsan da kabul edilir."),
+ # --- 3 · when, tomorrow, lesson
+ info(3, "Ne zaman?", ["<b>When</b> “ne zaman” demek. Yeni kelime: <b>lesson</b> ders. <b>When is the lesson?</b> Ders ne zaman?", "Fiille sorarken araya do ya da does girer: <b>When do you work?</b> Ne zaman çalışıyorsun? <b>When does it start?</b> Ne zaman başlıyor?", "<b>Tomorrow</b> yarın demek; önüne on ya da at gelmez: <b>The lesson is tomorrow.</b>"],
+  [("when", "ven", "ne zaman"), ("lesson", "lesın", "ders"), ("When is the lesson?", "ven iz dı lesın", "Ders ne zaman?"), ("It's on Tuesday.", "its an tuuzdey", "Salı günü."), ("tomorrow", "tımarou", "yarın"), ("When do you work?", "ven du yu vörk", "Ne zaman çalışıyorsun?"), ("When does it start?", "ven daz it start", "Ne zaman başlıyor?")]),
+ mc(3, "<b>When</b> ne demek?", ["Ne zaman", "Nerede", "Ne", "Kaç"], "When: ne zaman. Where: nerede.", say="when"),
+ mc(3, "<b>Tomorrow</b> ne demek?", ["Yarın", "Bugün", "Şimdi", "Hafta sonu"], "Tomorrow: yarın. Today: bugün.", say="tomorrow"),
+ mc(3, "“Ders ne zaman?” nasıl denir?", ["When is the lesson?", "Where is the lesson?", "What is the lesson?", "When the lesson is?"], "When is…?: … ne zaman?", say="When is the lesson?"),
+ mc(3, "<b>When is the lesson?</b> Perşembe günü. Ne dersin?", ["It's on Thursday.", "It's at Thursday.", "It's in Thursday.", "It's Thursday on."], "Günün önüne on gelir: It's on Thursday.", say="It's on Thursday."),
+ build(3, "“Ne zaman çalışıyorsun?” cümlesini kur.", "When do you work?", ["does", "are"], "When + do + you + fiil."),
+ mc(3, "Boşluğu doldur: <b>When ___ the lesson start?</b>", ["does", "do", "is", "are"], "The lesson tek bir şey, yani it: does.", say="When does the lesson start?"),
+ au(3, "The lesson is tomorrow.", ["The lesson is tomorrow.", "The lesson is today.", "The lesson is on Monday.", "The lessons are tomorrow."], "“Ders yarın” hangisi?", "Tomorrow: yarın."),
+ mc(3, "Hangisi YANLIŞ?", ["The lesson is on tomorrow.", "The lesson is tomorrow.", "The lesson is on Friday.", "The lesson is at ten."], "Tomorrow'un önüne on gelmez."),
+ match(3, "Soru sözlerini anlamlarıyla eşleştir.", [("when", "ne zaman"), ("where", "nerede"), ("what", "ne"), ("what time", "saat kaçta")], "Dördü de sorunun başına gelir."),
+ typ(3, "Tomorrow.", "“Yarın” kelimesini İngilizce yaz.", "tomorrow: tek m, çift r."),
+ # --- 4 · appointment · See you
+ info(4, "Randevu", ["<b>Appointment</b> randevu demek. Doktor, banka ve resmî işler için kullanılır: <b>I have an appointment.</b> Randevum var.", "Gününü ve saatini sona eklersin: <b>I have an appointment on Tuesday at ten.</b>", "Randevu isterken: <b>I'd like an appointment, please.</b> Vedalaşırken görüşeceğin günü söylersin: <b>See you on Monday.</b> Pazartesi görüşürüz. <b>See you tomorrow.</b> Yarın görüşürüz."],
+  [("appointment", "ıpoyntmınt", "randevu"), ("I have an appointment.", "ay hev ın ıpoyntmınt", "Randevum var."), ("I have an appointment on Tuesday at ten.", "ay hev ın ıpoyntmınt an tuuzdey et ten", "Salı günü saat onda randevum var."), ("I'd like an appointment, please.", "ayd layk ın ıpoyntmınt, pliiz", "Bir randevu istiyorum, lütfen."), ("See you on Monday.", "sii yu an mandey", "Pazartesi görüşürüz."), ("See you tomorrow.", "sii yu tımarou", "Yarın görüşürüz.")]),
+ mc(4, "<b>Appointment</b> ne demek?", ["Randevu", "Ders", "Rezervasyon", "Toplantı"], "Appointment: randevu. Otel ve restoran için reservation, doktor ve banka için appointment.", say="appointment"),
+ mc(4, "“Randevum var” nasıl denir?", ["I have an appointment.", "I am an appointment.", "I have a appointment.", "There is appointment."], "Appointment sesli harfle başlar: an appointment.", say="I have an appointment."),
+ mc(4, "<b>See you on Monday</b> ne demek?", ["Pazartesi görüşürüz", "Seni pazartesi gördüm", "Pazartesi geliyor musun?", "Pazartesiye kadar buradayım"], "See you…: … görüşürüz.", say="See you on Monday."),
+ build(4, "“Yarın görüşürüz” cümlesini kur.", "See you tomorrow.", ["on", "at"], "See you tomorrow. Tomorrow'un önünde on yok."),
+ mc(4, "Doktordan randevu isteyeceksin. Hangisi kibar ve doğru?", ["I'd like an appointment, please.", "I like an appointment, please.", "I want appointment.", "Appointment me, please."], "Kibar istek: I'd like…", say="I'd like an appointment, please."),
+ mc(4, "<b>I have an appointment on Wednesday at half past two</b> ne demek?", ["Çarşamba günü iki buçukta randevum var", "Perşembe günü iki buçukta randevum var", "Çarşamba günü ikide randevum var", "Çarşamba günü üç buçukta randevum var"], "Wednesday: çarşamba. Half past two: iki buçuk.", say="I have an appointment on Wednesday at half past two."),
+ au(4, "See you on Friday.", ["See you on Friday.", "See you on Monday.", "See you tomorrow.", "See you on Thursday."], "“Cuma görüşürüz” hangisi?", "Friday: cuma."),
+ build(4, "“Pazartesi günü randevum var” cümlesini kur.", "I have an appointment on Monday.", ["at", "a"], "I have an appointment on Monday.", listen=True),
+ typ(4, "See you tomorrow.", "“Yarın görüşürüz” cümlesini İngilizce yaz (üç kelime).", "See you tomorrow. See: s-e-e."),
+ order(4, "Telefondaki randevu konuşmasını sıraya diz.", ["Good morning. I'd like an appointment, please.", "Of course. Can you come on Thursday at ten?", "Sorry, I work on Thursday. Can I come on Friday?", "Yes, you can. Friday at half past nine.", "Thank you. See you on Friday."], "İstek, öneri, başka gün isteme, onay, teşekkür ve veda.", say="@d23"),
+ # --- 5 · Karma tekrar
+ rep(5, [("I have an appointment on Monday.", "ay hev ın ıpoyntmınt an mandey", "Pazartesi günü randevum var."), ("When is the lesson?", "ven iz dı lesın", "Ders ne zaman?"), ("It's on Thursday at ten.", "its an törzdey et ten", "Perşembe günü saat onda."), ("See you tomorrow.", "sii yu tımarou", "Yarın görüşürüz.")]),
+ mc(5, "Hangisi YANLIŞ?", ["I work at Monday.", "I work on Monday.", "I work at nine.", "I work in the morning."], "Günün önüne on gelir: on Monday."),
+ mc(5, "Bugün salı. <b>Tomorrow</b> hangi gün?", ["Wednesday", "Monday", "Thursday", "Tuesday"], "Tuesday'den sonra Wednesday gelir.", say="Wednesday"),
+ build(5, "“Ders cuma günü saat onda” cümlesini kur.", "The lesson is on Friday at ten.", ["in", "to"], "Önce gün (on Friday), sonra saat (at ten)."),
+ au(5, "When is your appointment?", ["When is your appointment?", "Where is your appointment?", "When is your lesson?", "What is your appointment?"], "“Randevun ne zaman?” hangisi?", "When: ne zaman. Where: nerede."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("See you tomorrow.", "Yarın görüşürüz."), ("See you on Sunday.", "Pazar görüşürüz."), ("See you at the weekend.", "Hafta sonu görüşürüz."), ("See you at nine.", "Dokuzda görüşürüz.")], "Tomorrow tek başına, gün on ile, hafta sonu ve saat at ile."),
+ typ(5, "Wednesday.", "“Çarşamba” gününü İngilizce yaz.", "Wednesday: W-e-d-n-e-s-d-a-y. İlk d yazılır ama okunmaz."),
+ mc(5, "<b>I have an English lesson every Tuesday and Thursday</b> ne demek?", ["Her salı ve perşembe İngilizce dersim var", "Her salı ve çarşamba İngilizce dersim var", "Salı günü İngilizce dersim var", "Perşembe günü İngilizce dersim yok"], "Tuesday: salı. Thursday: perşembe. Every: her.", say="I have an English lesson every Tuesday and Thursday."),
+ mc(5, "Randevunu doğru söyleyen hangisi?", ["I have an appointment on Wednesday at three in the afternoon.", "I have an appointment at Wednesday on three in the afternoon.", "I have an appointment in Wednesday at three on the afternoon.", "I have appointment on Wednesday at three at the afternoon."], "Gün: on. Saat: at. Günün bölümü: in the.", say="I have an appointment on Wednesday at three in the afternoon."),
+]
+
+LESSON = lesson(23, "Günler ve randevu", "haftanın günleri · on Monday · when, tomorrow · See you on Monday",
+  ["Tekrar · Ders 1–22", "23.1 · Haftanın günleri", "23.2 · on + gün", "23.3 · when, tomorrow", "23.4 · Randevu · See you", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–22'nin"))
+DIALOGS = {"d23": [("m", "Good morning. I'd like an appointment, please."), ("f", "Of course. Can you come on Thursday at ten?"), ("m", "Sorry, I work on Thursday. Can I come on Friday?"), ("f", "Yes, you can. Friday at half past nine."), ("m", "Thank you. See you on Friday.")]}
