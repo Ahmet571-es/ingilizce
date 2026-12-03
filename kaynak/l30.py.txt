@@ -1,0 +1,78 @@
+from dsl import *
+
+WORDS = [
+ ("How can I get to the station?", "hau ken ay get tu dı steyşın", "İstasyona nasıl giderim?"), ("Go straight and turn left.", "gou streyt end törn left", "Düz git ve sola dön."),
+ ("How much are these shoes?", "hau maç ar diiz şuuz", "Bu ayakkabılar ne kadar?"), ("Can I try it on?", "ken ay tray it an", "Deneyebilir miyim?"),
+ ("This is my sister's husband.", "dis iz may sistırz hazbınd", "Bu kız kardeşimin kocası."), ("I usually go to work by bus.", "ay yuujuıli gou tu vörk bay bas", "İşe genellikle otobüsle giderim."),
+ ("Wait for me.", "veyt for mi", "Beni bekle."), ("Don't worry.", "dount vari", "Merak etme."),
+]
+
+QS = [
+ # --- 0 · Ders 25
+ mc(0, "“Hastaneye nasıl giderim?” nasıl denir?", ["How can I get to the hospital?", "How I can get to the hospital?", "How much is the hospital?", "How can I get off the hospital?"], "Kalıp: How can I get to…?", say="How can I get to the hospital?"),
+ mc(0, "<b>Go straight and turn left at the bank</b> ne demek?", ["Düz git ve bankadan sola dön", "Sola dön ve bankaya kadar düz git", "Düz git ve bankadan sağa dön", "Banka düz gidince solda"], "Go straight: düz git. Turn left at the bank: bankadan sola dön.", say="Go straight and turn left at the bank."),
+ build(0, "“Metroya bin ve üniversitede in” cümlesini kur.", "Take the metro and get off at the university.", ["of", "on"], "Take: bin. Get off at…: …-de in."),
+ au(0, "It is fifteen minutes on foot.", ["It is fifteen minutes on foot.", "It is fifty minutes on foot.", "It is fifteen minutes by bus.", "It is five minutes on foot."], "“Yürüyerek on beş dakika” hangisi?", "Fifteen 15, fifty 50. On foot: yürüyerek."),
+ mc(0, "Boşluğu doldur: <b>I go to work ___ bus.</b>", ["by", "with", "at", "the"], "Araçla gitmek by ile söylenir: by bus.", say="I go to work by bus."),
+ match(0, "İfadeleri Türkçeleriyle eşleştir.", [("Go straight.", "Düz git."), ("Turn right.", "Sağa dön."), ("Get off.", "İn."), ("on foot", "yürüyerek")], "Yol tarifinin dört parçası."),
+ typ(0, "Is it far?", "“Uzak mı?” sorusunu İngilizce yaz (üç kelime).", "Is it far?"),
+ mc(0, "Hangisi YANLIŞ?", ["I go to school by the bus.", "I go to school on foot.", "I go to school by bus.", "I go to school by train."], "by ile araç arasına the girmez: by bus."),
+ # --- 1 · Ders 26
+ mc(1, "Boşluğu doldur: <b>How much are ___ shoes?</b> (Elindeki ayakkabılar.)", ["these", "this", "that", "it"], "Yakında ve çoğul: these.", say="How much are these shoes?"),
+ mc(1, "<b>This jacket is too expensive</b> ne demek?", ["Bu ceket fazla pahalı", "Bu ceket biraz pahalı", "Bu ceket pahalı değil", "Bu iki ceket pahalı"], "Too expensive: fazla pahalı.", say="This jacket is too expensive."),
+ build(1, "“Bu ayakkabılar fazla küçük” cümlesini kur.", "These shoes are too small.", ["is", "this"], "these + are, too + sıfat."),
+ au(1, "I'd like a white shirt.", ["I'd like a white shirt.", "I'd like a white coat.", "I'd like a black shirt.", "I'd like a red shirt."], "“Beyaz bir gömlek istiyorum” hangisi?", "White: beyaz. Shirt: gömlek."),
+ mc(1, "Mağazada bir monta bakıyorsun; denemek istiyorsun. Ne dersin?", ["Can I try it on?", "Can I pay by card?", "Can I get off?", "Can you spell it?"], "Denemek için: Can I try it on?", say="Can I try it on?"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("these", "bunlar"), ("those", "şunlar"), ("cheap", "ucuz"), ("size", "beden")], "Mağazanın dört kelimesi."),
+ typ(1, "Expensive.", "“Pahalı” kelimesini İngilizce yaz.", "expensive: e-x-p-e-n-s-i-v-e."),
+ mc(1, "Hangisi YANLIŞ?", ["Those shirt are cheap.", "Those shirts are cheap.", "That shirt is cheap.", "These shirts are cheap."], "Those çoğul ister: those shirts."),
+ # --- 2 · Ders 27
+ mc(2, "“Ali'nin kız kardeşi” nasıl denir?", ["Ali's sister", "Ali sister", "sister's Ali", "Ali is sister"], "Önce kimin olduğu ve 's: Ali's sister.", say="Ali's sister"),
+ mc(2, "<b>My parents</b> kimdir?", ["Annem ve babam", "Kardeşlerim", "Çocuklarım", "Eşim ve ben"], "Parents: anne baba.", say="my parents"),
+ build(2, "“Bu benim eşim ve bunlar çocuklarım” cümlesini kur.", "This is my wife and these are my children.", ["those", "am"], "Tek kişi için this is, birden fazlası için these are."),
+ au(2, "Who is that man?", ["Who is that man?", "Who is that woman?", "Who are those men?", "How is that man?"], "“Şu adam kim?” hangisi?", "Who: kim. That man: şu adam."),
+ mc(2, "Boşluğu doldur: <b>There are four ___ in my family.</b>", ["people", "peoples", "man", "woman"], "People zaten çoğul; -s almaz.", say="There are four people in my family."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("son", "oğul"), ("daughter", "kız evlat"), ("wife", "karı, eş"), ("husband", "koca, eş")], "Ailenin dört kelimesi."),
+ typ(2, "My sister is tall.", "“Kız kardeşim uzun boylu” cümlesini İngilizce yaz (dört kelime).", "My sister is tall. Tall çift l ile yazılır."),
+ mc(2, "Hangisi YANLIŞ?", ["I have two childrens.", "I have two children.", "I have two sons.", "I have two daughters."], "Children zaten çoğul; -s almaz."),
+ # --- 3 · Ders 28
+ mc(3, "Doğru kurulmuş cümle hangisi?", ["I usually go to work by bus.", "I go usually to work by bus.", "I usually goes to work by bus.", "I am usually go to work by bus."], "Usually fiilin hemen önünde durur.", say="I usually go to work by bus."),
+ mc(3, "<b>He never watches TV</b> ne demek?", ["O hiç televizyon izlemez", "O her zaman televizyon izler", "O bazen televizyon izler", "O televizyon izlemeyi sever"], "Never: asla, hiç.", say="He never watches TV."),
+ build(3, "“Yüzmeyi severim ama yemek yapmayı sevmem” cümlesini kur.", "I like swimming but I don't like cooking.", ["swim", "cook"], "like'tan sonra fiil -ing alır."),
+ au(3, "He is always tired.", ["He is always tired.", "He is never tired.", "He is sometimes tired.", "She is always tired."], "“O her zaman yorgun” (erkek için) hangisi?", "Always: her zaman."),
+ mc(3, "<b>How often do you play football?</b> diye sordular. Her cumartesi oynuyorsun. Ne dersin?", ["I play football every Saturday.", "I play football at Saturday.", "I am play football every Saturday.", "Yes, I do."], "How often…?: ne sıklıkla? Every Saturday: her cumartesi.", say="I play football every Saturday."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("always", "her zaman"), ("usually", "genellikle"), ("sometimes", "bazen"), ("never", "asla")], "Çoktan aza: always, usually, often, sometimes, never."),
+ typ(3, "I like swimming.", "“Yüzmeyi severim” cümlesini İngilizce yaz (üç kelime).", "I like swimming. Swimming çift m ile yazılır."),
+ mc(3, "Hangisi YANLIŞ?", ["He likes play football.", "He likes playing football.", "He plays football every week.", "He often plays football."], "like'tan sonra fiil -ing alır: He likes playing football."),
+ # --- 4 · Ders 29
+ mc(4, "Boşluğu doldur: <b>My sister is at the station. Can you call ___?</b>", ["her", "she", "him", "them"], "Kadın için fiilden sonra her gelir.", say="Can you call her?"),
+ mc(4, "Arkadaşın kaygılı. <b>Don't worry</b> dersen ne demiş olursun?", ["Merak etme", "Bekleme", "Arama", "Söyleme"], "Don't worry: merak etme.", say="Don't worry."),
+ build(4, "“Bana biletini göster, lütfen” cümlesini kur.", "Show me your ticket, please.", ["I", "my"], "Show me…: bana … göster."),
+ au(4, "Wait for me.", ["Wait for me.", "Wait for him.", "Wait for us.", "Don't wait for me."], "“Beni bekle” hangisi?", "Wait for me: beni bekle."),
+ mc(4, "“Onlara söyleme” nasıl denir?", ["Don't tell them.", "Don't tell they.", "Not tell them.", "Don't tell their."], "Don't ve fiil; sonra them.", say="Don't tell them."),
+ match(4, "Kişiyi “onu, bizi” hâliyle eşleştir.", [("he", "him"), ("she", "her"), ("we", "us"), ("they", "them")], "Fiilden sonra bu hâller kullanılır."),
+ typ(4, "Call me tomorrow.", "“Beni yarın ara” cümlesini İngilizce yaz (üç kelime).", "Call me tomorrow. Tomorrow: tek m, çift r."),
+ mc(4, "Hangisi YANLIŞ?", ["Give I the key.", "Give me the key.", "Give him the key.", "Give us the key."], "Fiilden sonra I değil me gelir."),
+ # --- 5 · Büyük final
+ info(5, "Şehirde bir gün", ["Şimdi beş dersi birleştir: yolu sor, mağazada alışveriş yap, aileni tanıt.", "Önce dört kilit cümleyi dinle ve sesli tekrar et."],
+  [("Excuse me. How can I get to the station?", "ikskyuuz mi, hau ken ay get tu dı steyşın", "Affedersiniz. İstasyona nasıl giderim?"), ("Can I try it on?", "ken ay tray it an", "Deneyebilir miyim?"), ("This is my sister's husband.", "dis iz may sistırz hazbınd", "Bu kız kardeşimin kocası."), ("Don't worry.", "dount vari", "Merak etme.")], btn="Hazırım"),
+ lau(5, "@city30", "Dinle. Ali istasyona nasıl gideceğini soruyor. Ne yapacak?", "Kadın <b>Take bus twelve and get off at the hospital. The station is next to the hospital</b> dedi. Ali ne yapacak?", ["12 numaralı otobüse binip hastanede inecek", "20 numaralı otobüse binip hastanede inecek", "12 numaralı otobüse binip bankada inecek", "Hastaneye kadar yürüyecek"], "Take bus twelve: 12 numaralı otobüse bin. Get off at the hospital: hastanede in."),
+ order(5, "Yol tarifi konuşmasını sıraya diz.", ["Excuse me. How can I get to the bank?", "Go straight and turn right at the pharmacy.", "Is it far?", "No, it isn't. It is five minutes on foot.", "Thank you."], "Söze giriş ve soru, tarif, ikinci soru, cevap, teşekkür.", say="@d30a"),
+ build(5, "“Affedersiniz. Üniversiteye nasıl giderim?” cümlesini kur.", "Excuse me. How can I get to the university?", ["do", "at"], "Excuse me. How can I get to the university?"),
+ mc(5, "Mağazadasın. Ceket sana fazla büyük geldi; küçük bedenini soracaksın. Ne dersin?", ["It is too big. Do you have a small size?", "It is too small. Do you have a big size?", "It is too big. Do you has a small size?", "It is big too. Have you a small size do?"], "Too big: fazla büyük. Do you have a small size?: küçük bedeni var mı?", say="It is too big. Do you have a small size?"),
+ order(5, "Mağazadaki konuşmayı sıraya diz.", ["Hello. Can I help you?", "Yes, please. I'd like a black jacket.", "What size?", "Small, please. Can I try it on?", "Of course."], "Karşılama, istek, beden sorusu, cevap ve deneme isteği, izin.", say="@d30b"),
+ mc(5, "Fotoğrafı gösterip aileni tanıtıyorsun. Hangisi doğru?", ["This is my family. These are my parents and this is my brother.", "This is my family. This are my parents and these is my brother.", "This my family is. These are my parent and this is my brother.", "This is my family. These are my parents and this is brother my."], "Bir kişi için this is, birden fazlası için these are.", say="This is my family. These are my parents and this is my brother."),
+ build(5, "“Kız kardeşimin kocası doktor” cümlesini kur.", "My sister's husband is a doctor.", ["sister", "are"], "My sister's husband: kız kardeşimin kocası.", listen=True),
+ typ(5, "Wait for me.", "“Beni bekle” cümlesini İngilizce yaz (üç kelime).", "Wait for me."),
+ mc(5, "Ünitenin hepsini birleştiren doğru cümleler hangisi?", ["My brother's wife works at the hospital. She always goes to work by bus.", "My brother wife works at the hospital. She always go to work by bus.", "My brother's wife work at the hospital. She goes always to work with bus.", "My brother's wife works at the hospital. She always goes to work by the bus."], "'s, fiildeki -s, always'in yeri ve by bus: dördü de bu ünitede öğrendiklerin.", say="My brother's wife works at the hospital. She always goes to work by bus."),
+]
+
+LESSON = lesson(30, "Şehir sınavı", "Ders 25–29'un karması · yol tarifi, alışveriş, aile",
+  ["30.1 · Ders 25: yol tarifi", "30.2 · Ders 26: alışveriş", "30.3 · Ders 27: aile", "30.4 · Ders 28: ne sıklıkla", "30.5 · Ders 29: beni, onu, bizi", "Büyük final · Şehirde bir gün"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 25–29 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde yol soracak, mağazada alışveriş yapacak ve aileni tanıtacaksın.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "city30": [("m", "Excuse me. How can I get to the station?"), ("f", "Take bus twelve and get off at the hospital. The station is next to the hospital."), ("m", "Is it far?"), ("f", "No, it isn't. It is ten minutes by bus.")],
+ "d30a": [("m", "Excuse me. How can I get to the bank?"), ("f", "Go straight and turn right at the pharmacy."), ("m", "Is it far?"), ("f", "No, it isn't. It is five minutes on foot."), ("m", "Thank you.")],
+ "d30b": [("f", "Hello. Can I help you?"), ("m", "Yes, please. I'd like a black jacket."), ("f", "What size?"), ("m", "Small, please. Can I try it on?"), ("f", "Of course.")],
+}

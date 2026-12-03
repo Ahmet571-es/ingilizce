@@ -1,0 +1,86 @@
+from dsl import *
+
+WORDS = [
+ ("me", "mi", "beni, bana"), ("him", "him", "onu, ona (erkek)"), ("her", "hör", "onu, ona (kadın)"), ("us", "as", "bizi, bize"), ("them", "dem", "onları, onlara"),
+ ("call", "kol", "(telefonla) aramak"), ("wait", "veyt", "beklemek"), ("give", "giv", "vermek"), ("show", "şou", "göstermek"), ("send", "send", "göndermek"),
+ ("tell", "tel", "söylemek"), ("message", "mesıc", "mesaj"),
+ ("Call me.", "kol mi", "Beni ara."), ("Wait for us.", "veyt for as", "Bizi bekle."), ("Give me the key.", "giv mi dı kii", "Bana anahtarı ver."),
+ ("Send me a message.", "send mi ı mesıc", "Bana mesaj gönder."), ("Don't worry.", "dount vari", "Merak etme."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>I never drink coffee</b> ne demek?", ["Hiç kahve içmem", "Her zaman kahve içerim", "Bazen kahve içerim", "Kahve içmeyi severim"], "Never: asla, hiç.", say="I never drink coffee."),
+ au(0, "She likes swimming.", ["She likes swimming.", "She likes cooking.", "He likes swimming.", "She doesn't like swimming."], "“Yüzmeyi sever” (kadın için) hangisi?", "Likes swimming: yüzmeyi sever."),
+ mc(0, "Doğru kurulmuş cümle hangisi?", ["He is always busy.", "He always busy.", "He does always busy.", "He always is busys."], "is'ten sonra always: He is always busy.", say="He is always busy."),
+ build(0, "“Genellikle müzik dinlerim” cümlesini kur.", "I usually listen to music.", ["at", "am"], "Usually fiilin önünde; listen'dan sonra to."),
+ mc(0, "“Erkek kardeşimin eşi” nasıl denir?", ["my brother's wife", "my brother wife", "my wife's brother", "my brother is wife"], "Önce kimin olduğu ve 's: my brother's wife.", say="my brother's wife"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("often", "sık sık"), ("sometimes", "bazen"), ("cook", "yemek yapmak"), ("swim", "yüzmek")], "Ders 28'in kelimeleri. Bu derste “beni, onu, bizi” demeyi öğreneceksin."),
+ typ(0, "Never.", "“Asla, hiç” kelimesini İngilizce yaz.", "never: n-e-v-e-r."),
+ # --- 1 · me, you, him, her
+ info(1, "Beni, seni, onu", ["<b>I</b> “ben” demek. “Beni, bana” derken kelime değişir: <b>me</b>. <b>Can you help me?</b> cümlesinde bunu zaten kullandın.", "Aynı şekilde <b>he → him</b> (onu, ona; erkek) ve <b>she → her</b> (onu, ona; kadın). <b>You</b> hiç değişmez: seni, sana da you.", "Bu kelimeler fiilden sonra gelir: <b>I know him.</b> Onu tanıyorum. <b>Call me.</b> Beni ara. <b>Call</b>: telefonla aramak."],
+  [("me", "mi", "beni, bana"), ("him", "him", "onu, ona (erkek)"), ("her", "hör", "onu, ona (kadın)"), ("call", "kol", "(telefonla) aramak"), ("Call me.", "kol mi", "Beni ara."), ("I know him.", "ay nou him", "Onu tanıyorum."), ("I see her every day.", "ay sii hör evri dey", "Onu her gün görüyorum.")]),
+ mc(1, "<b>Me</b> ne demek?", ["Beni, bana", "Ben", "Benim", "Biz"], "I: ben. My: benim. Me: beni, bana.", say="me"),
+ mc(1, "<b>Him</b> ne demek?", ["Onu, ona (erkek)", "Onun (erkek)", "O (erkek)", "Onu, ona (kadın)"], "He: o. His: onun. Him: onu, ona.", say="him"),
+ mc(1, "Boşluğu doldur: <b>She is my friend. I see ___ every day.</b>", ["her", "she", "him", "he"], "Kadın için fiilden sonra her gelir.", say="I see her every day."),
+ mc(1, "Boşluğu doldur: <b>He is my brother. Do you know ___?</b>", ["him", "he", "his", "her"], "Erkek için fiilden sonra him gelir.", say="Do you know him?"),
+ match(1, "Kişiyi “beni, onu” hâliyle eşleştir.", [("I", "me"), ("he", "him"), ("she", "her"), ("you", "you")], "I → me, he → him, she → her. You değişmez."),
+ build(1, "“Beni yarın ara” cümlesini kur.", "Call me tomorrow.", ["I", "my"], "Call me tomorrow. Fiilden sonra me."),
+ au(1, "Can you help him?", ["Can you help him?", "Can you help her?", "Can you help me?", "Can he help you?"], "“Ona (erkeğe) yardım edebilir misin?” hangisi?", "Him: “him”. Her: “hör”."),
+ mc(1, "<b>I don't know her</b> ne demek?", ["Onu (kadını) tanımıyorum", "O beni tanımıyor", "Onun adını bilmiyorum", "Onu (erkeği) tanımıyorum"], "Know burada “tanımak” demek. Her: onu (kadın).", say="I don't know her."),
+ mc(1, "<b>Her</b> kelimesinin iki işi var. Hangisi doğru?", ["her bag: onun çantası · I know her: onu tanıyorum", "her bag: onu çanta · I know her: onun tanıyorum", "her yalnız “onun” demek", "her yalnız “onu” demek"], "Her, ismin önünde “onun”, fiilin arkasında “onu, ona” anlamına gelir."),
+ typ(1, "Call me.", "“Beni ara” cümlesini İngilizce yaz (iki kelime).", "Call me. Call: c-a-l-l."),
+ # --- 2 · it, us, them
+ info(2, "Onu, bizi, onları", ["Kalan üçü: <b>it</b> eşya için “onu” demek ve değişmez. <b>we → us</b> (bizi, bize), <b>they → them</b> (onları, onlara).", "<b>Them</b> hem insanlar hem eşyalar için kullanılır: <b>These shoes are good. I like them.</b>", "<b>Wait</b> beklemek. Kimi beklediğini <b>for</b> ile söylersin: <b>Wait for us.</b> Bizi bekle."],
+  [("us", "as", "bizi, bize"), ("them", "dem", "onları, onlara"), ("wait", "veyt", "beklemek"), ("Wait for us.", "veyt for as", "Bizi bekle."), ("I like them.", "ay layk dem", "Onları beğeniyorum."), ("I have it.", "ay hev it", "O bende."), ("Can I try them on?", "ken ay tray dem an", "Onları deneyebilir miyim?")]),
+ mc(2, "<b>Us</b> ne demek?", ["Bizi, bize", "Biz", "Bizim", "Onları"], "We: biz. Our: bizim. Us: bizi, bize.", say="us"),
+ mc(2, "<b>Them</b> ne demek?", ["Onları, onlara", "Onlar", "Onların", "Bunlar"], "They: onlar. Their: onların. Them: onları, onlara.", say="them"),
+ mc(2, "Boşluğu doldur: <b>We are at the bus stop. Wait for ___.</b>", ["us", "we", "our", "them"], "We'nin fiilden sonraki hâli us.", say="Wait for us."),
+ mc(2, "Boşluğu doldur: <b>These shoes are good. I like ___.</b>", ["them", "they", "it", "their"], "Shoes çoğul: them.", say="I like them."),
+ match(2, "Kişiyi “bizi, onları” hâliyle eşleştir.", [("we", "us"), ("they", "them"), ("it", "it"), ("he", "him")], "we → us, they → them. It değişmez."),
+ build(2, "“Beni bekle, lütfen” cümlesini kur.", "Wait for me, please.", ["I", "to"], "Wait for me. Beklenen kişi for ile söylenir."),
+ au(2, "I don't know them.", ["I don't know them.", "I don't know him.", "I don't know.", "They don't know me."], "“Onları tanımıyorum” hangisi?", "Them: “dem”."),
+ mc(2, "Ayakkabıları denemek istiyorsun. Ne dersin?", ["Can I try them on?", "Can I try it on?", "Can I try they on?", "Can I try their on?"], "Shoes çoğul olduğu için it değil them.", say="Can I try them on?"),
+ typ(2, "Wait for us.", "“Bizi bekle” cümlesini İngilizce yaz (üç kelime).", "Wait for us. Wait: w-a-i-t."),
+ # --- 3 · give, show, send, tell
+ info(3, "Ver, göster, gönder, söyle", ["Dört fiil: <b>give</b> vermek, <b>show</b> göstermek, <b>send</b> göndermek, <b>tell</b> söylemek. <b>Message</b>: mesaj.", "Bu fiillerden sonra önce kime, sonra neyi söylenir: <b>Give me the key.</b> Bana anahtarı ver. <b>Show me your passport.</b> Bana pasaportunu göster.", "<b>Send me a message.</b> Bana mesaj gönder. <b>Tell him.</b> Ona söyle."],
+  [("give", "giv", "vermek"), ("show", "şou", "göstermek"), ("send", "send", "göndermek"), ("tell", "tel", "söylemek"), ("message", "mesıc", "mesaj"), ("Give me the key.", "giv mi dı kii", "Bana anahtarı ver."), ("Show me your passport.", "şou mi yor pesport", "Bana pasaportunu göster."), ("Send me a message.", "send mi ı mesıc", "Bana mesaj gönder."), ("Tell him.", "tel him", "Ona söyle.")]),
+ mc(3, "<b>Give</b> ne demek?", ["Vermek", "Almak", "Göstermek", "Göndermek"], "Give: vermek.", say="give"),
+ mc(3, "“Göstermek” nasıl denir?", ["show", "send", "see", "tell"], "Show: göstermek. See ise görmek.", say="show"),
+ mc(3, "<b>Send me a message</b> ne demek?", ["Bana mesaj gönder", "Sana mesaj gönderirim", "Mesajımı gönder", "Bana mesajı göster"], "Send: göndermek. Me: bana.", say="Send me a message."),
+ mc(3, "<b>Message</b> nasıl okunur?", ["“mesıc”", "“mesaj”", "“messeyc”", "“masaj”"], "Vurgu başta, sonu “ıc”: mesıc.", say="message"),
+ match(3, "Fiilleri anlamlarıyla eşleştir.", [("give", "vermek"), ("show", "göstermek"), ("send", "göndermek"), ("tell", "söylemek")], "Dördünden sonra da önce kime, sonra neyi gelir."),
+ build(3, "“Bana anahtarı ver, lütfen” cümlesini kur.", "Give me the key, please.", ["I", "my"], "Give me the key. Önce kime (me), sonra neyi (the key)."),
+ mc(3, "Memur pasaportunu görmek istiyor. Ne der?", ["Show me your passport, please.", "Show I your passport, please.", "Show your me passport, please.", "Give you my passport, please."], "Show me…: bana … göster.", say="Show me your passport, please."),
+ au(3, "Send them a message.", ["Send them a message.", "Send him a message.", "Send me a message.", "Send us a message."], "“Onlara mesaj gönder” hangisi?", "Them “dem”, him “him”, us “as”."),
+ mc(3, "Boşluğu doldur: <b>Ali doesn't know the time. Tell ___.</b>", ["him", "he", "his", "them"], "Ali erkek: him.", say="Tell him."),
+ typ(3, "Give me the key.", "“Bana anahtarı ver” cümlesini İngilizce yaz (dört kelime).", "Give me the key. Give: g-i-v-e."),
+ build(3, "“Bize menüyü gösterebilir misiniz?” cümlesini kur.", "Can you show us the menu?", ["we", "our"], "Can you show us the menu?", listen=True),
+ # --- 4 · Don't + fiil
+ info(4, "Yapma!", ["Emir cümlesini olumsuz yapmak için başına <b>Don't</b> gelir: <b>Wait.</b> Bekle. <b>Don't wait.</b> Bekleme.", "Kibar olsun diye başa ya da sona <b>please</b> eklenir: <b>Please don't call me at night.</b> Lütfen beni gece arama.", "Çok duyacağın bir kalıp: <b>Don't worry.</b> Merak etme, endişelenme."],
+  [("Don't wait.", "dount veyt", "Bekleme."), ("Don't worry.", "dount vari", "Merak etme."), ("Don't call him now.", "dount kol him nau", "Onu şimdi arama."), ("Don't tell them.", "dount tel dem", "Onlara söyleme."), ("Please don't call me at night.", "pliiz dount kol mi et nayt", "Lütfen beni gece arama.")]),
+ mc(4, "<b>Don't worry</b> ne demek?", ["Merak etme", "Bekleme", "Arama", "Söyleme"], "Don't worry: merak etme, endişelenme.", say="Don't worry."),
+ mc(4, "“Bekleme” nasıl denir?", ["Don't wait.", "No wait.", "Not wait.", "Doesn't wait."], "Olumsuz emir: Don't ve fiil.", say="Don't wait."),
+ mc(4, "Olumsuz yap: <b>Turn left.</b>", ["Don't turn left.", "Not turn left.", "Turn don't left.", "Doesn't turn left."], "Başına Don't gelir: Don't turn left.", say="Don't turn left."),
+ build(4, "“Onlara söyleme” cümlesini kur.", "Don't tell them.", ["they", "not"], "Don't tell them."),
+ mc(4, "Arkadaşın geç kaldığı için üzgün. Onu rahatlatmak için ne dersin?", ["Don't worry.", "Don't wait.", "Don't know.", "Don't call."], "Rahatlatmak için: Don't worry.", say="Don't worry."),
+ au(4, "Don't call me.", ["Don't call me.", "Call me.", "Don't tell me.", "Don't call him."], "“Beni arama” hangisi?", "Don't call me: beni arama."),
+ mc(4, "<b>Don't send him a message now</b> ne demek?", ["Ona şimdi mesaj gönderme", "Ona şimdi mesaj gönder", "Bana şimdi mesaj gönderme", "Onu şimdi arama"], "Don't send: gönderme. Him: ona. Now: şimdi.", say="Don't send him a message now."),
+ mc(4, "Hangisi YANLIŞ?", ["Don't to worry.", "Don't worry.", "Don't wait for me.", "Don't go."], "Don't'tan sonra fiil yalın gelir; araya to girmez."),
+ typ(4, "Don't worry.", "“Merak etme” kalıbını İngilizce yaz (iki kelime).", "Don't worry. Kesme işaretini yazmasan da kabul edilir.", ans=["Don't worry", "Do not worry"]),
+ order(4, "Telefondaki konuşmayı sıraya diz.", ["Hello, Emma. Can you help me?", "Of course. What is the problem?", "I need Ali's number. Can you give it to me?", "Don't worry. I can send you a message.", "Thank you."], "Selam ve rica, soru, sorunun ne olduğu, çözüm, teşekkür.", say="@d29"),
+ # --- 5 · Karma tekrar
+ rep(5, [("Can you help me?", "ken yu help mi", "Bana yardım edebilir misin?"), ("Show me your ticket, please.", "şou mi yor tikıt, pliiz", "Biletinizi gösterin, lütfen."), ("Wait for us.", "veyt for as", "Bizi bekle."), ("Don't worry.", "dount vari", "Merak etme.")]),
+ mc(5, "Hangisi YANLIŞ?", ["Call he tomorrow.", "Call him tomorrow.", "Call her tomorrow.", "Call them tomorrow."], "Fiilden sonra he değil him gelir."),
+ mc(5, "Emma <b>My parents are in Ankara. I call them every weekend</b> dedi. Kimi arıyor?", ["Annesiyle babasını", "Kardeşlerini", "Çocuklarını", "Arkadaşlarını"], "Them, az önce söylenen my parents'ın yerini tutuyor.", say="My parents are in Ankara. I call them every weekend."),
+ build(5, "“Onu (erkeği) şimdi arama” cümlesini kur.", "Don't call him now.", ["he", "not"], "Don't call him now."),
+ au(5, "Tell me your name.", ["Tell me your name.", "Tell him your name.", "Spell your name.", "Tell me her name."], "“Bana adını söyle” hangisi?", "Tell me: bana söyle."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("me", "beni, bana"), ("him", "onu, ona (erkek)"), ("us", "bizi, bize"), ("them", "onları, onlara")], "Kalanlar: you (seni, sana), her (onu, ona; kadın), it (onu; eşya)."),
+ typ(5, "Send me a message.", "“Bana mesaj gönder” cümlesini İngilizce yaz (dört kelime).", "Send me a message. Message çift s ile yazılır."),
+ mc(5, "Otelde anahtarını istiyorsun. Hangisi kibar ve doğru?", ["Can you give me the key, please?", "Can you give I the key, please?", "Can you me give the key, please?", "Can give you me the key, please?"], "Can you give me…? Önce kime, sonra neyi.", say="Can you give me the key, please?"),
+]
+
+LESSON = lesson(29, "Beni, onu, bizi", "me, him, her, us, them · give, show, send, tell · Don't worry",
+  ["Tekrar · Ders 1–28", "29.1 · me, you, him, her", "29.2 · it, us, them", "29.3 · Ver, göster, gönder, söyle", "29.4 · Don't + fiil", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–28'in"))
+DIALOGS = {"d29": [("m", "Hello, Emma. Can you help me?"), ("f", "Of course. What is the problem?"), ("m", "I need Ali's number. Can you give it to me?"), ("f", "Don't worry. I can send you a message."), ("m", "Thank you.")]}

@@ -1,0 +1,90 @@
+from dsl import *
+
+# Ses denetimi notu (birleştirme sohbeti için): “son” kaydı konuşma tanımada “sun” olarak çıkar; ikisi eş seslidir, okunuş doğrudur.
+# Tam denetimde (audit.py) uyuşmazlık görünmemesi için gen.py içindeki HOMO listesine 'son sun' eklenmelidir.
+
+WORDS = [
+ ("family", "femıli", "aile"), ("mother", "madır", "anne"), ("father", "faadır", "baba"), ("parents", "perınts", "anne baba"),
+ ("brother", "bradır", "erkek kardeş"), ("sister", "sistır", "kız kardeş"), ("husband", "hazbınd", "koca, eş"), ("wife", "vayf", "karı, eş"),
+ ("son", "san", "oğul"), ("daughter", "dootır", "kız evlat"), ("children", "çildrın", "çocuklar"),
+ ("Ali's mother", "Aliz madır", "Ali'nin annesi"), ("who", "huu", "kim"), ("Who is this?", "huu iz dis", "Bu kim?"),
+ ("man", "meen", "adam"), ("men", "men", "adamlar"), ("woman", "vumın", "kadın"), ("women", "vimin", "kadınlar"), ("people", "piipıl", "insanlar"),
+ ("young", "yang", "genç"), ("tall", "tol", "uzun boylu"), ("short", "şort", "kısa boylu"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>These shoes are too small</b> ne demek?", ["Bu ayakkabılar fazla küçük", "Şu ayakkabılar fazla küçük", "Bu iki ayakkabı küçük", "Bu ayakkabılar küçük değil"], "These: bunlar. Too small: fazla küçük.", say="These shoes are too small."),
+ au(0, "It is too expensive.", ["It is too expensive.", "It is not expensive.", "It is too cheap.", "Is it expensive?"], "“Fazla pahalı” hangisi?", "Too expensive: fazla pahalı."),
+ mc(0, "Boşluğu doldur: <b>How much ___ those shoes?</b>", ["are", "is", "am", "do"], "Shoes çoğul: How much are…?", say="How much are those shoes?"),
+ build(0, "“Siyah bir ceket istiyorum” cümlesini kur.", "I'd like a black jacket.", ["an", "white"], "I'd like a black jacket."),
+ mc(0, "“Sağa dön” nasıl denir?", ["Turn right.", "Turn left.", "On the right.", "Go straight."], "Turn right: sağa dön.", say="Turn right."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("red", "kırmızı"), ("blue", "mavi"), ("cheap", "ucuz"), ("expensive", "pahalı")], "Ders 26'nın kelimeleri. Bu derste aileni tanıtacaksın."),
+ typ(0, "Shoes.", "“Ayakkabı” kelimesini İngilizce yaz.", "shoes: s-h-o-e-s."),
+ # --- 1 · Anne, baba, kardeş
+ info(1, "Ailem", ["<b>Family</b> aile. <b>Mother</b> anne, <b>father</b> baba; ikisine birden <b>parents</b> denir: anne baba.", "<b>Brother</b> erkek kardeş, <b>sister</b> kız kardeş. İngilizcede abi, abla, kardeş ayrımı yoktur; büyük de olsa küçük de olsa brother ya da sister denir.", "Ailendekileri <b>have</b> ile söylersin: <b>I have a brother.</b> Bir erkek kardeşim var."],
+  [("family", "femıli", "aile"), ("mother", "madır", "anne"), ("father", "faadır", "baba"), ("parents", "perınts", "anne baba"), ("brother", "bradır", "erkek kardeş"), ("sister", "sistır", "kız kardeş"), ("This is my mother.", "dis iz may madır", "Bu benim annem."), ("I have a brother and two sisters.", "ay hev ı bradır end tuu sistırz", "Bir erkek kardeşim ve iki kız kardeşim var.")]),
+ mc(1, "<b>Mother</b> ne demek?", ["Anne", "Baba", "Kız kardeş", "Aile"], "Mother: anne. Okunuşu “madır”.", say="mother"),
+ mc(1, "“Baba” nasıl denir?", ["father", "brother", "mother", "family"], "Father: baba.", say="father"),
+ mc(1, "<b>Parents</b> ne demek?", ["Anne baba", "Akrabalar", "Kardeşler", "Çocuklar"], "Parents: anne ve baba, ikisi birlikte.", say="parents"),
+ mc(1, "Ablandan söz ediyorsun. Hangi kelimeyi kullanırsın?", ["sister", "brother", "mother", "parents"], "Abla da kız kardeş de sister.", say="sister"),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("mother", "anne"), ("father", "baba"), ("brother", "erkek kardeş"), ("sister", "kız kardeş")], "Çekirdek aile: dört kelime."),
+ build(1, "“İki kız kardeşim var” cümlesini kur.", "I have two sisters.", ["has", "am"], "I ile have gelir. İki tane olduğu için sisters."),
+ au(1, "This is my father.", ["This is my father.", "This is my mother.", "This is my brother.", "That is my father."], "“Bu benim babam” hangisi?", "Father “faadır”, mother “madır”, brother “bradır”."),
+ mc(1, "<b>My parents live in Ankara</b> ne demek?", ["Annemle babam Ankara'da yaşıyor", "Kardeşlerim Ankara'da yaşıyor", "Annem Ankara'da çalışıyor", "Ailem Ankara'dan geliyor"], "Parents: anne baba. Live: yaşamak.", say="My parents live in Ankara."),
+ typ(1, "Mother.", "“Anne” kelimesini İngilizce yaz.", "mother: m-o-t-h-e-r."),
+ # --- 2 · Eş ve çocuklar
+ info(2, "Eş ve çocuklar", ["<b>Husband</b> koca, <b>wife</b> karı. Türkçedeki “eşim” için erkekse husband, kadınsa wife dersin.", "<b>Son</b> oğul, <b>daughter</b> kız evlat. İkisine birden <b>children</b> denir: çocuklar.", "<b>Daughter</b> kelimesinde gh okunmaz: “dootır”."],
+  [("husband", "hazbınd", "koca, eş"), ("wife", "vayf", "karı, eş"), ("son", "san", "oğul"), ("daughter", "dootır", "kız evlat"), ("children", "çildrın", "çocuklar"), ("I have two children.", "ay hev tuu çildrın", "İki çocuğum var."), ("My wife is a teacher.", "may vayf iz ı tiiçır", "Eşim öğretmen.")]),
+ mc(2, "<b>Husband</b> ne demek?", ["Koca, eş", "Karı, eş", "Oğul", "Baba"], "Husband: koca. Okunuşu “hazbınd”.", say="husband"),
+ mc(2, "Bir erkek eşinden söz ediyor. Hangi kelimeyi kullanır?", ["wife", "husband", "sister", "daughter"], "Erkeğin eşi: wife. Kadının eşi: husband.", say="wife"),
+ mc(2, "<b>Daughter</b> ne demek?", ["Kız evlat", "Kız kardeş", "Oğul", "Anne"], "Daughter: kız evlat. Sister ise kız kardeş.", say="daughter"),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("husband", "koca"), ("wife", "karı"), ("son", "oğul"), ("daughter", "kız evlat")], "Husband–wife, son–daughter: ikişer ikişer öğren."),
+ mc(2, "<b>I have two children: a son and a daughter</b> ne demek?", ["İki çocuğum var: bir oğlum ve bir kızım", "İki kardeşim var: bir erkek ve bir kız", "İki oğlum ve bir kızım var", "İki çocuğum var: ikisi de kız"], "Children: çocuklar. Son: oğul. Daughter: kız evlat.", say="I have two children: a son and a daughter."),
+ build(2, "“Kocam doktor” cümlesini kur.", "My husband is a doctor.", ["wife", "are"], "My husband is a doctor."),
+ au(2, "My son is a student.", ["My son is a student.", "My daughter is a student.", "My sister is a student.", "My son is a teacher."], "“Oğlum öğrenci” hangisi?", "Son: “san”. Oğul."),
+ mc(2, "<b>Do you have any children?</b> diye sordular. Çocuğun yok. Ne dersin?", ["No, I don't.", "No, I'm not.", "No, there isn't.", "No, I can't."], "Do you…? sorusuna do ile cevap verilir: No, I don't.", say="No, I don't."),
+ typ(2, "Wife.", "“Karı, eş” kelimesini İngilizce yaz.", "wife: w-i-f-e."),
+ # --- 3 · 's ve who
+ info(3, "Kimin? Ali'nin", ["Türkçedeki “-in, -nin” eki İngilizcede <b>'s</b> ile yapılır ve isme bitişik yazılır: <b>Ali's mother</b>, Ali'nin annesi. <b>Emma's husband</b>, Emma'nın kocası.", "Sıra Türkçedeki gibidir: önce kimin olduğu, sonra ne olduğu. <b>my sister's son</b>: kız kardeşimin oğlu.", "<b>Who</b> kim demek: <b>Who is this?</b> Bu kim? <b>Who is she?</b> O kim?"],
+  [("Ali's mother", "Aliz madır", "Ali'nin annesi"), ("Emma's husband", "Emmaz hazbınd", "Emma'nın kocası"), ("my sister's son", "may sistırz san", "kız kardeşimin oğlu"), ("my brother's wife", "may bradırz vayf", "erkek kardeşimin eşi"), ("who", "huu", "kim"), ("Who is this?", "huu iz dis", "Bu kim?"), ("This is Ali's brother.", "dis iz Aliz bradır", "Bu Ali'nin erkek kardeşi.")]),
+ mc(3, "<b>Ali's mother</b> ne demek?", ["Ali'nin annesi", "Ali bir annedir", "Ali ve annesi", "Annenin Ali'si"], "'s: -in, -nin. Ali's mother: Ali'nin annesi.", say="Ali's mother"),
+ mc(3, "“Emma'nın kocası” nasıl denir?", ["Emma's husband", "Emma husband", "husband's Emma", "Emma is husband"], "Önce kimin olduğu ve 's, sonra kişi: Emma's husband.", say="Emma's husband"),
+ mc(3, "<b>Who</b> ne demek?", ["Kim", "Ne", "Nerede", "Nasıl"], "Who: kim. Okunuşu “huu”; baştaki w okunmaz.", say="who"),
+ mc(3, "<b>Who is this?</b> diye sordular. Fotoğraftaki kişi Ali'nin kız kardeşi. Ne dersin?", ["This is Ali's sister.", "This is Ali sister.", "This is sister's Ali.", "This is Ali sister's."], "Ali's sister: Ali'nin kız kardeşi.", say="This is Ali's sister."),
+ build(3, "“Bu Emma'nın kızı” cümlesini kur.", "This is Emma's daughter.", ["Emma", "son"], "This is Emma's daughter."),
+ mc(3, "<b>My brother's wife is a nurse</b> ne demek?", ["Erkek kardeşimin eşi hemşire", "Erkek kardeşim ve eşi hemşire", "Eşimin erkek kardeşi hemşire", "Erkek kardeşim hemşire"], "My brother's wife: erkek kardeşimin eşi.", say="My brother's wife is a nurse."),
+ au(3, "Who is she?", ["Who is she?", "How is she?", "Where is she?", "Who is he?"], "“O (kadın) kim?” hangisi?", "Who: “huu”. How: “hau”."),
+ mc(3, "Boşluğu doldur: <b>___ is he?</b> — <b>He is my brother.</b>", ["Who", "Where", "How", "How old"], "Cevap bir kişiyi söylüyor; soru who ile sorulur.", say="Who is he?"),
+ match(3, "İfadeleri Türkçeleriyle eşleştir.", [("Ali's father", "Ali'nin babası"), ("Emma's son", "Emma'nın oğlu"), ("my mother's name", "annemin adı"), ("my wife's phone", "eşimin telefonu")], "'s hep sahibin sonuna gelir."),
+ typ(3, "Who is this?", "“Bu kim?” sorusunu İngilizce yaz (üç kelime).", "Who is this? Who: w-h-o."),
+ # --- 4 · men, women, people
+ info(4, "Adamlar, kadınlar, insanlar", ["Çoğul yapmak için sona -s geliyordu. Birkaç kelime bu kurala uymaz, kelimenin kendisi değişir: <b>man</b> adam, <b>men</b> adamlar. <b>woman</b> kadın, <b>women</b> kadınlar.", "<b>Children</b> (çocuklar) ve <b>people</b> (insanlar) da böyledir: sonlarında -s yoktur ama çoğuldurlar; yanlarına <b>are</b> gelir.", "Birini tarif eden üç sıfat: <b>young</b> genç, <b>tall</b> uzun boylu, <b>short</b> kısa boylu."],
+  [("man", "meen", "adam"), ("men", "men", "adamlar"), ("woman", "vumın", "kadın"), ("women", "vimin", "kadınlar"), ("people", "piipıl", "insanlar"), ("young", "yang", "genç"), ("tall", "tol", "uzun boylu"), ("short", "şort", "kısa boylu"), ("The tall man is my father.", "dı tol meen iz may faadır", "Uzun boylu adam benim babam.")]),
+ mc(4, "<b>Man</b> kelimesinin çoğulu hangisi?", ["men", "mans", "mens", "manes"], "man → men. Sona -s gelmez, ortadaki harf değişir. Man uzun ve ağız açık okunur (“meen”), men kısadır (“men”).", say="men"),
+ mc(4, "<b>Women</b> ne demek?", ["Kadınlar", "Kadın", "Adamlar", "İnsanlar"], "Woman: kadın, “vumın”. Women: kadınlar, “vimin”.", say="women"),
+ mc(4, "<b>Tall</b> ne demek?", ["Uzun boylu", "Kısa boylu", "Genç", "Büyük"], "Tall: uzun boylu. Short: kısa boylu.", say="tall"),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("man", "adam"), ("men", "adamlar"), ("woman", "kadın"), ("women", "kadınlar")], "Tek ve çok: man–men, woman–women."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("young", "genç"), ("tall", "uzun boylu"), ("short", "kısa boylu"), ("people", "insanlar")], "Üç sıfat ve bir çoğul kelime."),
+ mc(4, "Boşluğu doldur: <b>Those women ___ doctors.</b>", ["are", "is", "am", "has"], "Women çoğul: are.", say="Those women are doctors."),
+ build(4, "“Ailemde beş kişi var” cümlesini kur.", "There are five people in my family.", ["is", "man"], "People çoğul olduğu için There are."),
+ au(4, "My brother is tall.", ["My brother is tall.", "My brother is small.", "My mother is tall.", "My brother is short."], "“Erkek kardeşim uzun boylu” hangisi?", "Tall: “tol”. Small: “smol”."),
+ mc(4, "Hangisi YANLIŞ?", ["There are two mans.", "There are two men.", "There are two women.", "There are two children."], "Man kelimesinin çoğulu men'dir; “mans” denmez."),
+ typ(4, "People.", "“İnsanlar” kelimesini İngilizce yaz.", "people: p-e-o-p-l-e. Ortadaki o okunmaz."),
+ build(4, "“Uzun boylu adam benim babam” cümlesini kur.", "The tall man is my father.", ["men", "are"], "The tall man is my father.", listen=True),
+ order(4, "Aile fotoğrafına bakarken geçen konuşmayı sıraya diz.", ["Is this your family?", "Yes, it is. This is my wife and these are my children.", "Who is this tall man?", "He is my sister's husband."], "Soru, cevap ve tanıtma, ikinci soru, cevap.", say="@d27"),
+ # --- 5 · Karma tekrar
+ rep(5, [("This is my family.", "dis iz may femıli", "Bu benim ailem."), ("I have a brother and two sisters.", "ay hev ı bradır end tuu sistırz", "Bir erkek kardeşim ve iki kız kardeşim var."), ("My sister's husband is tall.", "may sistırz hazbınd iz tol", "Kız kardeşimin kocası uzun boylu."), ("Who is that woman?", "huu iz det vumın", "Şu kadın kim?")]),
+ mc(5, "Hangisi YANLIŞ?", ["Those woman are teachers.", "Those women are teachers.", "That woman is a teacher.", "Those men are teachers."], "Those çoğul ister: those women."),
+ mc(5, "<b>Emma's parents are young</b> ne demek?", ["Emma'nın annesiyle babası genç", "Emma'nın çocukları küçük", "Emma ve ailesi genç", "Emma'nın kardeşleri genç"], "Emma's parents: Emma'nın anne babası. Young: genç.", say="Emma's parents are young."),
+ build(5, "“Şu kadın kim?” cümlesini kur.", "Who is that woman?", ["women", "are"], "Tek kadın: that woman ve is."),
+ au(5, "He is Emma's son.", ["He is Emma's son.", "He is Emma's husband.", "He is Emma's brother.", "She is Emma's daughter."], "“O Emma'nın oğlu” hangisi?", "Son: oğul. Emma's son: Emma'nın oğlu."),
+ match(5, "İfadeleri Türkçeleriyle eşleştir.", [("my mother's brother", "annemin erkek kardeşi"), ("my brother's wife", "erkek kardeşimin eşi"), ("my wife's father", "eşimin babası"), ("my father's sister", "babamın kız kardeşi")], "Türkçedeki dayı, yenge, kayınpeder, hala; İngilizcede hepsi 's ile tarif edilebilir."),
+ typ(5, "Father.", "“Baba” kelimesini İngilizce yaz.", "father: f-a-t-h-e-r."),
+ mc(5, "Aileni tanıtıyorsun: eşin öğretmen, bir kızınız var. Hangisi doğru?", ["My wife is a teacher. We have a daughter.", "My wife is a teacher. We has a daughter.", "My wife are a teacher. We have a daughter.", "My wife a teacher is. We have daughter a."], "My wife is…, We have…", say="My wife is a teacher. We have a daughter."),
+]
+
+LESSON = lesson(27, "Ailem", "aile kelimeleri · Ali's mother · who · men, women, people",
+  ["Tekrar · Ders 1–26", "27.1 · Anne, baba, kardeş", "27.2 · Eş ve çocuklar", "27.3 · Kimin? 's · who", "27.4 · men, women, people", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–26'nın"))
+DIALOGS = {"d27": [("f", "Is this your family?"), ("m", "Yes, it is. This is my wife and these are my children."), ("f", "Who is this tall man?"), ("m", "He is my sister's husband.")]}

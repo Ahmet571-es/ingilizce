@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("free time", "frii taym", "boş zaman"), ("read", "riid", "okumak"), ("cook", "kuk", "yemek yapmak"), ("swim", "svim", "yüzmek"), ("walk", "vok", "yürümek"),
+ ("play football", "pley futbol", "futbol oynamak"), ("listen to music", "lisın tu myuuzik", "müzik dinlemek"),
+ ("always", "olveyz", "her zaman"), ("usually", "yuujuıli", "genellikle"), ("often", "ofın", "sık sık"), ("sometimes", "samtaymz", "bazen"), ("never", "nevır", "asla, hiç"),
+ ("I never eat meat.", "ay nevır iit miit", "Hiç et yemem."), ("He is always busy.", "hii iz olveyz bizi", "O her zaman meşgul."),
+ ("How often do you cook?", "hau ofın du yu kuk", "Ne sıklıkla yemek yaparsın?"),
+ ("I like reading.", "ay layk riiding", "Okumayı severim."), ("Do you like swimming?", "du yu layk sviming", "Yüzmeyi sever misin?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>Who is this?</b> diye sordular. Fotoğraftaki kişi Emma'nın kocası. Ne dersin?", ["This is Emma's husband.", "This is Emma husband.", "This is Emma's wife.", "This is husband's Emma."], "Emma's husband: Emma'nın kocası.", say="This is Emma's husband."),
+ au(0, "I have two sisters.", ["I have two sisters.", "I have two brothers.", "I have a sister.", "He has two sisters."], "“İki kız kardeşim var” hangisi?", "Sisters: kız kardeşler."),
+ mc(0, "<b>Woman</b> kelimesinin çoğulu hangisi?", ["women", "womans", "womens", "womanes"], "woman → women. Okunuşu da değişir: “vimin”.", say="women"),
+ build(0, "“Kız kardeşimin kocası uzun boylu” cümlesini kur.", "My sister's husband is tall.", ["sister", "short"], "My sister's husband: kız kardeşimin kocası."),
+ mc(0, "Mağazada satıcıya “Kaç beden?” diye nasıl sorulur?", ["What size?", "How size?", "What time?", "How old?"], "Size: beden. What size?", say="What size?"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("mother", "anne"), ("daughter", "kız evlat"), ("husband", "koca"), ("parents", "anne baba")], "Ders 27'nin kelimeleri. Bu derste boş zamanını ve alışkanlıklarını anlatacaksın."),
+ typ(0, "Children.", "“Çocuklar” kelimesini İngilizce yaz.", "children: c-h-i-l-d-r-e-n."),
+ # --- 1 · Boş zaman
+ info(1, "Boş zamanında ne yaparsın?", ["<b>Free time</b> boş zaman. Altı yeni fiil: <b>read</b> okumak, <b>cook</b> yemek yapmak, <b>swim</b> yüzmek, <b>walk</b> yürümek, <b>play</b> oynamak, <b>listen</b> dinlemek.", "<b>Play football</b>: futbol oynamak. <b>Listen</b>'dan sonra hep <b>to</b> gelir: <b>listen to music</b>, müzik dinlemek.", "<b>Listen</b> kelimesinde t okunmaz: “lisın”. <b>Walk</b> kelimesinde l okunmaz: “vok”."],
+  [("free time", "frii taym", "boş zaman"), ("read", "riid", "okumak"), ("cook", "kuk", "yemek yapmak"), ("swim", "svim", "yüzmek"), ("walk", "vok", "yürümek"), ("play football", "pley futbol", "futbol oynamak"), ("listen to music", "lisın tu myuuzik", "müzik dinlemek"), ("I read books in my free time.", "ay riid buks in may frii taym", "Boş zamanımda kitap okurum.")]),
+ mc(1, "<b>Read</b> ne demek?", ["Okumak", "Yazmak", "Yürümek", "Dinlemek"], "Read: okumak. Okunuşu “riid”.", say="read"),
+ mc(1, "“Yüzmek” nasıl denir?", ["swim", "walk", "cook", "play"], "Swim: yüzmek.", say="swim"),
+ mc(1, "<b>Walk</b> nasıl okunur?", ["“vok”", "“valk”", "“volk”", "“vörk”"], "l okunmaz: vok. “vörk” diye okunan kelime work'tür (çalışmak).", say="walk"),
+ match(1, "Fiilleri anlamlarıyla eşleştir.", [("read", "okumak"), ("cook", "yemek yapmak"), ("swim", "yüzmek"), ("walk", "yürümek")], "Dört boş zaman fiili."),
+ mc(1, "Boşluğu doldur: <b>I listen ___ music every evening.</b>", ["to", "at", "the", "of"], "Listen'dan sonra to gelir: listen to music.", say="I listen to music every evening."),
+ build(1, "“Boş zamanımda futbol oynarım” cümlesini kur.", "I play football in my free time.", ["at", "listen"], "I play football in my free time."),
+ au(1, "I listen to music.", ["I listen to music.", "I listen to my teacher.", "I like music.", "He listens to music."], "“Müzik dinlerim” hangisi?", "Listen to music: “lisın tu myuuzik”."),
+ mc(1, "<b>My father cooks every weekend</b> ne demek?", ["Babam her hafta sonu yemek yapar", "Babam her hafta sonu yemek yer", "Babam her gün yemek yapar", "Babam hafta sonu çalışır"], "Cooks: yemek yapar. Every weekend: her hafta sonu.", say="My father cooks every weekend."),
+ typ(1, "Free time.", "“Boş zaman” ifadesini İngilizce yaz (iki kelime).", "free time: f-r-e-e, t-i-m-e."),
+ # --- 2 · always, usually, never
+ info(2, "Her zaman, genellikle, asla", ["Bir şeyi ne sıklıkla yaptığını tek kelimeyle söylersin: <b>always</b> her zaman, <b>usually</b> genellikle, <b>never</b> asla, hiç.", "Bu kelimeler fiilin hemen önüne gelir: <b>I always drink coffee in the morning.</b> Sabahları her zaman kahve içerim.", "<b>Never</b> cümleyi kendisi olumsuz yapar; yanına ayrıca don't konmaz: <b>I never eat meat.</b> Hiç et yemem."],
+  [("always", "olveyz", "her zaman"), ("usually", "yuujuıli", "genellikle"), ("never", "nevır", "asla, hiç"), ("I always drink coffee in the morning.", "ay olveyz drink kafi in dı morning", "Sabahları her zaman kahve içerim."), ("I never eat meat.", "ay nevır iit miit", "Hiç et yemem."), ("He usually walks to work.", "hii yuujuıli voks tu vörk", "İşe genellikle yürüyerek gider.")]),
+ mc(2, "<b>Always</b> ne demek?", ["Her zaman", "Genellikle", "Asla", "Şimdi"], "Always: her zaman.", say="always"),
+ mc(2, "“Asla, hiç” nasıl denir?", ["never", "always", "usually", "every"], "Never: asla, hiç.", say="never"),
+ mc(2, "<b>Usually</b> ne demek?", ["Genellikle", "Her zaman", "Hiç", "Yarın"], "Usually: genellikle. Okunuşu “yuujuıli”.", say="usually"),
+ mc(2, "Doğru kurulmuş cümle hangisi?", ["I always drink tea.", "I drink always tea.", "I always drinks tea.", "I am always drink tea."], "always fiilin hemen önünde durur: I always drink tea.", say="I always drink tea."),
+ build(2, "“Hiç et yemem” cümlesini kur.", "I never eat meat.", ["don't", "always"], "Never zaten olumsuz; don't gerekmez."),
+ mc(2, "Hangisi YANLIŞ?", ["I don't never eat fish.", "I never eat fish.", "I don't eat fish.", "I always eat fish."], "Never ile don't aynı cümlede kullanılmaz."),
+ au(2, "He usually walks to work.", ["He usually walks to work.", "He always walks to work.", "He never walks to work.", "He usually goes to work."], "“İşe genellikle yürüyerek gider” hangisi?", "Usually: genellikle. Walks to work: işe yürür."),
+ mc(2, "Boşluğu doldur: <b>She ___ watches TV in the evening.</b> (Her zaman.)", ["always", "never", "every", "too"], "Her zaman: always.", say="She always watches TV in the evening."),
+ typ(2, "Always.", "“Her zaman” kelimesini İngilizce yaz.", "always: a-l-w-a-y-s."),
+ # --- 3 · often, sometimes
+ info(3, "Sık sık, bazen", ["İki kelime daha: <b>often</b> sık sık, <b>sometimes</b> bazen. Çoktan aza sıra şöyle: always, usually, often, sometimes, never.", "Cümlede <b>am, is, are</b> varsa yer değişir; bu kelimeler am, is, are'dan <b>sonra</b> gelir: <b>He is always busy.</b> O her zaman meşgul. <b>I am sometimes tired.</b> Bazen yorgunum.", "Soru: <b>How often do you cook?</b> Ne sıklıkla yemek yaparsın?"],
+  [("often", "ofın", "sık sık"), ("sometimes", "samtaymz", "bazen"), ("My father often cooks at home.", "may faadır ofın kuks et houm", "Babam evde sık sık yemek yapar."), ("I sometimes walk to work.", "ay samtaymz vok tu vörk", "İşe bazen yürüyerek giderim."), ("He is always busy.", "hii iz olveyz bizi", "O her zaman meşgul."), ("How often do you cook?", "hau ofın du yu kuk", "Ne sıklıkla yemek yaparsın?")]),
+ mc(3, "<b>Sometimes</b> ne demek?", ["Bazen", "Sık sık", "Her zaman", "Hiç"], "Sometimes: bazen.", say="sometimes"),
+ mc(3, "“Sık sık” nasıl denir?", ["often", "sometimes", "usually", "again"], "Often: sık sık. Okunuşu “ofın”.", say="often"),
+ order(3, "Sıklık kelimelerini çoktan aza doğru diz.", ["always", "usually", "often", "sometimes", "never"], "always (her zaman), usually (genellikle), often (sık sık), sometimes (bazen), never (asla)."),
+ mc(3, "Boşluğu doldur: <b>He ___ busy.</b> (O her zaman meşgul.)", ["is always", "always is", "always", "does always"], "Cümlede is varsa sıklık kelimesi ondan sonra gelir: He is always busy.", say="He is always busy."),
+ mc(3, "Doğru kurulmuş cümle hangisi?", ["I am sometimes tired.", "I sometimes tired.", "I do sometimes tired.", "I sometimes am tire."], "am'den sonra sometimes: I am sometimes tired.", say="I am sometimes tired."),
+ build(3, "“Evde sık sık yemek yaparım” cümlesini kur.", "I often cook at home.", ["am", "in"], "Often fiilin önünde: I often cook at home."),
+ au(3, "I sometimes read in the evening.", ["I sometimes read in the evening.", "I sometimes read in the morning.", "I often read in the evening.", "I never read in the evening."], "“Akşamları bazen okurum” hangisi?", "Sometimes: bazen. In the evening: akşamları."),
+ mc(3, "<b>How often do you swim?</b> diye sordular. Her hafta sonu yüzüyorsun. Ne dersin?", ["I swim every weekend.", "I am swim every weekend.", "I swim at ten o'clock.", "Yes, I do."], "How often…?: ne sıklıkla? Cevapta sıklık söylenir: every weekend.", say="I swim every weekend."),
+ mc(3, "<b>She is never tired</b> ne demek?", ["O hiç yorgun olmaz", "O her zaman yorgun", "O bazen yorgun", "O bugün yorgun değil"], "Never: asla, hiç.", say="She is never tired."),
+ typ(3, "Sometimes.", "“Bazen” kelimesini İngilizce yaz.", "sometimes: tek kelime, s-o-m-e-t-i-m-e-s."),
+ # --- 4 · like + -ing
+ info(4, "Yapmayı severim", ["<b>I like coffee</b> “kahveyi severim” demekti. Bir işi yapmayı sevdiğini söylerken <b>like</b>'tan sonraki fiil <b>-ing</b> alır: <b>I like reading.</b> Okumayı severim.", "Çoğu fiile -ing doğrudan eklenir: cook → cooking, play → playing, walk → walking. <b>Swim</b>'de son harf çiftlenir: <b>swimming</b>.", "Olumsuzu ve sorusu bildiğin gibi: <b>I don't like cooking.</b> <b>Do you like swimming?</b> He ve she ile: <b>She likes walking.</b>"],
+  [("I like reading.", "ay layk riiding", "Okumayı severim."), ("I like playing football.", "ay layk pleying futbol", "Futbol oynamayı severim."), ("I don't like cooking.", "ay dount layk kuking", "Yemek yapmayı sevmem."), ("Do you like swimming?", "du yu layk sviming", "Yüzmeyi sever misin?"), ("She likes walking.", "şii layks voking", "Yürümeyi sever."), ("I like listening to music.", "ay layk lisıning tu myuuzik", "Müzik dinlemeyi severim.")]),
+ mc(4, "<b>I like reading</b> ne demek?", ["Okumayı severim", "Şu anda okuyorum", "Okumak istiyorum", "Her gün okurum"], "like + -ing: bir işi yapmayı sevmek.", say="I like reading."),
+ mc(4, "Boşluğu doldur: <b>I like ___.</b> (Yemek yapmayı severim.)", ["cooking", "cook", "cooks", "to cooking"], "like'tan sonra fiil -ing alır: cooking.", say="I like cooking."),
+ mc(4, "<b>Swim</b> fiilinin -ing hâli hangisi?", ["swimming", "swiming", "swimeing", "swimsing"], "Son harf çiftlenir: swimming.", say="swimming"),
+ mc(4, "“Yürümeyi sever misin?” nasıl denir?", ["Do you like walking?", "Do you like walk?", "Are you like walking?", "Do you walking like?"], "Do you like + -ing?", say="Do you like walking?"),
+ build(4, "“Futbol oynamayı severim” cümlesini kur.", "I like playing football.", ["play", "am"], "I like playing football."),
+ mc(4, "Boşluğu doldur: <b>She ___ listening to music.</b>", ["likes", "like", "is like", "liking"], "She ile fiil -s alır: likes.", say="She likes listening to music."),
+ au(4, "I don't like swimming.", ["I don't like swimming.", "I like swimming.", "I don't like cooking.", "I don't swim."], "“Yüzmeyi sevmem” hangisi?", "I don't like…: …-i sevmem."),
+ mc(4, "<b>Do you like cooking?</b> diye sordular. Seviyorsun. Ne dersin?", ["Yes, I do.", "Yes, I am.", "Yes, I like.", "Yes, I can."], "Do ile sorulan soruya do ile cevap verilir: Yes, I do.", say="Yes, I do."),
+ match(4, "Fiilleri -ing hâlleriyle eşleştir.", [("read", "reading"), ("cook", "cooking"), ("swim", "swimming"), ("play", "playing")], "Yalnız swimming'de harf çiftleniyor."),
+ typ(4, "I like reading.", "“Okumayı severim” cümlesini İngilizce yaz (üç kelime).", "I like reading. Reading: r-e-a-d-i-n-g."),
+ build(4, "“Müzik dinlemeyi severim” cümlesini kur.", "I like listening to music.", ["listen", "at"], "I like listening to music.", listen=True),
+ order(4, "Tanışma sohbetini sıraya diz.", ["What do you do in your free time?", "I usually read books. I sometimes play football.", "Do you like cooking?", "Yes, I do. I cook every weekend."], "Soru, cevap, ikinci soru, cevap.", say="@d28"),
+ # --- 5 · Karma tekrar
+ rep(5, [("What do you do in your free time?", "vat du yu du in yor frii taym", "Boş zamanında ne yaparsın?"), ("I usually listen to music.", "ay yuujuıli lisın tu myuuzik", "Genellikle müzik dinlerim."), ("I sometimes play football.", "ay samtaymz pley futbol", "Bazen futbol oynarım."), ("I like swimming.", "ay layk sviming", "Yüzmeyi severim.")]),
+ mc(5, "Hangisi YANLIŞ?", ["She likes cook.", "She likes cooking.", "She cooks every day.", "She never cooks."], "like'tan sonra fiil -ing alır: She likes cooking."),
+ mc(5, "Ali <b>I usually walk to work but I sometimes take the bus</b> dedi. Ne demek?", ["İşe genellikle yürürüm ama bazen otobüse binerim", "İşe her zaman otobüsle giderim", "İşe bazen yürürüm ama genellikle otobüse binerim", "İşe hiç yürümem, otobüse binerim"], "Usually: genellikle. Sometimes: bazen.", say="I usually walk to work but I sometimes take the bus."),
+ build(5, "“O her zaman yorgun” cümlesini kur.", "She is always tired.", ["does", "never"], "is'ten sonra always: She is always tired."),
+ au(5, "How often do you cook?", ["How often do you cook?", "How do you cook?", "How often do you walk?", "Do you often cook?"], "“Ne sıklıkla yemek yaparsın?” hangisi?", "How often…?: ne sıklıkla?"),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("always", "her zaman"), ("often", "sık sık"), ("sometimes", "bazen"), ("never", "asla")], "Sıklık kelimeleri. Usually: genellikle."),
+ typ(5, "I like cooking.", "“Yemek yapmayı severim” cümlesini İngilizce yaz (üç kelime).", "I like cooking."),
+ mc(5, "Boş zamanını doğru anlatan hangisi?", ["In my free time, I usually read. I like reading.", "In my free time, I read usually. I like read.", "In my free time, usually I reads. I like reading.", "In my free time, I am usually read. I like to reading."], "usually fiilin önünde; like'tan sonra -ing.", say="In my free time, I usually read. I like reading."),
+]
+
+LESSON = lesson(28, "Ne sıklıkla?", "boş zaman · always, usually, often, sometimes, never · I like reading",
+  ["Tekrar · Ders 1–27", "28.1 · Boş zaman", "28.2 · always, usually, never", "28.3 · often, sometimes", "28.4 · I like reading", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–27'nin"))
+DIALOGS = {"d28": [("f", "What do you do in your free time?"), ("m", "I usually read books. I sometimes play football."), ("f", "Do you like cooking?"), ("m", "Yes, I do. I cook every weekend.")]}
