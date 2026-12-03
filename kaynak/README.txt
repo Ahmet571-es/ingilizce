@@ -17,7 +17,12 @@ Akış:
      sherpa-onnx whisper small.en (GitHub k2-fsa/sherpa-onnx releases, asr-models). /home/claude/work/tts altına iner.
   4. python3 build.py --single   -> /home/claude/s (yayın klasörü: index.html + a/<numara>.mp3) ve dist/Ingilizce-B1.html
   5. python3 tools/uitest.py /home/claude/s   -> telefon ekranında uçtan uca deneme (Playwright)
-  6. Yayın: publish_files ile yalnız index.html + yeni a/<numara>.mp3 dosyaları (patch). Eski sesler yerinde kalır.
+  6. Yayın (iki yer):
+     a) GitHub: /home/claude/s içeriği bu deponun köküne kopyalanır, kaynaklar kaynak/ altına; commit, sonra
+        git push origin main  ve  git push origin main:gh-pages   (site gh-pages dalından yayınlanır:
+        https://ahmet571-es.github.io/ingilizce/). Bu depoda eski seslerin hepsi a/ altında durur; tek dosyalı
+        HTML için de buradan alınır (audiomap.json ad -> numara eşlemesini verir).
+     b) Claude bağlantısı (artifact "İngilizce B1"): publish_files ile yalnız index.html + yeni a/<numara>.mp3 (patch).
 
 Önemli:
   - Ses dosyası numaraları audiomap.json'da kalıcıdır; var olan numara asla değişmez, yeni kayıt sondan numara alır.
