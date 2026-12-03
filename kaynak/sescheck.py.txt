@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Her dersin istediği ses yerinde mi? (Seslerin içeriğini dinlemez; yalnız var mı, açılıyor mu diye bakar.)
+Uygulamayı telefon ekranı boyutunda açar, her dersin kelime kartlarında, bilgi satırlarında ve sorularında geçen her ses için
+uygulamanın kendi eşlemesinden (AM) dosyayı bulur, indirir ve tarayıcıya çözdürür. Paketli sürümde (Claude bağlantısı) paketleri indirir.
+Kullanım: python3 sescheck.py <klasör | http(s) adresi>"""
+import sys, os, json, threading, http.server, socketserver, functools
+from playwright.sync_api import sync_playwright
+T = sys.argv[1]
+if T.startswith('http'): URL = T
+else:
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.TCPServer(('127.0.0.1', 8766), functools.partial(H, directory=T))
+    threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = 'http://127.0.0.1:8766/index.html'
+JS = """async () => {
+  const need = L => { const d = LS[L], s = new Set(), add = t => { if (t) s.add(aid(plain(t))); };
+    d.words.forEach(w => add(rowAudio(w)));
+    d.qs.forEach(q => { if (q.t === 'info') q.ex.forEach(r => add(rowAudio(r))); else { add(q.say); add(q.au); } });
+    return [...s]; };
+  const actx = new (window.AudioContext || window.webkitAudioContext)();
+  const cache = {}, packs = {};
+  const one = async id => {
+    if (cache[id]) return cache[id];
+    const n = AM[id]; if (!n) return cache[id] = 'eşlemede yok';
+    let buf;
+    try {
+      if (typeof EMB !== 'undefined' && EMB) { if (!EMB[id]) return cache[id] = 'gömülü ses yok'; const b = atob(EMB[id]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); buf = u.buffer; }
+      else if (PK) { const p = PK[n]; if (!p) return cache[id] = 'paket numarası yok';
+        if (!packs[p]) { const r = await fetch('p/' + p + '.json'); if (!r.ok) return cache[id] = 'paket ' + p + ' http ' + r.status; packs[p] = {}; (await r.json()).forEach(row => packs[p][row[0]] = row[1]); }
+        if (!packs[p][n]) return cache[id] = 'paket ' + p + ' içinde ' + n + ' yok';
+        const b = atob(packs[p][n]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); buf = u.buffer; }
+      else { const r = await fetch('a/' + n + '.mp3', {cache: 'no-store'}); if (!r.ok) return cache[id] = 'a/' + n + '.mp3 http ' + r.status; buf = await r.arrayBuffer(); }
+      if (buf.byteLength < 1000) return cache[id] = 'dosya çok küçük (' + buf.byteLength + ' bayt)';
+      const sz = buf.byteLength; const au = await actx.decodeAudioData(buf);
+      if (!(au.duration > 0.15)) return cache[id] = 'ses çok kısa (' + au.duration + ' sn)';
+      return cache[id] = [sz, au.duration];
+    } catch (e) { return cache[id] = 'açılamadı: ' + e; }
+  };
+  const out = []; let bytes = 0, dur = 0;
+  for (let L = 0; L < LS.length; L++) { const ids = need(L), bad = [];
+    for (let i = 0; i < ids.length; i += 12) { const rs = await Promise.all(ids.slice(i, i + 12).map(one)); rs.forEach((r, j) => { if (typeof r === 'string') bad.push(ids[i + j] + ': ' + r); }); }
+    out.push({L: L + 1, n: ids.length, bad}); }
+  Object.values(cache).forEach(r => { if (typeof r !== 'string') { bytes += r[0]; dur += r[1]; } });
+  return {out, total: Object.keys(cache).length, ok: Object.values(cache).filter(r => typeof r !== 'string').length, am: Object.keys(AM).length, bytes, dur, lessons: LS.length, ver: COURSE.ver, mode: (typeof EMB !== 'undefined' && EMB) ? 'tek dosya' : PK ? 'paketli' : 'a/<numara>.mp3'};
+}"""
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR'); page = ctx.new_page()
+    page.goto(URL, timeout=180000); page.wait_for_selector('.hero', timeout=180000)
+    r = page.evaluate(JS)
+    b.close()
+print('adres:', URL, '| sürüm yazısı:', r['ver'], '| ders:', r['lessons'], '| ses kaynağı:', r['mode'])
+bad = 0
+for x in r['out']:
+    if x['bad']: bad += len(x['bad']); print('  Ders %d: %d sesten %d sorunlu -> %s' % (x['L'], x['n'], len(x['bad']), x['bad'][:5]))
+print('ders başına istenen ses:', [x['n'] for x in r['out']])
+print('derslerin istediği farklı ses: %d | yerinde ve açılan: %d | sorunlu: %d | eşlemedeki toplam kayıt: %d | toplam %.1f MB, %.0f dakika' % (r['total'], r['ok'], r['total'] - r['ok'], r['am'], r['bytes'] / 1e6, r['dur'] / 60))
+sys.exit(1 if bad else 0)

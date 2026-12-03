@@ -4,7 +4,7 @@ import tts, asr
 APP = '/home/claude/work/app'; AUD = APP + '/site/audio'
 C = json.load(open(APP + '/clips.json'))
 HOMO = {}
-for grp in ['two to too', 'four for', 'there their theyre', 'your youre', 'ali ollie alley allie olly ally oli olley', 'hi high', 'bye by buy', 'no know', 'i eye', 'here hear', 'right write', 'eight ate', 'one won', 'emma ema', 'its its', 'hes his', 'toilet toilette', 'ok okay', 'bus buss', 'bank banc', 'our hour', 'bag beg', 'gate gait', 'tea t tee', 'see c sea']:
+for grp in ['two to too', 'four for', 'there their theyre', 'your youre', 'ali ollie alley allie olly ally oli olley', 'hi high', 'bye by buy', 'no know', 'i eye', 'here hear', 'right write', 'eight ate', 'one won', 'emma ema', 'its its', 'hes his', 'toilet toilette', 'ok okay', 'bus buss', 'bank banc', 'our hour', 'bag beg', 'gate gait', 'tea t tee', 'see c sea', 'son sun']:
     w = grp.split()
     for x in w: HOMO[x] = w[0]
 del HOMO['hes'], HOMO['his']
@@ -45,6 +45,7 @@ def phon(text):
     return re.sub(r' ([,.!?])', r'\1', ' '.join(out))
 def render(text, voice, speed):
     ph = phon(text).replace('ɔɪ', 'oɪ')
+    ph = ph.replace('lˈaɪv', 'lˈɪv').replace('klˈoʊs', 'klˈoʊz')      # A1'de live ve close hep fiildir: "liv", "klouz" (ses motoru "layv", "klous" okuyor; konuşma tanıma bu farkı yakalamaz)
     if 'Türkiye' in text: ph = ph.replace('tˈɜːki', 'tˈɜːkijɛ')
     x, sr = tts.synth(ph, voice=voice, speed=speed, phon=True)
     return tts.peaknorm(tts.trim(x, sr)), sr

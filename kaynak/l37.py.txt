@@ -1,7 +1,7 @@
 from dsl import *
 
 WORDS = [
- ("was", "vaz", "idi (am, is'in geçmişi)"), ("were", "vör", "idi (are'ın geçmişi)"),
+ ("was", "vaz", "idi (am, is'in geçmişi)"), ("were", "vör", "idi (are'ın geçmişi)", "@w_were"),
  ("wasn't", "vazınt", "değildi (was not)"), ("weren't", "vörnt", "değildi (were not)"),
  ("yesterday", "yestırdey", "dün"), ("last night", "lest nayt", "dün gece"), ("last week", "lest viik", "geçen hafta"),
  ("weather", "vedır", "hava"), ("hot", "hat", "sıcak"), ("cold", "kould", "soğuk"), ("sunny", "sani", "güneşli"), ("rainy", "reyni", "yağmurlu"),
@@ -82,4 +82,6 @@ QS = [
 LESSON = lesson(37, "Dün neredeydin?", "was, were · wasn't, weren't · Was…? Were…? · hava",
   ["Tekrar · Ders 1–36", "37.1 · was", "37.2 · were", "37.3 · wasn't, weren't · hava", "37.4 · Was…? Were…?", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–36'nın"))
-DIALOGS = {"d37": [("m", "Hi, Emma. How was your day?"), ("f", "It was good, thanks. Where were you yesterday?"), ("m", "I was at the hospital. I was sick."), ("f", "Are you better today?"), ("m", "Yes, I am. Thank you.")]}
+# Ses notu: tek başına "were" kelimesi adlı kayıttan çalınır (w_were). Dosya adı metinden türetilirken kesme işareti atıldığı için
+# "were" ile Ders 4'teki "We're" aynı ada ("were") düşüyor; adlı kayıt olmazsa kelime kartı "We're" kaydını çalar.
+DIALOGS = {"w_were": [("f", "Were.")], "d37": [("m", "Hi, Emma. How was your day?"), ("f", "It was good, thanks. Where were you yesterday?"), ("m", "I was at the hospital. I was sick."), ("f", "Are you better today?"), ("m", "Yes, I am. Thank you.")]}

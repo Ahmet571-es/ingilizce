@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Öğretilmemiş kelime taraması (geniş): build.py'deki tarama yalnız ses/kurma/sıralama/bilgi metinlerine bakar.
+Bu tarama ayrıca seçeneklere, eşleştirmelerin İngilizce yanına, yazma cevaplarına ve soru metnindeki kalın İngilizce bölümlere bakar.
+Kullanım: python3 scan.py [ilk_ders]   (varsayılan 19)"""
+import sys, os, re, json, importlib
+APP = '/home/claude/work/app'
+sys.path.insert(0, APP + '/content')
+plain = lambda s: re.sub(r"<[^>]+>", "", s)
+tok = lambda s: re.findall(r"[a-z']+", plain(s).lower().replace("’", "'").replace("…", " "))
+old = json.load(open(APP + '/content/l01_07.json', encoding='utf-8'))
+lessons = old['lessons'][:]
+for n in range(8, 41): lessons.append(importlib.import_module('l%02d' % n).LESSON)
+FIRST = int(sys.argv[1]) if len(sys.argv) > 1 else 19
+TR = set('çğıöşüâî')
+def intro_of(d):
+    s = set()
+    for w in d['words']: s.update(tok(w[0]))
+    for q in d['qs']:
+        if q['t'] == 'info':
+            for r in q['ex']: s.update(tok(r[0]))
+    return s
+allen = set()
+for d in lessons: allen |= intro_of(d)
+for d in lessons[:7]:
+    for q in d['qs']:
+        for k in ('say', 'au'):
+            if q.get(k) and q[k][0] != '@': allen.update(tok(q[k]))
+        if q['t'] in ('build', 'order'): allen.update(tok(' '.join(q['it'] + q.get('x', []))))
+def english(s):
+    s = plain(s)
+    if any(c in TR for c in s.lower()) and not re.search(r'Türkiye', s): 
+        if not re.search(r'[A-Za-z]', s): return False
+    t = tok(s)
+    if not t: return False
+    if any(c in TR for c in s.lower().replace('türkiye', '')): return False
+    return sum(1 for w in t if w in allen) >= max(1, 0.6 * len(t))
+def texts(q):
+    out = []
+    for k in ('say', 'au'):
+        if q.get(k) and q[k][0] != '@': out.append((k, q[k]))
+    if q['t'] in ('build', 'order'): out.append((q['t'], ' '.join(q['it'] + q.get('x', []))))
+    if q['t'] == 'info': out += [('info', r[0]) for r in q['ex']]
+    if q['t'] == 'mc': out += [('seçenek', o) for o in q['o'] if english(o)]
+    if q['t'] == 'match':
+        for a, b in q['p']:
+            if english(a): out.append(('eşleştirme', a))
+            if english(b): out.append(('eşleştirme', b))
+    if q['t'] == 'type': out += [('cevap', a) for a in q['ans']]
+    for m in re.findall(r'<b>(.*?)</b>', q.get('q', '') + ' ' + ' '.join(q.get('p', []) if q['t'] == 'info' else [])):
+        if english(m): out.append(('kalın', m))
+    return out
+def forms(w, L):
+    """w'nin bilinen bir kelimenin öğretilmiş çekimi olup olmadığına bakmak için aday kökler (L: ders no, 1'den)."""
+    c = []
+    if w.endswith("'s"): c.append(w[:-2])
+    if w.endswith("s'"): c.append(w[:-1]); c.append(w[:-2])
+    if w.endswith('ies'): c.append(w[:-3] + 'y')
+    if w.endswith('es'): c.append(w[:-2])
+    if w.endswith('s'): c.append(w[:-1])
+    if L >= 28:
+        if w.endswith('ing'): c += [w[:-3], w[:-3] + 'e', w[:-4]]
+    if L >= 38:
+        if w.endswith('ied'): c.append(w[:-3] + 'y')
+        if w.endswith('ed'): c += [w[:-2], w[:-1]]
+    return c
+seen = set(); rep = {}
+for L, d in enumerate(lessons):
+    intro = intro_of(d)
+    if L < 7:
+        for q in d['qs']:
+            for _, s in texts(q): seen.update(tok(s))
+        seen |= intro; continue
+    seen |= intro
+    for i, q in enumerate(d['qs']):
+        for kind, s in texts(q):
+            for w in tok(s):
+                if w in seen: continue
+                soft = any(f in seen for f in forms(w, L + 1))
+                rep.setdefault(L + 1, []).append((w, 'çekim' if soft else 'YENİ', i, kind, plain(s)[:90]))
+for L in sorted(rep):
+    if L < FIRST: continue
+    rows = rep[L]
+    hard = [r for r in rows if r[1] == 'YENİ']; soft = sorted(set(r[0] for r in rows if r[1] == 'çekim'))
+    print('Ders %d: çekimli biçim %s' % (L, soft))
+    for w, _, i, kind, s in hard: print('   YENİ %-12s soru %-3d %-10s | %s' % (w, i, kind, s))

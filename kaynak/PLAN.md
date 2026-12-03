@@ -4,11 +4,14 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 
 ## Durum (3 Aralık 2026)
 
-- Yayında: Ders 1–18 (Ünite 1–3), Sürüm 2. Adres: https://ahmet571-es.github.io/ingilizce/
-- Ünite 3 tek sohbette yazıldı ve yayınlandı (3 Aralık 2026). Ölçülen süre: baştan yayına yaklaşık 65 dakika (kurulum ve inceleme 10, altı dersin yazımı 20, 276 sesin üretimi 18, 674 kaydın tam denetimi 25 dakika arka planda, deneme ve yayın 10).
-- Paralel dallar: `unite-4`, `unite-5` ve `unite-6` depoda duruyor (3 Aralık 2026); henüz birleştirilmedi.
-- Sıradaki: `İngilizce B1 uygulaması: birleştir`; en son Ünite 7 için yalnız `İngilizce B1 uygulaması`.
-- Claude bağlantısı (artifact "İngilizce B1") artık sesleri tek tek dosya olarak değil ders paketleri olarak taşıyor (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
+- Yayında: Ders 1–40 (Ünite 1–7), Sürüm 3. **A1 tamam.** Adres: https://ahmet571-es.github.io/ingilizce/
+- Sayılar: 40 ders, 2079 soru (seviye testinde ayrıca 66 soru), 1710 ses kaydı (numara 1–1710).
+- Birleştirme sohbeti (3 Aralık 2026): `unite-4`, `unite-5`, `unite-6`, `unite-7` dalları bu sırayla `main`e alındı. Dallardan 1035 yeni ses geldi (adı yayında zaten bulunan 11 kayıt alınmadı), bir kayıt (`w_were`) birleştirmede üretildi; yeni sesler 675–1710 numaralarını aldı.
+- Birleştirmede bulunan hata: Ders 37'nin kelime kartındaki “were”, dosya adı Ders 4'teki “We're” ile aynı olduğu için o kaydı çalıyordu. Adlı kayıt `w_were` ile düzeltildi (ayrıntı `kaynak/README.txt`, “Adlı kayıtlar”).
+- Bu birleştirmede tam ses denetimi (audit.py) kullanıcının isteğiyle çalıştırılmadı; her dersin istediği ses dosyasının yerinde olduğu ve açıldığı doğrulandı (tools/sescheck.py). Dalların sesleri kendi sohbetlerinde tek tek denetlenmişti.
+- Sıradaki: A2 (60 ders). A2 müfredatı (ders ders dilbilgisi ve kelime listesi) bu dosyaya yazılmadan A2 dersi yazılmaz.
+- Claude bağlantısı (artifact "İngilizce B1") sesleri tek tek dosya olarak değil ders paketleri olarak taşır (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
+- Tek dosyalı HTML 30,7 MB (seslerin tamamı içinde). Dağıtım bağlantıdan yapılır; tek dosya yedektir.
 
 ## Kullanıcının yazacağı cümleler
 
@@ -45,9 +48,12 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 2. `kaynak/ses/` altındaki sesleri `site/audio/`ya taşır; build yeni numaraları `audiomap.json`a sondan ekler. Adı `audiomap.json`da zaten bulunan bir ses (örneğin Ünite 3'te yayınlanan `yesido`) dallardan alınmaz; yayındaki kayıt ve numarası geçerlidir.
    Paralel dallar Ünite 3 yayınlanmadan açıldı: tekrar bölümlerindeki Ünite 3 kelimeleri yukarıdaki "Şimdiye kadar öğretilenler" listesiyle karşılaştırılır; `dsl.py`, `build.py`, `gen.py`, `audit.py`, `uitest.py` için `main`deki sürüm geçerlidir. `meta.py`deki seviye testine her yeni konu dersi için iki soru eklenir.
 3. Öğretilmemiş kelime taramasına, tam ses denetimine (audit.py) ve ekran denemesine bakar; hataları düzeltir.
+   Ayrıca: aynı dosya adına düşen farklı metin var mı diye bakar (kesme işareti atıldığı için “were” = “We're”; ayrıntı README.txt). Geniş kelime taraması `tools/scan.py` (seçenekler ve cevaplar dahil), cevap anahtarı tutarlılığı `tools/keycheck.py`, seslerin yerinde olması `tools/sescheck.py` ile denetlenir.
 4. `main` ve `gh-pages`e gönderir, Claude bağlantısını (artifact "İngilizce B1") günceller, tek dosyalı HTML'i üretir, "Durum"u günceller.
 
-## Şimdiye kadar öğretilenler (Ders 1–18)
+## Şimdiye kadar öğretilenler (Ders 1–40)
+
+Ders 19–40 (Ünite 4–7): aşağıdaki ünite tablolarında ders ders yazılıdır; hepsi yayında. A2 dersleri yazılırken bu tablolar ile aşağıdaki iki paragraf birlikte “öğretilmiş” sayılır.
 
 Ders 13–18 (Ünite 3): have, has · don't have, doesn't have · Do you have…? Does he have…? · Yes, I do. No, I don't. Yes, he does. No, he doesn't. · and, but, any, for (for two nights), some, with, without · can, can't · Can you…? Can I…? Can I have…? · Yes, I can. No, I can't. · I'd like…, I would like… · Would you like…? · Yes, please. No, thank you. · otel (reservation, room, key, bed, single room, double room, night, wifi, password) · eşya ve para (money, card, cash, pen, charger, towel) · alfabenin 26 harfi (Z “zii”), spell, first name, surname, number, phone number, room number, zero, email, at, dot, again · ali@mail.com (“ali at mail dot com”), soyadı Kaya · fiiller (speak, help, pay, see, open, come) · English, Turkish, a little, of course, by card, in cash · kafe (coffee, tea, water, milk, sugar, bread, cheese, sandwich, soup, menu, the bill) · kalıplar (I have a reservation. Here is your key. What is the wifi password? How do you spell it? Again, please. Can you help me? Can I pay by card? Anything else? That's all. Can I have the bill, please?).
 

@@ -20,7 +20,7 @@ for x, y in [("Bu iki kalıp bu haftanın temelidir.", "Bu iki kalıp bu üniten
 old = json.loads(oldtxt)
 lessons = old["lessons"][:]
 dialogs = {}
-NEW = ["l08", "l09", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18"]
+NEW = ["l%02d" % n for n in range(8, 41)]
 for name in NEW:
     m = importlib.import_module(name)
     lessons.append(m.LESSON); dialogs.update(m.DIALOGS)

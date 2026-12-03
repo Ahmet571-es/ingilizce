@@ -20,6 +20,13 @@ STEP = """() => {
   if (q.t === 'type') return {t: 'type', a: (q.ans || [q.au])[0]};
   return {t: q.t, it: q.it};
 }"""
+# Telefon ekranına sığmayan öğe var mı: sayfa yana kayıyor mu, ekranın dışına taşan görünür öğe var mı
+OVER = """() => { const w = window.innerWidth, out = []; const sw = document.documentElement.scrollWidth; if (sw > w + 1) out.push('sayfa genişliği ' + sw);
+  document.querySelectorAll('#app *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && (r.right > w + 1 || r.left < -1)) out.push(e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0] + ' sağ kenar ' + Math.round(r.right)); });
+  return out.slice(0, 3); }"""
+def over(page, when):
+    o = page.evaluate(OVER)
+    if o: errs.append('TAŞMA %s (%s, %d px): %s' % (page.evaluate('cq() ? cq().id : view'), when, page.viewport_size['width'], '; '.join(o)))
 def click_text(page, sel, txt, nth=0):
     loc = page.locator(sel).filter(has_text=txt)
     n = loc.count()
@@ -30,7 +37,7 @@ def click_text(page, sel, txt, nth=0):
         if t.strip() == txt: el.click(); return True
     raise RuntimeError('bulunamadı: %s %r (%d aday)' % (sel, txt, n))
 def solve(page, wrong=False, snap=None):
-    s = page.evaluate(STEP)
+    s = page.evaluate(STEP); over(page, 'soru')
     if s['t'] == 'info':
         if snap: shot(page, snap + '_info')
         page.click('#nx'); return s['t']
@@ -57,6 +64,7 @@ def solve(page, wrong=False, snap=None):
         if snap: shot(page, snap + '_%s_pre' % s['t'])
         page.click('[data-act=check]')
     if snap: shot(page, snap + '_' + s['t'], full=True)
+    over(page, 'cevap sonrası')
     page.click('#nx'); return s['t']
 
 with sync_playwright() as p:
@@ -126,7 +134,9 @@ with sync_playwright() as p:
             if q['L'] == L and key not in seen2: seen2.add(key); snap = '18_d%d_%s' % (L + 1, key)
             solve(page, snap=snap)
         time.sleep(.4); shot(page, '19_d%d_sonuc' % (L + 1), full=True)
-        print('ders %d gerçek tıklama: adım %d | görünüm %s | sonuç %s' % (L + 1, k, page.evaluate('view'), page.evaluate('JSON.stringify(stat(lqs(%d)))' % L)))
+        st = page.evaluate('stat(lqs(%d))' % L)
+        if page.evaluate('view') != 'score' or st['ok'] != st['n']: errs.append('DERS %d TAMAMLANMADI: %s' % (L + 1, st))
+        print('ders %d gerçek tıklama: adım %d | görünüm %s | sonuç %s' % (L + 1, k, page.evaluate('view'), json.dumps(st)))
     # bütün dersler: motorla baştan sona (her soru türü, her ders) — hata fırlatan var mı
     res = page.evaluate("""() => { const out = []; for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
       while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;
@@ -141,8 +151,27 @@ with sync_playwright() as p:
     print('\n'.join(res)); time.sleep(.5)
     page.evaluate("view='course'; run=null; draw(true)"); shot(page, '15_home_done', full=True)
     print('son durum:', page.evaluate('JSON.stringify({xp:save.xp,ok:okCount(),bd:Object.keys(save.bd),next:nextLesson()})'))
+    # dar telefon ekranı (360 px): bütün sorular motorla açılır, her soruda ve cevap sonrasında taşma ölçülür
+    page.set_viewport_size({'width': 360, 'height': 740}); page.evaluate("view='course'; run=null; draw(true)"); over(page, 'ana ekran'); shot(page, '15b_home_360', full=True)
+    res360 = page.evaluate("""() => { const OV = %s; const out = []; let nq = 0;
+      for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
+        while (view === 'run' && n++ < 500) { const q = cq(), st = run.st; nq++;
+          let o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (soru, 360 px): ' + o.join('; '));
+          if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0));
+          else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
+          else if (q.t === 'type') { st.val = typeAns(q)[0]; check(); }
+          else if (q.t !== 'info') { const used = {}; st.seq = q.it.map(t => { const i = st.toks.findIndex((x, j) => x === t && !used[j]); used[i] = 1; return i; }); check(); }
+          o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (cevap sonrası, 360 px): ' + o.join('; '));
+          next(); } }
+      return [nq, out]; }""" % OVER)
+    print('360 px ekranda ölçülen adım:', res360[0], '| taşma:', len(res360[1])); errs += res360[1]
+    for L in range(page.evaluate('LS.length')):      # her dersin giriş sayfası ve kelime kartları
+        page.evaluate("view='course'; run=null; draw(true)"); page.click('button.row[data-act=lesson][data-v="%d"]' % L); over(page, 'ders %d girişi' % (L + 1))
+    page.evaluate("view='course'; run=null; draw(true)"); page.click('[data-act=words][data-v="-1"]'); over(page, 'bütün kelime kartları')
+    page.evaluate("view='course'; run=null; draw(true)"); page.click('[data-act=badges]'); over(page, 'rozetler'); shot(page, '15c_badges_360', full=True)
+    page.evaluate("view='course'; run=null; draw(true)")
     # geniş ekran
     page.set_viewport_size({'width': 1280, 'height': 800}); shot(page, '16_desktop')
     b.close()
-print('HATALAR (%d):' % len(errs)); [print(' ', e) for e in errs[:25]]
+print('HATALAR (%d):' % len(errs)); [print(' ', e) for e in errs[:60]]
 print('görüntüler:', len(shots))

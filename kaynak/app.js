@@ -51,6 +51,10 @@ const BADGES = [
   ["u1", "🙋", "Kendini tanıtır", "Ünite 1'i bitir", () => unitDone(0)],
   ["u2", "🧳", "Yolcu", "Ünite 2'yi bitir", () => UN.length > 1 && unitDone(1)],
   ["u3", "☕", "Otel ve kafe", "Ünite 3'ü bitir", () => UN.length > 2 && unitDone(2)],
+  ["u4", "⏰", "Günlük hayat", "Ünite 4'ü bitir", () => UN.length > 3 && unitDone(3)],
+  ["u5", "🏙️", "Şehirli", "Ünite 5'i bitir", () => UN.length > 4 && unitDone(4)],
+  ["u6", "🏠", "Yerleşti", "Ünite 6'yı bitir", () => UN.length > 5 && unitDone(5)],
+  ["u7", "🎓", "A1 tamam", "Ünite 7'yi ve A1 final sınavını bitir", () => UN.length > 6 && unitDone(6)],
   ["hiz", "🚀", "Hızlı parmak", "Hız turunda 20 doğru yap", () => (save.best.hiz || 0) >= 20],
   ["dinle", "👂", "İyi kulak", "Dinleme turunda 10'da 10 yap", () => (save.best.dinle || 0) >= 10],
   ["mem", "🧠", "Hafıza ustası", "Hafıza oyununu 10 hamlede bitir", () => (save.best.mem || 0) >= 90]
