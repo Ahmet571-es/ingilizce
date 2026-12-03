@@ -31,7 +31,12 @@ Akış:
         git push origin main  ve  git push origin main:gh-pages   (site gh-pages dalından yayınlanır:
         https://ahmet571-es.github.io/ingilizce/). Bu depoda seslerin hepsi a/ altında durur; tek dosyalı
         HTML için de buradan alınır (audiomap.json ad -> numara eşlemesini verir).
-     b) Claude bağlantısı (artifact "İngilizce B1"): publish_files ile yalnız index.html + yeni a/<numara>.mp3 (patch).
+     b) Claude bağlantısı (artifact "İngilizce B1"): bir sürüm en çok 512 dosya tutabildiği için sesler tek tek konamaz.
+        build.py ayrıca /home/claude/sp klasörünü üretir: index.html (PK = ses numarası -> paket) + icon-192.png + p/<ders>.json.
+        Her paket, ilk kez o derste kullanılan seslerdir ([[numara, base64], …]); uygulama paketi ilk gerektiğinde indirir.
+        Yayın: publish_files, mode "replace", /home/claude/sp içindeki bütün dosyalar (index.html, icon-192.png, p/*.json).
+        GitHub sürümünde PK = null'dır ve sesler eskisi gibi a/<numara>.mp3 olarak okunur.
+        Deneme: tools/uitest.py /home/claude/sp (paketli sürüm de aynı denemeden geçer).
 
 Önemli:
   - Ses dosyası numaraları audiomap.json'da kalıcıdır; var olan numara asla değişmez, yeni kayıt sondan numara alır.

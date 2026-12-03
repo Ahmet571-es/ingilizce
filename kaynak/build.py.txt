@@ -27,10 +27,11 @@ for name in NEW:
 course = dict(meta.META); course["lessons"] = lessons; course["pl"] = meta.PL
 
 # ---------- doğrulama ----------
-errs = []; clips = {}
+errs = []; clips = {}; first = {}; curL = [1]      # first: her sesin ilk kullanıldığı ders (Claude bağlantısındaki ses paketleri buna göre kurulur)
 def clip(t, where):
     if not t: return
     t = plain(t)
+    first.setdefault(aid(t), curL[0])
     if t[0] == "@":
         if t[1:] not in dialogs and t[1:] not in ("d1", "d2", "d4", "d5", "d6", "d7", "intro7"): errs.append("%s: diyalog yok %s" % (where, t))
         return
@@ -65,6 +66,7 @@ def check_q(q, where, nsec):
         if q["au"][0] != "@" and norm(q["au"]) not in [norm(a) for a in q["ans"]]: errs.append(where + ": ses metni kabul edilen cevaplarda yok")
     else: errs.append(where + ": bilinmeyen tür " + t)
 for L, d in enumerate(lessons):
+    curL[0] = L + 1
     for w in d["words"]: row(w, "Ders %d kelime" % (L + 1))
     used = set()
     for i, q in enumerate(d["qs"]):
@@ -119,12 +121,12 @@ amap = json.load(open(mp)) if os.path.exists(mp) else {}
 for k in need0:
     if k not in amap: amap[k] = max(amap.values(), default=0) + 1
 json.dump(amap, open(mp, "w"), indent=0, sort_keys=True)
-def page(emb, web):
+def page(emb, web, pk="null"):
     head = ('<link rel="apple-touch-icon" href="icon-192.png">\n' if web else "")
     return ("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<meta name=\"theme-color\" content=\"#101B30\">\n<title>İngilizce B1</title>\n<link rel=\"icon\" href=\"" + ICON + "\">\n" + head +
         "<style>\n" + css + "</style>\n</head>\n<body>\n<div id=\"app\"></div>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n<script>\n"
-        "const COURSE = " + data + ";\nconst AM = " + json.dumps({k: amap[k] for k in need0}, separators=(",", ":")) + ";\nconst EMB = " + emb + ";\n" + js + "</script>\n</body>\n</html>\n")
+        "const COURSE = " + data + ";\nconst AM = " + json.dumps({k: amap[k] for k in need0}, separators=(",", ":")) + ";\nconst EMB = " + emb + ";\nconst PK = " + pk + ";\n" + js + "</script>\n</body>\n</html>\n")
 site = os.path.join(ROOT, "site"); os.makedirs(os.path.join(site, "audio"), exist_ok=True)
 html = page("null", True)
 open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(html)
@@ -175,3 +177,17 @@ for k in sorted(need):
     src = os.path.join(site, "audio", k + ".mp3")
     if os.path.exists(src): shutil.copy(src, "%s/a/%d.mp3" % (pub, amap[k])); n += 1
 print("yayın klasörü:", pub, "| ses:", n, "| en büyük numara:", max(amap.values()), "| toplam boyut MB:", round(sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(pub) for f in fs) / 1e6, 2))
+
+# Claude bağlantısı (artifact) klasörü: bir sürüm en çok 512 dosya tutabildiği için sesler ders paketleri hâlinde verilir.
+# /home/claude/sp: index.html (PK = numara -> paket) + icon-192.png + p/<ders>.json (satır başına bir kayıt: [numara, base64])
+if not missing:
+    sp = "/home/claude/sp"; shutil.rmtree(sp, ignore_errors=True); os.makedirs(sp + "/p")
+    pk = [0] * (max(amap[k] for k in need0) + 1); packs = {}
+    for k in need0:
+        L = first.get(k, 1); pk[amap[k]] = L
+        packs.setdefault(L, []).append((amap[k], base64.b64encode(open(os.path.join(site, "audio", k + ".mp3"), "rb").read()).decode()))
+    for L, rows in packs.items():
+        open("%s/p/%d.json" % (sp, L), "w").write("[\n" + ",\n".join(json.dumps(list(r), separators=(",", ":")) for r in sorted(rows)) + "\n]\n")
+    open(sp + "/index.html", "w", encoding="utf-8").write(page("null", True, json.dumps(pk, separators=(",", ":"))))
+    shutil.copy(os.path.join(site, "icon-192.png"), sp + "/icon-192.png")
+    print("Claude bağlantısı klasörü:", sp, "| paket:", len(packs), "| en büyük paket MB:", round(max(os.path.getsize("%s/p/%d.json" % (sp, L)) for L in packs) / 1e6, 2), "| toplam MB:", round(sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(sp) for f in fs) / 1e6, 2))

@@ -89,11 +89,26 @@ function confetti(){
 /* ---------- ses: audio/ klasöründeki kayıtlar (tek dosyalı sürümde sayfanın içine gömülü); dosya adı İngilizce metinden türetilir ---------- */
 const aid = t => t[0] === "@" ? t.slice(1) : t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\?/g, "q").replace(/[^a-z0-9]/g, "");
 let audioOK = true, curA = null, actx = null; const AC = {};
-const srcOf = id => EMB ? (EMB[id] ? "data:audio/mpeg;base64," + EMB[id] : "") : (AM[id] ? "a/" + AM[id] + ".mp3" : "");
+/* Claude bağlantısında sesler tek tek dosya değil, ders paketleri hâlinde gelir (p/<ders>.json: [[numara, base64], …]); oradaki bir sürüm en çok 512 dosya
+   tutabildiği için. PK[numara] = paketin ders numarası. Paket ilk gerektiğinde indirilir, sesler bellekte blob adresi olur. GitHub sürümünde PK yoktur. */
+const PB = {}, PQ = {};
+function pack(n){
+  return PQ[n] || (PQ[n] = fetch("p/" + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(rows => {
+    rows.forEach(row => { const b = atob(row[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); PB[row[0]] = URL.createObjectURL(new Blob([u], {type: "audio/mpeg"})); });
+    return true;
+  }).catch(() => { delete PQ[n]; return false; }));
+}
+const packOf = text => { const n = PK && text ? AM[aid(text)] : 0; return n && !PB[n] ? PK[n] || 0 : 0; };
+function warm(texts){ if (!PK) return; const s = {}; texts.forEach(t => { const n = packOf(t); if (n) s[n] = 1; }); Object.keys(s).forEach(n => pack(+n)); }
+const srcOf = id => EMB ? (EMB[id] ? "data:audio/mpeg;base64," + EMB[id] : "") : !AM[id] ? "" : PK ? (PB[AM[id]] || "") : "a/" + AM[id] + ".mp3";
+let wantA = null;
 function play(text){
   if (!text || !audioOK) return;
   try {
-    const id = aid(text), src = srcOf(id);
+    const id = aid(text), pn = packOf(text);
+    wantA = id;
+    if (pn) { pack(pn).then(ok => { if (ok && wantA === id && PB[AM[id]]) play(text); }); return; }
+    const src = srcOf(id);
     if (!src) return;
     if (curA) curA.pause();
     const a = AC[id] || (AC[id] = new Audio(src));
@@ -119,6 +134,8 @@ function beep(ok){
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const sayBtn = (text, label) => (text && audioOK) ? `<button class="say" data-act="say" data-id="${esc(text)}" aria-label="${esc(label || "Dinle")}">${ICON}</button>` : "";
 const rowAudio = r => r[3] === null ? null : plain(r[3] || r[0]);
+const qAudio = q => q.t === "info" ? q.ex.map(rowAudio) : [q.say, q.au];
+const lessonAudio = L => LS[L].words.map(rowAudio).concat(...LS[L].qs.map(qAudio));
 const exs = rows => `<div class="exs">` + rows.map(r => `<div class="ex"><div><div class="e">${r[0]}</div><div class="r">okunuşu: “${r[1]}”</div><div class="t">${r[2]}</div></div>${sayBtn(rowAudio(r), plain(r[0]) + " dinle")}</div>`).join("") + `</div>`;
 
 let view = "course", cur = 0, run = null, wordsOf = 0, copyAll = 0, gm = null, plr = null, deferred = null;
@@ -300,6 +317,7 @@ function enter(){
   else if (q.t === "build" || q.t === "order") { st.toks = q.it.concat(q.x || []); st.pool = shuffle(st.toks.map((_, i) => i), true); st.seq = []; }
   else if (q.t === "type") { st.val = ""; }
   run.st = st; run.rp = 0;
+  warm(qAudio(q).concat(run.list[run.k + 1] ? qAudio(run.list[run.k + 1]) : []));
   if (q.au && isQ(q) && save.snd) play(q.au);
 }
 const secName = q => run.mode === "pl" ? "Seviye belirleme testi" : q.L === run.L ? LS[q.L].secs[q.s] : run.mode === "all" ? `Senin yanlışların · Ders ${q.L + 1}` : `Ders ${q.L + 1} · ${LS[q.L].secs[q.s]}`;
@@ -495,7 +513,7 @@ function gNew(type){
     const pick = [], used = {};
     shuffle(P).forEach(r => { if (pick.length < 6 && !used[r.t]) { used[r.t] = 1; pick.push(r); } });
     gm.cards = shuffle([].concat(...pick.map((r, k) => [{k, s: 0, x: r.e, a: r.a}, {k, s: 1, x: r.t}])));
-    gm.np = pick.length; gm.open = []; gm.hit = {}; gm.moves = 0;
+    gm.np = pick.length; gm.open = []; gm.hit = {}; gm.moves = 0; warm(pick.map(r => r.a));
   } else {
     gm.total = 10; gNextQ();
     if (type === "hiz") { gm.end = Date.now() + 60000; gm.iv = setInterval(gTick, 250); }
@@ -510,6 +528,7 @@ function gNextQ(){
   const sp = x => /\s/.test(x.e), want = gm.type === "hiz" ? 2 : 3, S = shuffle(P);
   S.filter(x => sp(x) === sp(r)).concat(S.filter(x => sp(x) !== sp(r))).forEach(x => { if (ds.length < want && !used[x[key]] && x.t !== r.t) { used[x[key]] = 1; ds.push(x); } });
   gm.cur = {r, opts: shuffle([r].concat(ds)), pick: null}; gm.lock = false;
+  if (gm.type === "dinle") warm([r.a]);
 }
 function gPick(i){
   if (!gm || gm.lock || gm.done || gm.type === "mem") return;
@@ -683,7 +702,7 @@ app.addEventListener("click", ev => {
   if (!b || b.disabled) return;
   const a = b.dataset.act, v = +b.dataset.v;
   if (a === "course") { gQuit(); view = "course"; run = null; draw(true); }
-  else if (a === "lesson") { cur = v; view = "home"; run = null; draw(true); }
+  else if (a === "lesson") { cur = v; view = "home"; run = null; draw(true); warm(lessonAudio(cur)); }
   else if (a === "home") { view = "home"; run = null; draw(true); }
   else if (a === "badges") { view = "badges"; draw(true); }
   else if (a === "all") start("all");
@@ -691,7 +710,7 @@ app.addEventListener("click", ev => {
   else if (a === "mist") start("mist");
   else if (a === "pl") start("pl");
   else if (a === "resume") resume();
-  else if (a === "words") { wordsOf = v; view = "words"; draw(true); }
+  else if (a === "words") { wordsOf = v; view = "words"; draw(true); if (v >= 0) warm(LS[v].words.map(rowAudio)); }
   else if (a === "say") play(b.dataset.id);
   else if (a === "snd") { save.snd = save.snd ? 0 : 1; persistLocal(); if (!save.snd && curA) curA.pause(); draw(); }
   else if (a === "pick") pick(v);
@@ -737,8 +756,8 @@ try {
   const probe = new Audio();
   probe.preload = "auto";
   probe.addEventListener("error", () => { audioOK = false; draw(); });
-  probe.src = srcOf("hello");
-  AC.hello = probe;
+  if (PK) pack(PK[AM.hello]).then(ok => { if (ok && PB[AM.hello]) { probe.src = PB[AM.hello]; AC.hello = probe; } else { audioOK = false; draw(); } });
+  else { probe.src = srcOf("hello"); AC.hello = probe; }
 } catch (e) { audioOK = false; draw(); }
 if (WEB) {
   try {

@@ -6,8 +6,9 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 
 - Yayında: Ders 1–18 (Ünite 1–3), Sürüm 2. Adres: https://ahmet571-es.github.io/ingilizce/
 - Ünite 3 tek sohbette yazıldı ve yayınlandı (3 Aralık 2026). Ölçülen süre: baştan yayına yaklaşık 65 dakika (kurulum ve inceleme 10, altı dersin yazımı 20, 276 sesin üretimi 18, 674 kaydın tam denetimi 25 dakika arka planda, deneme ve yayın 10).
-- Paralel dallar: `unite-4` ve `unite-5` depoda duruyor (3 Aralık 2026); `unite-6` henüz yok.
-- Sıradaki: Ünite 6 (`İngilizce B1 uygulaması: Ünite 6`); sonra `İngilizce B1 uygulaması: birleştir`; en son Ünite 7 için yalnız `İngilizce B1 uygulaması`.
+- Paralel dallar: `unite-4`, `unite-5` ve `unite-6` depoda duruyor (3 Aralık 2026); henüz birleştirilmedi.
+- Sıradaki: `İngilizce B1 uygulaması: birleştir`; en son Ünite 7 için yalnız `İngilizce B1 uygulaması`.
+- Claude bağlantısı (artifact "İngilizce B1") artık sesleri tek tek dosya olarak değil ders paketleri olarak taşıyor (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
 
 ## Kullanıcının yazacağı cümleler
 
