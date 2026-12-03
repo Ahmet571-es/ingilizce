@@ -1,0 +1,85 @@
+from dsl import *
+
+WORDS = [
+ ("was", "vaz", "idi (am, is'in geçmişi)"), ("were", "vör", "idi (are'ın geçmişi)"),
+ ("wasn't", "vazınt", "değildi (was not)"), ("weren't", "vörnt", "değildi (were not)"),
+ ("yesterday", "yestırdey", "dün"), ("last night", "lest nayt", "dün gece"), ("last week", "lest viik", "geçen hafta"),
+ ("weather", "vedır", "hava"), ("hot", "hat", "sıcak"), ("cold", "kould", "soğuk"), ("sunny", "sani", "güneşli"), ("rainy", "reyni", "yağmurlu"),
+ ("I was at home.", "ay vaz et houm", "Evdeydim."), ("We were at work.", "vi vör et vörk", "İşteydik."),
+ ("It was cold.", "it vaz kould", "Hava soğuktu."), ("Where were you?", "ver vör yu", "Neredeydin?"), ("How was your day?", "hau vaz yur dey", "Günün nasıldı?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Boşluğu doldur: <b>I ___ at home now.</b>", ["am", "is", "are", "be"], "I ile am gelir. Bu derste aynı cümlenin dününü öğreneceksin.", say="I am at home now."),
+ au(0, "She is at work today.", ["She is at work today.", "She is at home today.", "He is at work today.", "She is at work now."], "“O bugün işte” hangisi?", "At work: işte. Today: bugün."),
+ mc(0, "Şu anda kiralık ev arıyorsun. Ne dersin?", ["I'm looking for a flat.", "I look a flat for.", "I'm look for a flat.", "I looking for a flat."], "Şu anda olan iş: am + -ing. Look for: aramak.", say="I'm looking for a flat."),
+ build(0, "“Bir hesap açmak istiyorum” cümlesini kur.", "I want to open an account.", ["opens", "a"], "want to + fiil: I want to open an account."),
+ mc(0, "Boşluğu doldur: <b>My birthday is ___ May.</b>", ["in", "on", "at", "to"], "Aylarla in kullanılır: in May.", say="My birthday is in May."),
+ match(0, "Zaman kelimelerini eşleştir.", [("today", "bugün"), ("tomorrow", "yarın"), ("now", "şimdi"), ("every day", "her gün")], "Bu derste bunlara “dün” ekleniyor."),
+ typ(0, "Tomorrow.", "“Yarın” kelimesini İngilizce yaz.", "tomorrow: tek m, çift r."),
+ # --- 1 · was
+ info(1, "Dün: was", ["Şimdiye kadar hep bugünü anlattın: <b>I am at home.</b> Evdeyim. Dünü anlatırken <b>am</b> ve <b>is</b> yerine <b>was</b> gelir: <b>I was at home.</b> Evdeydim.", "<b>I, he, she, it</b> ile hep <b>was</b> kullanılır. Türkçedeki “-ydi, -di” ekinin işini görür.", "Ne zaman olduğunu cümlenin sonuna eklersin: <b>yesterday</b> dün, <b>last night</b> dün gece, <b>last week</b> geçen hafta."],
+  [("I was at home.", "ay vaz et houm", "Evdeydim."), ("He was tired.", "hi vaz tayırd", "Yorgundu."), ("She was at work yesterday.", "şi vaz et vörk yestırdey", "Dün işteydi."), ("yesterday", "yestırdey", "dün"), ("last night", "lest nayt", "dün gece"), ("last week", "lest viik", "geçen hafta")]),
+ mc(1, "<b>I was at home</b> ne demek?", ["Evdeydim", "Evdeyim", "Eve gidiyorum", "Evde değilim"], "I am at home: evdeyim. I was at home: evdeydim.", say="I was at home."),
+ mc(1, "Boşluğu doldur: <b>She ___ at work yesterday.</b>", ["was", "is", "am", "are"], "Yesterday “dün” demek; geçmişte is yerine was gelir.", say="She was at work yesterday."),
+ mc(1, "<b>Yesterday</b> ne demek?", ["Dün", "Bugün", "Yarın", "Her gün"], "Yesterday: dün. Today: bugün. Tomorrow: yarın.", say="yesterday"),
+ build(1, "“Dün yorgundum” cümlesini kur.", "I was tired yesterday.", ["am", "is"], "I was tired yesterday. Zaman kelimesi sona gelir."),
+ au(1, "He was at school.", ["He was at school.", "He is at school.", "She was at school.", "He was at work."], "“O okuldaydı” hangisi?", "Was “vaz” diye okunur. Is olsaydı “okulda” demek olurdu."),
+ mc(1, "<b>Last night</b> ne demek?", ["Dün gece", "Bu gece", "Geçen hafta", "İyi geceler"], "Last: geçen. Last night: dün gece.", say="last night"),
+ mc(1, "“Geçen hafta Almanya'daydım” nasıl denir?", ["I was in Germany last week.", "I am in Germany last week.", "I was in Germany every week.", "I were in Germany last week."], "I ile was gelir. Geçen hafta: last week.", say="I was in Germany last week."),
+ match(1, "Zaman kelimelerini eşleştir.", [("today", "bugün"), ("yesterday", "dün"), ("last night", "dün gece"), ("last week", "geçen hafta")], "Dördü de cümlenin sonuna gelir."),
+ typ(1, "I was at home.", "“Evdeydim” cümlesini İngilizce yaz (dört kelime).", "I was at home. Was: w-a-s."),
+ # --- 2 · were
+ info(2, "Birden fazla kişi: were", ["<b>Are</b> kullandığın her yerde geçmişte <b>were</b> gelir: <b>you were, we were, they were</b>.", "Kural kısa: am ve is → <b>was</b>, are → <b>were</b>. <b>You</b> tek kişi için de olsa hep were alır.", "Okunuşu “vör”. <b>Where</b> (“ver”, nerede) ile karıştırma."],
+  [("You were busy.", "yu vör bizi", "Meşguldün."), ("We were at work.", "vi vör et vörk", "İşteydik."), ("They were in England.", "dey vör in inglınd", "İngiltere'deydiler."), ("We were tired last night.", "vi vör tayırd lest nayt", "Dün gece yorgunduk.")]),
+ mc(2, "Boşluğu doldur: <b>We ___ at work yesterday.</b>", ["were", "was", "are", "is"], "We ile were gelir. Bugün olsaydı are derdin.", say="We were at work yesterday."),
+ mc(2, "<b>They were in England</b> ne demek?", ["İngiltere'deydiler", "İngiltere'deler", "İngilterelilerdi", "İngiltere'ye gidiyorlar"], "They are: -ler. They were: -diler. In: -de.", say="They were in England."),
+ match(2, "Bugünü dünle eşleştir.", [("I am", "I was"), ("he is", "he was"), ("we are", "we were"), ("they are", "they were")], "am ve is → was, are → were."),
+ build(2, "“Geçen hafta Kanada'daydık” cümlesini kur.", "We were in Canada last week.", ["was", "are"], "We were in Canada last week."),
+ au(2, "They were at home last night.", ["They were at home last night.", "They are at home at night.", "We were at home last night.", "They were at work last night."], "“Dün gece evdeydiler” hangisi?", "They were: “dey vör”. Last night: dün gece."),
+ mc(2, "Boşluğu doldur: <b>My parents ___ in Türkiye last week.</b>", ["were", "was", "is", "am"], "My parents iki kişi, yani they. They ile were gelir.", say="My parents were in Türkiye last week."),
+ mc(2, "Boşluğu doldur: <b>My sister ___ sick yesterday.</b>", ["was", "were", "are", "am"], "My sister tek kişi, yani she. She ile was gelir.", say="My sister was sick yesterday."),
+ typ(2, "We were at work.", "“İşteydik” cümlesini İngilizce yaz (dört kelime).", "We were at work. Were: w-e-r-e."),
+ mc(2, "<b>Were</b> ile <b>where</b> karışmasın. “Meşguldük” hangisi?", ["We were busy.", "Where we busy.", "We where busy.", "Were busy we."], "Were, are'ın geçmişi. Where “nerede” demek.", say="We were busy."),
+ # --- 3 · wasn't, weren't · hava
+ info(3, "Değildi: wasn't, weren't", ["Olumsuz yapmak için <b>not</b> eklenir: <b>was not</b>, kısaca <b>wasn't</b>; <b>were not</b>, kısaca <b>weren't</b>. Konuşurken kısası kullanılır.", "Havayı anlatırken cümle <b>it</b> ile başlar: <b>It was cold.</b> Hava soğuktu. <b>It wasn't hot.</b> Sıcak değildi.", "Dikkat: <b>a cold</b> “nezle” demekti (I have a cold). Başında a olmadan <b>cold</b> “soğuk” demek."],
+  [("I wasn't at home.", "ay vazınt et houm", "Evde değildim."), ("They weren't ready.", "dey vörnt redi", "Hazır değillerdi."), ("weather", "vedır", "hava"), ("hot", "hat", "sıcak"), ("cold", "kould", "soğuk"), ("sunny", "sani", "güneşli"), ("rainy", "reyni", "yağmurlu"), ("It was cold yesterday.", "it vaz kould yestırdey", "Dün hava soğuktu.")]),
+ mc(3, "Olumsuz yap: <b>He was at work.</b>", ["He wasn't at work.", "He weren't at work.", "He not was at work.", "He doesn't was at work."], "was not, kısaca wasn't.", say="He wasn't at work."),
+ mc(3, "Boşluğu doldur: <b>We ___ at home last night.</b> (Evde değildik.)", ["weren't", "wasn't", "aren't", "isn't"], "We ile were gelir; olumsuzu weren't.", say="We weren't at home last night."),
+ mc(3, "<b>Weather</b> ne demek?", ["Hava", "Su", "Hafta", "Nerede"], "Weather: hava. Okunuşu “vedır”.", say="weather"),
+ match(3, "Hava kelimelerini eşleştir.", [("hot", "sıcak"), ("cold", "soğuk"), ("sunny", "güneşli"), ("rainy", "yağmurlu")], "Dört kelimeyle dünkü havayı anlatabilirsin."),
+ mc(3, "“Dün hava soğuktu” nasıl denir?", ["It was cold yesterday.", "It was a cold yesterday.", "It is cold yesterday.", "It were cold yesterday."], "Hava için it kullanılır. A cold “nezle” demek; soğuk derken a gelmez.", say="It was cold yesterday."),
+ au(3, "It wasn't sunny.", ["It wasn't sunny.", "It was sunny.", "It isn't sunny.", "It wasn't rainy."], "“Güneşli değildi” hangisi?", "Wasn't: “vazınt”. Sondaki nt sesi olumsuzu gösterir."),
+ build(3, "“Hava sıcak değildi” cümlesini kur.", "The weather wasn't hot.", ["weren't", "is"], "The weather tek bir şey, yani it: wasn't."),
+ typ(3, "It was hot.", "“Hava sıcaktı” cümlesini İngilizce yaz (üç kelime).", "It was hot. Hava için it kullanılır."),
+ mc(3, "Boşluğu doldur: <b>The hotel was good, but it ___ cheap.</b>", ["wasn't", "weren't", "isn't", "not"], "The hotel, yani it. It ile was gelir; olumsuzu wasn't. But: ama.", say="The hotel was good, but it wasn't cheap."),
+ # --- 4 · Was…? Were…?
+ info(4, "Soru: Was…? Were…?", ["Soru sorarken <b>was</b> ya da <b>were</b> başa geçer, tıpkı Is he…? ve Are you…? sorularındaki gibi: <b>Were you at home?</b> Evde miydin?", "Kısa cevaplar: <b>Yes, I was.</b> <b>No, I wasn't.</b> Birden fazla kişi için: <b>Yes, they were.</b> <b>No, they weren't.</b>", "Soru kelimesi varsa en başa gelir: <b>Where were you?</b> Neredeydin? <b>How was your day?</b> Günün nasıldı?"],
+  [("Were you at home?", "vör yu et houm", "Evde miydin?"), ("Yes, I was.", "yes, ay vaz", "Evet, evdeydim."), ("No, I wasn't.", "nou, ay vazınt", "Hayır, değildim."), ("Where were you?", "ver vör yu", "Neredeydin?"), ("How was your day?", "hau vaz yur dey", "Günün nasıldı?"), ("It was good.", "it vaz gud", "İyiydi.")]),
+ mc(4, "Soruya çevir: <b>She was at home.</b>", ["Was she at home?", "Were she at home?", "Does she was at home?", "Is she was at home?"], "Was başa geçer: Was she at home?", say="Was she at home?"),
+ mc(4, "<b>Were you at work yesterday?</b> Evet. Ne dersin?", ["Yes, I was.", "Yes, I were.", "Yes, I am.", "Yes, you were."], "Soru you ile sorulur, cevap I ile verilir: Yes, I was.", say="Yes, I was."),
+ mc(4, "<b>Was the hotel expensive?</b> Hayır. Ne dersin?", ["No, it wasn't.", "No, it weren't.", "No, it isn't.", "No, he wasn't."], "The hotel, yani it: No, it wasn't.", say="No, it wasn't."),
+ mc(4, "<b>Where were you last night?</b> ne demek?", ["Dün gece neredeydin?", "Dün gece nasıldın?", "Bu gece neredesin?", "Dün gece evde miydin?"], "Where: nerede. Were you: -ydin.", say="Where were you last night?"),
+ mc(4, "Arkadaşın <b>How was your day?</b> diye sordu. Ne dersin?", ["It was good, thanks.", "It was on Monday.", "Yes, it was.", "I was at day."], "How was your day?: günün nasıldı? Cevap It was… ile başlar.", say="It was good, thanks."),
+ au(4, "Were they at school?", ["Were they at school?", "Where is the school?", "They were at school.", "Was he at school?"], "“Okulda mıydılar?” hangisi?", "Soru olduğu için Were başta."),
+ typ(4, "Where were you?", "“Neredeydin?” sorusunu İngilizce yaz (üç kelime).", "Where were you? Where: nerede. Were: are'ın geçmişi."),
+ mc(4, "Hangisi YANLIŞ?", ["Was you at home?", "Were you at home?", "Was he at home?", "Were they at home?"], "You ile were gelir: Were you at home?"),
+ build(4, "“Hava nasıldı?” cümlesini kur.", "How was the weather?", ["were", "is"], "How was the weather? The weather tek bir şey: was.", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("How was your day?", "hau vaz yur dey", "Günün nasıldı?"), ("It was good, but I was tired.", "it vaz gud, bat ay vaz tayırd", "İyiydi ama yorgundum."), ("Where were you last night?", "ver vör yu lest nayt", "Dün gece neredeydin?"), ("I was at home.", "ay vaz et houm", "Evdeydim.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Emma. How was your day?", "It was good, thanks. Where were you yesterday?", "I was at the hospital. I was sick.", "Are you better today?", "Yes, I am. Thank you."], "Dün için was ve were, bugün için am ve are.", say="@d37"),
+ mc(5, "Ali dün işte değildi, hastaydı. Hangisi doğru?", ["Ali wasn't at work yesterday. He was sick.", "Ali isn't at work yesterday. He is sick.", "Ali weren't at work yesterday. He were sick.", "Ali wasn't at work tomorrow. He was sick."], "Ali, yani he. He ile was ve wasn't gelir. Dün: yesterday.", say="Ali wasn't at work yesterday. He was sick."),
+ au(5, "We weren't ready.", ["We weren't ready.", "We were ready.", "We aren't ready.", "They weren't ready."], "“Hazır değildik” hangisi?", "Weren't: “vörnt”. Were ile farkı sondaki nt sesi."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I am tired.", "Yorgunum."), ("I was tired.", "Yorgundum."), ("I wasn't tired.", "Yorgun değildim."), ("Were you tired?", "Yorgun muydun?")], "Aynı sıfat, dört ayrı cümle."),
+ build(5, "“Geçen hafta hava güneşliydi” cümlesini kur.", "The weather was sunny last week.", ["were", "is"], "The weather was sunny last week."),
+ typ(5, "Yesterday.", "“Dün” kelimesini İngilizce yaz.", "yesterday: y-e-s-t-e-r-d-a-y."),
+ mc(5, "Boşluğu doldur: <b>Emma and Ali ___ in Canada last week.</b>", ["were", "was", "is", "am"], "İki kişi, yani they. They ile were gelir.", say="Emma and Ali were in Canada last week."),
+ mc(5, "<b>Was it cold last night?</b> Evet. Ne dersin?", ["Yes, it was.", "Yes, it is.", "Yes, I was.", "Yes, it were."], "Soru it ile sorulmuş, cevap da it ile: Yes, it was.", say="Yes, it was."),
+ mc(5, "Dününü doğru anlatan hangisi?", ["I was at work yesterday. The weather was rainy. I was tired.", "I am at work yesterday. The weather is rainy. I am tired.", "I were at work yesterday. The weather were rainy. I were tired.", "I was at work tomorrow. The weather was rainy. I was tired."], "Dün olan her şey was ile anlatılır. Üç cümleyle dününü anlattın.", say="I was at work yesterday. The weather was rainy. I was tired."),
+]
+
+LESSON = lesson(37, "Dün neredeydin?", "was, were · wasn't, weren't · Was…? Were…? · hava",
+  ["Tekrar · Ders 1–36", "37.1 · was", "37.2 · were", "37.3 · wasn't, weren't · hava", "37.4 · Was…? Were…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–36'nın"))
+DIALOGS = {"d37": [("m", "Hi, Emma. How was your day?"), ("f", "It was good, thanks. Where were you yesterday?"), ("m", "I was at the hospital. I was sick."), ("f", "Are you better today?"), ("m", "Yes, I am. Thank you.")]}

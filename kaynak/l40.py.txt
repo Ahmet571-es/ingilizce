@@ -1,0 +1,82 @@
+from dsl import *
+
+WORDS = [
+ ("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("Can you help me?", "ken yu help mi", "Bana yardım edebilir misin?"),
+ ("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("What time is it?", "vat taym iz it", "Saat kaç?"),
+ ("I need to open an account.", "ay niid tu oupın ın ıkaunt", "Hesap açmam gerekiyor."), ("What's the problem?", "vats dı prablım", "Sorun ne?"),
+ ("What did you do yesterday?", "vat did yu duu yestırdey", "Dün ne yaptın?"), ("I was at home.", "ay vaz et houm", "Evdeydim."),
+]
+
+QS = [
+ # --- 0 · Ünite 1–2
+ mc(0, "Boşluğu doldur: <b>They ___ from Germany.</b>", ["are", "is", "am", "be"], "They ile are gelir.", say="They are from Germany."),
+ au(0, "Where is the bus station?", ["Where is the bus station?", "Where is the bus stop?", "Is there a bus station?", "Where is the train station?"], "“Otobüs terminali nerede?” hangisi?", "Bus station: otobüs terminali. Bus stop ise durak."),
+ mc(0, "<b>How old is your brother?</b> O 17 yaşında. Ne dersin?", ["He is seventeen.", "He is seventy.", "He has seventeen.", "It is seventeen."], "Seventeen 17, seventy 70. Yaş is ile söylenir.", say="He is seventeen."),
+ build(0, "“Yakınlarda süpermarket var mı?” cümlesini kur.", "Is there a supermarket near here?", ["are", "the"], "Is there a supermarket near here?"),
+ mc(0, "Hangisi YANLIŞ?", ["She are a nurse.", "She is a nurse.", "She isn't a nurse.", "Is she a nurse?"], "She ile is gelir: She is a nurse."),
+ match(0, "Yer kalıplarını eşleştir.", [("on the left", "solda"), ("on the right", "sağda"), ("next to", "yanında"), ("over there", "şurada")], "Yol sorarken duyacağın dört kalıp."),
+ typ(0, "Nice to meet you.", "“Tanıştığıma memnun oldum” kalıbını İngilizce yaz (dört kelime).", "Nice to meet you."),
+ # --- 1 · Ünite 3
+ mc(1, "Otele girdin, rezervasyonun var. Ne dersin?", ["I have a reservation.", "I has a reservation.", "I am a reservation.", "I a reservation have."], "I ile have gelir: I have a reservation.", say="I have a reservation."),
+ mc(1, "Boşluğu doldur: <b>She ___ have a charger.</b>", ["doesn't", "don't", "isn't", "not"], "He, she, it ile doesn't gelir.", say="She doesn't have a charger."),
+ au(1, "Can I pay by card?", ["Can I pay by card?", "Can you help me?", "Can I see the menu?", "Can I have the bill?"], "“Kartla ödeyebilir miyim?” hangisi?", "Pay: ödemek. By card: kartla."),
+ build(1, "“Şekersiz bir kahve istiyorum” cümlesini kur.", "I'd like a coffee without sugar.", ["with", "want"], "Without: -siz. With olsaydı “şekerli” demek olurdu."),
+ mc(1, "Resepsiyondaki görevli <b>How do you spell your surname?</b> dedi. Ne istiyor?", ["Soyadını harf harf söylemeni", "Soyadını imzalamanı", "Adını tekrar etmeni", "E-posta adresini"], "Spell: harf harf söylemek. Surname: soyadı.", say="How do you spell your surname?"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("key", "anahtar"), ("towel", "havlu"), ("bill", "hesap"), ("cash", "nakit")], "Otelde ve kafede işine yarayan dört kelime."),
+ typ(1, "Can you help me?", "“Bana yardım edebilir misin?” sorusunu İngilizce yaz (dört kelime).", "Can you help me?"),
+ # --- 2 · Ünite 4
+ mc(2, "Boşluğu doldur: <b>My brother ___ in an office.</b>", ["works", "work", "working", "is work"], "My brother, yani he. He ile fiile -s gelir.", say="My brother works in an office."),
+ mc(2, "<b>Do you speak English?</b> Biraz konuşuyorsun. Ne dersin?", ["Yes, a little.", "Yes, I am.", "No, I can.", "Yes, I speak not."], "A little: biraz.", say="Yes, a little."),
+ au(2, "It opens at half past nine.", ["It opens at half past nine.", "It opens at nine.", "It closes at half past nine.", "It opens at half past five."], "“Dokuz buçukta açılır” hangisi?", "Half past nine: dokuz buçuk. Opens: açılır."),
+ build(2, "“Cumartesi günü çalışmam” cümlesini kur.", "I don't work on Saturday.", ["doesn't", "in"], "Günlerle on kullanılır: on Saturday."),
+ mc(2, "<b>What time is it?</b> Saat tam yedi. Ne dersin?", ["It's seven o'clock.", "It's seven half.", "It has seven o'clock.", "It's seventy o'clock."], "Tam saatlerde o'clock kullanılır.", say="It's seven o'clock."),
+ match(2, "Günleri eşleştir.", [("Monday", "pazartesi"), ("Wednesday", "çarşamba"), ("Friday", "cuma"), ("Sunday", "pazar")], "Günler İngilizcede büyük harfle başlar."),
+ typ(2, "I don't understand.", "“Anlamıyorum” cümlesini İngilizce yaz (üç kelime).", "I don't understand. Kesme işaretini yazmasan da kabul edilir.", ans=["I don't understand", "I do not understand"]),
+ # --- 3 · Ünite 5
+ mc(3, "Biri yol tarif ediyor: <b>Go straight and turn left.</b> Ne yapacaksın?", ["Düz gidip sola döneceksin", "Düz gidip sağa döneceksin", "Sola dönüp duracaksın", "Geri döneceksin"], "Go straight: düz git. Turn left: sola dön.", say="Go straight and turn left."),
+ mc(3, "Mağazadasın. Ceket sana fazla büyük geldi. Ne dersin?", ["It's too big.", "It's too small.", "It's too expensive.", "It's too short."], "Too: fazla, gereğinden çok. Big: büyük.", say="It's too big."),
+ au(3, "This is my sister's husband.", ["This is my sister's husband.", "This is my sister and her husband.", "This is my brother's wife.", "These are my sisters."], "“Bu, kız kardeşimin kocası” hangisi?", "'s sahipliği gösterir: my sister's husband."),
+ build(3, "“Genellikle işe otobüsle giderim” cümlesini kur.", "I usually go to work by bus.", ["goes", "on"], "Usually fiilden önce gelir. By bus: otobüsle."),
+ mc(3, "Boşluğu doldur: <b>Emma is my friend. I call ___ every day.</b>", ["her", "she", "him", "them"], "Emma kadın; fiilden sonra she değil her gelir.", say="I call her every day."),
+ match(3, "Sıklık kelimelerini eşleştir.", [("always", "her zaman"), ("often", "sık sık"), ("sometimes", "bazen"), ("never", "asla")], "Çoktan aza: always, often, sometimes, never."),
+ typ(3, "Don't worry.", "“Merak etme” kalıbını İngilizce yaz (iki kelime).", "Don't worry. Worry: çift r.", ans=["Don't worry", "Do not worry"]),
+ # --- 4 · Ünite 6
+ mc(4, "Bankadasın, hesap açman gerekiyor. Ne dersin?", ["I need to open an account.", "I need open an account.", "I am need to open an account.", "I need to opening an account."], "need to + yalın fiil: need to open.", say="I need to open an account."),
+ mc(4, "Boşluğu doldur: <b>The chair is ___ the table and the bed.</b> (Arasında.)", ["between", "under", "behind", "in front of"], "Between: iki şeyin arasında.", say="The chair is between the table and the bed."),
+ au(4, "I have a headache and a fever.", ["I have a headache and a fever.", "I have a headache and a cold.", "I have a fever and a cold.", "My head hurts and I feel sick."], "“Başım ağrıyor ve ateşim var” hangisi?", "Headache: baş ağrısı. Fever: ateş."),
+ build(4, "“Şu anda kiralık ev arıyorum” cümlesini kur.", "I am looking for a flat right now.", ["look", "in"], "Şu anda olan iş: am + -ing. Right now: şu anda."),
+ mc(4, "Boşluğu doldur: <b>The course starts ___ September.</b>", ["in", "on", "at", "to"], "Aylarla in kullanılır: in September.", say="The course starts in September."),
+ match(4, "Evin odalarını eşleştir.", [("kitchen", "mutfak"), ("bedroom", "yatak odası"), ("bathroom", "banyo"), ("living room", "oturma odası")], "Kiralık ev ararken dört oda."),
+ typ(4, "What's the problem?", "“Sorun ne?” sorusunu İngilizce yaz (üç kelime).", "What's the problem? Kesme işaretini yazmasan da kabul edilir.", ans=["What's the problem", "What is the problem"]),
+ # --- 5 · Ünite 7
+ mc(5, "Boşluğu doldur: <b>We ___ in England last week.</b>", ["were", "was", "are", "did"], "We ile were gelir. Last week geçmişi gösterir.", say="We were in England last week."),
+ mc(5, "Olumsuz yap: <b>I went to work yesterday.</b>", ["I didn't go to work yesterday.", "I didn't went to work yesterday.", "I wasn't go to work yesterday.", "I don't went to work yesterday."], "didn't + yalın fiil: didn't go.", say="I didn't go to work yesterday."),
+ au(5, "She bought a ticket two days ago.", ["She bought a ticket two days ago.", "She buys a ticket every day.", "She bought a ticket two weeks ago.", "She got a ticket two days ago."], "“İki gün önce bilet aldı” hangisi?", "Bought: buy'ın geçmişi. Two days ago: iki gün önce."),
+ build(5, "“Dün gece ne yaptın?” cümlesini kur.", "What did you do last night?", ["does", "were"], "What did you do last night?"),
+ mc(5, "<b>Did you see the doctor?</b> Evet. Ne dersin?", ["Yes, I did.", "Yes, I was.", "Yes, I saw.", "Yes, I do."], "Did ile sorulan soruya did ile cevap verilir.", say="Yes, I did."),
+ match(5, "Fiili geçmişiyle eşleştir.", [("go", "went"), ("see", "saw"), ("eat", "ate"), ("have", "had")], "Dördü de düzensiz."),
+ typ(5, "It was cold yesterday.", "“Dün hava soğuktu” cümlesini İngilizce yaz (dört kelime).", "It was cold yesterday. Hava için it kullanılır."),
+ # --- 6 · Büyük final
+ rep(6, [("My name is Ali. I am from Türkiye.", "may neym iz Ali. ay em fram Türkiye", "Adım Ali. Türkiyeliyim."), ("I live in Canada and I study English.", "ay liv in kenıdı end ay stadi ingliş", "Kanada'da yaşıyorum ve İngilizce çalışıyorum."), ("I go to work by bus every day.", "ay gou tu vörk bay bas evri dey", "Her gün işe otobüsle giderim."), ("I was at home yesterday.", "ay vaz et houm yestırdey", "Dün evdeydim."), ("I watched TV and called my mother.", "ay vaçt tiivii end kold may madır", "Televizyon izledim ve annemi aradım.")],
+  p="A1'in özeti beş cümlede: kendini tanıt, gününü anlat, dününü anlat. Her cümleyi dinle ve sesli tekrar et."),
+ lau(6, "@final40", "Dinle. Emma kendini tanıtıyor. Emma nerede çalışıyor?", "Emma <b>I work in a hospital. I am a nurse.</b> dedi. Emma nerede çalışıyor?", ["Hastanede", "Bankada", "Okulda", "Otelde"], "I work in a hospital: hastanede çalışıyorum."),
+ lau(6, "@final40", "Bir daha dinle. Emma dün ne yaptı?", "Emma <b>I didn't work yesterday. I went to my sister's house.</b> dedi. Emma dün ne yaptı?", ["Kız kardeşinin evine gitti", "Hastanede çalıştı", "Evde televizyon izledi", "Kocasıyla Kanada'ya vardı"], "I didn't work: çalışmadım. I went to my sister's house: kız kardeşimin evine gittim."),
+ order(6, "Kurs kaydındaki konuşmayı sıraya diz.", ["Good morning. What's your name?", "My name is Ali. I'm from Türkiye.", "When did you arrive in Canada?", "I arrived last week.", "Welcome, Ali. Your course starts on Monday."], "Selam ve ilk soru, tanışma, geçmişle ilgili soru ve cevap, hoş geldin.", say="@d40"),
+ build(6, "“Her gün işe otobüsle giderim” cümlesini kur.", "I go to work by bus every day.", ["goes", "on"], "I go to work by bus every day."),
+ mc(6, "Kendini doğru tanıtan hangisi?", ["My name is Ali. I'm from Türkiye. I'm thirty years old.", "My name Ali is. I from Türkiye. I have thirty years.", "I name is Ali. I'm from Türkiye. I'm thirty year.", "My name is Ali. I'm in from Türkiye. I'm thirty old."], "Ad, ülke, yaş: üçü de to be ile.", say="My name is Ali. I'm from Türkiye. I'm thirty years old."),
+ mc(6, "Gününü doğru anlatan hangisi?", ["I start work at nine and I finish at five.", "I starts work at nine and I finishes at five.", "I am start work at nine and finish at five.", "I start work in nine and I finish in five."], "I ile fiil yalın kalır; saatlerle at kullanılır.", say="I start work at nine and I finish at five."),
+ mc(6, "Dününü doğru anlatan hangisi?", ["I was tired yesterday. I didn't go to work. I saw the doctor.", "I am tired yesterday. I don't go to work. I see the doctor.", "I were tired yesterday. I didn't went to work. I seed the doctor.", "I was tired yesterday. I didn't goes to work. I sawed the doctor."], "was, didn't go, saw: geçmiş zamanın üç yüzü.", say="I was tired yesterday. I didn't go to work. I saw the doctor."),
+ build(6, "“Geçen hafta Kanada'ya vardım” cümlesini kur.", "I arrived in Canada last week.", ["arrive", "ago"], "I arrived in Canada last week.", listen=True),
+ typ(6, "I was at home yesterday.", "“Dün evdeydim” cümlesini İngilizce yaz (beş kelime).", "I was at home yesterday."),
+ mc(6, "Biri sana <b>What did you do yesterday?</b> diye sordu. Hangisi uygun bir cevap?", ["I visited my friend and we ate fish.", "I am visiting my friend.", "I visit my friend every day.", "Yes, I did."], "Soru geçmişi soruyor; cevap da geçmiş zamanda: visited, ate.", say="I visited my friend and we ate fish."),
+ mc(6, "A1'in üç zamanı. Sırasıyla “her gün”, “şu anda” ve “dün” için hangisi doğru?", ["I work · I am working · I worked", "I worked · I work · I am working", "I am working · I worked · I work", "I work · I worked · I am working"], "Geniş zaman: I work. Şimdiki zaman: I am working. Geçmiş zaman: I worked. A1'i bu üç zamanla bitirdin."),
+]
+
+LESSON = lesson(40, "A1 final sınavı", "Ünite 1–7'nin karması · kendini, gününü ve dününü anlat",
+  ["40.1 · Ünite 1–2: tanışma, yolculuk", "40.2 · Ünite 3: otel, kafe", "40.3 · Ünite 4: günlük hayat", "40.4 · Ünite 5: şehirde yaşam", "40.5 · Ünite 6: yerleşmek", "40.6 · Ünite 7: dün", "Büyük final · Kendini, gününü, dününü anlat"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; A1'in yedi ünitesi karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde kendini tanıtacak, gününü ve dününü İngilizce anlatacaksın.", "Takıldığın yer olursa o ünitenin derslerine dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "final40": [("f", "Hello, my name is Emma. I am from England."), ("f", "I live in Canada with my husband."), ("f", "I work in a hospital. I am a nurse."), ("f", "I didn't work yesterday. I went to my sister's house.")],
+ "d40": [("f", "Good morning. What's your name?"), ("m", "My name is Ali. I'm from Türkiye."), ("f", "When did you arrive in Canada?"), ("m", "I arrived last week."), ("f", "Welcome, Ali. Your course starts on Monday.")],
+}

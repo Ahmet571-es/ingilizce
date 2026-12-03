@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("worked", "vörkt", "çalıştı"), ("watched", "vaçt", "izledi"), ("called", "kold", "aradı"), ("waited", "veytıd", "bekledi"), ("wanted", "vantıd", "istedi"),
+ ("lived", "livd", "yaşadı"), ("studied", "stadid", "ders çalıştı"), ("started", "startıd", "başladı"), ("finished", "finişt", "bitirdi, bitti"),
+ ("visit", "vizit", "ziyaret etmek"), ("visited", "vizitıd", "ziyaret etti"), ("arrive", "ırayv", "varmak"), ("arrived", "ırayvd", "vardı, ulaştı"),
+ ("ago", "ıgou", "önce", None), ("two days ago", "tuu deyz ıgou", "iki gün önce"),  # "ago" tek başına ses denetiminden geçmiyor ("a go" duyuluyor); sesi alttaki kalıpta
+ ("did", "did", "do'nun geçmişi"), ("didn't", "didınt", "yapmadı (did not)"),
+ ("I didn't work.", "ay didınt vörk", "Çalışmadım."), ("Did you work yesterday?", "did yu vörk yestırdey", "Dün çalıştın mı?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Boşluğu doldur: <b>She ___ in an office.</b> (Her gün.)", ["works", "work", "working", "is work"], "He, she, it ile fiile -s gelir: She works.", say="She works in an office."),
+ au(0, "I was at home last night.", ["I was at home last night.", "I am at home at night.", "I was at work last night.", "I wasn't at home last night."], "“Dün gece evdeydim” hangisi?", "Was: am'in geçmişi. Last night: dün gece."),
+ mc(0, "<b>Were you at school yesterday?</b> Hayır. Ne dersin?", ["No, I wasn't.", "No, I weren't.", "No, I'm not.", "No, I don't."], "Were you…? sorusuna I ile cevap verilir: No, I wasn't.", say="No, I wasn't."),
+ build(0, "“Et yemem” cümlesini kur.", "I don't eat meat.", ["doesn't", "not"], "I, you, we, they ile don't gelir."),
+ mc(0, "“Dün hava güneşliydi” nasıl denir?", ["It was sunny yesterday.", "It is sunny yesterday.", "It were sunny yesterday.", "It was sunny tomorrow."], "Hava için it, geçmiş için was.", say="It was sunny yesterday."),
+ match(0, "Fiilleri anlamlarıyla eşleştir.", [("work", "çalışmak"), ("live", "yaşamak"), ("study", "ders çalışmak"), ("wait", "beklemek")], "Bu derste dördünün de geçmişini öğreneceksin."),
+ typ(0, "We were busy.", "“Meşguldük” cümlesini İngilizce yaz (üç kelime).", "We were busy. We ile were gelir."),
+ # --- 1 · -ed
+ info(1, "Geçmiş zaman: -ed", ["Dün yaptığın bir işi anlatmak için fiilin sonuna <b>-ed</b> eklersin: <b>work</b> çalışmak, <b>worked</b> çalıştı. Türkçedeki “-di” eki gibidir.", "Geçmiş zamanda fiil kişiye göre değişmez: <b>I worked, she worked, they worked.</b> He, she, it için -s eklenmez.", "-ed çoğu zaman ayrı hece olmaz: worked “vörkt”, called “kold”. Yalnız t ya da d sesiyle biten fiillerde “ıd” diye okunur: waited “veytıd”, wanted “vantıd”."],
+  [("work → worked", "vörk → vörkt", "çalışmak → çalıştı", "work, worked"), ("watch → watched", "vaç → vaçt", "izlemek → izledi", "watch, watched"), ("call → called", "kol → kold", "aramak → aradı", "call, called"), ("wait → waited", "veyt → veytıd", "beklemek → bekledi", "wait, waited"), ("want → wanted", "vant → vantıd", "istemek → istedi", "want, wanted"), ("I worked yesterday.", "ay vörkt yestırdey", "Dün çalıştım.")]),
+ mc(1, "<b>I worked yesterday</b> ne demek?", ["Dün çalıştım", "Bugün çalışıyorum", "Her gün çalışırım", "Dün çalışmadım"], "work + ed: worked, çalıştı.", say="I worked yesterday."),
+ mc(1, "<b>Watch</b> fiilinin geçmişi hangisi?", ["watched", "watches", "watching", "watchd"], "-ed eklenir: watched. Okunuşu “vaçt”.", say="watched"),
+ mc(1, "Boşluğu doldur: <b>She ___ me last night.</b> (Dün gece beni aradı.)", ["called", "calls", "call", "calling"], "Geçmişte -s yok, -ed var: She called me.", say="She called me last night."),
+ build(1, "“Dün gece televizyon izledik” cümlesini kur.", "We watched TV last night.", ["watch", "were"], "We watched TV last night."),
+ au(1, "I waited at the bus stop.", ["I waited at the bus stop.", "I wait at the bus stop.", "I worked at the bus stop.", "I was at the bus stop."], "“Otobüs durağında bekledim” hangisi?", "Waited: “veytıd”. t ile bittiği için -ed ayrı hece olur."),
+ mc(1, "<b>Wanted</b> nasıl okunur?", ["“vantıd”", "“vantt”", "“vaynted”", "“vant”"], "t ile bittiği için sonda “ıd” duyulur: vantıd.", say="wanted"),
+ mc(1, "Hangisi doğru?", ["He worked in a bank.", "He workeds in a bank.", "He works in a bank yesterday.", "He was work in a bank."], "Geçmişte bütün kişiler aynı: worked. -s eklenmez.", say="He worked in a bank."),
+ match(1, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("worked", "çalıştı"), ("watched", "izledi"), ("called", "aradı"), ("waited", "bekledi")], "Dördü de -ed ile yapılmış."),
+ typ(1, "I worked yesterday.", "“Dün çalıştım” cümlesini İngilizce yaz (üç kelime).", "I worked yesterday. work + ed."),
+ # --- 2 · altı fiil daha, ago
+ # Ses notu: "live, lived" kaydı fonemle üretildi (lˈɪv, lˈɪvd). Tek başına "live" yazınca ses motoru "layv" okuyor; bu kayıt gen.py ile yeniden üretilmemeli.
+ info(2, "Altı fiil daha · ago", ["Fiil zaten <b>e</b> ile bitiyorsa yalnız <b>-d</b> eklenir: live → <b>lived</b>, arrive → <b>arrived</b>. Sessiz harf + <b>y</b> ile bitiyorsa y gider, <b>-ied</b> gelir: study → <b>studied</b>.", "İki yeni fiil: <b>visit</b> ziyaret etmek, <b>arrive</b> varmak. Varılan yer ülke ya da şehirse in kullanılır: <b>I arrived in Canada.</b>", "Yeni zaman kelimesi <b>ago</b>, “önce” demek. Sürenin arkasına gelir: <b>two days ago</b>, iki gün önce."],
+  [("live → lived", "liv → livd", "yaşamak → yaşadı", "live, lived"), ("arrive → arrived", "ırayv → ırayvd", "varmak → vardı", "arrive, arrived"), ("study → studied", "stadi → stadid", "ders çalışmak → ders çalıştı", "study, studied"), ("visit → visited", "vizit → vizitıd", "ziyaret etmek → ziyaret etti", "visit, visited"), ("start → started", "start → startıd", "başlamak → başladı", "start, started"), ("finish → finished", "finiş → finişt", "bitirmek → bitirdi", "finish, finished"), ("two days ago", "tuu deyz ıgou", "iki gün önce"), ("I arrived two days ago.", "ay ırayvd tuu deyz ıgou", "İki gün önce vardım.")]),
+ mc(2, "<b>Live</b> fiilinin geçmişi hangisi?", ["lived", "liveed", "livied", "lives"], "e ile bittiği için yalnız -d eklenir: lived.", say="lived"),
+ mc(2, "<b>Study</b> fiilinin geçmişi hangisi?", ["studied", "studyed", "studed", "studies"], "y gider, -ied gelir: studied. Studies ise geniş zamandır (he studies).", say="studied"),
+ mc(2, "<b>Two days ago</b> ne demek?", ["İki gün önce", "İki gün sonra", "İki günde bir", "İki gün boyunca"], "Ago: önce. Sürenin arkasına gelir.", say="two days ago"),
+ mc(2, "“Bir hafta önce” nasıl denir?", ["a week ago", "ago a week", "last a week", "a week last"], "Önce süre, sonra ago: a week ago.", say="a week ago"),
+ build(2, "“Geçen hafta annemi ziyaret ettim” cümlesini kur.", "I visited my mother last week.", ["visit", "was"], "I visited my mother last week."),
+ au(2, "The lesson started at nine.", ["The lesson started at nine.", "The lesson starts at nine.", "The lesson finished at nine.", "The lesson started at five."], "“Ders dokuzda başladı” hangisi?", "Started: “startıd”. Starts olsaydı “başlar” demek olurdu."),
+ mc(2, "Boşluğu doldur: <b>We ___ in Ankara ten minutes ago.</b> (Vardık.)", ["arrived", "arrive", "arrives", "arriveed"], "arrive + d: arrived. Ten minutes ago: on dakika önce.", say="We arrived in Ankara ten minutes ago."),
+ match(2, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("lived", "yaşadı"), ("studied", "ders çalıştı"), ("visited", "ziyaret etti"), ("arrived", "vardı")], "lived ve arrived -d, studied -ied, visited -ed ile."),
+ typ(2, "Two days ago.", "“İki gün önce” kalıbını İngilizce yaz (üç kelime).", "two days ago. Ago: a-g-o."),
+ mc(2, "<b>I finished the course a month ago</b> ne demek?", ["Kursu bir ay önce bitirdim", "Kurs bir ay sonra bitiyor", "Kursa bir ay önce başladım", "Kursu her ay bitiririm"], "Finished: bitirdi. A month ago: bir ay önce.", say="I finished the course a month ago."),
+ # --- 3 · didn't
+ info(3, "Yapmadım: didn't", ["Geçmiş zamanı olumsuz yapmak için <b>didn't</b> kullanılır. Don't ve doesn't'ın geçmişidir ve bütün kişilerle aynıdır: I didn't, she didn't, they didn't.", "En önemli kural: <b>didn't</b>'tan sonra fiil <b>yalın</b> kalır, -ed almaz. Geçmişi zaten didn't gösterir: <b>I worked.</b> → <b>I didn't work.</b>", "Yanlış: I didn't worked. Doğru: <b>I didn't work.</b>"],
+  [("did", "did", "do'nun geçmişi"), ("didn't", "didınt", "yapmadı (did not)"), ("I didn't work yesterday.", "ay didınt vörk yestırdey", "Dün çalışmadım."), ("She didn't call me.", "şi didınt kol mi", "Beni aramadı."), ("We didn't watch TV.", "vi didınt vaç tiivii", "Televizyon izlemedik.")]),
+ mc(3, "Olumsuz yap: <b>I worked yesterday.</b>", ["I didn't work yesterday.", "I didn't worked yesterday.", "I don't worked yesterday.", "I wasn't work yesterday."], "didn't + yalın fiil: didn't work.", say="I didn't work yesterday."),
+ mc(3, "Boşluğu doldur: <b>She didn't ___ me.</b>", ["call", "called", "calls", "calling"], "didn't'tan sonra fiil yalın kalır: call.", say="She didn't call me."),
+ mc(3, "<b>We didn't watch TV last night</b> ne demek?", ["Dün gece televizyon izlemedik", "Dün gece televizyon izledik", "Geceleri televizyon izlemeyiz", "Bu gece televizyon izlemiyoruz"], "didn't watch: izlemedi. Last night: dün gece.", say="We didn't watch TV last night."),
+ build(3, "“Dün ders çalışmadım” cümlesini kur.", "I didn't study yesterday.", ["studied", "don't"], "didn't'tan sonra study gelir, studied değil."),
+ au(3, "He didn't finish the course.", ["He didn't finish the course.", "He finished the course.", "He doesn't finish the course.", "He didn't start the course."], "“Kursu bitirmedi” hangisi?", "Didn't: “didınt”. Arkasından yalın fiil gelir: finish."),
+ mc(3, "Hangisi YANLIŞ?", ["They didn't arrived.", "They didn't arrive.", "They arrived.", "They didn't wait."], "didn't varsa fiile -ed gelmez: They didn't arrive."),
+ mc(3, "<b>I don't work</b> ile <b>I didn't work</b> arasındaki fark ne?", ["I don't work: çalışmam · I didn't work: çalışmadım", "I don't work: çalışmadım · I didn't work: çalışmam", "İkisi de “çalışmadım” demek", "İkisi de “çalışmam” demek"], "Don't geniş zaman, didn't geçmiş zaman."),
+ typ(3, "I didn't work.", "“Çalışmadım” cümlesini İngilizce yaz (üç kelime).", "I didn't work. Kesme işaretini yazmasan da kabul edilir.", ans=["I didn't work", "I did not work"]),
+ mc(3, "Boşluğu doldur: <b>He ___ live in England last year. He lived in Canada.</b>", ["didn't", "doesn't", "wasn't", "don't"], "Last year “geçen yıl” demek, yani geçmiş; olumsuzu didn't ile yapılır.", say="He didn't live in England last year. He lived in Canada."),
+ # --- 4 · Did you…?
+ info(4, "Yaptın mı? Did you…?", ["Geçmiş zamanda soru <b>Did</b> ile başlar; Do you…? ve Does she…? sorularının geçmişidir. Fiil yine <b>yalın</b> kalır: <b>Did you work yesterday?</b> Dün çalıştın mı?", "Kısa cevaplar: <b>Yes, I did.</b> <b>No, I didn't.</b>", "Soru kelimesi en başa gelir: <b>When did you arrive?</b> Ne zaman vardın? <b>Where did you live?</b> Nerede yaşadın?"],
+  [("Did you work yesterday?", "did yu vörk yestırdey", "Dün çalıştın mı?"), ("Yes, I did.", "yes, ay did", "Evet, çalıştım."), ("No, I didn't.", "nou, ay didınt", "Hayır, çalışmadım."), ("When did you arrive?", "ven did yu ırayv", "Ne zaman vardın?"), ("I arrived a week ago.", "ay ırayvd ı viik ıgou", "Bir hafta önce vardım.")]),
+ mc(4, "Soruya çevir: <b>She called you.</b>", ["Did she call you?", "Did she called you?", "Does she called you?", "Was she call you?"], "Did başa gelir, fiil yalın kalır: call.", say="Did she call you?"),
+ mc(4, "<b>Did you watch TV last night?</b> Evet. Ne dersin?", ["Yes, I did.", "Yes, I was.", "Yes, I do.", "Yes, I am."], "Did ile sorulan soruya did ile cevap verilir: Yes, I did.", say="Yes, I did."),
+ mc(4, "<b>Did he sign the form?</b> Hayır. Ne dersin?", ["No, he didn't.", "No, he doesn't.", "No, he wasn't.", "No, he not."], "Olumsuz kısa cevap: No, he didn't.", say="No, he didn't."),
+ build(4, "“Ne zaman vardın?” cümlesini kur.", "When did you arrive?", ["arrived", "do"], "When did you arrive? Did varsa fiil yalın: arrive."),
+ au(4, "Did you visit your family?", ["Did you visit your family?", "Do you visit your family?", "Did you call your family?", "You visited your family."], "“Aileni ziyaret ettin mi?” hangisi?", "Did “did”, do “du” diye okunur. Did geçmişi sorar."),
+ mc(4, "<b>Where did you live?</b> ne demek?", ["Nerede yaşadın?", "Nerede yaşıyorsun?", "Ne zaman yaşadın?", "Neredeydin?"], "Where do you live?: nerede yaşıyorsun? Where did you live?: nerede yaşadın?", say="Where did you live?"),
+ mc(4, "<b>When did the lesson start?</b> Dokuzda başladı. Ne dersin?", ["It started at nine.", "It starts at nine.", "It did started nine.", "It was start at nine."], "Soruda did + start, cevapta started.", say="It started at nine."),
+ typ(4, "Yes, I did.", "“Evet, yaptım” kısa cevabını İngilizce yaz (üç kelime).", "Yes, I did. Virgülü yazmasan da olur."),
+ build(4, "“Dün çalıştın mı?” cümlesini kur.", "Did you work yesterday?", ["worked", "do"], "Did you work yesterday?", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("When did you arrive in Canada?", "ven did yu ırayv in kenıdı", "Kanada'ya ne zaman vardın?"), ("I arrived two days ago.", "ay ırayvd tuu deyz ıgou", "İki gün önce vardım."), ("Did you call your family?", "did yu kol yur femıli", "Aileni aradın mı?"), ("Yes, I did. I called my mother last night.", "yes, ay did. ay kold may madır lest nayt", "Evet. Dün gece annemi aradım.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Ali. How was your weekend?", "It was good. I visited my brother.", "Did you study English?", "No, I didn't. I watched TV.", "Don't worry. The lesson is tomorrow."], "Önce hal hatır ve cevap, sonra Did ile soru ve kısa cevap.", say="@d38"),
+ mc(5, "Ali dün çalıştı ama Emma çalışmadı. Hangisi doğru?", ["Ali worked yesterday, but Emma didn't work.", "Ali worked yesterday, but Emma didn't worked.", "Ali works yesterday, but Emma doesn't work.", "Ali was work yesterday, but Emma wasn't work."], "Olumluda worked, olumsuzda didn't work.", say="Ali worked yesterday, but Emma didn't work."),
+ au(5, "She lived in England.", ["She lived in England.", "She lives in England.", "She didn't live in England.", "He lived in England."], "“İngiltere'de yaşadı” hangisi?", "Lived “livd”, lives “livz”. Sondaki sese dikkat et."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I work.", "Çalışırım."), ("I worked.", "Çalıştım."), ("I didn't work.", "Çalışmadım."), ("Did you work?", "Çalıştın mı?")], "Aynı fiil, dört ayrı cümle."),
+ build(5, "“Beş dakika önce bitirdik” cümlesini kur.", "We finished five minutes ago.", ["finish", "last"], "We finished five minutes ago. Ago sona gelir."),
+ typ(5, "She called me.", "“Beni aradı” cümlesini İngilizce yaz (üç kelime).", "She called me. Called: çift l."),
+ mc(5, "<b>I studied English at school</b> ne demek?", ["Okulda İngilizce okudum", "Okulda İngilizce okuyorum", "Okulda İngilizce okumadım", "Okula İngilizce için gidiyorum"], "Studied: study'nin geçmişi. At school: okulda.", say="I studied English at school."),
+ mc(5, "<b>Did they arrive last night?</b> Evet. Ne dersin?", ["Yes, they did.", "Yes, they were.", "Yes, they do.", "Yes, they arrived did."], "Did ile sorulan soruya did ile cevap verilir.", say="Yes, they did."),
+ mc(5, "Dün yaptıklarını doğru anlatan hangisi?", ["I worked yesterday. I finished at six. I watched TV last night.", "I work yesterday. I finish at six. I watch TV last night.", "I didn't worked yesterday. I finisheds at six. I watching TV last night.", "I was work yesterday. I was finish at six. I was watch TV last night."], "Üç iş, üç -ed: worked, finished, watched.", say="I worked yesterday. I finished at six. I watched TV last night."),
+]
+
+LESSON = lesson(38, "Dün ne yaptın?", "geçmiş zaman: -ed · ago · didn't · Did you…?",
+  ["Tekrar · Ders 1–37", "38.1 · -ed", "38.2 · Altı fiil daha · ago", "38.3 · didn't", "38.4 · Did you…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–37'nin"))
+DIALOGS = {"d38": [("f", "Hi, Ali. How was your weekend?"), ("m", "It was good. I visited my brother."), ("f", "Did you study English?"), ("m", "No, I didn't. I watched TV."), ("f", "Don't worry. The lesson is tomorrow.")]}
