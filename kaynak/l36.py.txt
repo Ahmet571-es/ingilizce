@@ -1,0 +1,78 @@
+from dsl import *
+
+WORDS = [
+ ("How many bedrooms are there?", "hau meni bedruumz ar deır", "Kaç yatak odası var?"), ("How much is the rent?", "hau maç iz dı rent", "Kira ne kadar?"),
+ ("I want to open an account.", "ay vant tu oupın en ıkaunt", "Hesap açmak istiyorum."), ("Sign here, please.", "sayn hiır, pliiz", "Burayı imzalayın, lütfen."),
+ ("What's the date today?", "vats dı deyt tudey", "Bugün ayın kaçı?"), ("It's the fifth of May.", "its dı fift ıv mey", "5 Mayıs."),
+ ("I have a headache.", "ay hev ı hedeyk", "Başım ağrıyor."), ("Take this medicine twice a day.", "teyk dis medısın tvays ı dey", "Bu ilacı günde iki kez alın."),
+ ("What are you doing?", "vat ar yu duuing", "Ne yapıyorsun?"), ("I'm looking for a flat.", "aym luking for ı flet", "Daire arıyorum."),
+]
+
+QS = [
+ # --- 0 · Ders 31
+ mc(0, "Boşluğu doldur: <b>How ___ bedrooms are there?</b>", ["many", "much", "old", "is"], "Sayarken How many: kaç tane?", say="How many bedrooms are there?"),
+ mc(0, "<b>The rent is nine hundred dollars a month</b> ne demek?", ["Kira ayda 900 dolar", "Kira ayda 90 dolar", "Kira haftada 900 dolar", "Kira günde 900 dolar"], "Nine hundred: dokuz yüz. A month: ayda.", say="The rent is nine hundred dollars a month."),
+ build(0, "“Çanta masanın altında” cümlesini kur.", "The bag is under the table.", ["behind", "chair"], "The bag is under the table. Under: altında."),
+ au(0, "The bus stop is in front of the house.", ["The bus stop is in front of the house.", "The bus stop is behind the house.", "The bus stop is next to the house.", "The bus is in front of the house."], "“Otobüs durağı evin önünde” hangisi?", "In front of: önünde. Behind: arkasında."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("bedroom", "yatak odası"), ("living room", "oturma odası"), ("in front of", "önünde"), ("between", "arasında")], "Ev ararken en çok işine yarayan kelimeler."),
+ typ(0, "Bathroom.", "“Banyo” kelimesini İngilizce yaz.", "bathroom: b-a-t-h-r-o-o-m. Tek kelime."),
+ mc(0, "Hangisi YANLIŞ?", ["The pharmacy is between the bank the hotel.", "The pharmacy is between the bank and the hotel.", "The pharmacy is behind the bank.", "The pharmacy is in front of the hotel."], "Between'den sonra iki yer and ile bağlanır: between the bank and the hotel."),
+ # --- 1 · Ders 32
+ mc(1, "Memur <b>You need to fill in this form</b> dedi. Ne yapman gerek?", ["Formu doldurman gerek", "Formu imzalaman gerek", "Kimliğini göstermen gerek", "Para ödemen gerek"], "Fill in: doldurmak. Need to: gerek.", say="You need to fill in this form."),
+ mc(1, "Boşluğu doldur: <b>She wants ___ send money.</b>", ["to", "a", "for", "is"], "want + to + fiil: She wants to send money.", say="She wants to send money."),
+ build(1, "“İmzalamam gerekiyor mu?” cümlesini kur.", "Do I need to sign?", ["does", "am"], "Do I need to sign?"),
+ au(1, "Can I see your ID?", ["Can I see your ID?", "Can I see your address?", "Can I see your flat?", "Can you see my ID?"], "“Kimliğinizi görebilir miyim?” hangisi?", "ID: “ay dii”. Kimlik."),
+ match(1, "İfadeleri Türkçeleriyle eşleştir.", [("open an account", "hesap açmak"), ("send money", "para göndermek"), ("fill in a form", "form doldurmak"), ("date of birth", "doğum tarihi")], "Bankada duyacağın dört ifade."),
+ typ(1, "I want to open an account.", "“Hesap açmak istiyorum” cümlesini İngilizce yaz (altı kelime).", "I want to open an account. Account: çift c."),
+ mc(1, "Hangisi YANLIŞ?", ["I don't need pay today.", "I don't need to pay today.", "I need to pay today.", "Do I need to pay today?"], "need ile fiil arasında to gerekir: need to pay."),
+ # --- 2 · Ders 33
+ mc(2, "<b>August</b> hangi ay?", ["Ağustos", "Nisan", "Ekim", "Eylül"], "August: ağustos. April ise nisan.", say="August"),
+ mc(2, "Boşluğu doldur: <b>The lesson is ___ the second of April.</b>", ["on", "in", "at", "of"], "Belli bir tarihin önüne on gelir.", say="The lesson is on the second of April."),
+ build(2, "“Doğum günüm 3 Temmuz'da” cümlesini kur.", "My birthday is on the third of July.", ["in", "three"], "My birthday is on the third of July."),
+ au(2, "It's the tenth of October.", ["It's the tenth of October.", "It's the tenth of December.", "It's the second of October.", "It's the tenth of November."], "“10 Ekim” hangisi?", "Tenth: onuncu. October: ekim."),
+ match(2, "Ayları Türkçeleriyle eşleştir.", [("February", "şubat"), ("April", "nisan"), ("September", "eylül"), ("December", "aralık")], "On iki aydan dördü."),
+ typ(2, "The fifth of June.", "“5 Haziran” tarihini İngilizce yaz (the ile başla, dört kelime).", "the fifth of June. Fifth: f-i-f-t-h.", ans=["The fifth of June", "The 5th of June"]),
+ mc(2, "2026 yılı nasıl okunur?", ["twenty twenty-six", "two zero two six", "twenty and twenty-six", "twenty-six twenty"], "Yıl ikiye bölünür: 20 | 26, twenty twenty-six.", say="twenty twenty-six"),
+ # --- 3 · Ders 34
+ mc(3, "Doktor <b>Where does it hurt?</b> diye sordu. Miden ağrıyor. Ne dersin?", ["My stomach hurts.", "My stomach hurt.", "I am a stomach.", "My stomach is hurts."], "Ağrıyan yer + hurts: My stomach hurts.", say="My stomach hurts."),
+ mc(3, "“Üşüttüm, nezleyim” nasıl denir?", ["I have a cold.", "I am a cold.", "I have cold a.", "My cold hurts."], "Hastalık have ile söylenir: I have a cold.", say="I have a cold."),
+ build(3, "“Bugün kendimi daha iyi hissediyorum” cümlesini kur.", "I feel better today.", ["sick", "am"], "I feel better today."),
+ au(3, "Take this medicine for five days.", ["Take this medicine for five days.", "Take this medicine twice a day.", "Take this medicine for nine days.", "Take this medicine for five weeks."], "“Bu ilacı beş gün boyunca alın” hangisi?", "For five days: beş gün boyunca."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("headache", "baş ağrısı"), ("fever", "ateş"), ("throat", "boğaz"), ("back", "sırt")], "Doktora anlatırken kullanacağın kelimeler."),
+ typ(3, "I feel sick.", "“Kendimi hasta hissediyorum” cümlesini İngilizce yaz (üç kelime).", "I feel sick. Sick: s-i-c-k."),
+ mc(3, "Hangisi YANLIŞ?", ["I have a fever and my head hurt.", "I have a fever and my head hurts.", "I have a cold and a headache.", "My back hurts and I feel sick."], "My head ile fiil -s alır: my head hurts."),
+ # --- 4 · Ders 35
+ mc(4, "<b>What are you doing?</b> diye sordular. Otobüs bekliyorsun. Ne dersin?", ["I'm waiting for the bus.", "I wait for the bus.", "I'm wait for the bus.", "I waiting for the bus."], "Şu anda olan iş: am + -ing.", say="I'm waiting for the bus."),
+ mc(4, "Boşluğu doldur: <b>He ___ to work every day.</b>", ["goes", "is going", "going", "go"], "Every day: alışkanlık. He ile goes gelir.", say="He goes to work every day."),
+ build(4, "“Kayıt ofisine gidiyorum” cümlesini kur.", "I'm going to the registration office.", ["go", "for"], "I'm going to the registration office."),
+ au(4, "Are you coming?", ["Are you coming?", "Are you going?", "Is he coming?", "Are they coming?"], "“Geliyor musun?” hangisi?", "Coming: geliyor. Going: gidiyor."),
+ match(4, "Cümleleri Türkçeleriyle eşleştir.", [("I'm waiting.", "Bekliyorum."), ("I'm not waiting.", "Beklemiyorum."), ("Are you waiting?", "Bekliyor musun?"), ("I wait every day.", "Her gün beklerim.")], "Olumlu, olumsuz, soru; bir de alışkanlık."),
+ typ(4, "She is working.", "“O (kadın) çalışıyor” cümlesini İngilizce yaz (üç kelime).", "She is working. Kısaca She's working de yazılır.", ans=["She is working", "She's working"]),
+ mc(4, "Hangisi YANLIŞ?", ["They are look for a flat.", "They are looking for a flat.", "They aren't looking for a flat.", "Are they looking for a flat?"], "are'dan sonra fiil -ing alır: They are looking for…"),
+ # --- 5 · Büyük final
+ rep(5, [("Can I see the flat?", "ken ay sii dı flet", "Daireyi görebilir miyim?"), ("I want to open an account.", "ay vant tu oupın en ıkaunt", "Hesap açmak istiyorum."), ("I have a fever and my throat hurts.", "ay hev ı fiivır end may trout hörts", "Ateşim var ve boğazım ağrıyor."), ("I'm looking for the registration office.", "aym luking for dı recistreyşın afis", "Kayıt ofisini arıyorum.")],
+  p="Yeni şehrindeki ilk hafta: ev tutuyor, hesap açıyor, doktora gidiyorsun. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ lau(5, "@flat36", "Dinle. Ali kiralık daireyi soruyor. Kaç yatak odası var, kira ne kadar?", "Ev sahibi <b>There are two bedrooms. The rent is seven hundred euros a month</b> dedi. Kaç yatak odası var, kira ne kadar?", ["İki yatak odası, ayda 700 avro", "İki yatak odası, ayda 70 avro", "Üç yatak odası, ayda 700 avro", "İki yatak odası, haftada 700 avro"], "Two bedrooms: iki yatak odası. Seven hundred euros a month: ayda yedi yüz avro."),
+ order(5, "Ev sahibiyle konuşmayı sıraya diz.", ["Hello. I'm looking for a flat.", "I have a flat with two bedrooms.", "How much is the rent?", "It is six hundred euros a month.", "Good. Can I see the flat tomorrow?"], "Selam ve istek, evin tanıtımı, kira sorusu, cevap, randevu.", say="@d36a"),
+ build(5, "“Mutfak oturma odasının yanında” cümlesini kur.", "The kitchen is next to the living room.", ["between", "of"], "The kitchen is next to the living room."),
+ mc(5, "Bankada hesap açmak ve Türkiye'ye para göndermek istiyorsun. Ne dersin?", ["I want to open an account and send money to Türkiye.", "I want open an account and send money to Türkiye.", "I want to open an account and to money send Türkiye.", "I need a account and send money Türkiye."], "want to + fiil; iki iş and ile bağlanır.", say="I want to open an account and send money to Türkiye."),
+ order(5, "Bankadaki konuşmayı sıraya diz.", ["Good morning. I want to open an account.", "Can I see your ID, please?", "Here you are.", "What is your date of birth?", "The tenth of June, nineteen ninety-five."], "İstek, kimlik sorusu, buyurun, doğum tarihi sorusu, cevap.", say="@d36b"),
+ mc(5, "Randevu kartında <b>4 March, 10 o'clock</b> yazıyor. Hangisi doğru?", ["My appointment is on the fourth of March at ten o'clock.", "My appointment is in the fourth of March on ten o'clock.", "My appointment is on the four of March at ten o'clock.", "My appointment is at the fourth of March in ten o'clock."], "on + tarih, at + saat.", say="My appointment is on the fourth of March at ten o'clock."),
+ lau(5, "@doc36", "Dinle. Doktor ilacın nasıl alınacağını söylüyor. İlaç nasıl alınacak?", "Doktor <b>Take this medicine twice a day for three days</b> dedi. İlaç nasıl alınacak?", ["Günde iki kez, üç gün boyunca", "Günde üç kez, iki gün boyunca", "Günde iki kez, beş gün boyunca", "Haftada iki kez, üç gün boyunca"], "Twice a day: günde iki kez. For three days: üç gün boyunca."),
+ build(5, "“Bugün doktora görünmem gerek” cümlesini kur.", "I need to see a doctor today.", ["needs", "tomorrow"], "I need to see a doctor today.", listen=True),
+ typ(5, "I'm looking for a flat.", "“Daire arıyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm looking for a flat. Look ile for birlikte “aramak” demek.", ans=["I'm looking for a flat", "I am looking for a flat"]),
+ mc(5, "Arkadaşın telefonda <b>What are you doing?</b> diye sordu. Hastanede doktoru bekliyorsun. Ne dersin?", ["I'm at the hospital. I'm waiting for the doctor.", "I'm at the hospital. I wait for the doctor.", "I at the hospital. I'm wait for the doctor.", "I'm at the hospital. I waiting the doctor."], "Şu anda olan iş: I'm waiting for…", say="I'm at the hospital. I'm waiting for the doctor."),
+ mc(5, "Doktor <b>How do you feel today?</b> diye sordu. İlaç işe yaradı. Ne dersin?", ["I feel better. Thank you, doctor.", "I feel sick. Thank you, doctor.", "I am better feel. Thank you, doctor.", "I have a better. Thank you, doctor."], "Better: daha iyi. I feel better.", say="I feel better. Thank you, doctor."),
+ mc(5, "Yeni şehrindeki durumunu doğru anlatan hangisi?", ["I have a flat and an account. I'm studying English at the moment.", "I have a flat and a account. I studying English at the moment.", "I has a flat and an account. I'm study English at the moment.", "I am a flat and an account. I'm studying English in the moment."], "Ev tuttun, hesap açtın, kursa başladın. Altı ders önce bu cümlelerin hiçbirini kuramıyordun.", say="I have a flat and an account. I'm studying English at the moment."),
+]
+
+LESSON = lesson(36, "Yerleşme sınavı", "Ders 31–35'in karması · ev, banka, doktor",
+  ["36.1 · Ders 31: ev, yer kelimeleri", "36.2 · Ders 32: bankada", "36.3 · Ders 33: aylar, tarihler", "36.4 · Ders 34: doktorda", "36.5 · Ders 35: şu anda", "Büyük final · Yerleşmek"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 31–35 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde ev tutacak, bankada hesap açacak ve doktora gideceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "flat36": [("m", "Good morning. Can I see the flat?"), ("f", "Of course. There are two bedrooms. The rent is seven hundred euros a month."), ("m", "Is there a bus stop near here?"), ("f", "Yes, there is. It is in front of the house.")],
+ "d36a": [("m", "Hello. I'm looking for a flat."), ("f", "I have a flat with two bedrooms."), ("m", "How much is the rent?"), ("f", "It is six hundred euros a month."), ("m", "Good. Can I see the flat tomorrow?")],
+ "d36b": [("m", "Good morning. I want to open an account."), ("f", "Can I see your ID, please?"), ("m", "Here you are."), ("f", "What is your date of birth?"), ("m", "The tenth of June, nineteen ninety-five.")],
+ "doc36": [("f", "Good morning. What's the problem?"), ("m", "I have a headache and a fever."), ("f", "Take this medicine twice a day for three days."), ("m", "Thank you, doctor.")],
+}

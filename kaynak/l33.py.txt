@@ -1,0 +1,98 @@
+from dsl import *
+
+# Birleştirme notu (ses denetimi): konuşma tanıma tarihleri, sıra sayılarını ve yılları rakamla yazar ("5 June", "5th", "1995").
+# audit.py / gen.py karşılaştırmasından önce canon'a şu çeviriler eklenmelidir, yoksa doğru kayıtlar "UYUŞMADI" görünür:
+#   1) tarih: "5 June", "5th June", "5th of June", "the 5th of June" → "the fifth of june"
+#   2) sıra sayısı: 1st→first, 2nd→second, 3rd→third, 4th→fourth … 21st→twenty first, 31st→thirty first
+#   3) yıl: dört hane ikiye bölünür (1995→nineteen ninety five, 2027→twenty twenty seven)
+#   4) forth→fourth; "I.D." → "ID"
+# "fifth" kaydı am_adam sesiyle, hız 1.0 ile üretildi (gen.py'deki CAND listesinin hiçbiri tek kelimede geçmedi).
+
+WORDS = [
+ ("January", "cenyuıri", "ocak"), ("February", "febyuıri", "şubat"), ("March", "març", "mart"), ("April", "eyprıl", "nisan"),
+ ("May", "mey", "mayıs"), ("June", "cuun", "haziran"), ("July", "culay", "temmuz"), ("August", "ogıst", "ağustos"),
+ ("September", "septembır", "eylül"), ("October", "aktoubır", "ekim"), ("November", "nouvembır", "kasım"), ("December", "disembır", "aralık"),
+ ("year", "yiır", "yıl"), ("first", "först", "birinci"), ("second", "sekınd", "ikinci"), ("third", "törd", "üçüncü"), ("fourth", "fort", "dördüncü"), ("fifth", "fift", "beşinci"),
+ ("date", "deyt", "tarih"), ("What's the date today?", "vats dı deyt tudey", "Bugün ayın kaçı?"), ("It's the fifth of May.", "its dı fift ıv mey", "5 Mayıs."),
+ ("birthday", "börtdey", "doğum günü"), ("in May", "in mey", "mayısta"), ("on the fifth of May", "an dı fift ıv mey", "5 Mayıs'ta"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>I need to send money</b> ne demek?", ["Para göndermem gerek", "Para göndermek istiyorum", "Para gönderiyorum", "Paraya ihtiyacım var"], "need to + fiil: yapması gerekmek.", say="I need to send money."),
+ au(0, "Sign here, please.", ["Sign here, please.", "Fill in this form, please.", "Passport, please.", "Again, please."], "“Burayı imzalayın, lütfen” hangisi?", "Sign: imzalamak. Okunuşu “sayn”."),
+ mc(0, "Boşluğu doldur: <b>I want ___ open an account.</b>", ["to", "a", "for", "the"], "want + to + fiil: I want to open an account.", say="I want to open an account."),
+ build(0, "“Bu formu doldurmam gerek” cümlesini kur.", "I need to fill in this form.", ["needs", "a"], "I need to fill in this form."),
+ mc(0, "Memur <b>What is your date of birth?</b> diye sordu. Ne soruyor?", ["Doğum tarihini", "Adresini", "Adını", "Bugünün tarihini"], "Date of birth: doğum tarihi. Bu derste bu soruya cevap vermeyi öğreneceksin.", say="What is your date of birth?"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("account", "banka hesabı"), ("address", "adres"), ("sign", "imzalamak"), ("fill in", "doldurmak")], "Ders 32'nin kelimeleri."),
+ typ(0, "Account.", "“Banka hesabı” kelimesini İngilizce yaz.", "account: a-c-c-o-u-n-t. Çift c."),
+ # --- 1 · January–June
+ info(1, "Yılın ilk altı ayı", ["Ay adları İngilizcede her zaman <b>büyük harfle</b> başlar: January, February.", "Bazıları Türkçedekine benzer: <b>March</b> mart, <b>May</b> mayıs.", "“Ocakta, martta” derken ayın önüne <b>in</b> gelir: <b>in January</b>, <b>in March</b>."],
+  [("January", "cenyuıri", "ocak"), ("February", "febyuıri", "şubat"), ("March", "març", "mart"), ("April", "eyprıl", "nisan"), ("May", "mey", "mayıs"), ("June", "cuun", "haziran"), ("in January", "in cenyuıri", "ocakta")]),
+ mc(1, "<b>January</b> hangi ay?", ["Ocak", "Haziran", "Temmuz", "Şubat"], "January: ocak. Yılın ilk ayı.", say="January"),
+ mc(1, "“Şubat” nasıl denir?", ["February", "January", "March", "April"], "February: şubat.", say="February"),
+ mc(1, "<b>April</b> nasıl okunur?", ["“eyprıl”", "“april”", "“apiril”", "“ayprıl”"], "Baştaki A, “ey” diye okunur: eyprıl.", say="April"),
+ match(1, "Ayları Türkçeleriyle eşleştir.", [("March", "mart"), ("April", "nisan"), ("May", "mayıs"), ("June", "haziran")], "Mart ve mayıs Türkçedekine benziyor."),
+ au(1, "June.", ["June", "January", "May", "March"], "“Haziran” hangisi?", "June: “cuun”. Haziran."),
+ order(1, "Ayları sırasına diz.", ["January", "February", "March", "April", "May", "June"], "Ocak, şubat, mart, nisan, mayıs, haziran."),
+ mc(1, "“Martta” nasıl denir?", ["in March", "on March", "at March", "March in"], "Ayların önüne in gelir: in March.", say="in March"),
+ mc(1, "<b>My appointment is in May</b> ne demek?", ["Randevum mayısta", "Randevum martta", "Randevum mayısın beşinde", "Mayısta randevum yok"], "In May: mayısta.", say="My appointment is in May."),
+ typ(1, "March.", "“Mart” ayını İngilizce yaz.", "March: M-a-r-c-h. Ay adları büyük harfle başlar; burada küçük yazsan da kabul edilir."),
+ # --- 2 · July–December, year
+ info(2, "Son altı ay ve yıl", ["<b>July</b> temmuz, <b>August</b> ağustos. July'da vurgu sondadır: “cuLAY”.", "Son dört ay <b>-ber</b> ile biter: September, October, November, December. Türkçedeki adlara hiç benzemedikleri için sırasını ezberlemek gerekir.", "<b>Year</b> yıl demek. Yılların önüne de <b>in</b> gelir ve yıl ikiye bölünerek okunur: 1995, <b>nineteen ninety-five</b>. 2027, <b>twenty twenty-seven</b>."],
+  [("July", "culay", "temmuz"), ("August", "ogıst", "ağustos"), ("September", "septembır", "eylül"), ("October", "aktoubır", "ekim"), ("November", "nouvembır", "kasım"), ("December", "disembır", "aralık"),
+   ("year", "yiır", "yıl"), ("nineteen ninety-five", "nayntiin naynti fayv", "1995"), ("in twenty twenty-seven", "in tventi tventi sevın", "2027'de")]),
+ mc(2, "<b>July</b> hangi ay?", ["Temmuz", "Haziran", "Ocak", "Ağustos"], "July: temmuz. June ise haziran.", say="July"),
+ mc(2, "“Ekim” nasıl denir?", ["October", "November", "September", "August"], "October: ekim.", say="October"),
+ match(2, "Ayları Türkçeleriyle eşleştir.", [("August", "ağustos"), ("September", "eylül"), ("November", "kasım"), ("December", "aralık")], "September 9., November 11., December 12. ay."),
+ au(2, "September.", ["September", "November", "December", "October"], "“Eylül” hangisi?", "September: eylül. Okulların ve kursların açıldığı ay."),
+ order(2, "Ayları sırasına diz.", ["July", "August", "September", "October", "November", "December"], "Temmuz, ağustos, eylül, ekim, kasım, aralık."),
+ mc(2, "<b>Year</b> ne demek?", ["Yıl", "Ay", "Hafta", "Gün"], "Year: yıl. Month: ay.", say="year"),
+ mc(2, "1995 yılı nasıl okunur?", ["nineteen ninety-five", "one nine nine five", "nineteen and ninety-five", "ninety nineteen-five"], "Yıl ikiye bölünür: 19 | 95, nineteen ninety-five.", say="nineteen ninety-five"),
+ mc(2, "<b>in twenty twenty-seven</b> ne demek?", ["2027'de", "2720'de", "27 yaşında", "2207'de"], "20 | 27: twenty twenty-seven. Yılın önüne in gelir.", say="in twenty twenty-seven"),
+ mc(2, "Boşluğu doldur: <b>My visa finishes ___ October.</b>", ["in", "on", "at", "to"], "Ayların önüne in gelir: in October.", say="My visa finishes in October."),
+ typ(2, "July.", "“Temmuz” ayını İngilizce yaz.", "July: J-u-l-y."),
+ # --- 3 · Sıra sayıları
+ info(3, "Birinci, ikinci, üçüncü", ["Tarih söylerken “beş” değil “beşinci” dersin. İlk üçü kendine özgüdür: <b>first</b> birinci, <b>second</b> ikinci, <b>third</b> üçüncü. First'ü first name'den tanıyorsun.", "Dördüncüden sonra sayının sonuna <b>-th</b> eklenir: four → <b>fourth</b>, six → sixth, ten → tenth. <b>Fifth</b>'te five'ın yazımı değişir: fi<b>f</b>th.", "Yirmiden sonra yalnız son sayı değişir: twenty-<b>first</b> 21., twenty-<b>second</b> 22., thirty-<b>first</b> 31. Yazıda kısaca 1st, 2nd, 3rd, 4th diye gösterilir."],
+  [("first", "först", "birinci (1st)"), ("second", "sekınd", "ikinci (2nd)"), ("third", "törd", "üçüncü (3rd)"), ("fourth", "fort", "dördüncü (4th)"), ("fifth", "fift", "beşinci (5th)"),
+   ("sixth", "sikst", "altıncı (6th)"), ("tenth", "tent", "onuncu (10th)"), ("twenty-first", "tventi först", "yirmi birinci (21st)")]),
+ mc(3, "<b>First</b> ne demek?", ["Birinci", "İkinci", "Üçüncü", "Bir"], "First: birinci. One ise bir.", say="first"),
+ mc(3, "“İkinci” nasıl denir?", ["second", "two", "twoth", "third"], "İkinci: second. “Twoth” diye bir kelime yoktur.", say="second"),
+ mc(3, "<b>Third</b> ne demek?", ["Üçüncü", "Otuz", "On üç", "Üç"], "Third: üçüncü. Thirty otuz, thirteen on üç.", say="third"),
+ match(3, "Sıra sayılarını kısa yazımlarıyla eşleştir.", [("first", "1st"), ("second", "2nd"), ("third", "3rd"), ("fourth", "4th")], "Kısa yazımda rakamın yanına kelimenin son iki harfi gelir: fir-st, seco-nd, thi-rd, four-th."),
+ mc(3, "“Beşinci” nasıl yazılır?", ["fifth", "fiveth", "fivth", "fifty"], "five → fifth: v harfi f olur, e düşer.", say="fifth"),
+ au(3, "Fourth.", ["fourth", "fourteen", "forty", "four"], "“Dördüncü” hangisi?", "four + th: fourth. Dördüncü."),
+ mc(3, "<b>Twenty-first</b> hangisi?", ["21.", "20.", "12.", "1."], "Yalnız son sayı değişir: twenty-first, yirmi birinci.", say="twenty-first"),
+ order(3, "Sıra sayılarını birinciden beşinciye diz.", ["first", "second", "third", "fourth", "fifth"], "First, second, third, fourth, fifth."),
+ typ(3, "First.", "“Birinci” kelimesini İngilizce yaz.", "first: f-i-r-s-t."),
+ # --- 4 · Tarih söyleme
+ info(4, "Bugün ayın kaçı?", ["Tarih sorusu: <b>What's the date today?</b> What's, what is'in kısasıdır.", "Cevapta gün sıra sayısıyla söylenir, araya <b>the</b> ve <b>of</b> girer: <b>It's the fifth of May.</b> Amerika'da çoğu zaman ay başa alınır: <b>May fifth</b>. İkisi de doğrudur.", "Belli bir günün önüne, haftanın günlerinde olduğu gibi <b>on</b> gelir: <b>on the fifth of May</b>, 5 Mayıs'ta. Yalnız ay ya da yıl varsa <b>in</b>: in May.", "<b>Birthday</b> doğum günü: <b>My birthday is on the tenth of June.</b>"],
+  [("date", "deyt", "tarih"), ("What's the date today?", "vats dı deyt tudey", "Bugün ayın kaçı?"), ("It's the fifth of May.", "its dı fift ıv mey", "5 Mayıs."), ("May fifth", "mey fift", "5 Mayıs (Amerikan söylenişi)"),
+   ("on the fifth of May", "an dı fift ıv mey", "5 Mayıs'ta"), ("birthday", "börtdey", "doğum günü"), ("My birthday is on the tenth of June.", "may börtdey iz an dı tent ıv cuun", "Doğum günüm 10 Haziran'da.")]),
+ mc(4, "<b>What's the date today?</b> ne demek?", ["Bugün ayın kaçı?", "Bugün günlerden ne?", "Saat kaç?", "Doğum günün ne zaman?"], "Date: tarih. What's the date today?: bugün ayın kaçı?", say="What's the date today?"),
+ mc(4, "<b>It's the third of March</b> hangi tarih?", ["3 Mart", "13 Mart", "30 Mart", "3 Mayıs"], "Third: üçüncü. March: mart.", say="It's the third of March."),
+ build(4, "“Bugün ayın kaçı?” cümlesini kur.", "What's the date today?", ["how", "are"], "What's the date today?"),
+ mc(4, "Boşluğu doldur: <b>My birthday is ___ the tenth of June.</b>", ["on", "in", "at", "of"], "Belli bir gün: on the tenth of June.", say="My birthday is on the tenth of June."),
+ mc(4, "Boşluğu doldur: <b>My birthday is ___ June.</b>", ["in", "on", "at", "the"], "Yalnız ay varsa in: in June.", say="My birthday is in June."),
+ au(4, "It's the first of January.", ["It's the first of January.", "It's the first of June.", "It's the fourth of January.", "It's the first of July."], "“1 Ocak” hangisi?", "The first of January: 1 Ocak."),
+ mc(4, "<b>Birthday</b> ne demek?", ["Doğum günü", "Doğum tarihi", "Doğum yeri", "İyi günler"], "Birthday: her yıl kutladığın doğum günü. Date of birth: formlara yazdığın doğum tarihi (gün, ay, yıl).", say="birthday"),
+ mc(4, "Memur <b>What is your date of birth?</b> diye sordu. Doğum tarihin 5 Mayıs 1995. Ne dersin?", ["The fifth of May, nineteen ninety-five.", "The five of May, nineteen ninety-five.", "The fifth of May, one nine nine five.", "May the fifth, ninety-five nineteen."], "Gün sıra sayısıyla, yıl ikiye bölünerek söylenir.", say="The fifth of May, nineteen ninety-five."),
+ build(4, "“Doğum günüm 2 Ağustos'ta” cümlesini kur.", "My birthday is on the second of August.", ["in", "two"], "My birthday is on the second of August.", listen=True),
+ typ(4, "The first of May.", "“1 Mayıs” tarihini İngilizce yaz (the ile başla, dört kelime).", "the first of May. Rakamla “the 1st of May” da yazılır.", ans=["The first of May", "The 1st of May"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("What's the date today?", "vats dı deyt tudey", "Bugün ayın kaçı?"), ("It's the fifth of May.", "its dı fift ıv mey", "5 Mayıs."), ("When is your birthday?", "ven iz yur börtdey", "Doğum günün ne zaman?"), ("My birthday is on the tenth of June.", "may börtdey iz an dı tent ıv cuun", "Doğum günüm 10 Haziran'da.")]),
+ order(5, "Randevu konuşmasını sıraya diz.", ["Good morning. I need an appointment.", "Of course. Can you come on the third of March?", "Sorry, I can't. Can I come on the fourth?", "Yes, of course. See you on the fourth of March.", "Thank you. Goodbye."], "İstek, önerilen tarih, başka tarih isteme, onay, veda.", say="@d33"),
+ mc(5, "<b>When is your birthday?</b> ne demek?", ["Doğum günün ne zaman?", "Doğum tarihin ne?", "Kaç yaşındasın?", "Bugün ayın kaçı?"], "When: ne zaman. Birthday: doğum günü.", say="When is your birthday?"),
+ mc(5, "Randevu kartında <b>6 September</b> yazıyor. Nasıl okursun?", ["the sixth of September", "the six of September", "the sixteenth of September", "the sixth of December"], "six → sixth. 6 Eylül: the sixth of September.", say="the sixth of September"),
+ au(5, "My birthday is in December.", ["My birthday is in December.", "My birthday is in November.", "My birthday is in September.", "My birthday is on the tenth of December."], "“Doğum günüm aralıkta” hangisi?", "December: aralık. In December: aralıkta."),
+ match(5, "İfadeleri Türkçeleriyle eşleştir.", [("in May", "mayısta"), ("on the fifth of May", "5 Mayıs'ta"), ("on Monday", "pazartesi günü"), ("at nine o'clock", "saat dokuzda")], "in + ay ve yıl, on + gün ve tarih, at + saat."),
+ build(5, "“Randevum 21 Kasım'da” cümlesini kur.", "My appointment is on the twenty-first of November.", ["in", "twenty-one"], "Belli bir tarih: on the twenty-first of November."),
+ typ(5, "My birthday is in May.", "“Doğum günüm mayısta” cümlesini İngilizce yaz (beş kelime).", "My birthday is in May."),
+ mc(5, "Hangisi YANLIŞ?", ["My birthday is in the fifth of May.", "My birthday is on the fifth of May.", "My birthday is in May.", "The lesson is on Monday."], "Belli bir tarihin önüne in değil on gelir."),
+ mc(5, "Bugün 31 Aralık. <b>What's the date today?</b> sorusuna ne dersin?", ["It's the thirty-first of December.", "It's the thirty-one of December.", "It's the thirtieth-first of December.", "It's the thirteenth of December."], "31.: thirty-first. Yalnız son sayı değişir.", say="It's the thirty-first of December."),
+]
+
+LESSON = lesson(33, "Aylar ve tarihler", "12 ay · sıra sayıları · in + ay ve yıl · on + tarih",
+  ["Tekrar · Ders 1–32", "33.1 · January – June", "33.2 · July – December, yıl", "33.3 · Sıra sayıları", "33.4 · Tarih söyleme", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–32'nin"))
+DIALOGS = {"d33": [("m", "Good morning. I need an appointment."), ("f", "Of course. Can you come on the third of March?"), ("m", "Sorry, I can't. Can I come on the fourth?"), ("f", "Yes, of course. See you on the fourth of March."), ("m", "Thank you. Goodbye.")]}
