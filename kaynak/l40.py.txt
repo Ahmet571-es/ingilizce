@@ -1,9 +1,9 @@
 from dsl import *
 
 WORDS = [
- ("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("Can you help me?", "ken yu help mi", "Bana yardım edebilir misin?"),
+ ("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("Can you help me?", "ken yu help mi", "Bana yardım eder misin?"),
  ("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("What time is it?", "vat taym iz it", "Saat kaç?"),
- ("I need to open an account.", "ay niid tu oupın ın ıkaunt", "Hesap açmam gerekiyor."), ("What's the problem?", "vats dı prablım", "Sorun ne?"),
+ ("I need to open an account.", "ay niid tu oupın ın ıkaunt", "Hesap açmam gerekiyor."), ("What's the problem?", "vats dı prablım", "Şikâyetiniz nedir?"),
  ("What did you do yesterday?", "vat did yu duu yestırdey", "Dün ne yaptın?"), ("I was at home.", "ay vaz et houm", "Evdeydim."),
 ]
 
@@ -23,7 +23,7 @@ QS = [
  build(1, "“Şekersiz bir kahve istiyorum” cümlesini kur.", "I'd like a coffee without sugar.", ["with", "want"], "Without: -siz. With olsaydı “şekerli” demek olurdu."),
  mc(1, "Resepsiyondaki görevli <b>How do you spell your surname?</b> dedi. Ne istiyor?", ["Soyadını harf harf söylemeni", "Soyadını imzalamanı", "Adını tekrar etmeni", "E-posta adresini"], "Spell: harf harf söylemek. Surname: soyadı.", say="How do you spell your surname?"),
  match(1, "Kelimeleri anlamlarıyla eşleştir.", [("key", "anahtar"), ("towel", "havlu"), ("bill", "hesap"), ("cash", "nakit")], "Otelde ve kafede işine yarayan dört kelime."),
- typ(1, "Can you help me?", "“Bana yardım edebilir misin?” sorusunu İngilizce yaz (dört kelime).", "Can you help me?"),
+ typ(1, "Can you help me?", "“Bana yardım eder misin?” sorusunu İngilizce yaz (dört kelime).", "Can you help me?"),
  # --- 2 · Ünite 4
  mc(2, "Boşluğu doldur: <b>My brother ___ in an office.</b>", ["works", "work", "working", "is work"], "My brother, yani he. He ile fiile -s gelir.", say="My brother works in an office."),
  mc(2, "<b>Do you speak English?</b> Biraz konuşuyorsun. Ne dersin?", ["Yes, a little.", "Yes, I am.", "No, I can.", "Yes, I speak not."], "A little: biraz.", say="Yes, a little."),
@@ -47,7 +47,7 @@ QS = [
  build(4, "“Şu anda kiralık ev arıyorum” cümlesini kur.", "I am looking for a flat right now.", ["look", "in"], "Şu anda olan iş: am + -ing. Right now: şu anda."),
  mc(4, "Boşluğu doldur: <b>The course starts ___ September.</b>", ["in", "on", "at", "to"], "Aylarla in kullanılır: in September.", say="The course starts in September."),
  match(4, "Evin odalarını eşleştir.", [("kitchen", "mutfak"), ("bedroom", "yatak odası"), ("bathroom", "banyo"), ("living room", "oturma odası")], "Kiralık ev ararken dört oda."),
- typ(4, "What's the problem?", "“Sorun ne?” sorusunu İngilizce yaz (üç kelime).", "What's the problem? Kesme işaretini yazmasan da kabul edilir.", ans=["What's the problem", "What is the problem"]),
+ typ(4, "What's the problem?", "Doktorun “Şikâyetiniz nedir?” sorusunu İngilizce yaz (üç kelime).", "What's the problem? Kesme işaretini yazmasan da kabul edilir.", ans=["What's the problem", "What is the problem"]),
  # --- 5 · Ünite 7
  mc(5, "Boşluğu doldur: <b>We ___ in England last week.</b>", ["were", "was", "are", "did"], "We ile were gelir. Last week geçmişi gösterir.", say="We were in England last week."),
  mc(5, "Olumsuz yap: <b>I went to work yesterday.</b>", ["I didn't go to work yesterday.", "I didn't went to work yesterday.", "I wasn't go to work yesterday.", "I don't went to work yesterday."], "didn't + yalın fiil: didn't go.", say="I didn't go to work yesterday."),
@@ -57,7 +57,7 @@ QS = [
  match(5, "Fiili geçmişiyle eşleştir.", [("go", "went"), ("see", "saw"), ("eat", "ate"), ("have", "had")], "Dördü de düzensiz."),
  typ(5, "It was cold yesterday.", "“Dün hava soğuktu” cümlesini İngilizce yaz (dört kelime).", "It was cold yesterday. Hava için it kullanılır."),
  # --- 6 · Büyük final
- rep(6, [("My name is Ali. I am from Türkiye.", "may neym iz Ali. ay em fram Türkiye", "Adım Ali. Türkiyeliyim."), ("I live in Canada and I study English.", "ay liv in kenıdı end ay stadi ingliş", "Kanada'da yaşıyorum ve İngilizce çalışıyorum."), ("I go to work by bus every day.", "ay gou tu vörk bay bas evri dey", "Her gün işe otobüsle giderim."), ("I was at home yesterday.", "ay vaz et houm yestırdey", "Dün evdeydim."), ("I watched TV and called my mother.", "ay vaçt tiivii end kold may madır", "Televizyon izledim ve annemi aradım.")],
+ rep(6, [("My name is Ali. I am from Türkiye.", "may neym iz Ali. ay em fram Türkiye", "Adım Ali. Türkiyeliyim."), ("I live in Canada and I study English.", "ay liv in kenıdı end ay stadi ingliş", "Kanada'da yaşıyorum ve İngilizce çalışıyorum."), ("I go to work by bus every day.", "ay gou tu vörk bay bas evri dey", "Her gün işe otobüsle giderim."), ("I was at home yesterday.", "ay vaz et houm yestırdey", "Dün evdeydim."), ("I watched TV and called my mother.", "ay vaçt tii vii end kold may madır", "Televizyon izledim ve annemi aradım.")],
   p="A1'in özeti beş cümlede: kendini tanıt, gününü anlat, dününü anlat. Her cümleyi dinle ve sesli tekrar et."),
  lau(6, "@final40", "Dinle. Emma kendini tanıtıyor. Emma nerede çalışıyor?", "Emma <b>I work in a hospital. I am a nurse.</b> dedi. Emma nerede çalışıyor?", ["Hastanede", "Bankada", "Okulda", "Otelde"], "I work in a hospital: hastanede çalışıyorum."),
  lau(6, "@final40", "Bir daha dinle. Emma dün ne yaptı?", "Emma <b>I didn't work yesterday. I went to my sister's house.</b> dedi. Emma dün ne yaptı?", ["Kız kardeşinin evine gitti", "Hastanede çalıştı", "Evde televizyon izledi", "Kocasıyla Kanada'ya vardı"], "I didn't work: çalışmadım. I went to my sister's house: kız kardeşimin evine gittim."),
