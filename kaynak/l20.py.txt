@@ -1,0 +1,88 @@
+from dsl import *
+
+# SES NOTU (birleştirme sohbeti için): "lives" burada fiildir ve "livz" okunur; ayrıntı l19.py başındaki notta.
+
+WORDS = [
+ ("lives", "livz", "yaşar"), ("works", "vörks", "çalışır"), ("likes", "layks", "sever"), ("goes", "gouz", "gider"),
+ ("watch", "vaç", "izlemek"), ("watches", "vaçiz", "izler"), ("studies", "stadiz", "ders çalışır"), ("TV", "tii vii", "televizyon"),
+ ("friend", "frend", "arkadaş"), ("office", "afis", "ofis, büro"), ("school", "skuul", "okul"),
+ ("every morning", "evri morning", "her sabah"), ("every evening", "evri iivning", "her akşam"),
+ ("He works in a bank.", "hi vörks in ı benk", "O bir bankada çalışıyor."), ("She goes to work.", "şi gouz tu vörk", "O işe gider."),
+ ("He watches TV.", "hi vaçiz tii vii", "O televizyon izler."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Ankara'da yaşıyorum” nasıl denir?", ["I live in Ankara.", "I am live in Ankara.", "I live Ankara.", "I living in Ankara."], "live in…: …-de yaşamak. Fiilin önüne am gelmez.", say="I live in Ankara."),
+ au(0, "We go to work every day.", ["We go to work every day.", "We go to work.", "We are at work every day.", "They go to work every day."], "“Her gün işe gideriz” hangisi?", "Go to work: işe gitmek. Every day: her gün."),
+ mc(0, "Boşluğu doldur: <b>They ___ coffee at work.</b> (İşte kahve içerler.)", ["drink", "eat", "go", "are drink"], "İçmek: drink. They ile fiil yalın gelir.", say="They drink coffee at work."),
+ build(0, "“Evde ekmek ve peynir yeriz” cümlesini kur.", "We eat bread and cheese at home.", ["to", "drink"], "We eat bread and cheese at home. Yer sözü sonda."),
+ mc(0, "<b>She has a reservation</b> cümlesinde neden have değil de has var?", ["Çünkü she ile has gelir", "Çünkü cümle olumsuz", "Çünkü cümle soru", "Çünkü reservation çoğul"], "He, she, it ile have, has olur. Bu derste aynı şeyin öteki fiillerde de olduğunu göreceksin.", say="She has a reservation."),
+ match(0, "Fiilleri anlamlarıyla eşleştir.", [("live", "yaşamak"), ("work", "çalışmak"), ("go", "gitmek"), ("want", "istemek")], "Ders 19'un fiilleri. Bu derste aynı fiilleri “o” için kullanacaksın."),
+ typ(0, "At home.", "“Evde” ifadesini İngilizce yaz (iki kelime).", "at home: iki kelime, the yok."),
+ # --- 1 · he, she, it + -s
+ info(1, "O çalışır: -s", ["<b>I, you, we, they</b> ile fiil değişmiyordu. <b>He, she, it</b> ile fiilin sonuna <b>-s</b> gelir: I work → <b>he works</b>, I live → <b>she lives</b>.", "Bu <b>-s</b> çoğul eki değildir; yalnızca “o” için kullanılır. Bir kişinin adı da “o” sayılır: <b>Emma likes coffee.</b>", "Have'i hatırla: I have → he <b>has</b>. O, bu kuralın özel bir örneğiydi."],
+  [("works", "vörks", "çalışır"), ("lives", "livz", "yaşar"), ("likes", "layks", "sever"), ("He works in a bank.", "hi vörks in ı benk", "O bir bankada çalışıyor."), ("She lives in Canada.", "şi livz in kenıdı", "O Kanada'da yaşıyor."), ("Emma likes coffee.", "Emma layks kafi", "Emma kahve sever."), ("Ali wants a ticket.", "Ali vants ı tikıt", "Ali bir bilet istiyor.")]),
+ mc(1, "Boşluğu doldur: <b>He ___ in a bank.</b>", ["works", "work", "is work", "are work"], "He ile fiil -s alır: He works.", say="He works in a bank."),
+ mc(1, "Boşluğu doldur: <b>They ___ in a bank.</b>", ["work", "works", "is work", "are work"], "They ile fiil yalın kalır: They work. -s yalnızca he, she, it içindir.", say="They work in a bank."),
+ mc(1, "<b>She lives in Canada</b> ne demek?", ["O Kanada'da yaşıyor", "Onlar Kanada'da yaşıyor", "O Kanadalı", "O Kanada'ya gidiyor"], "She lives: o yaşıyor. Sondaki -s, she yüzünden.", say="She lives in Canada."),
+ build(1, "“Emma kahve sever” cümlesini kur.", "Emma likes coffee.", ["like", "is"], "Emma tek kişi, yani she: likes."),
+ mc(1, "Fiile -s hangi kişilerle gelir?", ["he, she, it", "I, you", "we, they", "Hepsiyle"], "Yalnızca he, she, it ile: he works, she works, it works."),
+ au(1, "He likes tea.", ["He likes tea.", "She likes tea.", "He wants tea.", "They like tea."], "“O (erkek) çay sever” hangisi?", "He likes: sondaki s sesini duy."),
+ mc(1, "Hangisi YANLIŞ?", ["She work in a hotel.", "She works in a hotel.", "I work in a hotel.", "We work in a hotel."], "She ile -s gerekir: She works in a hotel."),
+ mc(1, "Ali bir otelde yaşıyor. Hangisi doğru?", ["Ali lives in a hotel.", "Ali live in a hotel.", "Ali is lives in a hotel.", "Ali lives a hotel in."], "Ali tek kişi, yani he: lives.", say="Ali lives in a hotel."),
+ typ(1, "She works.", "“O (kadın) çalışır” cümlesini İngilizce yaz (iki kelime).", "She works. Sondaki s'yi unutma."),
+ # --- 2 · goes, watches, studies
+ info(2, "goes, watches, studies", ["Birkaç fiilde yazım biraz değişir. <b>go</b> → <b>goes</b>: sonuna -es gelir, okunuşu “gouz”.", "Yeni fiil: <b>watch</b> izlemek. Sonu ch ya da sh ile biten fiiller de -es alır: <b>watch</b> → <b>watches</b>. Burada -es ayrı bir hece olarak okunur: “vaçiz”. <b>TV</b> televizyon demek; okunuşu “tii vii”.", "Sonu sessiz harf + y ile biten fiilde y gider, <b>-ies</b> gelir: <b>study</b> → <b>studies</b>."],
+  [("goes", "gouz", "gider"), ("watch", "vaç", "izlemek"), ("watches", "vaçiz", "izler"), ("TV", "tii vii", "televizyon"), ("studies", "stadiz", "ders çalışır"), ("She goes to work.", "şi gouz tu vörk", "O işe gider."), ("He watches TV.", "hi vaçiz tii vii", "O televizyon izler."), ("Emma studies English.", "Emma stadiz ingliş", "Emma İngilizce çalışıyor.")]),
+ mc(2, "<b>go</b> fiili he ile nasıl olur?", ["goes", "gos", "go", "goies"], "go → goes. Okunuşu “gouz”.", say="goes"),
+ mc(2, "<b>Watch</b> ne demek?", ["İzlemek", "Beklemek", "Yemek", "Çalışmak"], "Watch: izlemek. Watch TV: televizyon izlemek.", say="watch"),
+ mc(2, "<b>study</b> fiili she ile nasıl olur?", ["studies", "studys", "studyes", "study"], "y gider, -ies gelir: studies.", say="studies"),
+ mc(2, "<b>Watches</b> nasıl okunur?", ["“vaçiz”", "“vaçs”", "“vatçes”", "“veyçiz”"], "-es burada ayrı bir hece: va-çiz.", say="watches"),
+ build(2, "“O (erkek) televizyon izler” cümlesini kur.", "He watches TV.", ["watch", "is"], "He watches TV. He ile watches."),
+ mc(2, "Boşluğu doldur: <b>She ___ to the university every day.</b>", ["goes", "go", "gos", "is go"], "She ile goes: She goes to the university every day.", say="She goes to the university every day."),
+ au(2, "Emma studies English.", ["Emma studies English.", "Emma speaks English.", "Ali studies English.", "Emma studies Turkish."], "“Emma İngilizce çalışıyor” hangisi?", "Studies: ders çalışır. Speaks: konuşur."),
+ match(2, "Fiilleri “o” hâliyle eşleştir.", [("go", "goes"), ("watch", "watches"), ("study", "studies"), ("have", "has")], "Dördü de biraz farklı: goes, watches, studies, has."),
+ mc(2, "Hangisi doğru?", ["They watch TV at home.", "They watches TV at home.", "They are watch TV at home.", "They watch at home TV."], "They ile fiil yalın: watch. Önce ne izledikleri, sonra nerede.", say="They watch TV at home."),
+ typ(2, "He goes to work.", "“O (erkek) işe gider” cümlesini İngilizce yaz (dört kelime).", "He goes to work. Goes: g-o-e-s."),
+ # --- 3 · friend, office, school
+ info(3, "Arkadaş, ofis, okul", ["<b>Friend</b> arkadaş: <b>my friend</b> arkadaşım. Ortadaki i okunmaz: “frend”.", "<b>Office</b> ofis, büro. <b>School</b> okul; baştaki sch “sk” diye okunur: “skuul”.", "İşe ve okula giderken the kullanılmaz: <b>go to work</b>, <b>go to school</b>."],
+  [("friend", "frend", "arkadaş"), ("office", "afis", "ofis, büro"), ("school", "skuul", "okul"), ("My friend works in an office.", "may frend vörks in ın afis", "Arkadaşım bir ofiste çalışıyor."), ("She goes to school.", "şi gouz tu skuul", "O okula gidiyor."), ("My friend speaks English.", "may frend spiiks ingliş", "Arkadaşım İngilizce konuşur.")]),
+ mc(3, "<b>Friend</b> ne demek?", ["Arkadaş", "Aile", "Öğretmen", "Komşu"], "Friend: arkadaş.", say="friend"),
+ mc(3, "“Okul” nasıl denir?", ["school", "office", "university", "station"], "School: okul. University: üniversite.", say="school"),
+ mc(3, "<b>School</b> nasıl okunur?", ["“skuul”", "“şuul”", "“skol”", "“çuul”"], "sch burada sk gibi okunur: skuul.", say="school"),
+ mc(3, "Boşluğu doldur: <b>My friend works in ___ office.</b>", ["an", "a", "at", "to"], "Office sesli harfle başlar: an office.", say="My friend works in an office."),
+ build(3, "“Arkadaşım Kanada'da yaşıyor” cümlesini kur.", "My friend lives in Canada.", ["live", "is"], "My friend tek kişi, yani he ya da she: lives."),
+ mc(3, "<b>Our teacher goes to school every day</b> ne demek?", ["Öğretmenimiz her gün okula gider", "Öğretmenimiz her gün okulda", "Öğretmenlerimiz her gün okula gider", "Öğretmenimiz bugün okula gidiyor"], "Our teacher: öğretmenimiz. Goes to school: okula gider.", say="Our teacher goes to school every day."),
+ au(3, "My friend works in a school.", ["My friend works in a school.", "My friend works in an office.", "My friend goes to school.", "My friends work in a school."], "“Arkadaşım bir okulda çalışıyor” hangisi?", "Works in a school: bir okulda çalışıyor. Goes to school: okula gidiyor."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("friend", "arkadaş"), ("office", "ofis"), ("school", "okul"), ("TV", "televizyon")], "Bu dersin dört yeni ismi."),
+ typ(3, "Friend.", "“Arkadaş” kelimesini İngilizce yaz.", "friend: f-r-i-e-n-d. i yazılır ama okunmaz."),
+ # --- 4 · every morning, every evening
+ info(4, "Her sabah, her akşam", ["<b>Every</b> “her” demekti: every day. Aynı kalıpla: <b>every morning</b> her sabah, <b>every evening</b> her akşam.", "<b>Evening</b> akşam demek; iki hece okunur: “iivning”. Morning'i Good morning'den biliyorsun.", "Bu sözler de cümlenin sonuna gelir: <b>She drinks coffee every morning.</b> Fiildeki -s'yi unutma: eat → eats, drink → drinks."],
+  [("every morning", "evri morning", "her sabah"), ("every evening", "evri iivning", "her akşam"), ("She drinks coffee every morning.", "şi drinks kafi evri morning", "O her sabah kahve içer."), ("He watches TV every evening.", "hi vaçiz tii vii evri iivning", "O her akşam televizyon izler."), ("My friend eats at home every evening.", "may frend iits et houm evri iivning", "Arkadaşım her akşam evde yer.")]),
+ mc(4, "<b>Every evening</b> ne demek?", ["Her akşam", "Her sabah", "Bu akşam", "Her gece"], "Evening: akşam. Every evening: her akşam.", say="every evening"),
+ mc(4, "“Her sabah” nasıl denir?", ["every morning", "every evening", "good morning", "every day"], "Every morning: her sabah. Good morning ise “günaydın”.", say="every morning"),
+ mc(4, "Boşluğu doldur: <b>He ___ tea every morning.</b>", ["drinks", "drink", "is drink", "drinkes"], "He ile -s: drinks.", say="He drinks tea every morning."),
+ build(4, "“O (kadın) her akşam televizyon izler” cümlesini kur.", "She watches TV every evening.", ["watch", "morning"], "She watches TV every evening."),
+ mc(4, "<b>I watch TV every evening, but my friend studies</b> ne demek?", ["Ben her akşam televizyon izlerim ama arkadaşım ders çalışır", "Arkadaşım her akşam televizyon izler ama ben ders çalışırım", "Arkadaşımla her akşam televizyon izleriz", "Her akşam önce ders çalışır, sonra televizyon izlerim"], "I watch: -s yok. My friend studies: tek kişi, -ies var.", say="I watch TV every evening, but my friend studies."),
+ au(4, "She goes to work every morning.", ["She goes to work every morning.", "She goes to work every evening.", "He goes to work every morning.", "She goes to school every morning."], "“O (kadın) her sabah işe gider” hangisi?", "Every morning: her sabah. Goes to work: işe gider."),
+ mc(4, "Hangisi YANLIŞ?", ["Emma eat at home every evening.", "Emma eats at home every evening.", "We eat at home every evening.", "Emma and Ali eat at home every evening."], "Emma tek kişi: eats. Emma and Ali iki kişi, yani they: eat."),
+ build(4, "“Arkadaşım her gün İngilizce çalışır” cümlesini kur.", "My friend studies English every day.", ["study", "evening"], "My friend studies English every day.", listen=True),
+ typ(4, "Every morning.", "“Her sabah” ifadesini İngilizce yaz (iki kelime).", "every morning: iki ayrı kelime."),
+ order(4, "Emma arkadaşını anlatıyor. Konuşmayı sıraya diz.", ["Emma, is Ali your friend?", "Yes, he is. He lives in Ankara.", "Is he a student?", "No, he isn't. He works in an office and he studies English every evening."], "Soru, cevap, ikinci soru, cevap. Ali için hep -s'li fiil: lives, works, studies.", say="@d20"),
+ # --- 5 · Karma tekrar
+ rep(5, [("He works in a bank.", "hi vörks in ı benk", "O bir bankada çalışıyor."), ("She goes to work every morning.", "şi gouz tu vörk evri morning", "O her sabah işe gider."), ("My friend studies English.", "may frend stadiz ingliş", "Arkadaşım İngilizce çalışıyor."), ("He watches TV every evening.", "hi vaçiz tii vii evri iivning", "O her akşam televizyon izler.")]),
+ mc(5, "Hangisi YANLIŞ?", ["They works in an office.", "He works in an office.", "They work in an office.", "My friend works in an office."], "They ile -s gelmez: They work in an office."),
+ mc(5, "Boşluğu doldur: <b>Ali ___ a friend in Germany.</b> (Ali'nin Almanya'da bir arkadaşı var.)", ["has", "have", "haves", "is have"], "have → has. “Haves” diye bir kelime yoktur.", say="Ali has a friend in Germany."),
+ build(5, "“O (kadın) bir okulda çalışıyor” cümlesini kur.", "She works in a school.", ["work", "office"], "She works in a school."),
+ au(5, "He lives in England.", ["He lives in England.", "She lives in England.", "He lives in Germany.", "He is from England."], "“O (erkek) İngiltere'de yaşıyor” hangisi?", "Lives in England: İngiltere'de yaşıyor. Is from England: İngiltereli."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I work.", "Çalışırım."), ("He works.", "O çalışır."), ("We go.", "Gideriz."), ("She goes.", "O gider.")], "-s yalnızca he ve she'li cümlelerde var."),
+ typ(5, "She studies English.", "“O (kadın) İngilizce çalışıyor” cümlesini İngilizce yaz (üç kelime).", "study → studies: y gider, -ies gelir."),
+ mc(5, "Emma'yı doğru anlatan hangisi?", ["Emma lives in Canada. She works in a hospital. She likes tea.", "Emma live in Canada. She work in a hospital. She like tea.", "Emma lives in Canada. She work in a hospital. She likes tea.", "Emma is lives in Canada. She is works in a hospital. She is likes tea."], "Üç fiilin üçü de -s alır: lives, works, likes.", say="Emma lives in Canada. She works in a hospital. She likes tea."),
+ mc(5, "Arkadaşını anlatıyorsun: her sabah okula gidiyor. Hangisi doğru?", ["My friend goes to school every morning.", "My friend go to school every morning.", "My friend goes school every morning.", "My friend is go to school every morning."], "My friend tek kişi: goes. Go to school: araya the girmez, to kalır.", say="My friend goes to school every morning."),
+]
+
+LESSON = lesson(20, "O çalışıyor", "he, she, it + -s · goes, watches, studies · friend, office, school",
+  ["Tekrar · Ders 1–19", "20.1 · he, she, it + -s", "20.2 · goes, watches, studies", "20.3 · friend, office, school", "20.4 · every morning, every evening", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–19'un"))
+DIALOGS = {"d20": [("m", "Emma, is Ali your friend?"), ("f", "Yes, he is. He lives in Ankara."), ("m", "Is he a student?"), ("f", "No, he isn't. He works in an office and he studies English every evening.")]}

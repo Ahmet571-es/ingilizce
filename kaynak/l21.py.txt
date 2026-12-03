@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("understand", "andırstend", "anlamak"), ("know", "nou", "bilmek"), ("remember", "rimembır", "hatırlamak"), ("need", "niid", "ihtiyacı olmak"),
+ ("meat", "miit", "et"), ("fish", "fiş", "balık"), ("chicken", "çikın", "tavuk"), ("vegetarian", "vecıteriın", "vejetaryen"),
+ ("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("I don't know.", "ay dount nou", "Bilmiyorum."),
+ ("I don't remember.", "ay dount rimembır", "Hatırlamıyorum."), ("He doesn't work.", "hi dazınt vörk", "O çalışmıyor."),
+ ("Do you speak English?", "du yu spiik ingliş", "İngilizce konuşuyor musun?"), ("Yes, I do.", "yes, ay duu", "Evet."), ("No, I don't.", "nou, ay dount", "Hayır."),
+ ("I don't eat meat.", "ay dount iit miit", "Et yemem."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Boşluğu doldur: <b>My friend ___ in an office.</b>", ["works", "work", "is work", "are work"], "My friend tek kişi, yani he ya da she: works.", say="My friend works in an office."),
+ au(0, "She watches TV every evening.", ["She watches TV every evening.", "She watches TV every morning.", "He watches TV every evening.", "She watches TV every day."], "“O (kadın) her akşam televizyon izler” hangisi?", "Every evening: her akşam."),
+ mc(0, "Hangisi YANLIŞ?", ["He go to school every day.", "He goes to school every day.", "They go to school every day.", "I go to school every day."], "He ile goes gerekir: He goes to school every day."),
+ build(0, "“Emma her sabah kahve içer” cümlesini kur.", "Emma drinks coffee every morning.", ["drink", "evening"], "Emma tek kişi: drinks."),
+ mc(0, "<b>Do you have a charger?</b> Hayır, yok. Ne dersin?", ["No, I don't.", "No, I'm not.", "No, I not.", "No, there isn't."], "Do you…? sorusuna do ile cevap verilir: No, I don't. Bu derste aynı kalıbı bütün fiillerle kullanacaksın.", say="No, I don't."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("friend", "arkadaş"), ("school", "okul"), ("office", "ofis"), ("every evening", "her akşam")], "Ders 20'nin kelimeleri."),
+ typ(0, "School.", "“Okul” kelimesini İngilizce yaz.", "school: s-c-h-o-o-l."),
+ # --- 1 · don't + fiil
+ info(1, "Yapmam: don't", ["Have'i olumsuz yaparken <b>don't</b> kullanmıştın: I don't have a pen. Öteki fiillerde de aynısı olur; fiilin önüne <b>don't</b> gelir: <b>I work</b> → <b>I don't work.</b>", "<b>Don't</b>, do not'ın kısasıdır; I, you, we, they ile kullanılır. “I not work” ya da “I'm not work” denmez.", "Üç yeni fiil, yurt dışında en çok işine yarayacak üç cümle: <b>understand</b> anlamak, <b>know</b> bilmek, <b>remember</b> hatırlamak. Know'un başındaki k okunmaz: “nou”."],
+  [("I don't work.", "ay dount vörk", "Çalışmıyorum."), ("understand", "andırstend", "anlamak"), ("know", "nou", "bilmek"), ("remember", "rimembır", "hatırlamak"), ("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("I don't know.", "ay dount nou", "Bilmiyorum."), ("I don't remember.", "ay dount rimembır", "Hatırlamıyorum.")]),
+ mc(1, "<b>I don't understand</b> ne demek?", ["Anlamıyorum", "Bilmiyorum", "Hatırlamıyorum", "Konuşamıyorum"], "Understand: anlamak. I don't understand: anlamıyorum.", say="I don't understand."),
+ mc(1, "Biri sana bir şey sordu; cevabı bilmiyorsun. Ne dersin?", ["I don't know.", "I don't understand.", "I'm not know.", "I no know."], "Know: bilmek. I don't know: bilmiyorum.", say="I don't know."),
+ mc(1, "Olumsuz yap: <b>I work in a bank.</b>", ["I don't work in a bank.", "I not work in a bank.", "I'm not work in a bank.", "I work not in a bank."], "Fiilin önüne don't gelir: I don't work.", say="I don't work in a bank."),
+ mc(1, "<b>Know</b> nasıl okunur?", ["“nou”", "“knov”", "“nav”", "“kınou”"], "Baştaki k okunmaz: nou. No ile aynı okunur.", say="know"),
+ build(1, "“Otelde yaşamıyoruz” cümlesini kur.", "We don't live in a hotel.", ["aren't", "not"], "We don't live in a hotel. Don't, fiilden hemen önce."),
+ mc(1, "<b>They don't remember the password</b> ne demek?", ["Şifreyi hatırlamıyorlar", "Şifreyi bilmiyorlar", "Şifreyi hatırlıyorlar", "Şifreleri yok"], "Remember: hatırlamak. Don't remember: hatırlamıyorlar.", say="They don't remember the password."),
+ au(1, "I don't understand.", ["I don't understand.", "I don't remember.", "I don't know.", "I understand."], "“Anlamıyorum” hangisi?", "Understand: “andırstend”. Vurgu sonda."),
+ match(1, "Fiilleri anlamlarıyla eşleştir.", [("understand", "anlamak"), ("know", "bilmek"), ("remember", "hatırlamak"), ("speak", "konuşmak")], "Dördü de kafanın içinde olup biten işler."),
+ typ(1, "I don't know.", "“Bilmiyorum” cümlesini İngilizce yaz (üç kelime).", "I don't know. Know'un başında okunmayan bir k var. Kesme işaretini yazmasan da olur.", ans=["I don't know", "I do not know"]),
+ mc(1, "Karşındaki çok hızlı konuştu, anlamadın. Kibarca ne dersin?", ["Sorry, I don't understand. Again, please.", "Sorry, I don't know. Thank you.", "Excuse me, I'm not understand. Again.", "Sorry, I understand. Goodbye."], "Anlamadığında: Sorry, I don't understand. Tekrarını istemek için: Again, please.", say="Sorry, I don't understand. Again, please."),
+ # --- 2 · doesn't + fiil
+ info(2, "Yapmaz: doesn't", ["He, she, it için <b>don't</b> yerine <b>doesn't</b> gelir: <b>He doesn't work.</b> Okunuşu “dazınt”.", "Dikkat: -s artık fiilde değil, doesn't'ın içindedir; fiil yalın kalır. He work<b>s</b> → He <b>doesn't work</b>. “He doesn't works” denmez.", "Yeni fiil: <b>need</b> ihtiyacı olmak. <b>I need a visa.</b> Vizeye ihtiyacım var. <b>She doesn't need a visa.</b> Onun vizeye ihtiyacı yok."],
+  [("He doesn't work.", "hi dazınt vörk", "O çalışmıyor."), ("need", "niid", "ihtiyacı olmak"), ("I need a visa.", "ay niid ı viizı", "Vizeye ihtiyacım var."), ("She doesn't need a visa.", "şi dazınt niid ı viizı", "Onun vizeye ihtiyacı yok."), ("Ali doesn't live here.", "Ali dazınt liv hiır", "Ali burada yaşamıyor."), ("My friend doesn't speak Turkish.", "may frend dazınt spiik törkiş", "Arkadaşım Türkçe konuşmuyor.")]),
+ mc(2, "Boşluğu doldur: <b>She ___ work in an office.</b>", ["doesn't", "don't", "isn't", "not"], "She ile doesn't: She doesn't work.", say="She doesn't work in an office."),
+ mc(2, "Boşluğu doldur: <b>We ___ work in an office.</b>", ["don't", "doesn't", "aren't", "not"], "We ile don't: We don't work.", say="We don't work in an office."),
+ mc(2, "Olumsuz yap: <b>He likes coffee.</b>", ["He doesn't like coffee.", "He doesn't likes coffee.", "He don't like coffee.", "He isn't like coffee."], "Doesn't gelince fiildeki -s düşer: doesn't like.", say="He doesn't like coffee."),
+ mc(2, "<b>Need</b> ne demek?", ["İhtiyacı olmak", "Sevmek", "Bilmek", "Hatırlamak"], "Need: ihtiyacı olmak, gerekmek.", say="need"),
+ build(2, "“Onun (kadın) vizeye ihtiyacı yok” cümlesini kur.", "She doesn't need a visa.", ["don't", "isn't"], "She doesn't need a visa."),
+ mc(2, "Hangisi YANLIŞ?", ["Emma doesn't lives here.", "Emma doesn't live here.", "Emma lives here.", "I don't live here."], "Doesn't'tan sonra fiil yalın gelir: doesn't live."),
+ au(2, "He doesn't know.", ["He doesn't know.", "He doesn't go.", "I don't know.", "She doesn't know."], "“O (erkek) bilmiyor” hangisi?", "He doesn't know. Know ile no aynı okunur."),
+ mc(2, "<b>I need help</b> ne demek?", ["Yardıma ihtiyacım var", "Yardım edebilirim", "Yardım istemiyorum", "Yardım etmem gerek"], "Need: ihtiyacı olmak. Help: yardım.", say="I need help."),
+ mc(2, "<b>don't</b> ile <b>doesn't</b> ne zaman kullanılır?", ["don't: I, you, we, they · doesn't: he, she, it", "don't: he, she, it · doesn't: I, you, we, they", "don't: tek kişi · doesn't: birden fazla kişi", "Fark yok"], "Fiile -s getiren kişiler (he, she, it) olumsuzda doesn't alır."),
+ typ(2, "She doesn't work.", "“O (kadın) çalışmıyor” cümlesini İngilizce yaz (üç kelime).", "She doesn't work. Fiilde -s yok.", ans=["She doesn't work", "She does not work"]),
+ # --- 3 · Do…? Does…?
+ info(3, "Yapar mısın?", ["Soru sorarken cümlenin başına <b>Do</b> gelir: You speak English → <b>Do you speak English?</b> Do you have a pen? sorusundaki kalıbın aynısıdır.", "He, she, it için <b>Does</b> gelir ve fiil yine yalın kalır: <b>Does she work?</b>", "Kısa cevaplar do ya da does ile verilir: <b>Yes, I do. / No, I don't.</b> <b>Yes, she does. / No, she doesn't.</b>"],
+  [("Do you speak English?", "du yu spiik ingliş", "İngilizce konuşuyor musun?"), ("Yes, I do.", "yes, ay duu", "Evet."), ("No, I don't.", "nou, ay dount", "Hayır."), ("Does she work?", "daz şi vörk", "O çalışıyor mu?"), ("Yes, she does.", "yes, şi daz", "Evet."), ("No, she doesn't.", "nou, şi dazınt", "Hayır."), ("Do you understand?", "du yu andırstend", "Anlıyor musun?")]),
+ mc(3, "“İngilizce konuşuyor musun?” nasıl denir?", ["Do you speak English?", "Are you speak English?", "You speak English do?", "Does you speak English?"], "Soru Do ile başlar: Do you speak English?", say="Do you speak English?"),
+ mc(3, "<b>Do you live in Ankara?</b> Evet. Ne dersin?", ["Yes, I do.", "Yes, I am.", "Yes, I live.", "Yes, I does."], "Do ile sorulan soruya do ile cevap verilir: Yes, I do.", say="Yes, I do."),
+ mc(3, "Boşluğu doldur: <b>___ he work in a bank?</b>", ["Does", "Do", "Is", "Are"], "He ile Does: Does he work in a bank?", say="Does he work in a bank?"),
+ mc(3, "<b>Does Emma speak Turkish?</b> Hayır. Ne dersin?", ["No, she doesn't.", "No, she don't.", "No, she isn't.", "No, she not."], "Does ile sorulan soruya does ile cevap verilir: No, she doesn't.", say="No, she doesn't."),
+ build(3, "“Kahve sever misin?” cümlesini kur.", "Do you like coffee?", ["Are", "Does"], "Do you like coffee?"),
+ mc(3, "Soruya çevir: <b>She lives in Germany.</b>", ["Does she live in Germany?", "Does she lives in Germany?", "Do she live in Germany?", "Is she live in Germany?"], "Does başa gelir, fiildeki -s düşer: Does she live…?", say="Does she live in Germany?"),
+ au(3, "Do you understand?", ["Do you understand?", "Do you remember?", "Do they understand?", "I don't understand."], "“Anlıyor musun?” hangisi?", "Do you understand? Öğretmenler ve görevliler sık sorar."),
+ mc(3, "<b>Do you…?</b> ile <b>Are you…?</b> karışmasın. Hangi ikili doğru?", ["Are you a student? · Do you study English?", "Do you a student? · Are you study English?", "Are you a student? · Are you study English?", "Do you a student? · Do you study English?"], "Cümlede fiil yoksa to be ile sorulur: Are you a student? Fiil varsa do ile: Do you study English?"),
+ build(3, "“O (erkek) burada mı çalışıyor?” cümlesini kur.", "Does he work here?", ["Do", "works"], "Does he work here?", listen=True),
+ typ(3, "Do you speak English?", "“İngilizce konuşuyor musun?” sorusunu İngilizce yaz (dört kelime).", "Do you speak English? Soru işaretini yazmasan da olur."),
+ # --- 4 · meat, fish, chicken, vegetarian
+ info(4, "Et, balık, tavuk", ["Yemek seçerken işine yarayacak üç kelime: <b>meat</b> et, <b>fish</b> balık, <b>chicken</b> tavuk.", "Et yemeyen kişiye <b>vegetarian</b> denir: <b>I'm a vegetarian.</b> Aynı şeyi fiille de söylersin: <b>I don't eat meat.</b>", "Restoranda sormak için: <b>Do you have fish?</b> Balık var mı? Sevmediğin bir şeyi söylerken: <b>I don't like fish.</b>"],
+  [("meat", "miit", "et"), ("fish", "fiş", "balık"), ("chicken", "çikın", "tavuk"), ("vegetarian", "vecıteriın", "vejetaryen"), ("I don't eat meat.", "ay dount iit miit", "Et yemem."), ("I'm a vegetarian.", "aym ı vecıteriın", "Vejetaryenim."), ("Do you eat fish?", "du yu iit fiş", "Balık yer misin?")]),
+ mc(4, "<b>Meat</b> ne demek?", ["Et", "Balık", "Tavuk", "Ekmek"], "Meat: et. Nice to meet you'daki meet ile aynı okunur, yazılışı farklıdır.", say="meat"),
+ mc(4, "“Tavuk” nasıl denir?", ["chicken", "fish", "cheese", "meat"], "Chicken: tavuk. Cheese ise peynir.", say="chicken"),
+ mc(4, "<b>I'm a vegetarian</b> diyen biri ne yemez?", ["Et", "Ekmek", "Peynir", "Şeker"], "Vegetarian: vejetaryen, et yemeyen kişi.", say="I'm a vegetarian."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("meat", "et"), ("fish", "balık"), ("chicken", "tavuk"), ("cheese", "peynir")], "Menüde en sık göreceğin dört kelime."),
+ build(4, "“Et yemem” cümlesini kur.", "I don't eat meat.", ["not", "am"], "I don't eat meat."),
+ mc(4, "Garson <b>Would you like chicken?</b> diye sordu. Tavuk sevmiyorsun. Ne dersin?", ["No, thank you. I don't like chicken.", "No, thank you. I'm not like chicken.", "Yes, please. I don't like chicken.", "No, thank you. I don't chicken."], "Kibarca reddet, sonra nedenini söyle: I don't like chicken.", say="No, thank you. I don't like chicken."),
+ au(4, "Do you have fish?", ["Do you have fish?", "Do you eat fish?", "Do you like fish?", "Do you have cheese?"], "“Balık var mı?” hangisi?", "Do you have…?: … var mı?"),
+ mc(4, "<b>My friend doesn't eat meat, but she eats fish</b> ne demek?", ["Arkadaşım et yemez ama balık yer", "Arkadaşım balık yemez ama et yer", "Arkadaşım et de balık da yemez", "Arkadaşım et ve balık yer"], "Doesn't eat: yemez. Eats: yer. But: ama.", say="My friend doesn't eat meat, but she eats fish."),
+ typ(4, "Fish.", "“Balık” kelimesini İngilizce yaz.", "fish: f-i-s-h. sh, ş gibi okunur."),
+ order(4, "Restorandaki konuşmayı sıraya diz.", ["Hello. Would you like the chicken soup?", "No, thank you. I don't eat meat. I'm a vegetarian.", "Do you eat fish?", "No, I don't. I'd like a cheese sandwich, please."], "Teklif, kibarca ret ve neden, yeni soru, cevap ve sipariş.", say="@d21"),
+ # --- 5 · Karma tekrar
+ rep(5, [("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("I don't know.", "ay dount nou", "Bilmiyorum."), ("Do you speak English?", "du yu spiik ingliş", "İngilizce konuşuyor musun?"), ("Yes, I do.", "yes, ay duu", "Evet."), ("I don't eat meat.", "ay dount iit miit", "Et yemem.")]),
+ mc(5, "Hangisi YANLIŞ?", ["Does he works here?", "Does he work here?", "He works here.", "He doesn't work here."], "Does gelince fiil yalın kalır: Does he work here?"),
+ mc(5, "<b>Do they need a visa?</b> Hayır. Ne dersin?", ["No, they don't.", "No, they doesn't.", "No, they aren't.", "No, they not need."], "They ile don't: No, they don't.", say="No, they don't."),
+ build(5, "“Arkadaşım et yemez” cümlesini kur.", "My friend doesn't eat meat.", ["don't", "eats"], "My friend tek kişi: doesn't. Fiil yalın: eat."),
+ au(5, "Does she need help?", ["Does she need help?", "Does he need help?", "Do you need help?", "She doesn't need help."], "“Onun (kadın) yardıma ihtiyacı var mı?” hangisi?", "Does she…?: soru. Need help: yardıma ihtiyacı olmak."),
+ match(5, "Soruları kısa cevaplarıyla eşleştir.", [("Do you speak Turkish?", "Yes, I do."), ("Does he speak Turkish?", "No, he doesn't."), ("Are you a teacher?", "No, I'm not."), ("Is she a nurse?", "Yes, she is.")], "Soru hangi kelimeyle başlıyorsa kısa cevap da onunla biter: do, does, am, is."),
+ typ(5, "I don't understand.", "“Anlamıyorum” cümlesini İngilizce yaz (üç kelime).", "I don't understand. Kesme işaretini yazmasan da olur.", ans=["I don't understand", "I do not understand"]),
+ mc(5, "Otelde wifi şifresini sordular; hatırlamıyorsun. Ne dersin?", ["Sorry, I don't remember the password.", "Sorry, I don't remember password the.", "Sorry, I'm not remember the password.", "Sorry, I doesn't remember the password."], "I ile don't: I don't remember the password.", say="Sorry, I don't remember the password."),
+ mc(5, "Restoranda kendini doğru anlatan hangisi?", ["I don't eat meat. I'm a vegetarian. Do you have cheese?", "I'm not eat meat. I'm a vegetarian. Do you have cheese?", "I don't eat meat. I'm vegetarian a. Are you have cheese?", "I doesn't eat meat. I a vegetarian. Do you has cheese?"], "Olumsuz: don't eat. Soru: Do you have…?", say="I don't eat meat. I'm a vegetarian. Do you have cheese?"),
+]
+
+LESSON = lesson(21, "Yapmam, yapmaz", "don't, doesn't + fiil · Do you…? Does she…? · I don't understand",
+  ["Tekrar · Ders 1–20", "21.1 · don't + fiil", "21.2 · doesn't + fiil", "21.3 · Do…? Does…?", "21.4 · meat, fish, chicken", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–20'nin"))
+DIALOGS = {"d21": [("f", "Hello. Would you like the chicken soup?"), ("m", "No, thank you. I don't eat meat. I'm a vegetarian."), ("f", "Do you eat fish?"), ("m", "No, I don't. I'd like a cheese sandwich, please.")]}

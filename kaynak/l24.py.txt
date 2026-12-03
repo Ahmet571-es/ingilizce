@@ -1,0 +1,78 @@
+from dsl import *
+
+WORDS = [
+ ("I live in Ankara.", "ay liv in Ankara", "Ankara'da yaşıyorum."), ("He works in a bank.", "hi vörks in ı benk", "O bir bankada çalışıyor."),
+ ("I don't understand.", "ay dount andırstend", "Anlamıyorum."), ("Do you speak English?", "du yu spiik ingliş", "İngilizce konuşuyor musun?"),
+ ("What time is it?", "vat taym iz it", "Saat kaç?"), ("It's half past seven.", "its hef pest sevın", "Saat yedi buçuk."),
+ ("I have an appointment.", "ay hev ın ıpoyntmınt", "Randevum var."), ("See you on Monday.", "sii yu an mandey", "Pazartesi görüşürüz."),
+]
+
+QS = [
+ # --- 0 · Ders 19
+ mc(0, "“Kanada'da yaşıyoruz” nasıl denir?", ["We live in Canada.", "We are live in Canada.", "We live Canada.", "We living in Canada."], "We ile fiil yalın gelir; araya are girmez.", say="We live in Canada."),
+ mc(0, "Kafede kibarca sipariş vereceksin. Hangisi doğru?", ["I'd like a coffee, please.", "I like coffee, please.", "I'm like a coffee, please.", "I want like a coffee."], "Sipariş verirken I'd like. I like coffee ise “kahve severim” demek.", say="I'd like a coffee, please."),
+ build(0, "“İşte çay içeriz” cümlesini kur.", "We drink tea at work.", ["to", "eat"], "We drink tea at work. At work: işte."),
+ au(0, "I study at home every day.", ["I study at home every day.", "I study at work every day.", "I study at home every evening.", "We study at home every day."], "“Her gün evde ders çalışırım” hangisi?", "At home: evde. Every day: her gün."),
+ mc(0, "Boşluğu doldur: <b>They go ___ the supermarket every day.</b>", ["to", "at", "in", "on"], "Bir yere giderken go to.", say="They go to the supermarket every day."),
+ match(0, "Fiilleri anlamlarıyla eşleştir.", [("live", "yaşamak"), ("want", "istemek"), ("eat", "yemek"), ("drink", "içmek")], "Ders 19'un fiilleri."),
+ typ(0, "I work every day.", "“Her gün çalışırım” cümlesini İngilizce yaz (dört kelime).", "I work every day. Every day iki ayrı kelime."),
+ mc(0, "Hangisi YANLIŞ?", ["I am go to work every day.", "I go to work every day.", "We go to work every day.", "They go to work every day."], "Fiilin önüne am gelmez: I go to work."),
+ # --- 1 · Ders 20
+ mc(1, "Boşluğu doldur: <b>Emma ___ in a hospital.</b>", ["works", "work", "is work", "are work"], "Emma tek kişi, yani she: works.", say="Emma works in a hospital."),
+ mc(1, "<b>watch</b> fiili she ile nasıl olur?", ["watches", "watchs", "watchies", "watch"], "ch ile biten fiil -es alır: watches.", say="watches"),
+ build(1, "“Arkadaşım Almanya'da yaşıyor” cümlesini kur.", "My friend lives in Germany.", ["live", "is"], "My friend tek kişi: lives."),
+ au(1, "He goes to school every morning.", ["He goes to school every morning.", "He goes to work every morning.", "She goes to school every morning.", "He goes to school every evening."], "“O (erkek) her sabah okula gider” hangisi?", "Goes to school: okula gider. Every morning: her sabah."),
+ mc(1, "<b>Ali studies English every evening</b> ne demek?", ["Ali her akşam İngilizce çalışır", "Ali her sabah İngilizce çalışır", "Ali bu akşam İngilizce çalışıyor", "Ali her akşam İngilizce konuşur"], "Studies: ders çalışır. Every evening: her akşam.", say="Ali studies English every evening."),
+ match(1, "Fiilleri “o” hâliyle eşleştir.", [("go", "goes"), ("study", "studies"), ("have", "has"), ("finish", "finishes")], "Çoğu fiil yalnız -s alır; bu dördü biraz farklıdır."),
+ typ(1, "He watches TV.", "“O (erkek) televizyon izler” cümlesini İngilizce yaz (üç kelime).", "He watches TV. Watches: w-a-t-c-h-e-s."),
+ mc(1, "Hangisi YANLIŞ?", ["My friends works in an office.", "My friend works in an office.", "My friends work in an office.", "They work in an office."], "My friends birden fazla kişi, yani they: work."),
+ # --- 2 · Ders 21
+ mc(2, "Olumsuz yap: <b>They speak English.</b>", ["They don't speak English.", "They doesn't speak English.", "They aren't speak English.", "They not speak English."], "They ile don't: They don't speak English.", say="They don't speak English."),
+ mc(2, "Boşluğu doldur: <b>___ your friend eat meat?</b>", ["Does", "Do", "Is", "Are"], "Your friend tek kişi: Does.", say="Does your friend eat meat?"),
+ build(2, "“Onun (erkek) vizeye ihtiyacı yok” cümlesini kur.", "He doesn't need a visa.", ["don't", "isn't"], "He ile doesn't; fiil yalın: need."),
+ au(2, "I don't remember.", ["I don't remember.", "I don't understand.", "I don't know.", "I remember."], "“Hatırlamıyorum” hangisi?", "Remember: hatırlamak."),
+ mc(2, "<b>Do you eat fish?</b> Evet. Ne dersin?", ["Yes, I do.", "Yes, I am.", "Yes, I eat.", "Yes, I does."], "Do ile sorulan soruya do ile cevap verilir.", say="Yes, I do."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("meat", "et"), ("fish", "balık"), ("chicken", "tavuk"), ("vegetarian", "vejetaryen")], "Ders 21'in yemek kelimeleri."),
+ typ(2, "Do you understand?", "“Anlıyor musun?” sorusunu İngilizce yaz (üç kelime).", "Do you understand? Understand tek kelime."),
+ mc(2, "Hangisi YANLIŞ?", ["She doesn't knows.", "She doesn't know.", "I don't know.", "Does she know?"], "Doesn't'tan sonra fiil yalın gelir: doesn't know."),
+ # --- 3 · Ders 22
+ mc(3, "Saat 4.30. Ne dersin?", ["It's half past four.", "It's half past five.", "It's four half.", "It's quarter past four."], "İngilizcede buçuk, geçen saatle söylenir: half past four.", say="It's half past four."),
+ mc(3, "<b>It's quarter to ten</b> hangi saat?", ["9.45", "10.15", "10.45", "9.15"], "Ona çeyrek var: 9.45.", say="It's quarter to ten."),
+ build(3, "“Eczane sekizde kapanır” cümlesini kur.", "The pharmacy closes at eight.", ["in", "close"], "The pharmacy tek bir yer, yani it: closes."),
+ au(3, "It's seven o'clock.", ["It's seven o'clock.", "It's eleven o'clock.", "It's seven dollars.", "It's half past seven."], "“Saat yedi” hangisi?", "Seven: yedi. Eleven: on bir."),
+ mc(3, "Boşlukları doldur: <b>I start work ___ nine ___ the morning.</b>", ["at · in", "in · at", "on · in", "at · on"], "Saat: at. Günün bölümü: in the.", say="I start work at nine in the morning."),
+ match(3, "İfadeleri anlamlarıyla eşleştir.", [("at night", "gece"), ("in the evening", "akşam"), ("today", "bugün"), ("now", "şimdi")], "Ders 22'nin zaman sözleri."),
+ typ(3, "It's half past seven.", "“Saat yedi buçuk” cümlesini İngilizce yaz (It's ile başla).", "It's half past seven. Kesme işaretini yazmasan da olur.", ans=["It's half past seven", "It is half past seven"]),
+ mc(3, "“Kaçta başlıyor?” nasıl denir?", ["What time does it start?", "What time is it start?", "What time it starts?", "What time do it start?"], "What time + does + it + yalın fiil.", say="What time does it start?"),
+ # --- 4 · Ders 23
+ mc(4, "<b>Thursday</b> hangi gün?", ["Perşembe", "Salı", "Çarşamba", "Cuma"], "Thursday: perşembe. Tuesday: salı.", say="Thursday"),
+ mc(4, "Boşlukları doldur: <b>I have a lesson ___ Tuesday ___ six.</b>", ["on · at", "at · on", "in · at", "on · in"], "Gün: on. Saat: at.", say="I have a lesson on Tuesday at six."),
+ build(4, "“Randevun ne zaman?” cümlesini kur.", "When is your appointment?", ["Where", "are"], "When is your appointment?"),
+ au(4, "See you on Wednesday.", ["See you on Wednesday.", "See you on Monday.", "See you on Saturday.", "See you tomorrow."], "“Çarşamba görüşürüz” hangisi?", "Wednesday: çarşamba. Okunuşu “venzdey”."),
+ mc(4, "Bugün cuma. <b>Tomorrow</b> hangi gün?", ["Saturday", "Sunday", "Thursday", "Friday"], "Friday'den sonra Saturday gelir.", say="Saturday"),
+ match(4, "Günleri Türkçeleriyle eşleştir.", [("Tuesday", "salı"), ("Thursday", "perşembe"), ("Saturday", "cumartesi"), ("Sunday", "pazar")], "En çok karışan iki çift: Tuesday ve Thursday, Saturday ve Sunday."),
+ typ(4, "Monday.", "“Pazartesi” gününü İngilizce yaz.", "Monday: M-o-n-d-a-y."),
+ mc(4, "Hangisi YANLIŞ?", ["See you in Monday.", "See you on Monday.", "See you tomorrow.", "See you at the weekend."], "Günün önüne on gelir: See you on Monday."),
+ # --- 5 · Büyük final
+ rep(5, [("I live in Ankara and I work in a bank.", "ay liv in Ankara end ay vörk in ı benk", "Ankara'da yaşıyorum ve bir bankada çalışıyorum."), ("I start work at nine in the morning.", "ay start vörk et nayn in dı morning", "İşe sabah dokuzda başlarım."), ("I don't work at the weekend.", "ay dount vörk et dı viikend", "Hafta sonu çalışmam."), ("I'd like an appointment, please.", "ayd layk ın ıpoyntmınt, pliiz", "Bir randevu istiyorum, lütfen."), ("See you on Monday.", "sii yu an mandey", "Pazartesi görüşürüz.")],
+  p="Şimdi beş dersi birleştir: önce bir gününü anlat, sonra randevu al. Kilit cümleleri sırayla dinle ve her birini sesli tekrar et."),
+ lau(5, "@day24", "Dinle. Emma bir gününü anlatıyor. İşe kaçta başlıyor?", "Emma <b>I start work at half past eight in the morning</b> dedi. İşe kaçta başlıyor?", ["Sabah sekiz buçukta", "Sabah sekizde", "Sabah dokuz buçukta", "Akşam sekiz buçukta"], "Half past eight: sekiz buçuk. In the morning: sabah."),
+ lau(5, "@day24", "Bir daha dinle. Emma akşamları ne yapıyor?", "Emma <b>In the evening, I study Turkish at home</b> dedi. Akşamları ne yapıyor?", ["Evde Türkçe çalışıyor", "Evde televizyon izliyor", "İşte Türkçe çalışıyor", "Okula gidiyor"], "Study Turkish: Türkçe çalışmak. At home: evde."),
+ order(5, "Bir günü sabahtan akşama doğru sıraya diz.", ["I drink coffee at seven in the morning.", "I go to work at eight.", "I finish work at five in the afternoon.", "I watch TV in the evening."], "Sabah yedi, sekiz, öğleden sonra beş, akşam."),
+ build(5, "“Hafta sonu çalışmam” cümlesini kur.", "I don't work at the weekend.", ["on", "am"], "I don't work at the weekend."),
+ mc(5, "Arkadaşını anlat: Almanya'da yaşıyor ve cumartesi günü çalışıyor.", ["My friend lives in Germany. She works on Saturday.", "My friend live in Germany. She work on Saturday.", "My friend lives in Germany. She works at Saturday.", "My friend is lives in Germany. She is works on Saturday."], "Tek kişi: lives, works. Günün önünde on.", say="My friend lives in Germany. She works on Saturday."),
+ order(5, "Randevu konuşmasını sıraya diz.", ["Good morning. Can I help you?", "Good morning. I'd like an appointment with the doctor, please.", "Of course. Can you come tomorrow at quarter past ten?", "Yes, I can. Thank you.", "You're welcome. See you tomorrow."], "Karşılama, istek, öneri, onay, veda.", say="@d24"),
+ build(5, "“Salı günü saat üçte randevum var” cümlesini kur.", "I have an appointment on Tuesday at three.", ["in", "Thursday"], "Önce gün (on Tuesday), sonra saat (at three).", listen=True),
+ typ(5, "See you on Monday.", "“Pazartesi görüşürüz” cümlesini İngilizce yaz (dört kelime).", "See you on Monday."),
+ mc(5, "Görevli <b>When can you come?</b> diye sordu. Perşembe öğleden sonra gelebilirsin. Ne dersin?", ["I can come on Thursday in the afternoon.", "I can come at Thursday on the afternoon.", "I can come in Thursday at the afternoon.", "I come can on Thursday in the afternoon."], "Gün: on Thursday. Günün bölümü: in the afternoon.", say="I can come on Thursday in the afternoon."),
+ mc(5, "Bir gününü doğru anlatan hangisi?", ["I live in Ankara. I start work at nine and finish at six. I don't work at the weekend.", "I am live in Ankara. I start work in nine and finish in six. I not work at the weekend.", "I live in Ankara. I starts work at nine and finishes at six. I doesn't work at the weekend.", "I live Ankara. I start work on nine and finish on six. I don't work in the weekend."], "Altı ders önce bu cümlelerin hiçbirini kuramıyordun. Şimdi gününü İngilizce anlatabiliyorsun.", say="I live in Ankara. I start work at nine and finish at six. I don't work at the weekend."),
+]
+
+LESSON = lesson(24, "Günlük hayat sınavı", "Ders 19–23'ün karması · bir günün ve randevun",
+  ["24.1 · Ders 19: her gün yaptıkların", "24.2 · Ders 20: he, she, it + -s", "24.3 · Ders 21: don't, doesn't, Do…?", "24.4 · Ders 22: saat", "24.5 · Ders 23: günler, randevu", "Büyük final · Bir günün ve randevun"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 19–23 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bir gününü anlatacak ve İngilizce randevu alacaksın.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "day24": [("f", "Hi, I'm Emma. I live in Canada and I work in a hospital."), ("f", "I start work at half past eight in the morning."), ("f", "I finish at five. In the evening, I study Turkish at home.")],
+ "d24": [("f", "Good morning. Can I help you?"), ("m", "Good morning. I'd like an appointment with the doctor, please."), ("f", "Of course. Can you come tomorrow at quarter past ten?"), ("m", "Yes, I can. Thank you."), ("f", "You're welcome. See you tomorrow.")],
+}
