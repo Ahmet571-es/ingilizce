@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("red", "red", "kırmızı"), ("blue", "bluu", "mavi"), ("green", "griin", "yeşil"), ("black", "blek", "siyah"), ("white", "vayt", "beyaz"),
+ ("shirt", "şört", "gömlek"), ("jacket", "cekıt", "ceket"), ("coat", "kout", "mont, palto"), ("shoes", "şuuz", "ayakkabı"),
+ ("these", "diiz", "bunlar"), ("those", "douz", "şunlar"), ("size", "sayz", "beden, numara"), ("small", "smol", "küçük"), ("big", "big", "büyük"),
+ ("cheap", "çiip", "ucuz"), ("expensive", "ikspensiv", "pahalı"), ("too big", "tuu big", "fazla büyük"),
+ ("How much are these shoes?", "hau maç ar diiz şuuz", "Bu ayakkabılar ne kadar?"), ("It is too expensive.", "it iz tuu ikspensiv", "Fazla pahalı."),
+ ("Can I try it on?", "ken ay tray it an", "Deneyebilir miyim?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“İstasyona nasıl giderim?” nasıl denir?", ["How can I get to the station?", "How I can get to the station?", "How much is the station?", "How can I get off the station?"], "Kalıp: How can I get to…?", say="How can I get to the station?"),
+ au(0, "Turn left.", ["Turn left.", "Turn right.", "On the left.", "Go straight."], "“Sola dön” hangisi?", "Turn left: sola dön."),
+ mc(0, "<b>On foot</b> ne demek?", ["Yürüyerek", "Otobüsle", "Ayakta", "Solda"], "On foot: yürüyerek.", say="on foot"),
+ build(0, "“Otobüse bin ve otelde in” cümlesini kur.", "Take the bus and get off at the hotel.", ["of", "on"], "Take the bus: otobüse bin. Get off at the hotel: otelde in."),
+ mc(0, "Boşluğu doldur: <b>I go to work ___ train.</b>", ["by", "with", "at", "the"], "Araçla gitmek by ile söylenir: by train.", say="I go to work by train."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("far", "uzak"), ("minute", "dakika"), ("street", "sokak"), ("stop", "durak")], "Ders 25'in kelimeleri. Bu derste mağazaya giriyorsun."),
+ typ(0, "Train.", "“Tren” kelimesini İngilizce yaz.", "train: t-r-a-i-n."),
+ # --- 1 · Renkler ve giysiler
+ info(1, "Renkler ve giysiler", ["Beş renk: <b>red</b> kırmızı, <b>blue</b> mavi, <b>green</b> yeşil, <b>black</b> siyah, <b>white</b> beyaz.", "Dört giysi: <b>shirt</b> gömlek, <b>jacket</b> ceket, <b>coat</b> mont ya da palto, <b>shoes</b> ayakkabı. Ayakkabı çift olduğu için hep çoğul söylenir: shoes.", "Renk, Türkçedeki gibi kelimenin önüne gelir: <b>a red shirt</b>, kırmızı bir gömlek."],
+  [("red", "red", "kırmızı"), ("blue", "bluu", "mavi"), ("green", "griin", "yeşil"), ("black", "blek", "siyah"), ("white", "vayt", "beyaz"), ("shirt", "şört", "gömlek"), ("jacket", "cekıt", "ceket"), ("coat", "kout", "mont, palto"), ("shoes", "şuuz", "ayakkabı"), ("a red shirt", "ı red şört", "kırmızı bir gömlek")]),
+ mc(1, "<b>Blue</b> ne demek?", ["Mavi", "Siyah", "Beyaz", "Yeşil"], "Blue: mavi. Okunuşu “bluu”.", say="blue"),
+ mc(1, "“Siyah” nasıl denir?", ["black", "blue", "white", "green"], "Black: siyah. Blue ise mavi.", say="black"),
+ mc(1, "<b>Shirt</b> ne demek?", ["Gömlek", "Ceket", "Ayakkabı", "Mont"], "Shirt: gömlek. Okunuşu “şört”.", say="shirt"),
+ mc(1, "<b>White</b> nasıl okunur?", ["“vayt”", "“vit”", "“vhite”", "“hvit”"], "h okunmaz, i harfi “ay” olur: vayt.", say="white"),
+ match(1, "Renkleri Türkçeleriyle eşleştir.", [("red", "kırmızı"), ("green", "yeşil"), ("black", "siyah"), ("white", "beyaz")], "Dört renk. Beşincisi blue: mavi."),
+ match(1, "Giysileri Türkçeleriyle eşleştir.", [("shirt", "gömlek"), ("jacket", "ceket"), ("coat", "mont"), ("shoes", "ayakkabı")], "Mağazada en çok soracağın dört şey."),
+ mc(1, "“Mavi bir ceket” nasıl denir?", ["a blue jacket", "a jacket blue", "blue a jacket", "an blue jacket"], "Sıra Türkçedeki gibi: a, renk, giysi.", say="a blue jacket"),
+ au(1, "A green coat.", ["a green coat", "a red coat", "a green shirt", "a green jacket"], "“Yeşil bir mont” hangisi?", "Green: yeşil. Coat: mont."),
+ build(1, "“Siyah bir mont istiyorum” cümlesini kur.", "I'd like a black coat.", ["an", "blue"], "I'd like a black coat. İstediğini kibarca söylemek için I'd like."),
+ typ(1, "Black.", "“Siyah” kelimesini İngilizce yaz.", "black: b-l-a-c-k. Sondaki ck, tek bir k gibi okunur."),
+ # --- 2 · these, those
+ info(2, "Bunlar, şunlar", ["<b>This</b> bu, <b>that</b> şu demekti. Birden fazla şey için <b>these</b> (bunlar) ve <b>those</b> (şunlar) kullanılır.", "Arkalarından çoğul kelime ve <b>are</b> gelir: <b>These shoes are black.</b> Bu ayakkabılar siyah. <b>Those shoes are white.</b> Şu ayakkabılar beyaz.", "Fiyat sorarken de aynı kural geçerli: tek şey için <b>How much is this shirt?</b>, çoğul için <b>How much are these shoes?</b>"],
+  [("these", "diiz", "bunlar"), ("those", "douz", "şunlar"), ("these shoes", "diiz şuuz", "bu ayakkabılar"), ("those jackets", "douz cekıts", "şu ceketler"), ("These shoes are black.", "diiz şuuz ar blek", "Bu ayakkabılar siyah."), ("How much are these shoes?", "hau maç ar diiz şuuz", "Bu ayakkabılar ne kadar?")]),
+ mc(2, "<b>These</b> ne demek?", ["Bunlar", "Şunlar", "Bu", "Şu"], "This: bu. These: bunlar.", say="these"),
+ mc(2, "<b>Those</b> ne demek?", ["Şunlar", "Bunlar", "Şu", "Onların"], "That: şu. Those: şunlar.", say="those"),
+ mc(2, "Boşluğu doldur: <b>___ shoes are white.</b> (Elindeki ayakkabılar.)", ["These", "This", "That", "It"], "Yakında ve çoğul: these.", say="These shoes are white."),
+ mc(2, "Boşluğu doldur: <b>Those jackets ___ blue.</b>", ["are", "is", "am", "be"], "Those çoğuldur; yanına are gelir.", say="Those jackets are blue."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("this", "bu"), ("that", "şu"), ("these", "bunlar"), ("those", "şunlar")], "this → these, that → those. Tek ve çok."),
+ build(2, "“Bu ayakkabılar ne kadar?” cümlesini kur.", "How much are these shoes?", ["is", "this"], "Çoğul olduğu için are ve these."),
+ au(2, "Those shoes are black.", ["Those shoes are black.", "These shoes are black.", "Those shirts are black.", "That shirt is black."], "“Şu ayakkabılar siyah” hangisi?", "These “diiz”, those “douz” diye okunur."),
+ mc(2, "Hangisi YANLIŞ?", ["This shoes are black.", "These shoes are black.", "Those shoes are black.", "This shirt is black."], "Shoes çoğul: this değil these gerekir."),
+ mc(2, "<b>How much are these shoes?</b> diye sordun. Fiyat 40 avro. Satıcı ne der?", ["They are forty euros.", "They are fourteen euros.", "They is forty euros.", "They forty euros are."], "Çoğul şey için they are. Forty 40, fourteen 14.", say="They are forty euros."),
+ typ(2, "These shoes.", "“Bu ayakkabılar” ifadesini İngilizce yaz (iki kelime).", "these: t-h-e-s-e. shoes: s-h-o-e-s."),
+ # --- 3 · Beden ve fiyat
+ info(3, "Beden ve fiyat", ["<b>Size</b> beden ya da numara demek. <b>Small</b> küçük, <b>big</b> büyük.", "<b>Cheap</b> ucuz, <b>expensive</b> pahalı.", "Mağazada işine yarayacak iki soru: <b>What size is it?</b> Kaç beden? <b>Do you have a small size?</b> Küçük bedeni var mı?"],
+  [("size", "sayz", "beden, numara"), ("small", "smol", "küçük"), ("big", "big", "büyük"), ("cheap", "çiip", "ucuz"), ("expensive", "ikspensiv", "pahalı"), ("What size is it?", "vat sayz iz it", "Kaç beden?"), ("Do you have a small size?", "du yu hev ı smol sayz", "Küçük bedeni var mı?")]),
+ mc(3, "<b>Cheap</b> ne demek?", ["Ucuz", "Pahalı", "Küçük", "Büyük"], "Cheap: ucuz. ch, ç gibi okunur: çiip.", say="cheap"),
+ mc(3, "“Pahalı” nasıl denir?", ["expensive", "cheap", "big", "size"], "Expensive: pahalı.", say="expensive"),
+ mc(3, "<b>Size</b> nasıl okunur?", ["“sayz”", "“size”", "“siz”", "“sayze”"], "i harfi “ay” olur, sondaki e okunmaz: sayz.", say="size"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("small", "küçük"), ("big", "büyük"), ("cheap", "ucuz"), ("expensive", "pahalı")], "İki zıt çift: small–big, cheap–expensive."),
+ mc(3, "Ayakkabı numaran 42. Satıcı <b>What size?</b> diye sordu. Ne dersin?", ["Size forty-two, please.", "Size fourteen-two, please.", "I am forty-two years old.", "It is forty-two euros."], "Numara söylerken: size ve sayı. Forty-two: 42.", say="Size forty-two, please."),
+ build(3, "“Bu gömlek ucuz” cümlesini kur.", "This shirt is cheap.", ["are", "these"], "Tek gömlek: this ve is."),
+ au(3, "It is expensive.", ["It is expensive.", "It is not expensive.", "Is it expensive?", "It is cheap."], "“Pahalı” hangisi?", "Expensive: “ikspensiv”."),
+ mc(3, "“Küçük bedeni var mı?” nasıl sorarsın?", ["Do you have a small size?", "Are you have a small size?", "Do you has a small size?", "Have a small size you do?"], "Do you have…?: sizde … var mı?", say="Do you have a small size?"),
+ typ(3, "Cheap.", "“Ucuz” kelimesini İngilizce yaz.", "cheap: c-h-e-a-p."),
+ # --- 4 · too · Can I try it on?
+ info(4, "Fazla büyük, fazla pahalı", ["<b>Too</b>, sıfatın önüne gelince “gereğinden fazla” demek: <b>too big</b>, fazla büyük (bana olmaz). <b>too expensive</b>, fazla pahalı (alamam).", "<b>Too</b>, 2 demek olan <b>two</b> ile aynı okunur; yazılışı çift o iledir.", "Denemek için izin isterken: <b>Can I try it on?</b> Deneyebilir miyim? Kalıp olarak öğren; buradaki <b>it</b> denediğin giysidir."],
+  [("too big", "tuu big", "fazla büyük"), ("It is too expensive.", "it iz tuu ikspensiv", "Fazla pahalı."), ("These shoes are too small.", "diiz şuuz ar tuu smol", "Bu ayakkabılar fazla küçük."), ("Can I try it on?", "ken ay tray it an", "Deneyebilir miyim?")]),
+ mc(4, "<b>It is too big</b> ne demek?", ["Fazla büyük, bana olmaz", "Biraz büyük, bana olur", "İki tane büyük", "Büyük değil"], "Too big: gereğinden büyük.", say="It is too big."),
+ mc(4, "Ceket 300 avro; paran yetmiyor. Ne dersin?", ["It is too expensive.", "It is too cheap.", "It is too small.", "It is not expensive."], "Too expensive: fazla pahalı.", say="It is too expensive."),
+ mc(4, "<b>Can I try it on?</b> ne demek?", ["Deneyebilir miyim?", "Alabilir miyim?", "Kartla ödeyebilir miyim?", "Yardım edebilir misiniz?"], "Giysiyi denemek için izin istersin: Can I try it on?", say="Can I try it on?"),
+ build(4, "“Deneyebilir miyim?” cümlesini kur.", "Can I try it on?", ["off", "do"], "Can I try it on? Dört kelime sırasıyla."),
+ mc(4, "<b>Can I try it on?</b> diye sordun. Satıcı izin veriyor. Ne der?", ["Of course.", "Nice to meet you.", "That's all.", "Again, please."], "Of course: tabii ki.", say="Of course."),
+ au(4, "These shoes are too small.", ["These shoes are too small.", "These shoes are too big.", "Those shoes are too small.", "These shoes are not small."], "“Bu ayakkabılar fazla küçük” hangisi?", "Too small: fazla küçük."),
+ mc(4, "Boşluğu doldur: <b>This coat is ___ big.</b> (Fazla büyük.)", ["too", "to", "two", "do"], "“Fazla” anlamındaki too çift o ile yazılır. Two ise 2 demek.", say="This coat is too big."),
+ typ(4, "Too big.", "“Fazla büyük” ifadesini İngilizce yaz (iki kelime).", "too big. Too çift o ile yazılır.", ans=["Too big"]),
+ build(4, "“Bu ceket fazla pahalı” cümlesini kur.", "This jacket is too expensive.", ["are", "these"], "This jacket is too expensive.", listen=True),
+ order(4, "Mağazadaki konuşmayı sıraya diz.", ["Excuse me. How much is this jacket?", "It is fifty euros.", "Can I try it on?", "Of course. What size?", "Small, please."], "Fiyat sorusu, cevap, deneme isteği, beden sorusu, cevap.", say="@d26"),
+ # --- 5 · Karma tekrar
+ rep(5, [("How much are these shoes?", "hau maç ar diiz şuuz", "Bu ayakkabılar ne kadar?"), ("Can I try it on?", "ken ay tray it an", "Deneyebilir miyim?"), ("It is too small.", "it iz tuu smol", "Fazla küçük."), ("Do you have a big size?", "du yu hev ı big sayz", "Büyük bedeni var mı?")]),
+ mc(5, "Hangisi YANLIŞ?", ["How much is these shoes?", "How much are these shoes?", "How much is this shirt?", "How much are those jackets?"], "Çoğul şeyin fiyatı are ile sorulur: How much are these shoes?"),
+ mc(5, "Arkadaşın <b>This coat is cheap but it is too big</b> dedi. Ne demek istiyor?", ["Mont ucuz ama fazla büyük", "Mont pahalı ama büyük değil", "Mont ucuz ve tam oldu", "Mont fazla ucuz ama küçük"], "Cheap: ucuz. But: ama. Too big: fazla büyük.", say="This coat is cheap but it is too big."),
+ build(5, "“Şu ayakkabılar pahalı” cümlesini kur.", "Those shoes are expensive.", ["is", "that"], "Uzakta ve çoğul: those ve are."),
+ au(5, "Can I try it on?", ["Can I try it on?", "Can I pay by card?", "Can you help me?", "Can I see it?"], "“Deneyebilir miyim?” hangisi?", "Try it on: “tray it an”."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("How much is it?", "Ne kadar?"), ("What size?", "Kaç beden?"), ("Can I try it on?", "Deneyebilir miyim?"), ("It is too big.", "Fazla büyük.")], "Bu dört cümle mağazadaki işini görür."),
+ typ(5, "White.", "“Beyaz” kelimesini İngilizce yaz.", "white: w-h-i-t-e."),
+ mc(5, "Beyaz bir gömlek istiyorsun. Satıcıya ne dersin?", ["I'd like a white shirt, please.", "I'd like a shirt white, please.", "I'd like white a shirt, please.", "I'd a white shirt like, please."], "I'd like, a, renk, giysi: I'd like a white shirt.", say="I'd like a white shirt, please."),
+ mc(5, "Alışverişi doğru anlatan hangisi?", ["These shoes are too big. Do you have a small size?", "This shoes are too big. Do you have a small size?", "These shoes is too big. Do you has a small size?", "These shoes are big too. Have you a small size do?"], "these + are, too + sıfat, Do you have…? Üçü de bu dersin konusu.", say="These shoes are too big. Do you have a small size?"),
+]
+
+LESSON = lesson(26, "Alışveriş", "renkler ve giysiler · these, those · too big, too expensive · Can I try it on?",
+  ["Tekrar · Ders 1–25", "26.1 · Renkler ve giysiler", "26.2 · these, those", "26.3 · Beden ve fiyat", "26.4 · too · Can I try it on?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–25'in"))
+DIALOGS = {"d26": [("m", "Excuse me. How much is this jacket?"), ("f", "It is fifty euros."), ("m", "Can I try it on?"), ("f", "Of course. What size?"), ("m", "Small, please.")]}

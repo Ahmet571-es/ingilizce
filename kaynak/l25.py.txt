@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("Go straight.", "gou streyt", "Düz git."), ("Turn left.", "törn left", "Sola dön."), ("Turn right.", "törn rayt", "Sağa dön."), ("street", "striit", "sokak, cadde"),
+ ("take", "teyk", "binmek; almak"), ("get off", "get of", "inmek"), ("stop", "stap", "durak; durmak"), ("bus stop", "bas stap", "otobüs durağı"),
+ ("metro", "metrou", "metro"), ("train", "treyn", "tren"), ("by bus", "bay bas", "otobüsle"), ("on foot", "an fut", "yürüyerek"),
+ ("far", "far", "uzak"), ("minute", "minit", "dakika"),
+ ("How can I get to the station?", "hau ken ay get tu dı steyşın", "İstasyona nasıl giderim?"), ("Is it far?", "iz it far", "Uzak mı?"),
+ ("It is ten minutes on foot.", "it iz ten minits an fut", "Yürüyerek on dakika."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>What time is it?</b> diye sordular. Saat dokuz. Ne dersin?", ["It is nine o'clock.", "It is nine dollars.", "I am nine.", "It is nine years."], "Tam saatlerde: It is … o'clock.", say="It is nine o'clock."),
+ au(0, "I don't understand.", ["I don't understand.", "I don't know.", "I don't remember.", "I understand."], "“Anlamıyorum” hangisi?", "Understand: anlamak. I don't understand: anlamıyorum."),
+ mc(0, "Boşluğu doldur: <b>She ___ to work every day.</b>", ["goes", "go", "gos", "is go"], "He, she, it ile fiil -s ya da -es alır: go → goes.", say="She goes to work every day."),
+ build(0, "“Pazartesi görüşürüz” cümlesini kur.", "See you on Monday.", ["in", "at"], "Günlerden önce on gelir: on Monday."),
+ mc(0, "<b>Tomorrow</b> ne demek?", ["Yarın", "Bugün", "Şimdi", "Hafta sonu"], "Tomorrow: yarın. Today: bugün.", say="tomorrow"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("today", "bugün"), ("tomorrow", "yarın"), ("week", "hafta"), ("weekend", "hafta sonu")], "Ünite 4'ün zaman kelimeleri. Bu derste şehirde yol soracak, yol tarif edeceksin."),
+ typ(0, "Friday.", "“Cuma” gününü İngilizce yaz.", "Friday: F-r-i-d-a-y."),
+ # --- 1 · Emir kipi
+ info(1, "Git, dön", ["Birine ne yapacağını söylerken fiil cümlenin en başına gelir; önüne <b>I</b>, <b>you</b> gibi bir kelime konmaz: <b>Go.</b> Git. <b>Turn.</b> Dön. Buna emir kipi denir.", "Yol tarifinin üç temel cümlesi: <b>Go straight.</b> Düz git. <b>Turn left.</b> Sola dön. <b>Turn right.</b> Sağa dön.", "<b>Street</b> sokak ya da cadde demek. Nereden döneceğini <b>at</b> ile söylersin: <b>Turn left at the bank.</b> Bankadan sola dön."],
+  [("Go straight.", "gou streyt", "Düz git."), ("Turn left.", "törn left", "Sola dön."), ("Turn right.", "törn rayt", "Sağa dön."), ("street", "striit", "sokak, cadde"), ("Turn left at the bank.", "törn left et dı benk", "Bankadan sola dön."), ("The bank is on this street.", "dı benk iz an dis striit", "Banka bu sokakta.")]),
+ mc(1, "<b>Go straight</b> ne demek?", ["Düz git", "Sola dön", "Sağa dön", "Geri dön"], "Go: git. Straight: düz. Go straight: düz git.", say="Go straight."),
+ mc(1, "“Sola dön” nasıl denir?", ["Turn left.", "Turn right.", "Go straight.", "On the left."], "Turn: dön. Left: sol.", say="Turn left."),
+ build(1, "“Bankadan sağa dön” cümlesini kur.", "Turn right at the bank.", ["left", "in"], "Turn right at the bank. Nereden döneceğin at ile söylenir."),
+ au(1, "Turn right.", ["Turn right.", "Turn left.", "Go straight.", "On the right."], "“Sağa dön” hangisi?", "Right: “rayt”. Turn right: sağa dön."),
+ mc(1, "<b>Street</b> ne demek?", ["Sokak, cadde", "Düz", "Durak", "Şehir"], "Street: sokak, cadde. Okunuşu “striit”.", say="street"),
+ mc(1, "<b>Turn left at the hotel</b> ne demek?", ["Otelden sola dön", "Otel solda", "Otelden sağa dön", "Otelin solunda dur"], "Turn left: sola dön. At the hotel: otelin oradan.", say="Turn left at the hotel."),
+ match(1, "Cümleleri Türkçeleriyle eşleştir.", [("Go straight.", "Düz git."), ("Turn left.", "Sola dön."), ("Turn right.", "Sağa dön."), ("on the left", "solda")], "Turn left bir harekettir: sola dön. On the left bir yerdir: solda."),
+ mc(1, "<b>The pharmacy is on this street</b> ne demek?", ["Eczane bu sokakta", "Eczane şu sokağın solunda", "Bu sokakta eczane yok", "Eczane sokağın dışında"], "On this street: bu sokakta.", say="The pharmacy is on this street."),
+ typ(1, "Turn left.", "“Sola dön” cümlesini İngilizce yaz (iki kelime).", "Turn left. Turn: t-u-r-n."),
+ # --- 2 · Otobüs, metro, tren
+ info(2, "Bin, in", ["Bir araca binmek için <b>take</b> kullanılır: <b>Take the bus.</b> Otobüse bin. Take'in asıl anlamı “almak”tır; araçlarla birlikte “binmek, o araçla gitmek” olur.", "İnmek: <b>get off</b>. Nerede ineceğini <b>at</b> ile söylersin: <b>Get off at the hospital.</b> Hastanede in.", "<b>Stop</b> hem “dur” hem “durak” demek: <b>bus stop</b>, otobüs durağı. İki araç daha: <b>metro</b> ve <b>train</b> (tren)."],
+  [("Take the bus.", "teyk dı bas", "Otobüse bin."), ("Get off at the hospital.", "get of et dı haspitıl", "Hastanede in."), ("stop", "stap", "durak; durmak"), ("bus stop", "bas stap", "otobüs durağı"), ("metro", "metrou", "metro"), ("train", "treyn", "tren")]),
+ mc(2, "<b>Take the bus</b> ne demek?", ["Otobüse bin", "Otobüsten in", "Otobüsü bekle", "Otobüs durağı"], "Take: (bir araca) binmek, o araçla gitmek.", say="Take the bus."),
+ mc(2, "“İnmek” nasıl denir?", ["get off", "take", "turn", "go straight"], "Get off: inmek. Off çift f ile yazılır.", say="get off"),
+ mc(2, "<b>Bus stop</b> ne demek?", ["Otobüs durağı", "Otobüs terminali", "Otobüs bileti", "Otobüs şoförü"], "Stop: durak. Bus station ise otobüs terminali.", say="bus stop"),
+ mc(2, "<b>Train</b> nasıl okunur?", ["“treyn”", "“trayn”", "“tren”", "“train”"], "ai burada “ey” diye okunur: treyn.", say="train"),
+ build(2, "“Metroya bin” cümlesini kur.", "Take the metro.", ["off", "at"], "Take the metro."),
+ mc(2, "Boşluğu doldur: <b>Get ___ at the university.</b> (Üniversitede in.)", ["off", "of", "at", "the"], "İnmek: get off. Tek f ile yazılan of başka bir kelimedir.", say="Get off at the university."),
+ au(2, "Take the train.", ["Take the train.", "Take the taxi.", "Take the metro.", "Take the bus."], "“Trene bin” hangisi?", "Train: “treyn”."),
+ mc(2, "Görevli <b>Take bus fifteen and get off at the airport</b> dedi. Ne yapacaksın?", ["15 numaralı otobüse binip havaalanında ineceksin", "50 numaralı otobüse binip havaalanında ineceksin", "15 dakika sonra havaalanında ineceksin", "Havaalanından 15 numaralı otobüse bineceksin"], "Bus fifteen: 15 numaralı otobüs. Get off at the airport: havaalanında in.", say="Take bus fifteen and get off at the airport."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("take", "binmek"), ("get off", "inmek"), ("stop", "durak"), ("train", "tren")], "Şehir içi ulaşımın dört kelimesi."),
+ typ(2, "Take the bus.", "“Otobüse bin” cümlesini İngilizce yaz (üç kelime).", "Take the bus. Take: t-a-k-e."),
+ # --- 3 · by bus, on foot
+ info(3, "Neyle gidiyorsun?", ["Hangi araçla gittiğini <b>by</b> ile söylersin; araya <b>a</b> ya da <b>the</b> girmez: <b>by bus</b> otobüsle, <b>by metro</b> metroyla, <b>by train</b> trenle, <b>by taxi</b> taksiyle.", "Tek istisna yürümek: <b>on foot</b>, yürüyerek. Foot “ayak” demek.", "Soru: <b>How do you go to work?</b> İşe neyle gidiyorsun? Cevap: <b>I go to work by bus.</b>"],
+  [("by bus", "bay bas", "otobüsle"), ("by metro", "bay metrou", "metroyla"), ("by train", "bay treyn", "trenle"), ("on foot", "an fut", "yürüyerek"), ("How do you go to work?", "hau du yu gou tu vörk", "İşe neyle gidiyorsun?"), ("I go to work by bus.", "ay gou tu vörk bay bas", "İşe otobüsle giderim.")]),
+ mc(3, "<b>By bus</b> ne demek?", ["Otobüsle", "Otobüste", "Otobüs durağı", "Otobüse bin"], "By bus: otobüsle.", say="by bus"),
+ mc(3, "“Yürüyerek” nasıl denir?", ["on foot", "by bus", "on the left", "at work"], "On foot: yürüyerek. Yalnız yürümek on ile söylenir.", say="on foot"),
+ mc(3, "Boşluğu doldur: <b>I go to school ___ metro.</b>", ["by", "with", "at", "to"], "Araçla gitmek: by. Türkçedeki “ile” seni yanıltmasın; with denmez.", say="I go to school by metro."),
+ mc(3, "Hangisi YANLIŞ?", ["I go to work by the bus.", "I go to work by bus.", "I go to work by train.", "I go to work on foot."], "by ile araç arasına the girmez: by bus."),
+ build(3, "“İşe trenle giderim” cümlesini kur.", "I go to work by train.", ["with", "the"], "I go to work by train."),
+ au(3, "On foot.", ["on foot", "on the left", "by bus", "at work"], "“Yürüyerek” hangisi?", "On foot: “an fut”."),
+ mc(3, "<b>How do you go to work?</b> diye sordular. Taksiyle gidiyorsun. Ne dersin?", ["I go by taxi.", "I go with taxi.", "I go at taxi.", "I by taxi go."], "by taxi: taksiyle.", say="I go by taxi."),
+ mc(3, "<b>She goes to the office on foot</b> ne demek?", ["Ofise yürüyerek gider", "Ofise otobüsle gider", "Ofiste ayakta durur", "Ofise yürüyerek gitmez"], "On foot: yürüyerek.", say="She goes to the office on foot."),
+ match(3, "İfadeleri Türkçeleriyle eşleştir.", [("by bus", "otobüsle"), ("by train", "trenle"), ("by taxi", "taksiyle"), ("on foot", "yürüyerek")], "Araçlar by ile, yürümek on foot ile."),
+ # --- 4 · How can I get to…?
+ info(4, "Oraya nasıl giderim?", ["Yol sormanın en kullanışlı kalıbı: <b>How can I get to…?</b> “…-e nasıl giderim?” Buradaki <b>get to</b>, “bir yere ulaşmak” demek.", "<b>Far</b> uzak. <b>Is it far?</b> Uzak mı? <b>It is not far.</b> Uzak değil.", "<b>Minute</b> dakika. Yolun ne kadar sürdüğünü şöyle söylersin: <b>It is ten minutes on foot.</b> Yürüyerek on dakika."],
+  [("How can I get to the station?", "hau ken ay get tu dı steyşın", "İstasyona nasıl giderim?"), ("far", "far", "uzak"), ("Is it far?", "iz it far", "Uzak mı?"), ("It is not far.", "it iz nat far", "Uzak değil."), ("minute", "minit", "dakika"), ("It is ten minutes on foot.", "it iz ten minits an fut", "Yürüyerek on dakika.")]),
+ mc(4, "<b>How can I get to the station?</b> ne demek?", ["İstasyona nasıl giderim?", "İstasyon nerede?", "İstasyon uzak mı?", "İstasyonda inebilir miyim?"], "How can I get to…?: …-e nasıl giderim?", say="How can I get to the station?"),
+ mc(4, "<b>Far</b> ne demek?", ["Uzak", "Yakın", "Düz", "Dakika"], "Far: uzak.", say="far"),
+ build(4, "“Hastaneye nasıl giderim?” cümlesini kur.", "How can I get to the hospital?", ["do", "at"], "How can I get to the hospital?"),
+ mc(4, "<b>Is it far?</b> diye sordun. Uzak değil. Karşındaki ne der?", ["No, it isn't.", "No, I'm not.", "No, there isn't.", "No, I don't."], "Is it…? sorusuna it ile cevap verilir: No, it isn't.", say="No, it isn't."),
+ mc(4, "<b>Minute</b> nasıl okunur?", ["“minit”", "“minut”", "“maynut”", "“minüt”"], "Sondaki e okunmaz, u harfi “i” gibi çıkar: minit.", say="minute"),
+ au(4, "It is five minutes by bus.", ["It is five minutes by bus.", "It is nine minutes by bus.", "It is five minutes on foot.", "It is fifteen minutes by bus."], "“Otobüsle beş dakika” hangisi?", "Five minutes: beş dakika. By bus: otobüsle."),
+ mc(4, "<b>It is twenty minutes on foot</b> ne demek?", ["Yürüyerek yirmi dakika", "Yürüyerek on iki dakika", "Otobüsle yirmi dakika", "Yirmi dakika sonra yürü"], "Twenty: yirmi. On foot: yürüyerek.", say="It is twenty minutes on foot."),
+ mc(4, "Otele gitmek istiyorsun. Yoldan birine ne sorarsın?", ["Excuse me. How can I get to the hotel?", "Excuse me. How much is the hotel?", "Excuse me. How old is the hotel?", "Excuse me. How do you spell hotel?"], "Önce Excuse me, sonra How can I get to…?", say="Excuse me. How can I get to the hotel?"),
+ typ(4, "Is it far?", "“Uzak mı?” sorusunu İngilizce yaz (üç kelime).", "Is it far? Far: f-a-r."),
+ build(4, "“Havaalanına nasıl giderim?” cümlesini kur.", "How can I get to the airport?", ["do", "at"], "How can I get to the airport?", listen=True),
+ order(4, "Sokaktaki konuşmayı sıraya diz.", ["Excuse me. How can I get to the station?", "Take bus ten and get off at the bank.", "Is it far?", "No, it isn't. It is ten minutes by bus.", "Thank you."], "Söze giriş ve soru, tarif, ikinci soru, cevap, teşekkür.", say="@d25"),
+ # --- 5 · Karma tekrar
+ rep(5, [("Excuse me. How can I get to the bank?", "ikskyuuz mi, hau ken ay get tu dı benk", "Affedersiniz. Bankaya nasıl giderim?"), ("Go straight and turn left.", "gou streyt end törn left", "Düz git ve sola dön."), ("Is it far?", "iz it far", "Uzak mı?"), ("It is five minutes on foot.", "it iz fayv minits an fut", "Yürüyerek beş dakika.")]),
+ mc(5, "Hangisi YANLIŞ?", ["I go to work with bus.", "I go to work by bus.", "I go to work on foot.", "I go to work by metro."], "Araçlar by ile söylenir: by bus."),
+ mc(5, "Görevli <b>Go straight and turn right at the supermarket</b> dedi. Ne yapacaksın?", ["Düz gidip süpermarketten sağa döneceksin", "Düz gidip süpermarketten sola döneceksin", "Süpermarkete girip sağda duracaksın", "Sağa dönüp süpermarkete kadar düz gideceksin"], "Önce go straight, sonra turn right.", say="Go straight and turn right at the supermarket."),
+ build(5, "“Düz git ve sağa dön” cümlesini kur.", "Go straight and turn right.", ["left", "at"], "Go straight and turn right."),
+ au(5, "Get off at the bank.", ["Get off at the bank.", "Get off at the bus stop.", "Turn left at the bank.", "Take the bus at the bank."], "“Bankada in” hangisi?", "Get off: in. At the bank: bankada."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("How can I get to the bank?", "Bankaya nasıl giderim?"), ("Is it far?", "Uzak mı?"), ("Take the metro.", "Metroya bin."), ("Get off at the station.", "İstasyonda in.")], "Bu dört cümleyle yabancı bir şehirde yolunu bulursun."),
+ typ(5, "Go straight.", "“Düz git” cümlesini İngilizce yaz (iki kelime).", "Go straight. Straight: s-t-r-a-i-g-h-t; gh okunmaz."),
+ mc(5, "“Uzak değil, yürüyerek beş dakika” nasıl denir?", ["It is not far. It is five minutes on foot.", "It is far. It is five minutes on foot.", "It is not far. It is five minutes by bus.", "It is not far. It is fifteen minutes on foot."], "Not far: uzak değil. Five minutes on foot: yürüyerek beş dakika.", say="It is not far. It is five minutes on foot."),
+ mc(5, "Yolu doğru tarif eden hangisi?", ["Take the bus and get off at the hospital.", "Take bus the and get off the hospital at.", "Take the bus and get of at the hospital.", "Takes the bus and gets off at hospital."], "Take the bus, get off at…: ikisi de eksiksiz kalıp.", say="Take the bus and get off at the hospital."),
+]
+
+LESSON = lesson(25, "Nasıl giderim?", "emir kipi · yol tarifi · by bus, on foot · How can I get to…?",
+  ["Tekrar · Ders 1–24", "25.1 · Git, dön", "25.2 · Otobüs, metro, tren", "25.3 · by bus, on foot", "25.4 · How can I get to…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–24'ün"))
+DIALOGS = {"d25": [("m", "Excuse me. How can I get to the station?"), ("f", "Take bus ten and get off at the bank."), ("m", "Is it far?"), ("f", "No, it isn't. It is ten minutes by bus."), ("m", "Thank you.")]}
