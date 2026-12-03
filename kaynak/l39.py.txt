@@ -1,0 +1,85 @@
+from dsl import *
+
+WORDS = [
+ ("went", "vent", "gitti"), ("came", "keym", "geldi"), ("took", "tuk", "aldı, bindi"),
+ ("ate", "eyt", "yedi"), ("drank", "drenk", "içti"), ("had", "hed", "vardı; yedi, içti"),
+ ("saw", "soo", "gördü"), ("buy", "bay", "satın almak"), ("bought", "boot", "satın aldı"), ("got", "gat", "aldı, edindi"), ("said", "sed", "dedi"),
+ ("I went to work.", "ay vent tu vörk", "İşe gittim."), ("I didn't go.", "ay didınt gou", "Gitmedim."), ("Did you go?", "did yu gou", "Gittin mi?"),
+ ("What did you do yesterday?", "vat did yu duu yestırdey", "Dün ne yaptın?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "Olumsuz yap: <b>She called me.</b>", ["She didn't call me.", "She didn't called me.", "She doesn't called me.", "She wasn't call me."], "didn't + yalın fiil: didn't call.", say="She didn't call me."),
+ au(0, "We arrived two days ago.", ["We arrived two days ago.", "We arrived ten days ago.", "We arrived two weeks ago.", "We waited two days."], "“İki gün önce vardık” hangisi?", "Arrived: vardı. Two days ago: iki gün önce."),
+ mc(0, "<b>Did you finish the form?</b> Evet. Ne dersin?", ["Yes, I did.", "Yes, I was.", "Yes, I do.", "Yes, I am."], "Did ile sorulan soruya did ile cevap verilir.", say="Yes, I did."),
+ build(0, "“Dün gece televizyon izlemedim” cümlesini kur.", "I didn't watch TV last night.", ["watched", "wasn't"], "didn't'tan sonra watch gelir, watched değil."),
+ mc(0, "Boşluğu doldur: <b>They ___ at home last night.</b>", ["were", "was", "did", "are"], "They ile were gelir. Fiil yoksa did kullanılmaz.", say="They were at home last night."),
+ match(0, "Fiilleri anlamlarıyla eşleştir.", [("go", "gitmek"), ("come", "gelmek"), ("eat", "yemek"), ("drink", "içmek")], "Bu derste dördünün de geçmişini öğreneceksin; hiçbiri -ed almıyor."),
+ typ(0, "I visited my friend.", "“Arkadaşımı ziyaret ettim” cümlesini İngilizce yaz (dört kelime).", "I visited my friend. Friend: önce i, sonra e."),
+ # --- 1 · went, came, took
+ info(1, "Düzensiz fiiller: went, came, took", ["İngilizcede en çok kullanılan fiillerin bir kısmı <b>-ed</b> almaz; geçmişte başka bir kelimeye dönüşür. Bunlara düzensiz fiil denir. Kuralı yoktur, tek tek öğrenilir.", "İlk üçü: <b>go → went</b> gitti, <b>come → came</b> geldi, <b>take → took</b> aldı, bindi.", "Kişiye göre değişmezler: I went, she went, they went."],
+  [("go → went", "gou → vent", "gitmek → gitti", "go, went"), ("come → came", "kam → keym", "gelmek → geldi", "come, came"), ("take → took", "teyk → tuk", "almak, binmek → aldı, bindi", "take, took"), ("I went to work.", "ay vent tu vörk", "İşe gittim."), ("She came to my house.", "şi keym tu may haus", "Evime geldi."), ("We took the bus.", "vi tuk dı bas", "Otobüse bindik.")]),
+ mc(1, "<b>Go</b> fiilinin geçmişi hangisi?", ["went", "goed", "goes", "going"], "Go düzensizdir: went. “Goed” diye bir kelime yok.", say="went"),
+ mc(1, "<b>I went to the bank yesterday</b> ne demek?", ["Dün bankaya gittim", "Dün bankadaydım", "Yarın bankaya gidiyorum", "Her gün bankaya giderim"], "Went: go'nun geçmişi, gitti.", say="I went to the bank yesterday."),
+ mc(1, "Boşluğu doldur: <b>She ___ to my house last night.</b> (Geldi.)", ["came", "come", "comed", "comes"], "Come → came. Okunuşu “keym”.", say="She came to my house last night."),
+ build(1, "“Havaalanına taksiyle gittik” cümlesini kur.", "We took a taxi to the airport.", ["take", "were"], "Take a taxi: taksiye binmek. Geçmişi took."),
+ au(1, "He went to school.", ["He went to school.", "He goes to school.", "He came to school.", "He was at school."], "“Okula gitti” hangisi?", "Went: “vent”. Goes olsaydı “gider” demek olurdu."),
+ mc(1, "<b>Took</b> hangi fiilin geçmişi?", ["take", "tell", "turn", "try"], "Take → took. Okunuşu “tuk”.", say="took"),
+ match(1, "Fiili geçmişiyle eşleştir.", [("go", "went"), ("come", "came"), ("take", "took"), ("work", "worked")], "İlk üçü düzensiz, sonuncusu düzenli (-ed)."),
+ typ(1, "I went to work.", "“İşe gittim” cümlesini İngilizce yaz (dört kelime).", "I went to work. Went: w-e-n-t."),
+ mc(1, "Hangisi doğru?", ["They came to Türkiye last week.", "They comed to Türkiye last week.", "They come to Türkiye last week.", "They was came to Türkiye last week."], "Come düzensizdir; geçmişi came.", say="They came to Türkiye last week."),
+ # --- 2 · ate, drank, had
+ info(2, "Yedim, içtim: ate, drank, had", ["Sofranın üç fiili de düzensiz: <b>eat → ate</b> yedi, <b>drink → drank</b> içti, <b>have → had</b>.", "<b>Had</b> “vardı” demek; yiyecek ve içecekle birlikte “yedi, içti” anlamına da gelir: <b>I had a reservation.</b> Rezervasyonum vardı. <b>I had soup.</b> Çorba içtim.", "Ate “eyt” diye okunur; eight (sekiz) ile aynı ses."],
+  [("eat → ate", "iit → eyt", "yemek → yedi", "eat, ate"), ("drink → drank", "drink → drenk", "içmek → içti", "drink, drank"), ("have → had", "hev → hed", "sahip olmak → vardı", "have, had"), ("I ate a sandwich.", "ay eyt ı senviç", "Bir sandviç yedim."), ("He drank water.", "hi drenk votır", "Su içti."), ("I had a headache.", "ay hed ı hedeyk", "Baş ağrım vardı.")]),
+ mc(2, "<b>Eat</b> fiilinin geçmişi hangisi?", ["ate", "eated", "eats", "eating"], "Eat → ate. Okunuşu “eyt”.", say="ate"),
+ mc(2, "<b>I had soup and bread</b> ne demek?", ["Çorba ve ekmek yedim", "Çorba ve ekmek istiyorum", "Çorbam ve ekmeğim var", "Çorba ve ekmek yemedim"], "Had: have'in geçmişi. Yiyecekle birlikte “yedim” demek.", say="I had soup and bread."),
+ mc(2, "Boşluğu doldur: <b>We ___ coffee at the airport.</b> (İçtik.)", ["drank", "drink", "drinked", "drinks"], "Drink → drank.", say="We drank coffee at the airport."),
+ build(2, "“Dün gece balık yedik” cümlesini kur.", "We ate fish last night.", ["eat", "drank"], "We ate fish last night."),
+ au(2, "I had a reservation.", ["I had a reservation.", "I have a reservation.", "I had a registration.", "He had a reservation."], "“Rezervasyonum vardı” hangisi?", "Had “hed”, have “hev”. Had geçmişi anlatır."),
+ mc(2, "“İki gün önce ateşim vardı” nasıl denir?", ["I had a fever two days ago.", "I have a fever two days ago.", "I haved a fever two days ago.", "I was a fever two days ago."], "Have → had. Two days ago: iki gün önce.", say="I had a fever two days ago."),
+ match(2, "Fiili geçmişiyle eşleştir.", [("eat", "ate"), ("drink", "drank"), ("have", "had"), ("watch", "watched")], "İlk üçü düzensiz, sonuncusu düzenli (-ed)."),
+ typ(2, "He drank water.", "“Su içti” cümlesini İngilizce yaz (üç kelime).", "He drank water. Drank: ortada a var."),
+ mc(2, "Hangisi doğru?", ["She had a cold last week.", "She haved a cold last week.", "She has a cold last week.", "She was have a cold last week."], "Have → had. A cold: nezle.", say="She had a cold last week."),
+ # --- 3 · saw, bought, got, said
+ # Ses notu: "see → saw" satırının ses metni bilerek "see. saw" (noktalı). Virgüllü okununca denetim "seesaw" (tahterevalli) diye tek kelime duyuyor.
+ info(3, "Gördüm, aldım: saw, bought, got, said", ["Dört fiil daha: <b>see → saw</b> gördü, <b>buy → bought</b> satın aldı, <b>get → got</b> aldı, edindi, <b>say → said</b> dedi.", "<b>Buy</b> yeni bir fiil: satın almak. Geçmişi <b>bought</b>, “boot” diye okunur; ortadaki gh okunmaz.", "<b>Got</b> çok işe yarar: <b>I got a message.</b> Bir mesaj aldım. <b>I got off the bus.</b> Otobüsten indim."],
+  [("see → saw", "sii → soo", "görmek → gördü", "see. saw"), ("buy → bought", "bay → boot", "satın almak → satın aldı", "buy, bought"), ("get → got", "get → gat", "almak → aldı", "get, got"), ("say → said", "sey → sed", "demek → dedi", "say, said"), ("I saw Emma yesterday.", "ay soo Emma yestırdey", "Dün Emma'yı gördüm."), ("She bought a jacket.", "şi boot ı cekıt", "Bir ceket aldı."), ("He said “Thank you”.", "hi sed tenk yu", "“Teşekkür ederim” dedi.", "He said thank you.")]),
+ mc(3, "<b>Buy</b> ne demek?", ["Satın almak", "Satmak", "Hoşça kal", "Yanında"], "Buy: satın almak. Bye ile aynı okunur ama anlamı başka.", say="buy"),
+ mc(3, "<b>Buy</b> fiilinin geçmişi hangisi?", ["bought", "buyed", "buys", "buying"], "Buy → bought. Okunuşu “boot”.", say="bought"),
+ mc(3, "<b>I saw your brother at the station</b> ne demek?", ["Kardeşini istasyonda gördüm", "Kardeşin istasyondaydı", "Kardeşini istasyonda bekledim", "Kardeşini istasyonda görmedim"], "Saw: see'nin geçmişi, gördü.", say="I saw your brother at the station."),
+ build(3, "“Bir ceket ve ayakkabı aldı” cümlesini kur.", "She bought a jacket and shoes.", ["buy", "saw"], "She bought a jacket and shoes."),
+ au(3, "I got a message.", ["I got a message.", "I saw a message.", "I got a ticket.", "I get a message."], "“Bir mesaj aldım” hangisi?", "Got “gat”, get “get” diye okunur."),
+ mc(3, "Boşluğu doldur: <b>He ___ “Good morning”.</b> (Dedi.)", ["said", "sayed", "saw", "got"], "Say → said. Okunuşu “sed”.", say="He said good morning."),
+ match(3, "Fiili geçmişiyle eşleştir.", [("see", "saw"), ("buy", "bought"), ("get", "got"), ("say", "said")], "Dördü de düzensiz."),
+ typ(3, "I saw Emma.", "“Emma'yı gördüm” cümlesini İngilizce yaz (üç kelime).", "I saw Emma. Saw: s-a-w."),
+ mc(3, "“Otobüsten istasyonda indim” nasıl denir?", ["I got off the bus at the station.", "I get off the bus at the station yesterday.", "I getted off the bus at the station.", "I got the bus off at station."], "Get off: inmek. Geçmişi got off.", say="I got off the bus at the station."),
+ # --- 4 · didn't go, Did you go?, What did you do?
+ info(4, "Gitmedim · Gittin mi? · Ne yaptın?", ["Kural düzensiz fiillerde de aynı: <b>didn't</b> ve <b>Did</b> gelince fiil <b>yalın</b> hâline döner. <b>I went.</b> → <b>I didn't go.</b> → <b>Did you go?</b>", "Yanlış: I didn't went. Doğru: <b>I didn't go.</b>", "Günün sorusu: <b>What did you do yesterday?</b> Dün ne yaptın? Sondaki <b>do</b> burada “yapmak” demek."],
+  [("I didn't go.", "ay didınt gou", "Gitmedim."), ("Did you go?", "did yu gou", "Gittin mi?"), ("What did you do yesterday?", "vat did yu duu yestırdey", "Dün ne yaptın?"), ("I went to the supermarket.", "ay vent tu dı suupırmarkıt", "Süpermarkete gittim."), ("Did you buy bread?", "did yu bay bred", "Ekmek aldın mı?"), ("No, I didn't.", "nou, ay didınt", "Hayır, almadım.")]),
+ mc(4, "Olumsuz yap: <b>I went to school.</b>", ["I didn't go to school.", "I didn't went to school.", "I don't went to school.", "I wasn't go to school."], "didn't + yalın fiil: didn't go.", say="I didn't go to school."),
+ mc(4, "Soruya çevir: <b>She bought a ticket.</b>", ["Did she buy a ticket?", "Did she bought a ticket?", "Does she bought a ticket?", "Was she buy a ticket?"], "Did başa gelir, fiil yalın kalır: buy.", say="Did she buy a ticket?"),
+ mc(4, "<b>What did you do yesterday?</b> ne demek?", ["Dün ne yaptın?", "Dün neredeydin?", "Yarın ne yapıyorsun?", "Şu anda ne yapıyorsun?"], "What are you doing?: şu anda ne yapıyorsun? What did you do?: ne yaptın?", say="What did you do yesterday?"),
+ mc(4, "<b>What did you do last night?</b> diye sordular. Arkadaşına gittin. Ne dersin?", ["I went to my friend's house.", "I go to my friend's house.", "I didn't went to my friend's house.", "Yes, I did."], "Soruda did + do, cevapta went.", say="I went to my friend's house."),
+ build(4, "“Dün ne yaptın?” cümlesini kur.", "What did you do yesterday?", ["does", "were"], "What did you do yesterday?", listen=True),
+ au(4, "Did you see the doctor?", ["Did you see the doctor?", "Do you see the doctor?", "Did you call the doctor?", "You saw the doctor."], "“Doktoru gördün mü?” hangisi?", "Did varsa fiil yalın: see. Olumlu cümlede saw olurdu."),
+ mc(4, "<b>Did they come to the lesson?</b> Hayır. Ne dersin?", ["No, they didn't.", "No, they don't.", "No, they weren't.", "No, they didn't came."], "Olumsuz kısa cevap: No, they didn't.", say="No, they didn't."),
+ typ(4, "I didn't go.", "“Gitmedim” cümlesini İngilizce yaz (üç kelime).", "I didn't go. Kesme işaretini yazmasan da kabul edilir.", ans=["I didn't go", "I did not go"]),
+ mc(4, "Boşluğu doldur: <b>I ___ a coat, but I didn't ___ shoes.</b>", ["bought · buy", "buy · bought", "bought · bought", "buyed · buy"], "Olumluda bought, didn't'tan sonra buy.", say="I bought a coat, but I didn't buy shoes."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What did you do yesterday?", "vat did yu duu yestırdey", "Dün ne yaptın?"), ("I went to the supermarket.", "ay vent tu dı suupırmarkıt", "Süpermarkete gittim."), ("I bought bread and cheese.", "ay boot bred end çiiz", "Ekmek ve peynir aldım."), ("I saw Emma and we drank coffee.", "ay soo Emma end vi drenk kafi", "Emma'yı gördüm ve kahve içtik.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Emma. What did you do yesterday?", "I went to my sister's house. We ate fish.", "Did you take the bus?", "No, I didn't. I took the metro. And you?", "I was at home. I watched TV."], "Soru ve cevap, ikinci soru ve cevap, en sonda karşı tarafın cevabı.", say="@d39"),
+ mc(5, "Hangisi düzensiz bir fiilin geçmişi?", ["went", "worked", "watched", "waited"], "Went, go'nun geçmişi; -ed almaz. Diğer üçü düzenli."),
+ au(5, "She bought a coat.", ["She bought a coat.", "She buys a coat.", "She bought a card.", "She got a coat."], "“Bir palto aldı” hangisi?", "Bought: “boot”. Coat: palto."),
+ match(5, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("went", "gitti"), ("came", "geldi"), ("saw", "gördü"), ("bought", "satın aldı")], "Dördü de düzensiz."),
+ match(5, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("ate", "yedi"), ("drank", "içti"), ("took", "bindi"), ("said", "dedi")], "On düzensiz fiilin sekizi bu iki soruda; kalanlar had ve got."),
+ build(5, "“Dün gece arkadaşım geldi” cümlesini kur.", "My friend came last night.", ["come", "was"], "My friend came last night."),
+ typ(5, "We ate fish.", "“Balık yedik” cümlesini İngilizce yaz (üç kelime).", "We ate fish. Ate: a-t-e."),
+ mc(5, "Boşluğu doldur: <b>I ___ to the pharmacy and ___ medicine.</b>", ["went · bought", "go · buy", "went · buyed", "goed · bought"], "Go → went, buy → bought.", say="I went to the pharmacy and bought medicine."),
+ mc(5, "Dününü doğru anlatan hangisi?", ["I went to work yesterday. I had a sandwich. I saw my friend.", "I go to work yesterday. I have a sandwich. I see my friend.", "I goed to work yesterday. I haved a sandwich. I seed my friend.", "I didn't went to work yesterday. I didn't had a sandwich. I didn't saw my friend."], "Üç düzensiz fiil: went, had, saw.", say="I went to work yesterday. I had a sandwich. I saw my friend."),
+]
+
+LESSON = lesson(39, "Gittim, gördüm, aldım", "düzensiz fiiller: went, had, saw, bought… · What did you do yesterday?",
+  ["Tekrar · Ders 1–38", "39.1 · went, came, took", "39.2 · ate, drank, had", "39.3 · saw, bought, got, said", "39.4 · didn't go · Did you go?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–38'in"))
+DIALOGS = {"d39": [("m", "Hi, Emma. What did you do yesterday?"), ("f", "I went to my sister's house. We ate fish."), ("m", "Did you take the bus?"), ("f", "No, I didn't. I took the metro. And you?"), ("m", "I was at home. I watched TV.")]}
