@@ -12,6 +12,7 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 - Sıradaki: A2 (60 ders). A2 müfredatı (ders ders dilbilgisi ve kelime listesi) bu dosyaya yazılmadan A2 dersi yazılmaz.
 - Claude bağlantısı (artifact "İngilizce B1") sesleri tek tek dosya olarak değil ders paketleri olarak taşır (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
 - Tek dosyalı HTML 30,7 MB (seslerin tamamı içinde). Dağıtım bağlantıdan yapılır; tek dosya yedektir.
+- Ana ekran başlığı (3 Aralık 2026, kullanıcının isteğiyle): yazılar kaldırıldı, yerine A1 ödül amblemi kondu (defne dalları, yıldız, çizilerek gelen “A1”; çevredeki 40 çentik 40 derstir, biten dersin çentiği altın yanar). Kod: `app.js` içinde `heroA1()`, stil: `style.css` içinde `.hero.a1`. `meta.py`deki `kick`, `h1`, `sub` alanları ana ekranda artık kullanılmıyor. A2 dersleri eklenince amblem yeniden ele alınmalı (çentik sayısı ders sayısına göre kendiliğinden artar, ama ortadaki “A1” yazısı sabittir).
 
 ## Kullanıcının yazacağı cümleler
 

@@ -28,6 +28,47 @@ p{margin:0}
 .hero h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em;margin-top:8px}
 .hero p{color:#C4CFE4;margin-top:8px;font-size:15px}
 .hero .meta{font-size:13px;font-weight:600;color:#F4C95D;margin-top:14px;font-variant-numeric:tabular-nums}
+/* ana ekran başlığı: A1 ödül amblemi (yazısız). Durağan hâl son hâldir; hareket yalnız .go sınıfıyla ve hareket azaltma kapalıyken oynar. */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.hero.a1{padding:10px 12px 8px;display:flex;justify-content:center;position:relative}
+.hero.a1 svg{display:block;width:224px;max-width:100%;height:auto;overflow:visible}
+.a1 .tk{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.7;stroke-linecap:round}
+.a1 .tk.on{stroke:#F4C95D;stroke-width:2.2}
+.a1.full .tk.on{stroke:#FFE39A}
+.a1 .stem{fill:none;stroke:#C9942E;stroke-width:1.5;stroke-linecap:round}
+.a1 .lf{fill:#F4C95D;transform-box:fill-box;transform-origin:50% 100%}
+.a1 .lf.in{fill:#D7A23E}
+.a1 .knot,.a1 .star{fill:#FFE39A}
+.a1 .star{transform-box:fill-box;transform-origin:center}
+.a1 .ln{fill:none;stroke:url(#a1g);stroke-width:8.6;stroke-linecap:round;stroke-linejoin:round}
+.a1 .shn{opacity:0}
+.a1 .sp{fill:#FFEDB5;opacity:.6;transform-box:fill-box;transform-origin:center}
+@keyframes a1tk{from{opacity:0;transform:scale(.82)}}
+@keyframes a1on{from{stroke:rgba(255,255,255,.2);stroke-width:1.7}}
+@keyframes a1new{0%{stroke:rgba(255,255,255,.2);stroke-width:1.7}45%{stroke:#fff;stroke-width:4.4}100%{stroke:#F4C95D;stroke-width:2.2}}
+@keyframes a1stem{from{stroke-dasharray:187;stroke-dashoffset:187}to{stroke-dasharray:187;stroke-dashoffset:0}}
+@keyframes a1lf{from{transform:scale(0)}}
+@keyframes a1pop{from{opacity:0;transform:scale(0) rotate(-120deg)}}
+@keyframes a1fade{from{opacity:0}}
+@keyframes a1draw{0%{stroke-dasharray:104;stroke-dashoffset:104;opacity:0}8%{opacity:1}100%{stroke-dasharray:104;stroke-dashoffset:0;opacity:1}}
+@keyframes a1shn{0%{transform:translateX(0);opacity:0}2%{opacity:.9}13%{transform:translateX(152px);opacity:.9}15%,100%{transform:translateX(152px);opacity:0}}
+@keyframes a1sp{0%,100%{opacity:.12;transform:scale(.45)}50%{opacity:.95;transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){
+  .a1.go .glow{animation:a1fade 1.4s both;animation-delay:var(--t0)}
+  .a1.go .tk{animation:a1tk .45s both;animation-delay:calc(var(--i)*13ms + var(--t0))}
+  .a1.go .tk.on{animation:a1tk .45s both,a1on .5s both;animation-delay:calc(var(--i)*13ms + var(--t0)),calc(.8s + var(--i)*22ms + var(--t0))}
+  .a1.go .stem{animation:a1stem .9s cubic-bezier(.5,0,.2,1) both;animation-delay:calc(.25s + var(--t0))}
+  .a1.go .lf{animation:a1lf .55s cubic-bezier(.3,1.55,.5,1) both;animation-delay:calc(.35s + var(--i)*60ms + var(--t0))}
+  .a1.go .knot{animation:a1fade .4s both;animation-delay:calc(.25s + var(--t0))}
+  .a1.go .ln{animation:a1draw .62s cubic-bezier(.6,0,.2,1) both;animation-delay:calc(.6s + var(--t0))}
+  .a1.go .l2{animation-duration:.3s;animation-delay:calc(1.05s + var(--t0))}
+  .a1.go .l3{animation-duration:.5s;animation-delay:calc(1.2s + var(--t0))}
+  .a1.go .star{animation:a1pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.6s + var(--t0))}
+  .a1 .tk.new{animation:a1new 1.3s .35s both}
+  .a1 .shn{animation:a1shn 7s linear 2.2s infinite}
+  .a1 .sp{animation:a1sp 3.8s ease-in-out infinite;animation-delay:var(--d)}
+}
+@media (min-width:700px){ .hero.a1 svg{width:250px} }
 .how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .how h2,.lh{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .how ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-family:var(--read);font-size:15.5px}
@@ -418,10 +459,43 @@ async function initSync(){
 }
 
 /* ---------- ekranlar ---------- */
+/* ---------- ana ekran başlığı: A1 ödül amblemi ----------
+   Yazı yok: iki defne dalı, tepede yıldız, ortada çizilerek gelen "A1". Çevredeki çentiklerin her biri bir derstir;
+   biten (ya da seviye testiyle "biliyorsun" sayılan) dersin çentiği altın yanar. Giriş hareketi sayfa açılışında bir kez oynar;
+   sayfa o sırada yeniden çizilirse kaldığı yerden sürer (--t0). Yeni biten dersin çentiği dönüşte bir kez parlar. */
+let heroT = 0, heroLit = null;
+function heroA1(){
+  const n = LS.length, lit = LS.map((_, L) => lessonDone(L) || L < (save.start || 0)), k = lit.filter(Boolean).length;
+  const el = heroT ? Date.now() - heroT : 0; if (!heroT) heroT = Date.now();
+  const P = (r, a) => { const t = a * Math.PI / 180; return (r * Math.cos(t)).toFixed(2) + " " + (r * Math.sin(t)).toFixed(2); };
+  let tk = "";
+  for (let i = 0; i < n; i++) { const a = -90 + 360 * (i + .5) / n;
+    tk += `<path class="tk${lit[i] ? " on" : ""}${lit[i] && heroLit && !heroLit[i] ? " new" : ""}" style="--i:${i}" d="M${P(48.5, a)}L${P(lit[i] ? 56.5 : 54.5, a)}"/>`; }
+  heroLit = lit;
+  const LEAF = "M0 0C4.1-4.4 4.2-11.8 0-17.5C-4.2-11.8-4.1-4.4 0 0Z", N = 9;
+  let br = `<path class="stem" d="M${P(74, 99)}A74 74 0 0 1 ${P(74, 243)}"/>`;
+  for (let j = 0; j < N; j++) { const a = 106 + 132 * j / (N - 1), s = 1 - .36 * j / (N - 1), f = a + 180;
+    br += `<g transform="translate(${P(74, a)}) rotate(${(f - 34).toFixed(1)}) scale(${s.toFixed(3)})"><path class="lf" style="--i:${j}" d="${LEAF}"/></g>`
+        + `<g transform="translate(${P(74, a)}) rotate(${(f + 34).toFixed(1)}) scale(${(s * .86).toFixed(3)})"><path class="lf in" style="--i:${j}" d="${LEAF}"/></g>`; }
+  br += `<g transform="translate(${P(74, 243)}) rotate(63) scale(.62)"><path class="lf" style="--i:${N}" d="${LEAF}"/></g>`;
+  let star = ""; for (let i = 0; i < 10; i++) star += (i ? "L" : "M") + P(i % 2 ? 3.9 : 9, -90 + 36 * i); star += "Z";
+  const A1 = "M-27.5 24L-10.5-24L6.5 24M-21.8 8H.8M17-13L28-24V24", SP = "M0-6Q.9-.9 6 0Q.9.9 0 6Q-.9.9-6 0Q-.9-.9 0-6Z";
+  return `<header class="hero a1${el < 2600 ? " go" : ""}${k === n ? " full" : ""}" style="--t0:-${el}ms"><h1 class="vh">İngilizce A1 düzeyi: ${n} dersin ${k} tanesi tamam</h1>`
+    + `<svg viewBox="-112 -100 224 196" aria-hidden="true" focusable="false"><defs>`
+    + `<linearGradient id="a1g" gradientUnits="userSpaceOnUse" x1="-30" y1="-28" x2="30" y2="28"><stop offset="0" stop-color="#FFEDB5"/><stop offset=".5" stop-color="#F4C95D"/><stop offset="1" stop-color="#CF952E"/></linearGradient>`
+    + `<linearGradient id="a1h" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+    + `<radialGradient id="a1r"><stop offset="0" stop-color="#F4C95D" stop-opacity=".16"/><stop offset=".55" stop-color="#F4C95D" stop-opacity=".05"/><stop offset="1" stop-color="#F4C95D" stop-opacity="0"/></radialGradient>`
+    + `<mask id="a1m" maskUnits="userSpaceOnUse" x="-46" y="-40" width="92" height="80"><path d="${A1}" fill="none" stroke="#fff" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>`
+    + `<circle class="glow" r="98" fill="url(#a1r)"/><g class="ring">${tk}</g><g>${br}</g><g transform="scale(-1 1)">${br}</g>`
+    + `<circle class="knot" cy="74.5" r="2.7"/><g transform="translate(0 -77)"><path class="star" d="${star}"/></g>`
+    + `<path class="ln l1" d="M-27.5 24L-10.5-24L6.5 24"/><path class="ln l2" d="M-21.8 8H.8"/><path class="ln l3" d="M17-13L28-24V24"/><g mask="url(#a1m)"><g transform="skewX(-18)"><rect class="shn" x="-80" y="-40" width="22" height="80" fill="url(#a1h)"/></g></g>`
+    + `<g transform="translate(-99 -62)"><path class="sp" style="--d:.2s" d="${SP}"/></g><g transform="translate(101 -34) scale(.7)"><path class="sp" style="--d:1.5s" d="${SP}"/></g><g transform="translate(92 66) scale(.85)"><path class="sp" style="--d:2.6s" d="${SP}"/></g>`
+    + `</svg></header>`;
+}
 function vCourse(){
   const nextL = nextLesson(), m = mistakes().length, any = Object.keys(save.res).length > 0;
   const st = streak(), td = today(), nb = Object.keys(save.bd).length;
-  let h = `<header class="hero"><div class="kick">${COURSE.kick}</div><h1>${COURSE.h1}</h1><p>${COURSE.sub}</p><p class="meta">${LS.length} ders hazır · ${TOTAL} soru · günde yaklaşık 15 dakika</p></header>`;
+  let h = heroA1();
   h += `<div class="stats"><div class="stt"><b>🔥 ${st}</b><span>gün seri</span></div><div class="stt"><b>⭐ ${save.xp}</b><span>puan</span></div><button class="stt" data-act="badges"><b>🏅 ${nb}/${BADGES.length}</b><span>rozet</span></button></div>`;
   h += `<div class="goal${td >= GOAL ? " hit" : ""}"><div class="gl"><span>${td >= GOAL ? "Bugünkü hedef tamam" : "Bugünkü hedef"}</span><b>${Math.min(td, 99999)} / ${GOAL} puan</b></div><div class="tr"><i style="width:${Math.min(100, 100 * td / GOAL)}%"></i></div></div>`;
   h += `<div class="cta">`;

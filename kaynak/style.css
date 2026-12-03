@@ -18,6 +18,47 @@ p{margin:0}
 .hero h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em;margin-top:8px}
 .hero p{color:#C4CFE4;margin-top:8px;font-size:15px}
 .hero .meta{font-size:13px;font-weight:600;color:#F4C95D;margin-top:14px;font-variant-numeric:tabular-nums}
+/* ana ekran başlığı: A1 ödül amblemi (yazısız). Durağan hâl son hâldir; hareket yalnız .go sınıfıyla ve hareket azaltma kapalıyken oynar. */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.hero.a1{padding:10px 12px 8px;display:flex;justify-content:center;position:relative}
+.hero.a1 svg{display:block;width:224px;max-width:100%;height:auto;overflow:visible}
+.a1 .tk{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.7;stroke-linecap:round}
+.a1 .tk.on{stroke:#F4C95D;stroke-width:2.2}
+.a1.full .tk.on{stroke:#FFE39A}
+.a1 .stem{fill:none;stroke:#C9942E;stroke-width:1.5;stroke-linecap:round}
+.a1 .lf{fill:#F4C95D;transform-box:fill-box;transform-origin:50% 100%}
+.a1 .lf.in{fill:#D7A23E}
+.a1 .knot,.a1 .star{fill:#FFE39A}
+.a1 .star{transform-box:fill-box;transform-origin:center}
+.a1 .ln{fill:none;stroke:url(#a1g);stroke-width:8.6;stroke-linecap:round;stroke-linejoin:round}
+.a1 .shn{opacity:0}
+.a1 .sp{fill:#FFEDB5;opacity:.6;transform-box:fill-box;transform-origin:center}
+@keyframes a1tk{from{opacity:0;transform:scale(.82)}}
+@keyframes a1on{from{stroke:rgba(255,255,255,.2);stroke-width:1.7}}
+@keyframes a1new{0%{stroke:rgba(255,255,255,.2);stroke-width:1.7}45%{stroke:#fff;stroke-width:4.4}100%{stroke:#F4C95D;stroke-width:2.2}}
+@keyframes a1stem{from{stroke-dasharray:187;stroke-dashoffset:187}to{stroke-dasharray:187;stroke-dashoffset:0}}
+@keyframes a1lf{from{transform:scale(0)}}
+@keyframes a1pop{from{opacity:0;transform:scale(0) rotate(-120deg)}}
+@keyframes a1fade{from{opacity:0}}
+@keyframes a1draw{0%{stroke-dasharray:104;stroke-dashoffset:104;opacity:0}8%{opacity:1}100%{stroke-dasharray:104;stroke-dashoffset:0;opacity:1}}
+@keyframes a1shn{0%{transform:translateX(0);opacity:0}2%{opacity:.9}13%{transform:translateX(152px);opacity:.9}15%,100%{transform:translateX(152px);opacity:0}}
+@keyframes a1sp{0%,100%{opacity:.12;transform:scale(.45)}50%{opacity:.95;transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){
+  .a1.go .glow{animation:a1fade 1.4s both;animation-delay:var(--t0)}
+  .a1.go .tk{animation:a1tk .45s both;animation-delay:calc(var(--i)*13ms + var(--t0))}
+  .a1.go .tk.on{animation:a1tk .45s both,a1on .5s both;animation-delay:calc(var(--i)*13ms + var(--t0)),calc(.8s + var(--i)*22ms + var(--t0))}
+  .a1.go .stem{animation:a1stem .9s cubic-bezier(.5,0,.2,1) both;animation-delay:calc(.25s + var(--t0))}
+  .a1.go .lf{animation:a1lf .55s cubic-bezier(.3,1.55,.5,1) both;animation-delay:calc(.35s + var(--i)*60ms + var(--t0))}
+  .a1.go .knot{animation:a1fade .4s both;animation-delay:calc(.25s + var(--t0))}
+  .a1.go .ln{animation:a1draw .62s cubic-bezier(.6,0,.2,1) both;animation-delay:calc(.6s + var(--t0))}
+  .a1.go .l2{animation-duration:.3s;animation-delay:calc(1.05s + var(--t0))}
+  .a1.go .l3{animation-duration:.5s;animation-delay:calc(1.2s + var(--t0))}
+  .a1.go .star{animation:a1pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.6s + var(--t0))}
+  .a1 .tk.new{animation:a1new 1.3s .35s both}
+  .a1 .shn{animation:a1shn 7s linear 2.2s infinite}
+  .a1 .sp{animation:a1sp 3.8s ease-in-out infinite;animation-delay:var(--d)}
+}
+@media (min-width:700px){ .hero.a1 svg{width:250px} }
 .how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .how h2,.lh{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .how ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-family:var(--read);font-size:15.5px}
