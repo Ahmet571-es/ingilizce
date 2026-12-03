@@ -114,6 +114,19 @@ with sync_playwright() as p:
     # kalıcılık: sayfayı yenile, ilerleme duruyor mu
     page.reload(); page.wait_for_selector('.hero')
     print('yenileme sonrası:', page.evaluate('JSON.stringify({xp:save.xp,res:Object.keys(save.res).length,start:save.start,pl:save.pl})'))
+    # son ünitenin iki dersi gerçek tıklamalarla, baştan sona (harf kayıtları, adlı ses kayıtları, yeni soru metinleri)
+    for L in [int(a) for a in sys.argv[2:]] or [14, 16]:
+        page.evaluate("view='course'; run=null; draw(true)")
+        page.click('button.row[data-act=lesson][data-v="%d"]' % L); shot(page, '17_ders%d' % (L + 1), full=True)
+        page.click('[data-act=all]'); k = 0; seen2 = set()
+        while page.evaluate('view') == 'run':
+            q = page.evaluate('({t: cq().t, au: cq().au || "", L: cq().L})'); k += 1
+            key = q['t'] + ('k' if q['au'].startswith('@') else 'a' if q['au'] else '')
+            snap = None
+            if q['L'] == L and key not in seen2: seen2.add(key); snap = '18_d%d_%s' % (L + 1, key)
+            solve(page, snap=snap)
+        time.sleep(.4); shot(page, '19_d%d_sonuc' % (L + 1), full=True)
+        print('ders %d gerçek tıklama: adım %d | görünüm %s | sonuç %s' % (L + 1, k, page.evaluate('view'), page.evaluate('JSON.stringify(stat(lqs(%d)))' % L)))
     # bütün dersler: motorla baştan sona (her soru türü, her ders) — hata fırlatan var mı
     res = page.evaluate("""() => { const out = []; for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
       while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;

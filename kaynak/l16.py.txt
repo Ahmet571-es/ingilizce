@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("can", "ken", "-ebilmek, yapabilmek"), ("can't", "kent", "-ememek, yapamamak"),
+ ("speak", "spiik", "konuşmak"), ("English", "ingliş", "İngilizce"), ("Turkish", "törkiş", "Türkçe"), ("a little", "ı litıl", "biraz"),
+ ("help", "help", "yardım etmek"), ("pay", "pey", "ödemek"), ("see", "sii", "görmek"), ("open", "oupın", "açmak"), ("come", "kam", "gelmek"),
+ ("of course", "ıv kors", "tabii ki"), ("by card", "bay kard", "kartla"), ("in cash", "in keş", "nakit olarak"),
+ ("I can speak English.", "ay ken spiik ingliş", "İngilizce konuşabilirim."), ("Can you help me?", "ken yu help mi", "Bana yardım eder misin?"),
+ ("Can I pay by card?", "ken ay pey bay kard", "Kartla ödeyebilir miyim?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ lau(0, "@h_a", "Dinle. Hangi harfi duydun?", "“ey” diye okunan harf hangisi?", ["A", "E", "I", "R"], "A harfinin adı “ey”. E “ii”, I “ay”."),
+ mc(0, "Adını söyledin; görevli nasıl yazıldığını soracak. Ne der?", ["How do you spell it?", "How old are you?", "How much is it?", "Where is it?"], "How do you spell it?: nasıl yazılıyor?", say="How do you spell it?"),
+ mc(0, "<b>emma@mail.com</b> adresi nasıl okunur?", ["emma at mail dot com", "emma dot mail at com", "emma and mail dot com", "emma at mail com"], "@ için at, nokta için dot.", say="emma at mail dot com"),
+ build(0, "“Adım Ali” cümlesini first name ile kur.", "My first name is Ali.", ["surname", "are"], "First name: ad. Surname: soyad."),
+ mc(0, "Kaçırdın; tekrar etmesini istiyorsun. Ne dersin?", ["Again, please.", "Here you are.", "Nice to meet you.", "You're welcome."], "Again, please: tekrar, lütfen.", say="Again, please."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("first name", "ad"), ("surname", "soyad"), ("number", "numara"), ("email", "e-posta")], "Ders 15'in kelimeleri. Bu derste “yapabilirim” demeyi ve rica etmeyi öğreniyorsun."),
+ ktyp(0, "sp_ali", "Dinle. Harf harf söylenen ismi yaz.", "“ey, el, ay” diye harf harf söylenen ismi yaz.", ["Ali", "a l i"], "A “ey”, L “el”, I “ay”: A-L-I."),
+ # --- 1 · can
+ info(1, "Yapabilirim: can", ["Bir şeyi yapabildiğini <b>can</b> ile söylersin. Can'den sonra yapılan iş gelir: <b>I can speak English.</b> İngilizce konuşabilirim.", "Güzel haber: can herkes için aynıdır. I can, you can, he can, she can, we can, they can. Has gibi değişmez, sonuna s almaz.", "<b>Speak</b> konuşmak, <b>English</b> İngilizce, <b>Turkish</b> Türkçe. <b>A little</b> “biraz” demek: <b>I can speak a little English.</b>"],
+  [("can", "ken", "-ebilmek, yapabilmek"), ("speak", "spiik", "konuşmak"), ("English", "ingliş", "İngilizce"), ("Turkish", "törkiş", "Türkçe"), ("I can speak Turkish.", "ay ken spiik törkiş", "Türkçe konuşabilirim."), ("a little", "ı litıl", "biraz"), ("I can speak a little English.", "ay ken spiik ı litıl ingliş", "Biraz İngilizce konuşabilirim.")]),
+ mc(1, "<b>I can speak English</b> ne demek?", ["İngilizce konuşabilirim", "İngilizce konuşamam", "İngilizce konuşur musun?", "Ben İngilizim"], "can: -ebilmek. speak: konuşmak.", say="I can speak English."),
+ mc(1, "“Türkçe konuşabilirim” nasıl denir?", ["I can speak Turkish.", "I am speak Turkish.", "I can Turkish speak.", "I have speak Turkish."], "Sıra: kim, can, iş. I can speak Turkish.", say="I can speak Turkish."),
+ mc(1, "Boşluğu doldur: <b>She ___ speak English.</b>", ["can", "cans", "is", "has"], "Can herkes için aynıdır; s almaz: She can.", say="She can speak English."),
+ mc(1, "<b>A little</b> ne demek?", ["Biraz", "Çok", "Hiç", "Tek kişilik"], "A little: biraz.", say="a little"),
+ build(1, "“Biraz İngilizce konuşabilirim” cümlesini kur.", "I can speak a little English.", ["am", "Turkish"], "A little, dilin adından önce gelir: a little English."),
+ au(1, "He can speak Turkish.", ["He can speak Turkish.", "He can speak English.", "She can speak Turkish.", "We can speak Turkish."], "“O (erkek) Türkçe konuşabilir” hangisi?", "He can speak Turkish. Turkish “törkiş” diye okunur."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("speak", "konuşmak"), ("English", "İngilizce"), ("Turkish", "Türkçe"), ("a little", "biraz")], "Dil konuşurken ilk gereken dört kelime."),
+ mc(1, "Hangisi YANLIŞ?", ["He cans speak English.", "He can speak English.", "I can speak English.", "They can speak English."], "Can hiçbir kişide s almaz: He can speak English."),
+ typ(1, "I can speak English.", "“İngilizce konuşabilirim” cümlesini İngilizce yaz (dört kelime).", "I can speak English. English: E-n-g-l-i-s-h."),
+ # --- 2 · can't
+ info(2, "Yapamam: can't", ["Olumsuzu <b>can't</b>: <b>I can't speak English.</b> İngilizce konuşamam. Can't, <b>cannot</b>'ın kısasıdır.", "Dinlerken dikkat: can kısa ve zayıf söylenir, can't ise güçlü ve net söylenir. Sondaki t çoğu zaman zor duyulur; farkı sesin gücünden anlarsın.", "Dört yeni iş: <b>see</b> görmek, <b>open</b> açmak, <b>come</b> gelmek, <b>pay</b> ödemek."],
+  [("can't", "kent", "-ememek, yapamamak"), ("I can't speak English.", "ay kent spiik ingliş", "İngilizce konuşamam."), ("see", "sii", "görmek"), ("open", "oupın", "açmak"), ("come", "kam", "gelmek"), ("pay", "pey", "ödemek"), ("I can't see the exit.", "ay kent sii di eksit", "Çıkışı göremiyorum.")]),
+ mc(2, "<b>I can't speak English</b> ne demek?", ["İngilizce konuşamam", "İngilizce konuşabilirim", "İngilizce konuşur musun?", "İngiliz değilim"], "can't: -ememek.", say="I can't speak English."),
+ mc(2, "Olumsuz yap: <b>She can come.</b>", ["She can't come.", "She doesn't can come.", "She isn't come.", "She don't can come."], "Can'in olumsuzu can't. Don't ya da doesn't gerekmez.", say="She can't come."),
+ mc(2, "<b>Open</b> ne demek?", ["Açmak", "Ödemek", "Görmek", "Gelmek"], "Open: açmak. Okunuşu “oupın”.", say="open"),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("see", "görmek"), ("open", "açmak"), ("come", "gelmek"), ("pay", "ödemek")], "Dördü de can ve can't ile çok kullanılır."),
+ au(2, "I can't see the exit.", ["I can't see the exit.", "I can see the exit.", "I can't see the gate.", "Where is the exit?"], "“Çıkışı göremiyorum” hangisi?", "Can't güçlü söylenir: “kent”. Olumlu olsaydı can zayıf kalırdı."),
+ build(2, "“Çantamı açamıyorum” cümlesini kur.", "I can't open my bag.", ["don't", "see"], "I can't open my bag."),
+ mc(2, "Boşluğu doldur: <b>We ___ pay. We don't have money.</b>", ["can't", "can", "aren't", "doesn't"], "Paramız yok, ödeyemeyiz: We can't pay.", say="We can't pay. We don't have money."),
+ mc(2, "<b>He can't come</b> ne demek?", ["O gelemez", "O gelebilir", "O gelir mi?", "O burada"], "can't come: gelemez.", say="He can't come."),
+ typ(2, "I can't come.", "“Gelemem” cümlesini İngilizce yaz (üç kelime).", "I can't come. Kesme işaretini yazmasan da kabul edilir.", ans=["I can't come", "I cannot come", "I can not come"]),
+ # --- 3 · Can you…?
+ info(3, "Yapabilir misin?", ["Soru sorarken can başa geçer: You can speak English. → <b>Can you speak English?</b> İngilizce konuşabilir misin?", "Kısa cevaplar: <b>Yes, I can.</b> <b>No, I can't.</b>", "Aynı kalıpla rica da edersin. <b>Help</b> yardım etmek demek: <b>Can you help me?</b> Bana yardım eder misin? Kibar cevabı: <b>Of course.</b> Tabii ki."],
+  [("Can you speak English?", "ken yu spiik ingliş", "İngilizce konuşabilir misin?"), ("Yes, I can.", "yes, ay ken", "Evet, konuşabilirim."), ("No, I can't.", "nou, ay kent", "Hayır, konuşamam."), ("help", "help", "yardım etmek"), ("Can you help me?", "ken yu help mi", "Bana yardım eder misin?"), ("Of course.", "ıv kors", "Tabii ki.")]),
+ mc(3, "Soruya çevir: <b>You can speak Turkish.</b>", ["Can you speak Turkish?", "Do you can speak Turkish?", "Are you can speak Turkish?", "You can speak Turkish do?"], "Can başa geçer; do gerekmez.", say="Can you speak Turkish?"),
+ mc(3, "<b>Can you speak English?</b> Evet. Ne dersin?", ["Yes, I can.", "Yes, I am.", "Yes, I do.", "Yes, I have."], "Can ile sorulana can ile cevap verilir.", say="Yes, I can."),
+ mc(3, "<b>Can you help me?</b> ne demek?", ["Bana yardım eder misin?", "Sana yardım edeyim mi?", "Sana yardım edemem", "Bana yardım etmiyorsun"], "Can you…?: … yapar mısın? Help me: bana yardım et.", say="Can you help me?"),
+ mc(3, "Biri <b>Can you help me?</b> dedi. Kibarca “tabii ki” nasıl dersin?", ["Of course.", "Again, please.", "You're welcome.", "Excuse me."], "Of course: tabii ki.", say="Of course."),
+ build(3, "“Bana yardım eder misin?” cümlesini kur.", "Can you help me?", ["Do", "my"], "Can you help me?"),
+ au(3, "Can you speak English?", ["Can you speak English?", "Can you speak Turkish?", "Can you see the exit?", "You can speak English."], "“İngilizce konuşabilir misin?” hangisi?", "Soru olduğu için Can ile başlıyor."),
+ mc(3, "Gümrükte görevli <b>Can you open your bag, please?</b> dedi. Ne istiyor?", ["Çantanı açmanı", "Çantanı vermeni", "Pasaportunu göstermeni", "Ödeme yapmanı"], "Open your bag: çantanı aç.", say="Can you open your bag, please?"),
+ mc(3, "<b>Can you come here, please?</b> ne demek?", ["Buraya gelir misin, lütfen?", "Burada mısın, lütfen?", "Buraya gelemez misin?", "Buradan çıkar mısın, lütfen?"], "Come here: buraya gel.", say="Can you come here, please?"),
+ mc(3, "<b>Can she speak Turkish?</b> Hayır. Ne dersin?", ["No, she can't.", "No, she doesn't.", "No, she isn't.", "No, I can't."], "Can ile sorulana can't ile: No, she can't.", say="No, she can't."),
+ typ(3, "Can you help me?", "“Bana yardım eder misin?” sorusunu İngilizce yaz (dört kelime).", "Can you help me? Yurt dışında en çok işine yarayacak sorulardan biri."),
+ # --- 4 · Can I…?
+ info(4, "Yapabilir miyim?", ["İzin isterken ya da bir şey rica ederken <b>Can I…?</b> dersin: <b>Can I pay by card?</b> Kartla ödeyebilir miyim?", "<b>By card</b> kartla demek. Nakit için <b>in cash</b> denir: <b>Can I pay in cash?</b>", "Bir şey isterken en kolay kalıp <b>Can I have…?</b> kalıbıdır: <b>Can I have the key, please?</b> Anahtarı alabilir miyim, lütfen?"],
+  [("Can I pay by card?", "ken ay pey bay kard", "Kartla ödeyebilir miyim?"), ("by card", "bay kard", "kartla"), ("in cash", "in keş", "nakit olarak"), ("Can I see the room?", "ken ay sii dı ruum", "Odayı görebilir miyim?"), ("Can I have the key, please?", "ken ay hev dı kii, pliiz", "Anahtarı alabilir miyim, lütfen?")]),
+ mc(4, "<b>Can I pay by card?</b> ne demek?", ["Kartla ödeyebilir miyim?", "Kartım var mı?", "Kartla ödedim", "Kart ne kadar?"], "Can I…?: … yapabilir miyim? By card: kartla.", say="Can I pay by card?"),
+ mc(4, "<b>By card</b> ne demek?", ["Kartla", "Nakit olarak", "Kartsız", "Kart için"], "By card: kartla. In cash: nakit olarak.", say="by card"),
+ mc(4, "Nakit ödemek istiyorsun. Ne sorarsın?", ["Can I pay in cash?", "Can I pay by cash card?", "Do I pay cash can?", "Can you pay in cash?"], "Nakit olarak: in cash.", say="Can I pay in cash?"),
+ build(4, "“Kartla ödeyebilir miyim?” cümlesini kur.", "Can I pay by card?", ["Do", "in"], "Can I pay by card?"),
+ mc(4, "Odayı tutmadan önce görmek istiyorsun. Ne sorarsın?", ["Can I see the room?", "Can you see the room?", "Can I pay the room?", "Do I see the room can?"], "Ben görebilir miyim: Can I see…?", say="Can I see the room?"),
+ mc(4, "Resepsiyondan wifi şifresini istiyorsun. Hangisi kibar ve doğru?", ["Can I have the wifi password, please?", "Can I am the wifi password, please?", "I can have the wifi password?", "Can you have the wifi password, please?"], "Bir şey isterken: Can I have…, please?", say="Can I have the wifi password, please?"),
+ au(4, "Can I have a towel, please?", ["Can I have a towel, please?", "Can I have a pen, please?", "Can you have a towel, please?", "Do you have a towel?"], "“Bir havlu alabilir miyim, lütfen?” hangisi?", "Can I have…?: … alabilir miyim?"),
+ mc(4, "<b>Can I…?</b> ile <b>Can you…?</b> arasındaki fark ne?", ["Can I…?: Ben yapabilir miyim? · Can you…?: Sen yapar mısın?", "Can I…?: Sen yapar mısın? · Can you…?: Ben yapabilir miyim?", "İkisi de aynı anlama gelir", "Can I…? soru, Can you…? cevaptır"], "I ben, you sen. Can I izin ister, Can you karşıdakinden rica eder."),
+ mc(4, "Görevli <b>Sorry, you can't pay by card</b> dedi. Ne demek?", ["Üzgünüm, kartla ödeyemezsiniz", "Tabii, kartla ödeyebilirsiniz", "Üzgünüm, kartınız yok", "Kartla ödediniz"], "You can't pay by card: kartla ödeyemezsiniz.", say="Sorry, you can't pay by card."),
+ typ(4, "Can I pay by card?", "“Kartla ödeyebilir miyim?” sorusunu İngilizce yaz (beş kelime).", "Can I pay by card? By: b-y."),
+ build(4, "“Anahtarı alabilir miyim, lütfen?” cümlesini kur.", "Can I have the key, please?", ["Do", "see"], "Can I have the key, please?", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Excuse me. Can you help me?", "ikskyuuz mi, ken yu help mi", "Affedersiniz. Bana yardım eder misiniz?"), ("Of course.", "ıv kors", "Tabii ki."), ("Can I pay by card?", "ken ay pey bay kard", "Kartla ödeyebilir miyim?"), ("I can speak a little English.", "ay ken spiik ı litıl ingliş", "Biraz İngilizce konuşabilirim.")]),
+ order(5, "Sokaktaki konuşmayı sıraya diz.", ["Excuse me. Can you speak English?", "Yes, a little.", "Can you help me? Where is the station?", "Of course. It is over there, on the left.", "Thank you."], "Dil sorusu, cevap, yardım isteği ve soru, tarif, teşekkür.", say="@d16"),
+ mc(5, "Görevli <b>You can pay by card, but you can't pay in euros</b> dedi. Ne demek?", ["Kartla ödeyebilirsin ama avroyla ödeyemezsin", "Avroyla ödeyebilirsin ama kartla ödeyemezsin", "Kartla da avroyla da ödeyebilirsin", "Hiçbir şekilde ödeyemezsin"], "can: yapabilirsin. can't: yapamazsın. but: ama.", say="You can pay by card, but you can't pay in euros."),
+ mc(5, "Hangisi YANLIŞ?", ["Can you helps me?", "Can you help me?", "Can I help you?", "She can help me."], "Can'den sonra gelen iş yalın kalır, s almaz."),
+ build(5, "“Çıkışı görebiliyor musun?” cümlesini kur.", "Can you see the exit?", ["Do", "open"], "Can you see the exit?"),
+ au(5, "I can't speak Turkish.", ["I can't speak Turkish.", "I can speak Turkish.", "I can't speak English.", "Can you speak Turkish?"], "“Türkçe konuşamam” hangisi?", "Can't güçlü ve net söylenir."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I can come.", "Gelebilirim."), ("I can't come.", "Gelemem."), ("Can you come?", "Gelebilir misin?"), ("Can I come?", "Gelebilir miyim?")], "Aynı kelimeler, dört ayrı anlam."),
+ typ(5, "Of course.", "“Tabii ki” kalıbını İngilizce yaz (iki kelime).", "of course: o-f, c-o-u-r-s-e."),
+ mc(5, "Yurt dışındasın, İngilizcen az. Karşındakine ne dersin?", ["Sorry. I can speak a little English.", "Sorry. I can a little speak English.", "Sorry. I am speak a little English.", "Sorry. I can't a little English."], "I can speak a little English: biraz İngilizce konuşabilirim.", say="Sorry. I can speak a little English."),
+ mc(5, "Doğru kurulmuş soru ve cevap hangisi?", ["Can you speak English? Yes, I can.", "Can you speak English? Yes, I do.", "Do you can speak English? Yes, I can.", "Can you speaks English? Yes, I am."], "Can ile sorulur, can ile cevaplanır.", say="Can you speak English? Yes, I can."),
+]
+
+LESSON = lesson(16, "Yapabilir miyim?", "can, can't · Can you…? · Can I…? · rica etmek ve izin istemek",
+  ["Tekrar · Ders 1–15", "16.1 · can", "16.2 · can't", "16.3 · Can you…?", "16.4 · Can I…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–15'in"))
+DIALOGS = {"d16": [("m", "Excuse me. Can you speak English?"), ("f", "Yes, a little."), ("m", "Can you help me? Where is the station?"), ("f", "Of course. It is over there, on the left."), ("m", "Thank you.")]}

@@ -4,9 +4,10 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 
 ## Durum (3 Aralık 2026)
 
-- Yayında: Ders 1–12 (Ünite 1–2), Sürüm 1. Adres: https://ahmet571-es.github.io/ingilizce/
-- Sıradaki: Ünite 3 (Ders 13–18), tek sohbette, baştan sona yayınlanarak. Yeni akışın süresi burada ölçülür.
-- Ondan sonra: Ünite 4, 5, 6 üç ayrı sohbette paralel; ardından birleştirme sohbeti; en son Ünite 7.
+- Yayında: Ders 1–18 (Ünite 1–3), Sürüm 2. Adres: https://ahmet571-es.github.io/ingilizce/
+- Ünite 3 tek sohbette yazıldı ve yayınlandı (3 Aralık 2026). Ölçülen süre: baştan yayına yaklaşık 65 dakika (kurulum ve inceleme 10, altı dersin yazımı 20, 276 sesin üretimi 18, 674 kaydın tam denetimi 25 dakika arka planda, deneme ve yayın 10).
+- Paralel dallar: `unite-4` ve `unite-5` depoda duruyor (3 Aralık 2026); `unite-6` henüz yok.
+- Sıradaki: Ünite 6 (`İngilizce B1 uygulaması: Ünite 6`); sonra `İngilizce B1 uygulaması: birleştir`; en son Ünite 7 için yalnız `İngilizce B1 uygulaması`.
 
 ## Kullanıcının yazacağı cümleler
 
@@ -25,6 +26,8 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 5. Yayımlanmış bir derste soru sırası değişmez; düzeltme yerinde yapılır, ekleme sona yapılır.
 6. Her ses kaydı konuşma tanıma denetiminden geçmeden yayına girmez.
 7. B1 sözü dürüst kalır: uygulama dilbilgisi, kelime, dinleme ve yazmayı çalıştırır; konuşma pratiği ayrıca gerekir.
+8. Harf harf söylenen metinler, numaralar ve şifreler düz metin olarak değil adlı kayıt olarak verilir (`DIALOGS` içinde `sp_<kelime>`, `n_<numara>`; soruda `lau`, `ktyp` ya da `say="@ad"`). Tek harf kayıtları `@h_a` … `@h_z` Ders 15'te yayınlandı; yeniden üretilmez, her derste kullanılabilir.
+9. Seçeneklerde ve cevaplarda da yalnız öğretilmiş kelimeler kullanılır (bilerek yanlış kurulmuş biçimler, örneğin “He cans”, serbesttir).
 
 ## Paralel çalışma kuralları (`…: Ünite N` sohbetleri)
 
@@ -38,13 +41,16 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 ## Birleştirme sohbeti
 
 1. `unite-N` dallarını ünite sırasıyla `main`e alır; `meta.py`ye üniteleri, `build.py`deki NEW listesine dersleri ekler.
-2. `kaynak/ses/` altındaki sesleri `site/audio/`ya taşır; build yeni numaraları `audiomap.json`a sondan ekler.
+2. `kaynak/ses/` altındaki sesleri `site/audio/`ya taşır; build yeni numaraları `audiomap.json`a sondan ekler. Adı `audiomap.json`da zaten bulunan bir ses (örneğin Ünite 3'te yayınlanan `yesido`) dallardan alınmaz; yayındaki kayıt ve numarası geçerlidir.
+   Paralel dallar Ünite 3 yayınlanmadan açıldı: tekrar bölümlerindeki Ünite 3 kelimeleri yukarıdaki "Şimdiye kadar öğretilenler" listesiyle karşılaştırılır; `dsl.py`, `build.py`, `gen.py`, `audit.py`, `uitest.py` için `main`deki sürüm geçerlidir. `meta.py`deki seviye testine her yeni konu dersi için iki soru eklenir.
 3. Öğretilmemiş kelime taramasına, tam ses denetimine (audit.py) ve ekran denemesine bakar; hataları düzeltir.
 4. `main` ve `gh-pages`e gönderir, Claude bağlantısını (artifact "İngilizce B1") günceller, tek dosyalı HTML'i üretir, "Durum"u günceller.
 
-## Şimdiye kadar öğretilenler (Ders 1–12)
+## Şimdiye kadar öğretilenler (Ders 1–18)
 
-to be (am, is, are; olumsuz; soru; kısa cevap) · I, you, he, she, it, we, they · my, your, his, her, our, their · a, an, the · çoğul -s · sayılar 1–100 · this, that · what, where, how, how old, how much · from, in, on the left, on the right, next to, near here, over there, here · there is, there are, Is there…? · meslekler (student, teacher, doctor, nurse, lawyer, engineer, artist) · ülkeler (Türkiye, Germany, England, Canada) · sıfatlar (happy, tired, ready, busy, good) · yolculuk (passport, ticket, bag, visa, airport, gate, exit, toilet, bus, station, taxi, hotel) · şehir (bank, hospital, pharmacy, supermarket, restaurant, university) · para (dollar, euro) · kalıplar (Hello, Hi, Good morning, Good night, Goodbye, Bye, Yes, No, Please, Thank you, Thanks, Nice to meet you, No problem, Here you are, Welcome to…, Excuse me, Sorry, You're welcome) · book, phone, name.
+Ders 13–18 (Ünite 3): have, has · don't have, doesn't have · Do you have…? Does he have…? · Yes, I do. No, I don't. Yes, he does. No, he doesn't. · and, but, any, for (for two nights), some, with, without · can, can't · Can you…? Can I…? Can I have…? · Yes, I can. No, I can't. · I'd like…, I would like… · Would you like…? · Yes, please. No, thank you. · otel (reservation, room, key, bed, single room, double room, night, wifi, password) · eşya ve para (money, card, cash, pen, charger, towel) · alfabenin 26 harfi (Z “zii”), spell, first name, surname, number, phone number, room number, zero, email, at, dot, again · ali@mail.com (“ali at mail dot com”), soyadı Kaya · fiiller (speak, help, pay, see, open, come) · English, Turkish, a little, of course, by card, in cash · kafe (coffee, tea, water, milk, sugar, bread, cheese, sandwich, soup, menu, the bill) · kalıplar (I have a reservation. Here is your key. What is the wifi password? How do you spell it? Again, please. Can you help me? Can I pay by card? Anything else? That's all. Can I have the bill, please?).
+
+Ders 1–12: to be (am, is, are; olumsuz; soru; kısa cevap) · I, you, he, she, it, we, they · my, your, his, her, our, their · a, an, the · çoğul -s · sayılar 1–100 · this, that · what, where, how, how old, how much · from, in, on the left, on the right, next to, near here, over there, here · there is, there are, Is there…? · meslekler (student, teacher, doctor, nurse, lawyer, engineer, artist) · ülkeler (Türkiye, Germany, England, Canada) · sıfatlar (happy, tired, ready, busy, good) · yolculuk (passport, ticket, bag, visa, airport, gate, exit, toilet, bus, station, taxi, hotel) · şehir (bank, hospital, pharmacy, supermarket, restaurant, university) · para (dollar, euro) · kalıplar (Hello, Hi, Good morning, Good night, Goodbye, Bye, Yes, No, Please, Thank you, Thanks, Nice to meet you, No problem, Here you are, Welcome to…, Excuse me, Sorry, You're welcome) · book, phone, name.
 
 ## Ünite 3 · Otelde ve kafede (Ders 13–18)
 
@@ -52,9 +58,9 @@ to be (am, is, are; olumsuz; soru; kısa cevap) · I, you, he, she, it, we, they
 |---|---|---|---|
 | 13 | Rezervasyonum var | have / has (olumlu) · and | have, has, reservation, room, key, bed, single room, double room, for two nights, and, wifi, password · I have a reservation. · Here is your key. |
 | 14 | Var mı, yok mu? | don't have / doesn't have · Do you have…? Does he have…? · Yes, I do. No, I don't. · but | do, does, don't, doesn't, but, money, card, cash, pen, charger, towel, any |
-| 15 | Harf harf | alfabe · harf harf söyleme · telefon numarası ve e-posta | 26 harf, spell, first name, surname, email, at (@), dot, number, zero, again · How do you spell it? · Again, please. |
-| 16 | Yapabilir miyim? | can / can't (yetenek, rica) · Can I…? Can you…? | can, can't, speak, English, Turkish, a little, help, pay, see, open, come, of course, by card · Can you help me? · Can I pay by card? |
-| 17 | Kafede | I'd like… · Would you like…? · with / without · some | I'd like, would like, coffee, tea, water, milk, sugar, bread, cheese, sandwich, soup, menu, the bill, with, without, some · Anything else? · That's all. |
+| 15 | Harf harf | alfabe · harf harf söyleme · telefon numarası ve e-posta | 26 harf, spell, first name, surname, email, at (@), dot, number, zero, again · ali@mail.com (ali at mail dot com), soyadı Kaya · How do you spell it? · Again, please. |
+| 16 | Yapabilir miyim? | can / can't (yetenek, rica) · Can I…? Can you…? | can, can't, speak, English, Turkish, a little, help, pay, see, open, come, of course, by card, in cash · Can you help me? · Can I pay by card? · Can I have…? |
+| 17 | Kafede | I'd like… · Would you like…? · with / without · some | I'd like, would like, coffee, tea, water, milk, sugar, bread, cheese, sandwich, soup, menu, the bill, with, without, some · Anything else? · That's all. · Yes, please. · No, thank you. |
 | 18 | Otel ve kafe sınavı | Ders 13–17 karması | Yeni kelime yok. Final: otele giriş ve kafede sipariş. |
 
 ## Ünite 4 · Günlük hayat (Ders 19–24)

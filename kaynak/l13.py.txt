@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("have", "hev", "sahip olmak; -im var"), ("has", "hez", "have'in he, she, it hâli"),
+ ("I have a ticket.", "ay hev ı tikıt", "Biletim var."), ("She has a bag.", "şii hez ı beg", "Onun bir çantası var."),
+ ("reservation", "rezırveyşın", "rezervasyon"), ("room", "ruum", "oda"), ("key", "kii", "anahtar"), ("bed", "bed", "yatak"),
+ ("single room", "singıl ruum", "tek kişilik oda"), ("double room", "dabıl ruum", "iki kişilik oda"),
+ ("for two nights", "for tuu nayts", "iki geceliğine"), ("and", "end", "ve"),
+ ("wifi", "vayfay", "kablosuz internet"), ("password", "pesvörd", "şifre"),
+ ("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("Here is your key.", "hiır iz yur kii", "Buyurun, anahtarınız."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Yakınlarda eczane var mı?” nasıl denir?", ["Is there a pharmacy near here?", "There is a pharmacy near here.", "Where is a pharmacy near here?", "Is a pharmacy there near here?"], "Var mı diye sorarken is başa geçer: Is there…?", say="Is there a pharmacy near here?"),
+ au(0, "There are two hotels.", ["There are two hotels.", "There is a hotel.", "They are two hotels.", "There are ten hotels."], "“İki otel var” hangisi?", "Birden fazla: There are. Two: iki."),
+ mc(0, "<b>Next to the hotel</b> ne demek?", ["Otelin yanında", "Otelin içinde", "Otelin solunda", "Otelden sonra"], "Next to: yanında.", say="next to the hotel"),
+ build(0, "“Otel sağda” cümlesini kur.", "The hotel is on the right.", ["left", "a"], "The hotel is on the right."),
+ mc(0, "Girişte sana <b>Welcome to the hotel</b> dediler. Ne demek?", ["Otele hoş geldiniz", "Otel şurada", "Rica ederim", "Otel nerede?"], "Welcome to…: …'e hoş geldiniz.", say="Welcome to the hotel."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("hotel", "otel"), ("passport", "pasaport"), ("ticket", "bilet"), ("bag", "çanta")], "Yolculuk kelimeleri. Bu derste otele giriş yapıyorsun."),
+ typ(0, "Hotel.", "“Otel” kelimesini İngilizce yaz.", "hotel: h-o-t-e-l. Baştaki h okunur."),
+ # --- 1 · have
+ info(1, "Bende var: have", ["Bir şeyin sende olduğunu <b>have</b> ile söylersin: <b>I have a ticket.</b> Biletim var.", "Türkçede “var” sonda durur: biletim var. İngilizcede sıra şöyledir: kim, have, ne. <b>I have a bag.</b>", "<b>I, you, we, they</b> ile hep <b>have</b> gelir. Fark şurada: <b>There is a bag</b> “bir çanta var” der; <b>I have a bag</b> o çantanın kimde olduğunu söyler."],
+  [("have", "hev", "sahip olmak; -im var"), ("I have a ticket.", "ay hev ı tikıt", "Biletim var."), ("You have a bag.", "yu hev ı beg", "Çantan var."), ("We have two tickets.", "vii hev tuu tikıts", "İki biletimiz var."), ("They have a visa.", "dey hev ı viizı", "Onların vizesi var.")]),
+ mc(1, "<b>I have a ticket</b> ne demek?", ["Biletim var", "Bu bir bilet", "Bilet nerede?", "Bir bilet var mı?"], "I have…: benim … var.", say="I have a ticket."),
+ mc(1, "“Pasaportum var” nasıl denir?", ["I have a passport.", "I am a passport.", "There is a passport.", "My passport have."], "Sende olan şey için have: I have a passport.", say="I have a passport."),
+ build(1, "“Bir çantam var” cümlesini kur.", "I have a bag.", ["am", "is"], "I have a bag. Have, sahip olduğun şeyden önce gelir."),
+ mc(1, "Boşluğu doldur: <b>We ___ two tickets.</b>", ["have", "are", "is", "am"], "We ile have gelir: We have two tickets.", say="We have two tickets."),
+ au(1, "They have a taxi.", ["They have a taxi.", "They have a ticket.", "There is a taxi.", "We have a taxi."], "“Onların bir taksisi var” hangisi?", "They have: onların … var. There is ile karıştırma."),
+ mc(1, "<b>There is a bag</b> ile <b>I have a bag</b> arasındaki fark ne?", ["There is a bag: Bir çanta var · I have a bag: Benim bir çantam var", "There is a bag: Benim bir çantam var · I have a bag: Bir çanta var", "İkisi de “bir çanta var” demek", "İkisi de “benim çantam var” demek"], "There is, bir şeyin var olduğunu söyler. Have, o şeyin kimde olduğunu söyler."),
+ mc(1, "<b>You have a visa</b> ne demek?", ["Senin vizen var", "Benim vizem var", "Bu senin vizen", "Vizen nerede?"], "You have…: senin … var.", say="You have a visa."),
+ typ(1, "I have a ticket.", "“Biletim var” cümlesini İngilizce yaz (dört kelime).", "I have a ticket. Have: h-a-v-e; sondaki e okunmaz."),
+ # --- 2 · has
+ info(2, "Onda var: has", ["<b>He, she, it</b> ile have değişir, <b>has</b> olur: <b>She has a bag.</b> Onun bir çantası var.", "Kural kişiye bağlıdır, tıpkı am, is, are gibi: I have, you have, we have, they have; ama he has, she has, it has. Bir isim de he ya da she sayılır: <b>Ali has a ticket.</b>", "Bir yerde ne olduğunu da böyle söylersin: <b>The hotel has a restaurant.</b> Otelin bir restoranı var."],
+  [("has", "hez", "have'in he, she, it hâli"), ("He has a passport.", "hii hez ı pesport", "Onun pasaportu var."), ("She has a bag.", "şii hez ı beg", "Onun bir çantası var."), ("Ali has a ticket.", "Ali hez ı tikıt", "Ali'nin bileti var."), ("The hotel has a restaurant.", "dı houtel hez ı restırant", "Otelin bir restoranı var.")]),
+ mc(2, "Boşluğu doldur: <b>She ___ a bag.</b>", ["has", "have", "is", "are"], "She ile has gelir.", say="She has a bag."),
+ mc(2, "Boşluğu doldur: <b>I ___ a visa.</b>", ["have", "has", "am", "is"], "I ile have gelir. Has yalnız he, she, it içindir.", say="I have a visa."),
+ mc(2, "“Onun (erkeğin) pasaportu var” nasıl denir?", ["He has a passport.", "He have a passport.", "He is a passport.", "His has a passport."], "He ile has: He has a passport.", say="He has a passport."),
+ build(2, "“Ali'nin bileti var” cümlesini kur.", "Ali has a ticket.", ["have", "is"], "Ali tek kişi, yani he: has gelir."),
+ au(2, "She has two bags.", ["She has two bags.", "She has a bag.", "He has two bags.", "She has two books."], "“Onun (kadının) iki çantası var” hangisi?", "She has two bags. Bags “begz”, books “buks” diye okunur."),
+ mc(2, "<b>The hotel has a restaurant</b> ne demek?", ["Otelin bir restoranı var", "Otel restoranın yanında", "Otel bir restoran", "Otelde restoran var mı?"], "The hotel yerine it diyebilirsin; it ile has gelir.", say="The hotel has a restaurant."),
+ match(2, "Cümleleri Türkçeleriyle eşleştir.", [("I have a bag.", "Çantam var."), ("She has a bag.", "Onun çantası var."), ("We have a bag.", "Çantamız var."), ("They have a bag.", "Onların çantası var.")], "Yalnız she ile has geldi; ötekilerde have."),
+ mc(2, "Hangisi YANLIŞ?", ["He have a ticket.", "He has a ticket.", "I have a ticket.", "You have a ticket."], "He ile has gerekir: He has a ticket."),
+ typ(2, "She has a bag.", "“Onun (kadının) bir çantası var” cümlesini İngilizce yaz (dört kelime).", "She has a bag. Has: h-a-s."),
+ mc(2, "Boşluğu doldur: <b>The airport ___ fifteen gates.</b>", ["has", "have", "are", "am"], "The airport tek bir yer, yani it: has.", say="The airport has fifteen gates."),
+ # --- 3 · Otelde
+ info(3, "Otele giriş", ["Otele varınca ilk cümlen: <b>I have a reservation.</b> Rezervasyonum var.", "<b>Room</b> oda demek. <b>Single room</b> tek kişilik, <b>double room</b> iki kişilik oda. Kaç gece kalacağını <b>for</b> ile söylersin: <b>for two nights</b>, iki geceliğine.", "Görevli anahtarı verirken <b>Here is your key</b> der: “Buyurun, anahtarınız.” <b>Bed</b> ise yatak demek."],
+  [("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("room", "ruum", "oda"), ("single room", "singıl ruum", "tek kişilik oda"), ("double room", "dabıl ruum", "iki kişilik oda"), ("for two nights", "for tuu nayts", "iki geceliğine"), ("key", "kii", "anahtar"), ("bed", "bed", "yatak"), ("Here is your key.", "hiır iz yur kii", "Buyurun, anahtarınız.")]),
+ mc(3, "<b>Reservation</b> ne demek?", ["Rezervasyon", "Resepsiyon", "Oda", "Anahtar"], "Reservation: rezervasyon. Okunuşu “rezırveyşın”.", say="reservation"),
+ mc(3, "Otele geldin. İlk ne dersin?", ["Hello. I have a reservation.", "Hello. I am a reservation.", "Hello. There is a reservation.", "Hello. I has a reservation."], "Rezervasyonum var: I have a reservation.", say="Hello. I have a reservation."),
+ mc(3, "<b>Key</b> ne demek?", ["Anahtar", "Oda", "Yatak", "Şifre"], "Key: anahtar. Okunuşu “kii”.", say="key"),
+ mc(3, "Tek başınasın. Hangi odayı istersin?", ["a single room", "a double room", "two double rooms", "a single key"], "Single room: tek kişilik oda.", say="a single room"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("room", "oda"), ("key", "anahtar"), ("bed", "yatak"), ("night", "gece")], "Night kelimesini Good night'tan tanıyorsun: gece."),
+ mc(3, "<b>For two nights</b> ne demek?", ["İki geceliğine", "İki kişilik", "İki gece önce", "İkinci gece"], "For: -lığına, için. Two nights: iki gece.", say="for two nights"),
+ build(3, "“İki geceliğine rezervasyonum var” cümlesini kur.", "I have a reservation for two nights.", ["has", "in"], "Önce rezervasyon, sonra kaç gece: I have a reservation for two nights."),
+ au(3, "A double room.", ["a double room", "a single room", "two rooms", "a double bed"], "“İki kişilik oda” hangisi?", "Double: çift, iki kişilik. Okunuşu “dabıl”."),
+ mc(3, "Görevli <b>Here is your key</b> dedi. Ne demek?", ["Buyurun, anahtarınız", "Anahtarınız nerede?", "Anahtarınız burada değil", "Bu sizin odanız"], "Here is…: buyurun, işte …", say="Here is your key."),
+ mc(3, "Görevli <b>You are in room twelve</b> dedi. Kaç numaralı odadasın?", ["12", "20", "2", "22"], "Twelve: on iki. Twenty: yirmi.", say="You are in room twelve."),
+ typ(3, "Room.", "“Oda” kelimesini İngilizce yaz.", "room: r-o-o-m. İki o yan yana uzun “u” gibi okunur."),
+ # --- 4 · and · wifi
+ info(4, "ve: and", ["İki şeyi birbirine <b>and</b> bağlar: <b>a passport and a ticket</b>, bir pasaport ve bir bilet.", "Otelde ilk soracağın şeylerden biri internettir. <b>Wifi</b> kablosuz internet, <b>password</b> şifre demek.", "Şifreyi şöyle sorarsın: <b>What is the wifi password?</b>"],
+  [("and", "end", "ve"), ("a passport and a ticket", "ı pesport end ı tikıt", "bir pasaport ve bir bilet"), ("wifi", "vayfay", "kablosuz internet"), ("password", "pesvörd", "şifre"), ("What is the wifi password?", "vat iz dı vayfay pesvörd", "Wifi şifresi ne?")]),
+ mc(4, "<b>And</b> ne demek?", ["ve", "ama", "için", "var"], "And: ve.", say="and"),
+ mc(4, "“Bir pasaport ve bir bilet” nasıl denir?", ["a passport and a ticket", "a passport a ticket and", "a passport next to a ticket", "and a passport a ticket"], "And, bağladığı iki şeyin arasına gelir.", say="a passport and a ticket"),
+ build(4, "“Bir pasaportum ve bir biletim var” cümlesini kur.", "I have a passport and a ticket.", ["has", "am"], "I have a passport and a ticket."),
+ mc(4, "<b>Password</b> ne demek?", ["Şifre", "Pasaport", "Anahtar", "İnternet"], "Password: şifre. Passport ile karıştırma: pesvörd, pesport.", say="password"),
+ au(4, "The password is hotel twelve.", ["The password is hotel twelve.", "The password is hotel twenty.", "The passport is in the hotel.", "The password is hotel two."], "Şifre “hotel12”. Görevli bunu nasıl söyler?", "Twelve: on iki. Password ile passport'u ayırt et."),
+ mc(4, "“Wifi şifresi ne?” nasıl denir?", ["What is the wifi password?", "Where is the wifi password?", "How much is the wifi password?", "What the wifi password is?"], "What is…?: … ne?", say="What is the wifi password?"),
+ mc(4, "<b>The hotel has wifi and a restaurant</b> ne demek?", ["Otelin wifi'ı ve restoranı var", "Otelin wifi'ı var, restoranı yok", "Otel restoranın yanında", "Restoranda wifi var mı?"], "And iki şeyi bağlıyor: wifi ve restoran.", say="The hotel has wifi and a restaurant."),
+ typ(4, "Password.", "“Şifre” kelimesini İngilizce yaz.", "password: p-a-s-s-w-o-r-d. Ortada iki s var."),
+ build(4, "“Otelin wifi'ı var” cümlesini kur.", "The hotel has wifi.", ["have", "a"], "The hotel has wifi. Wifi'ın önüne a gelmez.", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Hello. I have a reservation.", "helou, ay hev ı rezırveyşın", "Merhaba. Rezervasyonum var."), ("A double room for two nights.", "ı dabıl ruum for tuu nayts", "İki geceliğine iki kişilik oda."), ("Here is your key.", "hiır iz yur kii", "Buyurun, anahtarınız."), ("Thank you.", "tenk yu", "Teşekkür ederim.")]),
+ order(5, "Otele giriş konuşmasını sıraya diz.", ["Good morning. I have a reservation.", "What is your name?", "My name is Ali.", "A single room for two nights. Here is your key.", "Thank you."], "Selam ve rezervasyon, isim sorusu, cevap, oda ve anahtar, teşekkür.", say="@d13"),
+ mc(5, "Görevli <b>You have a single room for three nights</b> dedi. Kaç gece kalacaksın?", ["3", "2", "1", "13"], "For three nights: üç geceliğine.", say="You have a single room for three nights."),
+ mc(5, "Hangisi YANLIŞ?", ["They has a room.", "They have a room.", "He has a room.", "I have a room."], "They ile have gelir. Has yalnız he, she, it içindir."),
+ build(5, "“Otelin iki restoranı var” cümlesini kur.", "The hotel has two restaurants.", ["have", "is"], "The hotel has two restaurants."),
+ au(5, "Here is your key.", ["Here is your key.", "Here is your ticket.", "Where is your key?", "Here you are."], "“Buyurun, anahtarınız” hangisi?", "Here is your key. Key “kii” diye okunur."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I have a room.", "Bir odam var."), ("There is a room.", "Bir oda var."), ("It is a room.", "O bir oda."), ("Where is the room?", "Oda nerede?")], "Aynı kelime, dört ayrı cümle."),
+ typ(5, "I have a reservation.", "“Rezervasyonum var” cümlesini İngilizce yaz (dört kelime).", "I have a reservation. Reservation: r-e-s-e-r-v-a-t-i-o-n."),
+ mc(5, "İki kişisiniz, üç gece kalacaksınız. Hangisini söylersin?", ["A double room for three nights, please.", "A single room for three nights, please.", "A double room for two nights, please.", "Three double rooms, please."], "İki kişi: double room. Üç gece: for three nights.", say="A double room for three nights, please."),
+ mc(5, "Doğru kurulmuş cümle hangisi?", ["I have a reservation and my room has wifi.", "I has a reservation and my room have wifi.", "I am a reservation and my room is wifi.", "I have reservation a and my room wifi has."], "I ile have, my room (it) ile has.", say="I have a reservation and my room has wifi."),
+]
+
+LESSON = lesson(13, "Rezervasyonum var", "have, has · otele giriş: reservation, room, key · and · wifi",
+  ["Tekrar · Ders 1–12", "13.1 · have", "13.2 · has", "13.3 · Otele giriş", "13.4 · and · wifi", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–12'nin"))
+DIALOGS = {"d13": [("m", "Good morning. I have a reservation."), ("f", "What is your name?"), ("m", "My name is Ali."), ("f", "A single room for two nights. Here is your key."), ("m", "Thank you.")]}

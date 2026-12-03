@@ -5,8 +5,8 @@ META = {
  "h1": "Yola çık",
  "sub": "Yurt dışına hazırlık: günde 15 dakika, sıfırdan başlayıp adım adım B1'e.",
  "plan": 180,
- "ver": "Sürüm 1 · 3 Aralık 2026 · 12 ders",
- "road": "Yol üç aşama: <b>A1</b> (40 ders), <b>A2</b> (60 ders), <b>B1</b> (80 ders). Şu anda A1'in ilk 12 dersi hazır. Uygulama B1'e kadarki dilbilgisini, kelimeleri, dinlemeyi ve yazmayı çalıştırır; B1 düzeyinde konuşabilmek için yanında konuşma pratiği de gerekir.",
+ "ver": "Sürüm 2 · 3 Aralık 2026 · 18 ders",
+ "road": "Yol üç aşama: <b>A1</b> (40 ders), <b>A2</b> (60 ders), <b>B1</b> (80 ders). Şu anda A1'in ilk 18 dersi hazır. Uygulama B1'e kadarki dilbilgisini, kelimeleri, dinlemeyi ve yazmayı çalıştırır; B1 düzeyinde konuşabilmek için yanında konuşma pratiği de gerekir.",
  "how": [
   "Günde bir ders yeter. Her ders, önceki derslerin tekrarıyla başlar.",
   "Her doğru cevap 10 puan. Günlük hedef 200 puan; hedefi tuttuğun her gün serine eklenir.",
@@ -18,6 +18,7 @@ META = {
  "units": [
   {"t": "Kendini tanıt", "lv": "A1", "sub": "Selamlaşma, to be, sorular, nerelisin", "a": 0, "b": 6},
   {"t": "Yolculuk", "lv": "A1", "sub": "Pasaport kontrolü, sayılar, yol sorma, şehirde", "a": 7, "b": 11},
+ {"t": "Otelde ve kafede", "lv": "A1", "sub": "Otele giriş, var ve yok, harf harf söyleme, rica etme, sipariş", "a": 12, "b": 17},
  ],
 }
 
@@ -45,4 +46,14 @@ PL = [
  P(9, "Biri sana <b>Thank you</b> dedi. Ne dersin?", ["You're welcome.", "Excuse me.", "Welcome to.", "Sorry?"], "You're welcome: rica ederim."),
  P(10, "Boşluğu doldur: <b>There ___ two banks near here.</b>", ["are", "is", "be", "has"], "Birden fazla: There are."),
  P(10, "<b>Is there a pharmacy near here?</b> Evet, var. Ne dersin?", ["Yes, there is.", "Yes, it is.", "Yes, there are.", "Yes, is."], "Is there…? sorusuna there ile cevap verilir."),
+ P(12, "Boşluğu doldur: <b>She ___ a reservation.</b>", ["has", "have", "is", "are"], "She ile has gelir."),
+ P(12, "<b>A double room for two nights</b> ne demek?", ["İki geceliğine iki kişilik oda", "İki kişilik iki oda", "İki gecelik tek kişilik oda", "İki odalı otel"], "Double room: iki kişilik oda. For two nights: iki geceliğine."),
+ P(13, "Olumsuz yap: <b>He has a card.</b>", ["He doesn't have a card.", "He doesn't has a card.", "He don't have a card.", "He isn't have a card."], "He ile doesn't; ardından have gelir."),
+ P(13, "<b>Do you have a pen?</b> Hayır, yok. Ne dersin?", ["No, I don't.", "No, I'm not.", "No, I doesn't.", "No, there isn't."], "Do ile sorulana do ile cevap verilir."),
+ P(14, "<b>A</b>, <b>E</b>, <b>I</b> harflerinin adları sırasıyla nasıl okunur?", ["ey · ii · ay", "a · e · i", "ay · ey · ii", "ii · ay · ey"], "A “ey”, E “ii”, I “ay”."),
+ P(14, "<b>ali@mail.com</b> adresi nasıl okunur?", ["ali at mail dot com", "ali and mail dot com", "ali dot mail at com", "ali a mail com"], "@ için at, nokta için dot."),
+ P(15, "“İngilizce konuşamam” nasıl denir?", ["I can't speak English.", "I don't can speak English.", "I am not speak English.", "I can't speaks English."], "Can'in olumsuzu can't; ardından iş yalın gelir."),
+ P(15, "Kartla ödemek istiyorsun. Ne sorarsın?", ["Can I pay by card?", "Can you pay by card?", "Do I pay by card can?", "I can pay card?"], "İzin ve rica: Can I…? Kartla: by card."),
+ P(16, "“Bir çay istiyorum, lütfen” nasıl denir?", ["I'd like a tea, please.", "I'd a tea like, please.", "I am like a tea, please.", "I'd like please a tea."], "I'd like…: … istiyorum."),
+ P(16, "<b>Coffee without sugar</b> ne demek?", ["Şekersiz kahve", "Şekerli kahve", "Sütsüz kahve", "Kahvesiz şeker"], "Without: -siz."),
 ]

@@ -4,7 +4,7 @@ def info(s, h, p, ex, btn=None):
     if btn: d["btn"] = btn
     return d
 def rep(s, ex, p="Cümleleri sırayla dinle. Her birini dinledikten sonra sesli tekrar et; ağzın alışsın."):
-    return info(s, "Dinle ve tekrar et", [p], [(e, o, t) for e, o, t in ex], btn="Hepsini sesli tekrar ettim")
+    return info(s, "Dinle ve tekrar et", [p], [tuple(r) for r in ex], btn="Hepsini sesli tekrar ettim")
 def mc(s, q, o, e, say=None, a=None, fix=None):
     d = {"s": s, "t": "mc", "q": q, "o": list(o), "e": e}
     if say: d["say"] = say
@@ -29,6 +29,9 @@ def order(s, q, lines, e, say=None):
     return d
 def typ(s, text, qf, e, ans=None):
     return {"s": s, "t": "type", "q": "Dinle ve yaz.", "qf": qf, "au": text, "ans": ans or [text.rstrip(".!?")], "e": e}
+def ktyp(s, key, q, qf, ans, e):
+    # "dinle ve yaz", sesi adlı kayıttan gelir (harf harf söylenen kelime, numara); key DIALOGS içinde tanımlı olmalı
+    return {"s": s, "t": "type", "q": q, "qf": qf, "au": "@" + key, "ans": list(ans), "e": e}
 HOW = lambda rng: ["İlk bölüm Ders %s tekrarıdır; yeni konu ondan sonra başlar." % rng,
     "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.",
     "“Dinle ve yaz” sorularında duyduğunu klavyeyle yazarsın; büyük-küçük harf ve noktalama önemli değil.",

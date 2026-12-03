@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("I'd like…", "ayd layk", "… istiyorum (kibarca)", "I'd like"), ("Would you like…?", "vud yu layk", "… ister misiniz?", "Would you like"),
+ ("coffee", "kafi", "kahve"), ("tea", "tii", "çay"), ("water", "votır", "su"), ("milk", "milk", "süt"), ("sugar", "şugır", "şeker"),
+ ("bread", "bred", "ekmek"), ("cheese", "çiiz", "peynir"), ("sandwich", "senviç", "sandviç"), ("soup", "suup", "çorba"),
+ ("menu", "menyuu", "menü"), ("the bill", "dı bil", "hesap"), ("with", "vit", "ile, -li"), ("without", "vitaut", "-siz"), ("some", "sam", "biraz"),
+ ("Anything else?", "enitin els", "Başka bir şey?"), ("That's all.", "dets ol", "Hepsi bu."),
+ ("I'd like a coffee, please.", "ayd layk ı kafi, pliiz", "Bir kahve istiyorum, lütfen."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Bana yardım eder misin?” nasıl denir?", ["Can you help me?", "Can I help you?", "Do you help me can?", "Are you help me?"], "Karşındakinden rica: Can you…? Can I help you ise “size yardım edebilir miyim” demektir.", say="Can you help me?"),
+ au(0, "I can't come.", ["I can't come.", "I can come.", "I can't see.", "Can I come?"], "“Gelemem” hangisi?", "Can't güçlü ve net söylenir: “kent”."),
+ mc(0, "<b>Of course</b> ne demek?", ["Tabii ki", "Tekrar", "Biraz", "Üzgünüm"], "Of course: tabii ki.", say="Of course."),
+ build(0, "“Biraz Türkçe konuşabilirim” cümlesini kur.", "I can speak a little Turkish.", ["am", "English"], "I can speak a little Turkish."),
+ mc(0, "Boşluğu doldur: <b>He ___ speak English, but he can speak Turkish.</b>", ["can't", "can", "doesn't", "isn't"], "But “ama” demek; ilk yarı olumsuz olmalı: can't.", say="He can't speak English, but he can speak Turkish."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("help", "yardım etmek"), ("pay", "ödemek"), ("see", "görmek"), ("open", "açmak")], "Ders 16'nın kelimeleri. Bu derste kafede sipariş veriyorsun."),
+ typ(0, "A little.", "“Biraz” ifadesini İngilizce yaz (iki kelime).", "a little: l-i-t-t-l-e. Ortada iki t var."),
+ # --- 1 · I'd like · içecekler
+ info(1, "Kibarca istemek: I'd like", ["Kafede ya da restoranda bir şey isterken <b>I'd like…</b> dersin: “… istiyorum.” <b>I'd like a coffee, please.</b>", "<b>I'd like</b>, <b>I would like</b>'ın kısasıdır. Kibar bir kalıptır; sonuna please eklemek yakışır.", "Beş kelime: <b>coffee</b> kahve, <b>tea</b> çay, <b>water</b> su, <b>milk</b> süt, <b>sugar</b> şeker."],
+  [("I'd like a coffee, please.", "ayd layk ı kafi, pliiz", "Bir kahve istiyorum, lütfen."), ("coffee", "kafi", "kahve"), ("tea", "tii", "çay"), ("water", "votır", "su"), ("milk", "milk", "süt"), ("sugar", "şugır", "şeker"), ("I would like a tea.", "ay vud layk ı tii", "Bir çay istiyorum.")]),
+ mc(1, "<b>I'd like a coffee, please</b> ne demek?", ["Bir kahve istiyorum, lütfen", "Kahvem var, lütfen", "Kahve var mı, lütfen?", "Kahve ne kadar, lütfen?"], "I'd like…: … istiyorum.", say="I'd like a coffee, please."),
+ mc(1, "<b>Tea</b> ne demek?", ["Çay", "Kahve", "Su", "Süt"], "Tea: çay. Okunuşu “tii”; T harfinin adıyla aynı.", say="tea"),
+ mc(1, "“Su” nasıl denir?", ["water", "milk", "sugar", "tea"], "Water: su.", say="water"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("coffee", "kahve"), ("tea", "çay"), ("water", "su"), ("milk", "süt")], "Her kafede bulunan dört içecek."),
+ mc(1, "<b>I'd like</b> neyin kısasıdır?", ["I would like", "I do like", "I have like", "I am like"], "I'd like: I would like.", say="I would like a tea."),
+ build(1, "“Bir çay istiyorum, lütfen” cümlesini kur.", "I'd like a tea, please.", ["have", "am"], "I'd like a tea, please."),
+ au(1, "I'd like a coffee, please.", ["I'd like a coffee, please.", "I'd like a tea, please.", "I'd like a key, please.", "I'd like a card, please."], "“Bir kahve istiyorum, lütfen” hangisi?", "Coffee “kafi” diye okunur."),
+ mc(1, "<b>Sugar</b> ne demek?", ["Şeker", "Süt", "Su", "Çorba"], "Sugar: şeker. Baştaki s, ş gibi okunur: “şugır”.", say="sugar"),
+ typ(1, "Coffee.", "“Kahve” kelimesini İngilizce yaz.", "coffee: c-o-f-f-e-e. İki f, iki e."),
+ # --- 2 · Yiyecekler · menu
+ info(2, "Yiyecekler ve menü", ["Dört yiyecek: <b>bread</b> ekmek, <b>cheese</b> peynir, <b>sandwich</b> sandviç, <b>soup</b> çorba.", "İki kelimeyi yan yana koyarak çeşidini söylersin: <b>a cheese sandwich</b>, peynirli sandviç.", "<b>Menu</b> menü demek. Masaya oturunca: <b>Can I see the menu, please?</b> Menüyü görebilir miyim, lütfen?"],
+  [("bread", "bred", "ekmek"), ("cheese", "çiiz", "peynir"), ("sandwich", "senviç", "sandviç"), ("soup", "suup", "çorba"), ("a cheese sandwich", "ı çiiz senviç", "peynirli sandviç"), ("menu", "menyuu", "menü"), ("Can I see the menu, please?", "ken ay sii dı menyuu, pliiz", "Menüyü görebilir miyim, lütfen?")]),
+ mc(2, "<b>Bread</b> ne demek?", ["Ekmek", "Peynir", "Çorba", "Yatak"], "Bread: ekmek. Bed (yatak) ile karıştırma: bred, bed.", say="bread"),
+ mc(2, "“Peynir” nasıl denir?", ["cheese", "bread", "soup", "sugar"], "Cheese: peynir. Okunuşu “çiiz”.", say="cheese"),
+ mc(2, "<b>Soup</b> ne demek?", ["Çorba", "Sabun", "Su", "Şeker"], "Soup: çorba. Sabun değil! Okunuşu “suup”.", say="soup"),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("bread", "ekmek"), ("cheese", "peynir"), ("sandwich", "sandviç"), ("soup", "çorba")], "Menüde en sık göreceğin dört kelime."),
+ mc(2, "<b>A cheese sandwich</b> ne demek?", ["Peynirli sandviç", "Sandviç ve peynir", "Peynirsiz sandviç", "Sandviçli peynir"], "Çeşit önce, yiyecek sonra: cheese sandwich.", say="a cheese sandwich"),
+ build(2, "“Bir çorba istiyorum, lütfen” cümlesini kur.", "I'd like a soup, please.", ["am", "menu"], "I'd like a soup, please."),
+ mc(2, "Masaya oturdun. Menüyü nasıl istersin?", ["Can I see the menu, please?", "Can you see the menu, please?", "Do I see the menu, please?", "Can I pay the menu, please?"], "Ben görebilir miyim: Can I see…?", say="Can I see the menu, please?"),
+ au(2, "A cheese sandwich, please.", ["A cheese sandwich, please.", "A sandwich and a soup, please.", "Cheese and bread, please.", "A cheese sandwich and a tea, please."], "“Bir peynirli sandviç, lütfen” hangisi?", "Kısa sipariş: ne istediğin ve please."),
+ typ(2, "Menu.", "“Menü” kelimesini İngilizce yaz.", "menu: m-e-n-u. ü yerine u yazılır."),
+ # --- 3 · with, without · some
+ info(3, "-li, -siz ve biraz", ["<b>With</b> “ile, -li”, <b>without</b> “-siz” demek. Türkçede ek kelimenin sonuna gelir; İngilizcede bu kelimeler öne gelir: <b>coffee with milk</b>, sütlü kahve. <b>tea without sugar</b>, şekersiz çay.", "<b>Some</b> “biraz” demek. Tek tek sayamadığın şeylerde a yerine some dersin: <b>some water</b>, <b>some bread</b>."],
+  [("with", "vit", "ile, -li"), ("without", "vitaut", "-siz"), ("coffee with milk", "kafi vit milk", "sütlü kahve"), ("tea without sugar", "tii vitaut şugır", "şekersiz çay"), ("some", "sam", "biraz"), ("I'd like some water, please.", "ayd layk sam votır, pliiz", "Biraz su istiyorum, lütfen.")]),
+ mc(3, "<b>Coffee with milk</b> ne demek?", ["Sütlü kahve", "Sütsüz kahve", "Kahve ve çay", "Kahveli süt"], "with milk: sütlü.", say="coffee with milk"),
+ mc(3, "“Şekersiz çay” nasıl denir?", ["tea without sugar", "tea with sugar", "sugar without tea", "without tea sugar"], "without sugar: şekersiz.", say="tea without sugar"),
+ mc(3, "<b>With</b> ile <b>without</b> arasındaki fark ne?", ["with: -li · without: -siz", "with: -siz · without: -li", "İkisi de “-li” demek", "with: ve · without: ama"], "With: bir şeyle birlikte. Without: o şey olmadan."),
+ build(3, "“Sütlü bir kahve istiyorum, lütfen” cümlesini kur.", "I'd like a coffee with milk, please.", ["without", "and"], "I'd like a coffee with milk, please."),
+ au(3, "Tea without sugar, please.", ["Tea without sugar, please.", "Tea with sugar, please.", "Coffee without sugar, please.", "Tea without milk, please."], "“Şekersiz çay, lütfen” hangisi?", "Without “vitaut” diye okunur; with'ten uzundur."),
+ mc(3, "<b>Some</b> ne demek?", ["Biraz", "Hiç", "Çok", "Bir tane"], "Some: biraz, bir miktar.", say="some"),
+ mc(3, "Boşluğu doldur: <b>I'd like ___ bread, please.</b> (Biraz ekmek)", ["some", "an", "with", "do"], "Tek tek sayamadığın şeyler için some: some bread.", say="I'd like some bread, please."),
+ mc(3, "Çayı sütlü ama şekersiz istiyorsun. Hangisi?", ["Tea with milk, without sugar.", "Tea without milk, with sugar.", "Tea with milk and sugar.", "Tea without milk and sugar."], "with milk: sütlü. without sugar: şekersiz.", say="Tea with milk, without sugar."),
+ match(3, "İfadeleri Türkçeleriyle eşleştir.", [("with milk", "sütlü"), ("without milk", "sütsüz"), ("with sugar", "şekerli"), ("without sugar", "şekersiz")], "with: -li. without: -siz."),
+ typ(3, "Some water, please.", "“Biraz su, lütfen” ifadesini İngilizce yaz (üç kelime).", "Some water, please. Water: w-a-t-e-r."),
+ # --- 4 · Would you like…? · the bill
+ info(4, "Garsonla konuşmak", ["Garson sana <b>Would you like…?</b> diye sorar: “… ister misiniz?” <b>Would you like some tea?</b> Cevaplar: <b>Yes, please.</b> ya da <b>No, thank you.</b>", "Siparişten sonra sorar: <b>Anything else?</b> Başka bir şey? Bitirdiysen: <b>That's all, thank you.</b> Hepsi bu, teşekkürler.", "<b>The bill</b> hesap demek. Kalkarken: <b>Can I have the bill, please?</b> Kısaca <b>The bill, please</b> de olur."],
+  [("Would you like some tea?", "vud yu layk sam tii", "Biraz çay ister misiniz?"), ("Yes, please.", "yes, pliiz", "Evet, lütfen."), ("No, thank you.", "nou, tenk yu", "Hayır, teşekkürler."), ("Anything else?", "enitin els", "Başka bir şey?"), ("That's all, thank you.", "dets ol, tenk yu", "Hepsi bu, teşekkürler."), ("the bill", "dı bil", "hesap"), ("Can I have the bill, please?", "ken ay hev dı bil, pliiz", "Hesabı alabilir miyim, lütfen?")]),
+ mc(4, "Garson <b>Would you like some coffee?</b> dedi. Ne soruyor?", ["Biraz kahve ister misiniz?", "Kahveniz var mı?", "Kahve yapabilir misiniz?", "Kahve ne kadar?"], "Would you like…?: … ister misiniz?", say="Would you like some coffee?"),
+ mc(4, "<b>Would you like some tea?</b> İstiyorsun. Ne dersin?", ["Yes, please.", "Yes, I am.", "Yes, I can.", "Yes, I do."], "Kibar kabul: Yes, please.", say="Yes, please."),
+ mc(4, "<b>Would you like some soup?</b> İstemiyorsun. Kibarca ne dersin?", ["No, thank you.", "No, I'm not.", "No, I can't.", "No problem."], "Kibar ret: No, thank you.", say="No, thank you."),
+ mc(4, "<b>Anything else?</b> ne demek?", ["Başka bir şey?", "Hepsi bu mu?", "Hesap mı?", "Tekrar eder misiniz?"], "Anything else?: başka bir şey var mı?", say="Anything else?"),
+ mc(4, "Garson <b>Anything else?</b> diye sordu. Başka bir şey istemiyorsun. Ne dersin?", ["That's all, thank you.", "Anything else, thank you.", "Again, please.", "Here you are."], "That's all: hepsi bu.", say="That's all, thank you."),
+ mc(4, "<b>The bill</b> ne demek?", ["Hesap", "Bilet", "Menü", "Kart"], "The bill: hesap. Okunuşu “dı bil”.", say="the bill"),
+ build(4, "“Hesabı alabilir miyim, lütfen?” cümlesini kur.", "Can I have the bill, please?", ["Do", "menu"], "Can I have the bill, please?"),
+ au(4, "Would you like some water?", ["Would you like some water?", "Would you like some milk?", "I'd like some water.", "Do you have water?"], "“Biraz su ister misiniz?” hangisi?", "Would you like…? Soruyu garson sorar."),
+ mc(4, "<b>I'd like…</b> ile <b>Would you like…?</b> arasındaki fark ne?", ["I'd like…: istiyorum · Would you like…?: ister misiniz?", "I'd like…: ister misiniz? · Would you like…?: istiyorum", "İkisi de soru", "İkisi de “istemiyorum” demek"], "I'd like ile sen istersin; Would you like ile sana sorarlar."),
+ typ(4, "The bill, please.", "“Hesap, lütfen” ifadesini İngilizce yaz (üç kelime).", "The bill, please. Bill: b-i-l-l, iki l."),
+ build(4, "“Biraz çay ister misiniz?” cümlesini kur.", "Would you like some tea?", ["Do", "with"], "Would you like some tea?", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("I'd like a coffee with milk, please.", "ayd layk ı kafi vit milk, pliiz", "Sütlü bir kahve istiyorum, lütfen."), ("Anything else?", "enitin els", "Başka bir şey?"), ("That's all, thank you.", "dets ol, tenk yu", "Hepsi bu, teşekkürler."), ("Can I have the bill, please?", "ken ay hev dı bil, pliiz", "Hesabı alabilir miyim, lütfen?")]),
+ order(5, "Kafedeki konuşmayı sıraya diz.", ["Hello. I'd like a tea and a cheese sandwich, please.", "Would you like sugar?", "No, thank you.", "Anything else?", "That's all, thank you."], "Sipariş, şeker sorusu, cevap, başka bir şey sorusu, bitiriş.", say="@d17"),
+ mc(5, "Garson <b>It is twelve euros</b> dedi. Kartla ödemek istiyorsun. Ne sorarsın?", ["Can I pay by card?", "Can I have the menu?", "Would you like a card?", "Do you have a card?"], "Kartla ödeyebilir miyim: Can I pay by card?", say="Can I pay by card?"),
+ mc(5, "Hangisi YANLIŞ?", ["I'd like a coffee without.", "I'd like a coffee without milk.", "I'd like a coffee with milk.", "I'd like a coffee."], "Without'tan sonra neyin olmadığı söylenir: without milk."),
+ build(5, "“Şekersiz bir çay istiyorum” cümlesini kur.", "I'd like a tea without sugar.", ["with", "some"], "I'd like a tea without sugar."),
+ au(5, "That's all, thank you.", ["That's all, thank you.", "Anything else?", "No, thank you.", "Yes, please."], "“Hepsi bu, teşekkürler” hangisi?", "That's all “dets ol” diye okunur."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I'd like a tea.", "Bir çay istiyorum."), ("Would you like a tea?", "Bir çay ister misiniz?"), ("Anything else?", "Başka bir şey?"), ("That's all.", "Hepsi bu.")], "Bir kafe konuşmasının dört cümlesi."),
+ typ(5, "I'd like a tea, please.", "“Bir çay istiyorum, lütfen” cümlesini İngilizce yaz (beş kelime).", "I'd like a tea, please. I would like yazsan da kabul edilir.", ans=["I'd like a tea, please", "I would like a tea, please"]),
+ mc(5, "Ekmek ve su istiyorsun. Hangisi doğru?", ["I'd like some bread and some water, please.", "I'd like some bread without some water, please.", "I'd some like bread and water, please.", "I am like some bread and some water, please."], "some bread and some water: biraz ekmek ve biraz su.", say="I'd like some bread and some water, please."),
+ mc(5, "Garson <b>Would you like milk with your tea?</b> dedi. Ne soruyor?", ["Çayınıza süt ister misiniz?", "Çay yerine süt ister misiniz?", "Sütlü kahve ister misiniz?", "Sütünüz var mı?"], "with your tea: çayınızla birlikte.", say="Would you like milk with your tea?"),
+]
+
+LESSON = lesson(17, "Kafede", "I'd like… · yiyecek ve içecekler · with, without, some · Would you like…? · the bill",
+  ["Tekrar · Ders 1–16", "17.1 · I'd like · içecekler", "17.2 · Yiyecekler · menu", "17.3 · with, without · some", "17.4 · Would you like…? · the bill", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–16'nın"))
+DIALOGS = {"d17": [("f", "Hello. I'd like a tea and a cheese sandwich, please."), ("m", "Would you like sugar?"), ("f", "No, thank you."), ("m", "Anything else?"), ("f", "That's all, thank you.")]}

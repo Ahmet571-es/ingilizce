@@ -1,8 +1,9 @@
-import sys, json, os
+import sys, json, os, re, numpy as np
 sys.path.insert(0, '/home/claude/work/tools')
-import asr, gen
-APP = '/home/claude/work/app'
-C = json.load(open(APP + '/clips.json')); need = json.load(open(APP + '/need.json'))
+import asr, gen, tts
+# Yayın klasöründeki her kaydı (a/<numara>.mp3) yeniden dinler: hem sesin doğruluğunu hem ad -> numara eşlemesini denetler.
+APP = '/home/claude/work/app'; PUB = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/s'
+C = json.load(open(APP + '/clips.json')); need = json.load(open(APP + '/need.json')); amap = json.load(open(APP + '/audiomap.json'))
 old = json.load(open(APP + '/content/l01_07.json'))
 exp = dict(C['clips'])
 for k, lines in C['dialogs'].items(): exp[k] = ' '.join(t for _, t in lines)
@@ -10,10 +11,20 @@ for L in old['lessons']:
     for q in L['qs']:
         if q['t'] == 'order' and q.get('say', '').startswith('@'): exp[q['say'][1:]] = ' '.join(q['it'])
 exp['intro7'] = 'Hello, my name is Ali. I am from Türkiye. I am in Ankara. I am a student. Nice to meet you.'
-bad = []; res = {}
+only = set(sys.argv[2:])
+bad = []; res = {}; car = None
 for i, k in enumerate(need):
-    got = asr.transcribe(APP + '/site/audio/' + k + '.mp3')
-    ok = gen.canon(got) == gen.canon(exp[k]); res[k] = [ok, exp[k], got]
-    if not ok: bad.append(k); print('UYUŞMADI', k, '|', exp[k], '|', got, flush=True)
+    if only and k not in only: continue
+    path = '%s/a/%d.mp3' % (PUB, amap[k])
+    if re.fullmatch(r'[A-Z]\.', exp[k]):      # tek harf: "The letter" taşıyıcısının ardına eklenip dinlenir
+        if car is None: car = gen.render('The letter', 'af_heart', .92)[0]
+        x = asr.load(path, 24000)
+        tts.save_mp3(np.concatenate([tts.pad(car, 24000, .3, .0), x]), 24000, '/tmp/_aud.mp3'); got = asr.transcribe('/tmp/_aud.mp3')
+        w = gen.canon(got).split(); ok = len(w) == 3 and w[:2] == ['the', 'letter'] and w[2] in gen.LETAL[exp[k][0].lower()]
+    else:
+        got = asr.transcribe(path); ok = gen.same(got, exp[k])
+    res[k] = [ok, exp[k], got]
+    if not ok: bad.append(k); print('UYUŞMADI', k, amap[k], '|', exp[k], '|', got, flush=True)
+    if i % 100 == 99: print(i + 1, '/', len(need), flush=True)
 json.dump(res, open(APP + '/audit_final.json', 'w'), ensure_ascii=False, indent=0)
-print('DENETİM BİTTİ: toplam', len(need), '| geçen', len(need) - len(bad), '| uyuşmayan', len(bad), bad, flush=True)
+print('DENETİM BİTTİ: toplam', len(res), '| geçen', len(res) - len(bad), '| uyuşmayan', len(bad), bad, flush=True)

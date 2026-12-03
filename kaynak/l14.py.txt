@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("don't have", "dount hev", "yok (I, you, we, they ile)"), ("doesn't have", "dazınt hev", "yok (he, she, it ile)"),
+ ("I don't have a ticket.", "ay dount hev ı tikıt", "Biletim yok."), ("Do you have a pen?", "du yu hev ı pen", "Kalemin var mı?"),
+ ("Yes, I do.", "yes, ay duu", "Evet, var."), ("No, I don't.", "nou, ay dount", "Hayır, yok."),
+ ("Does he have a card?", "daz hi hev ı kard", "Onun kartı var mı?"), ("but", "bat", "ama"),
+ ("money", "mani", "para"), ("card", "kard", "kart"), ("cash", "keş", "nakit"), ("pen", "pen", "kalem"),
+ ("charger", "çarcır", "şarj aleti"), ("towel", "tauıl", "havlu"), ("any", "eni", "hiç (soruda, olumsuzda)"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Rezervasyonum var” nasıl denir?", ["I have a reservation.", "I am a reservation.", "I has a reservation.", "There is my reservation."], "Sende olan şey için have: I have a reservation.", say="I have a reservation."),
+ au(0, "She has a key.", ["She has a key.", "He has a key.", "She has a ticket.", "She has two keys."], "“Onun (kadının) bir anahtarı var” hangisi?", "She ile has gelir. Key: anahtar."),
+ mc(0, "<b>Double room</b> ne demek?", ["İki kişilik oda", "Tek kişilik oda", "İki oda", "İki gece"], "Double room: iki kişilik oda. Single room: tek kişilik oda.", say="double room"),
+ build(0, "“Onun (erkeğin) bir çantası var” cümlesini kur.", "He has a bag.", ["have", "is"], "He ile has: He has a bag."),
+ mc(0, "Boşluğu doldur: <b>We ___ a room for two nights.</b>", ["have", "has", "are", "is"], "We ile have gelir.", say="We have a room for two nights."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("room", "oda"), ("key", "anahtar"), ("password", "şifre"), ("bed", "yatak")], "Ders 13'ün kelimeleri. Bu derste “yok” demeyi ve “var mı?” diye sormayı öğreniyorsun."),
+ typ(0, "Key.", "“Anahtar” kelimesini İngilizce yaz.", "key: k-e-y. Okunuşu “kii”."),
+ # --- 1 · don't have
+ info(1, "Bende yok: don't have", ["“Var” demeyi biliyorsun: <b>I have a ticket.</b> “Yok” demek için have'in önüne <b>don't</b> gelir: <b>I don't have a ticket.</b> Biletim yok.", "<b>Don't</b>, <b>do not</b>'ın kısasıdır; konuşurken hep kısası söylenir. I, you, we, they ile kullanılır.", "Üç yeni kelime: <b>money</b> para, <b>card</b> kart, <b>cash</b> nakit."],
+  [("I don't have a ticket.", "ay dount hev ı tikıt", "Biletim yok."), ("We don't have a room.", "vii dount hev ı ruum", "Odamız yok."), ("money", "mani", "para"), ("card", "kard", "kart"), ("cash", "keş", "nakit"), ("I don't have cash.", "ay dount hev keş", "Nakit param yok.")]),
+ mc(1, "<b>I don't have a ticket</b> ne demek?", ["Biletim yok", "Biletim var", "Bu bilet değil", "Bilet nerede?"], "don't have: yok.", say="I don't have a ticket."),
+ mc(1, "“Odamız yok” nasıl denir?", ["We don't have a room.", "We aren't have a room.", "We have not room.", "We no have a room."], "Have'in olumsuzu don't ile yapılır: We don't have a room.", say="We don't have a room."),
+ mc(1, "<b>Money</b> ne demek?", ["Para", "Kart", "Anahtar", "Bilet"], "Money: para. Okunuşu “mani”.", say="money"),
+ build(1, "“Param yok” cümlesini kur.", "I don't have money.", ["am", "has"], "I don't have money. Don't, have'den önce gelir."),
+ au(1, "I don't have cash.", ["I don't have cash.", "I don't have a card.", "I have cash.", "I don't have a key."], "“Nakit param yok” hangisi?", "Cash “keş”, card “kard” diye okunur."),
+ mc(1, "<b>Cash</b> ile <b>card</b> arasındaki fark ne?", ["cash: nakit · card: kart", "cash: kart · card: nakit", "İkisi de “kart” demek", "İkisi de “para” demek"], "Cash: elden verdiğin nakit para. Card: banka kartı."),
+ mc(1, "Boşluğu doldur: <b>They ___ have a visa.</b> (Vizeleri yok.)", ["don't", "aren't", "not", "isn't"], "They ile don't: They don't have a visa.", say="They don't have a visa."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("money", "para"), ("card", "kart"), ("cash", "nakit"), ("ticket", "bilet")], "Ödeme yaparken lazım olan kelimeler."),
+ typ(1, "I don't have a ticket.", "“Biletim yok” cümlesini İngilizce yaz (beş kelime).", "I don't have a ticket. Kesme işaretini yazmasan da kabul edilir.", ans=["I don't have a ticket", "I do not have a ticket"]),
+ # --- 2 · doesn't have
+ info(2, "Onda yok: doesn't have", ["He, she, it için don't yerine <b>doesn't</b> gelir: <b>She doesn't have a card.</b> Onun kartı yok.", "Dikkat: doesn't'tan sonra <b>has</b> değil <b>have</b> gelir. She has a card. → She <b>doesn't have</b> a card. Has'teki s artık doesn't'ın içindedir.", "<b>Doesn't</b>, <b>does not</b>'ın kısasıdır."],
+  [("doesn't have", "dazınt hev", "yok (he, she, it ile)"), ("He doesn't have a passport.", "hii dazınt hev ı pesport", "Onun pasaportu yok."), ("She doesn't have a card.", "şii dazınt hev ı kard", "Onun kartı yok."), ("The room doesn't have wifi.", "dı ruum dazınt hev vayfay", "Odada wifi yok.")]),
+ mc(2, "Boşluğu doldur: <b>She ___ have a card.</b>", ["doesn't", "don't", "isn't", "aren't"], "She ile doesn't gelir.", say="She doesn't have a card."),
+ mc(2, "Olumsuz yap: <b>He has a passport.</b>", ["He doesn't have a passport.", "He doesn't has a passport.", "He don't have a passport.", "He isn't have a passport."], "He ile doesn't; ardından has değil have gelir.", say="He doesn't have a passport."),
+ build(2, "“Odada wifi yok” cümlesini kur.", "The room doesn't have wifi.", ["don't", "has"], "The room tek bir şey, yani it: doesn't have."),
+ au(2, "He doesn't have money.", ["He doesn't have money.", "He doesn't have a card.", "He has money.", "She doesn't have money."], "“Onun (erkeğin) parası yok” hangisi?", "He doesn't have money. Doesn't “dazınt” diye okunur."),
+ mc(2, "<b>The hotel doesn't have a restaurant</b> ne demek?", ["Otelin restoranı yok", "Otelin restoranı var", "Otel restoran değil", "Restoranın oteli yok"], "doesn't have: yok.", say="The hotel doesn't have a restaurant."),
+ mc(2, "Boşluğu doldur: <b>I ___ have cash.</b>", ["don't", "doesn't", "am not", "isn't"], "I ile don't. Doesn't yalnız he, she, it içindir.", say="I don't have cash."),
+ match(2, "Cümleleri Türkçeleriyle eşleştir.", [("I have a card.", "Kartım var."), ("I don't have a card.", "Kartım yok."), ("She has a card.", "Onun kartı var."), ("She doesn't have a card.", "Onun kartı yok.")], "Var: have, has. Yok: don't have, doesn't have."),
+ typ(2, "She doesn't have a key.", "“Onun (kadının) anahtarı yok” cümlesini İngilizce yaz (beş kelime).", "She doesn't have a key. Doesn't'tan sonra have gelir.", ans=["She doesn't have a key", "She does not have a key"]),
+ mc(2, "Hangisi YANLIŞ?", ["She doesn't has a bag.", "She doesn't have a bag.", "She has a bag.", "They don't have a bag."], "Doesn't'tan sonra has gelmez: She doesn't have a bag."),
+ # --- 3 · Do you have…?
+ info(3, "Sende var mı?", ["Soru sorarken cümlenin başına <b>Do</b> gelir: You have a pen. → <b>Do you have a pen?</b> Kalemin var mı?", "Kısa cevaplar: <b>Yes, I do.</b> Evet, var. <b>No, I don't.</b> Hayır, yok.", "Üç eşya: <b>pen</b> kalem, <b>charger</b> şarj aleti, <b>towel</b> havlu. <b>Any</b> soruya ve olumsuz cümleye “hiç” anlamı katar: <b>Do you have any money?</b> Hiç paran var mı?"],
+  [("Do you have a pen?", "du yu hev ı pen", "Kalemin var mı?"), ("Yes, I do.", "yes, ay duu", "Evet, var."), ("No, I don't.", "nou, ay dount", "Hayır, yok."), ("pen", "pen", "kalem"), ("charger", "çarcır", "şarj aleti"), ("towel", "tauıl", "havlu"), ("Do you have any money?", "du yu hev eni mani", "Hiç paran var mı?")]),
+ mc(3, "<b>Do you have a pen?</b> ne demek?", ["Kalemin var mı?", "Kalemin var", "Bu kalem senin mi?", "Kalem nerede?"], "Do you have…?: … var mı?", say="Do you have a pen?"),
+ mc(3, "Soruya çevir: <b>You have a ticket.</b>", ["Do you have a ticket?", "Are you have a ticket?", "Have you a ticket do?", "You do have a ticket?"], "Başa Do gelir, gerisi aynı kalır.", say="Do you have a ticket?"),
+ mc(3, "<b>Do you have a charger?</b> Evet, var. Ne dersin?", ["Yes, I do.", "Yes, I am.", "Yes, I have do.", "Yes, there is."], "Do ile sorulana do ile cevap verilir: Yes, I do.", say="Yes, I do."),
+ mc(3, "<b>Do you have cash?</b> Hayır, yok. Ne dersin?", ["No, I don't.", "No, I'm not.", "No, I doesn't.", "No, there isn't."], "Olumsuz kısa cevap: No, I don't.", say="No, I don't."),
+ mc(3, "<b>Towel</b> ne demek?", ["Havlu", "Yatak", "Kalem", "Şarj aleti"], "Towel: havlu. Okunuşu “tauıl”.", say="towel"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("pen", "kalem"), ("charger", "şarj aleti"), ("towel", "havlu"), ("money", "para")], "Yolculukta en çok sorulan eşyalar."),
+ build(3, "“Şarj aletin var mı?” cümlesini kur.", "Do you have a charger?", ["Are", "has"], "Do you have a charger?"),
+ au(3, "Do you have a pen?", ["Do you have a pen?", "Do you have a bed?", "You have a pen.", "Do they have a pen?"], "“Kalemin var mı?” hangisi?", "Soru olduğu için Do ile başlıyor. Pen: kalem."),
+ mc(3, "<b>Do you have any money?</b> cümlesinde <b>any</b> ne katıyor?", ["“Hiç” anlamı: Hiç paran var mı?", "“Çok” anlamı: Çok paran var mı?", "“Benim” anlamı: Param var mı?", "“Biraz” anlamı: Biraz param var"], "Any, soruda ve olumsuz cümlede “hiç” demektir."),
+ mc(3, "Odanda havlu yok. Resepsiyona ne sorarsın?", ["Excuse me. Do you have any towels?", "Excuse me. Are you any towels?", "Excuse me. Is there my towels?", "Excuse me. Do you any towels have?"], "Do you have any towels? Birden fazla olduğu için towels.", say="Excuse me. Do you have any towels?"),
+ typ(3, "Yes, I do.", "“Evet, var” kısa cevabını İngilizce yaz (üç kelime).", "Yes, I do. Virgülü yazmasan da olur."),
+ build(3, "“Hiç paran var mı?” cümlesini kur.", "Do you have any money?", ["Are", "a"], "Do you have any money?", listen=True),
+ # --- 4 · Does he have…? · but
+ info(4, "Onda var mı? · ama", ["He, she, it için Do yerine <b>Does</b> gelir: <b>Does he have a card?</b> Onun kartı var mı? Burada da has değil have kullanılır.", "Kısa cevaplar: <b>Yes, he does.</b> <b>No, he doesn't.</b>", "<b>But</b> “ama” demek; iki cümleyi bağlar: <b>I have a card, but I don't have cash.</b> Kartım var ama nakit param yok."],
+  [("Does he have a card?", "daz hi hev ı kard", "Onun kartı var mı?"), ("Yes, he does.", "yes, hi daz", "Evet, var."), ("No, he doesn't.", "nou, hi dazınt", "Hayır, yok."), ("but", "bat", "ama"), ("I have a card, but I don't have cash.", "ay hev ı kard, bat ay dount hev keş", "Kartım var ama nakit param yok.")]),
+ mc(4, "Boşluğu doldur: <b>___ she have a visa?</b>", ["Does", "Do", "Is", "Are"], "She ile Does: Does she have a visa?", say="Does she have a visa?"),
+ mc(4, "<b>Does Ali have a ticket?</b> Evet, var. Ne dersin?", ["Yes, he does.", "Yes, he do.", "Yes, he is.", "Yes, I do."], "Ali yerine he: Yes, he does.", say="Yes, he does."),
+ mc(4, "<b>Does the room have wifi?</b> Hayır, yok. Ne dersin?", ["No, it doesn't.", "No, it don't.", "No, it isn't.", "No, he doesn't."], "The room yerine it: No, it doesn't.", say="No, it doesn't."),
+ mc(4, "Hangisi doğru?", ["Does he have a pen?", "Does he has a pen?", "Do he have a pen?", "Is he have a pen?"], "Does ile başlar, sonra have gelir.", say="Does he have a pen?"),
+ mc(4, "<b>But</b> ne demek?", ["ama", "ve", "için", "hiç"], "But: ama. And: ve.", say="but"),
+ build(4, "“Kartım var ama nakit param yok” cümlesini kur.", "I have a card, but I don't have cash.", ["doesn't", "and"], "Önce var olan, sonra but, sonra olmayan."),
+ au(4, "She has a card, but she doesn't have cash.", ["She has a card, but she doesn't have cash.", "She has cash, but she doesn't have a card.", "She has a card and she has cash.", "She doesn't have a card."], "“Onun kartı var ama nakit parası yok” hangisi?", "But'tan önce var olan, sonra olmayan söyleniyor."),
+ mc(4, "<b>I have a room, but I don't have a key</b> ne demek?", ["Odam var ama anahtarım yok", "Odam ve anahtarım var", "Odam yok ama anahtarım var", "Odam da anahtarım da yok"], "but: ama. don't have: yok.", say="I have a room, but I don't have a key."),
+ typ(4, "No, I don't.", "“Hayır, yok” kısa cevabını İngilizce yaz (üç kelime).", "No, I don't. Kesme işaretini yazmasan da kabul edilir.", ans=["No, I don't", "No, I do not"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("Excuse me. Do you have a charger?", "ikskyuuz mi, du yu hev ı çarcır", "Affedersiniz. Şarj aletiniz var mı?"), ("No, I don't. Sorry.", "nou, ay dount. sari", "Hayır, yok. Üzgünüm."), ("Do you have a pen?", "du yu hev ı pen", "Kaleminiz var mı?"), ("Yes, I do. Here you are.", "yes, ay duu. hiır yu ar", "Evet, var. Buyurun.")]),
+ order(5, "Resepsiyondaki konuşmayı sıraya diz.", ["Excuse me. Does the room have wifi?", "Yes, it does.", "Do you have a charger?", "No, I don't. Sorry.", "No problem. Thank you."], "Wifi sorusu ve cevabı, şarj aleti sorusu ve cevabı, teşekkür.", say="@d14"),
+ mc(5, "Görevli <b>We don't have any single rooms, but we have a double room</b> dedi. Ne demek?", ["Tek kişilik oda yok ama iki kişilik oda var", "İki kişilik oda yok ama tek kişilik oda var", "Hiç oda yok", "Tek ve iki kişilik odalar var"], "don't have any: hiç yok. but: ama.", say="We don't have any single rooms, but we have a double room."),
+ mc(5, "Hangisi YANLIŞ?", ["Do she have a pen?", "Does she have a pen?", "Do you have a pen?", "Do they have a pen?"], "She ile Does gerekir: Does she have a pen?"),
+ build(5, "“Onun (erkeğin) nakit parası yok” cümlesini kur.", "He doesn't have cash.", ["don't", "has"], "He doesn't have cash."),
+ au(5, "Does he have a card?", ["Does he have a card?", "Does she have a card?", "Do you have a card?", "He has a card."], "“Onun (erkeğin) kartı var mı?” hangisi?", "Does he…? Soru Does ile başlıyor."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("Do you have a key?", "Anahtarın var mı?"), ("I don't have a key.", "Anahtarım yok."), ("Does he have a key?", "Onun anahtarı var mı?"), ("He doesn't have a key.", "Onun anahtarı yok.")], "Soru: Do, Does. Olumsuz: don't, doesn't."),
+ typ(5, "Do you have a pen?", "“Kalemin var mı?” sorusunu İngilizce yaz (beş kelime).", "Do you have a pen?"),
+ mc(5, "Kasadasın; nakit paran yok ama kartın var. Ne dersin?", ["I don't have cash, but I have a card.", "I don't have a card, but I have cash.", "I doesn't have cash, but I has a card.", "I am not cash, but I am a card."], "Nakit yok: I don't have cash. Kart var: I have a card.", say="I don't have cash, but I have a card."),
+ mc(5, "Doğru kurulmuş soru ve cevap hangisi?", ["Do you have any money? No, I don't.", "Do you have any money? No, I'm not.", "Does you have any money? No, I doesn't.", "Do you has any money? No, I don't."], "Do ile sorulur, do ile cevaplanır.", say="Do you have any money? No, I don't."),
+]
+
+LESSON = lesson(14, "Var mı, yok mu?", "don't have, doesn't have · Do you have…? · Yes, I do. · but",
+  ["Tekrar · Ders 1–13", "14.1 · don't have", "14.2 · doesn't have", "14.3 · Do you have…?", "14.4 · Does he have…? · but", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–13'ün"))
+DIALOGS = {"d14": [("m", "Excuse me. Does the room have wifi?"), ("f", "Yes, it does."), ("m", "Do you have a charger?"), ("f", "No, I don't. Sorry."), ("m", "No problem. Thank you.")]}

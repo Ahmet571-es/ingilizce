@@ -4,40 +4,122 @@ import tts, asr
 APP = '/home/claude/work/app'; AUD = APP + '/site/audio'
 C = json.load(open(APP + '/clips.json'))
 HOMO = {}
-for grp in ['two to too', 'four for', 'there their theyre', 'your youre', 'ali ollie alley allie olly ally oli olley', 'hi high', 'bye by buy', 'no know', 'i eye', 'here hear', 'right write', 'eight ate', 'one won', 'emma ema', 'its its', 'hes his', 'toilet toilette', 'ok okay', 'bus buss', 'bank banc', 'our hour', 'bag beg', 'gate gait']:
+for grp in ['two to too', 'four for', 'there their theyre', 'your youre', 'ali ollie alley allie olly ally oli olley', 'hi high', 'bye by buy', 'no know', 'i eye', 'here hear', 'right write', 'eight ate', 'one won', 'emma ema', 'its its', 'hes his', 'toilet toilette', 'ok okay', 'bus buss', 'bank banc', 'our hour', 'bag beg', 'gate gait', 'tea t tee', 'see c sea']:
     w = grp.split()
     for x in w: HOMO[x] = w[0]
 del HOMO['hes'], HOMO['his']
 def canon(t):
     t = asr.norm(t).replace('a hundred', 'one hundred')
     t = re.sub(r'\bturkiye (yeah|yay|ye|yea|yes)\b', 'turkiye', t)
-    return ' '.join(HOMO.get(w, w) for w in t.split())
+    return ' '.join(HOMO.get(w, w) for w in t.replace('wi fi', 'wifi').split())
+# Harf adları: ses üretimi için fonemler, denetim için konuşma tanımanın yazabileceği eş sesli yazımlar
+LETPH = {"A": "ˈeɪ", "B": "bˈiː", "C": "sˈiː", "D": "dˈiː", "E": "ˈiː", "F": "ˈɛf", "G": "dʒˈiː", "H": "ˈeɪtʃ", "I": "ˈaɪ", "J": "dʒˈeɪ", "K": "kˈeɪ", "L": "ˈɛl", "M": "ˈɛm",
+         "N": "ˈɛn", "O": "ˈoʊ", "P": "pˈiː", "Q": "kjˈuː", "R": "ˈɑːɹ", "S": "ˈɛs", "T": "tˈiː", "U": "jˈuː", "V": "vˈiː", "W": "dˈʌbəljˌuː", "X": "ˈɛks", "Y": "wˈaɪ", "Z": "zˈiː"}
+LETAL = {"a": "a ay", "b": "b be bee", "c": "c see sea", "d": "d dee", "e": "e", "f": "f ef eff", "g": "g gee", "h": "h aitch", "i": "i eye", "j": "j jay", "k": "k kay", "l": "l el elle ell",
+         "m": "m em", "n": "n en", "o": "o oh", "p": "p pee pea", "q": "q queue cue", "r": "r are", "s": "s es ess", "t": "t tea tee", "u": "u you", "v": "v vee", "w": "w", "x": "x ex", "y": "y why", "z": "z zee"}
+LETAL = {k: set(v.split()) for k, v in LETAL.items()}
+SPELL = re.compile(r'\b[A-Z](?:, [A-Z])+\b')          # metnin içinde harf harf söylenen bölüm: "K, A, Y, A"
+def toks(t, spelled):
+    if '@' in t: t = re.sub(r'(?<=[A-Za-z0-9])\.(?=[A-Za-z])', ' dot ', t).replace('@', ' at ')
+    t = re.sub(r'\d', lambda m: ' ' + asr.ONES[int(m.group(0))] + ' ', t)       # rakamlar tek tek: 0532 -> zero five three two
+    if spelled: t = re.sub(r'\b[A-Z]{2,}\b', lambda m: ' '.join(m.group(0)), t)   # "ABCD" -> "A B C D"
+    return canon(t).replace('double u', 'w').replace('double you', 'w').split()
+def same(got, text):
+    """Tanınan metin beklenenle aynı mı? Önce düz karşılaştırma; olmazsa rakam rakam ve harf harf karşılaştırma."""
+    if canon(got) == canon(text): return True
+    sp = bool(SPELL.search(text)) or bool(re.fullmatch(r'[A-Z]\.?', text.strip()))
+    g, w = toks(got, sp), toks(text, sp)
+    if len(g) != len(w): return False
+    return all(a == b or (sp and len(b) == 1 and a in LETAL.get(b, ())) for a, b in zip(g, w))
 CAND = [('af_heart', .92), ('af_bella', .92), ('am_michael', .92), ('bf_emma', .9), ('af_heart', 1.0), ('af_sarah', .92), ('am_fenrir', .92), ('af_nicole', .95), ('bm_george', .92), ('af_bella', 1.0), ('am_michael', 1.0), ('af_heart', .85)]
 def ttstext(t):
     t = re.sub(r'<[^>]+>', '', t).strip()
     if t[-1] not in '.!?': t += '.'
     return t[0].upper() + t[1:]
+def phon(text):
+    k = tts.K(); t = ttstext(text).replace('Türkiye', 'Turkey'); out = []; pos = 0
+    for m in SPELL.finditer(t):
+        if t[pos:m.start()].strip(): out.append(k.tokenizer.phonemize(t[pos:m.start()], 'en-us').strip())
+        out.append(', '.join(LETPH[c] for c in m.group(0).split(', '))); pos = m.end()
+    if t[pos:].strip(): out.append(k.tokenizer.phonemize(t[pos:], 'en-us').strip())
+    return re.sub(r' ([,.!?])', r'\1', ' '.join(out))
 def render(text, voice, speed):
-    k = tts.K()
-    ph = k.tokenizer.phonemize(ttstext(text).replace('Türkiye', 'Turkey'), 'en-us').replace('ɔɪ', 'oɪ')
+    ph = phon(text).replace('ɔɪ', 'oɪ')
     if 'Türkiye' in text: ph = ph.replace('tˈɜːki', 'tˈɜːkijɛ')
     x, sr = tts.synth(ph, voice=voice, speed=speed, phon=True)
     return tts.peaknorm(tts.trim(x, sr)), sr
 def one(cid, text, start=0):
-    want = canon(text); tried = []
+    tried = []
     for voice, speed in CAND[start:] + CAND[:start]:
         x, sr = render(text, voice, speed)
         y = tts.pad(x, sr)
         tts.save_mp3(y, sr, '/tmp/_cand.mp3')
         got = asr.transcribe('/tmp/_cand.mp3')
-        ok = canon(got) == want
+        ok = same(got, text)
         tried.append((voice, speed, got))
         if ok:
             os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3')
             return {'ok': True, 'voice': voice, 'speed': speed, 'got': got, 'n': len(tried)}
     return {'ok': False, 'tried': tried}
+def _tail(x, sr):
+    """Cümle arasındaki en uzun sessizlikten sonrasını döndürür (taşıyıcı cümleden harfi ayırır)."""
+    fr = int(.01 * sr); n = len(x) // fr
+    sil = np.array([np.sqrt(np.mean(x[i * fr:(i + 1) * fr] ** 2)) for i in range(n)]) < 0.012
+    best = None; i = 25
+    while i < n:
+        if sil[i]:
+            j = i
+            while j < n and sil[j]: j += 1
+            if j < n - 5 and (best is None or j - i > best[1] - best[0]): best = (i, j)
+            i = j
+        else: i += 1
+    if best is None or (best[1] - best[0]) * .01 < .12: return None
+    return x[max(0, best[1] * fr - int(.02 * sr)):]
+_car = {}
+def letter(cid, L):
+    """Tek harf kaydı. Harf "The letter. X." cümlesinin içinde üretilir (tek başına üretilen harf bozuk çıkabiliyor), sondaki harf kesilir.
+    Denetim: cümlenin tamamı ve ayrı üretilmiş "The letter" + yayınlanacak dosya (aynı sesle ve af_heart ile); hepsinde "the letter X" tanınmalı."""
+    tried = []
+    for voice, speed in CAND:
+        x, sr = tts.synth('ðə lˈɛɾɚ. ' + LETPH[L] + '.', voice=voice, speed=speed, phon=True)
+        t = _tail(x, sr)
+        if t is None: tried.append((voice, speed, 'boşluk yok')); continue
+        t = tts.peaknorm(tts.trim(t, sr))
+        if not .22 <= len(t) / sr <= 1.2: tried.append((voice, speed, 'süre %.2f' % (len(t) / sr))); continue
+        tts.save_mp3(tts.pad(x, sr), sr, '/tmp/_full.mp3'); got = [asr.transcribe('/tmp/_full.mp3')]
+        tts.save_mp3(tts.pad(t, sr), sr, '/tmp/_let.mp3'); z = asr.load('/tmp/_let.mp3', sr)      # yayınlanacak dosyanın çözülmüş hâli dinlenir
+        for cv in {(voice, speed), ('af_heart', .92)}:
+            if cv not in _car: _car[cv] = render('The letter', *cv)[0]
+            tts.save_mp3(np.concatenate([tts.pad(_car[cv], sr, .3, .0), z]), sr, '/tmp/_car.mp3'); got.append(asr.transcribe('/tmp/_car.mp3'))
+        ok = all(len(w) == 3 and w[:2] == ['the', 'letter'] and w[2] in LETAL[L.lower()] for w in (canon(g).split() for g in got))
+        tried.append((voice, speed, ' / '.join(got)))
+        if ok:
+            if cid: os.replace('/tmp/_let.mp3', AUD + '/' + cid + '.mp3')
+            return {'ok': True, 'voice': voice, 'speed': speed, 'got': ' / '.join(got), 'n': len(tried), 'wav': (t, sr)}
+    return {'ok': False, 'tried': tried}
+def spelled(cid, text, fv, mv, speaker):
+    """Yalnız harflerden oluşan kayıt ("K, A, Y, A."). Doğal okuma tanınmazsa tek tek üretilmiş harfler aralıklı dizilir."""
+    letters = re.findall(r'[A-Z]', text)
+    for f, m in [(fv, mv), ('af_heart', 'am_michael'), ('af_bella', 'am_fenrir'), ('bf_emma', 'bm_george'), ('af_sarah', 'am_michael')]:
+        x, sr = render(text, f if speaker == 'f' else m, .9)
+        tts.save_mp3(tts.pad(x, sr), sr, '/tmp/_cand.mp3'); got = asr.transcribe('/tmp/_cand.mp3')
+        if same(got, text):
+            os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3'); return {'ok': True, 'voice': f if speaker == 'f' else m, 'got': got}
+    parts = []; sr = 24000
+    for c in letters:
+        r = letter(None, c)
+        if not r['ok']: return {'ok': False, 'tried': ['harf üretilemedi ' + c]}
+        t, sr = r['wav']; parts += [t, np.zeros(int(.2 * sr), np.float32)]
+    tts.save_mp3(tts.pad(np.concatenate(parts[:-1]), sr), sr, '/tmp/_cand.mp3'); got2 = asr.transcribe('/tmp/_cand.mp3')
+    if same(got2, text):
+        os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3'); return {'ok': True, 'voice': 'harf dizisi', 'got': got2}
+    return {'ok': False, 'tried': [got, got2]}
 def dialog(cid, lines):
-    want = canon(' '.join(t for _, t in lines))
+    full = ' '.join(t for _, t in lines)
+    if len(lines) == 1 and re.fullmatch(r'[A-Z]\.', lines[0][1]):
+        r = letter(cid, lines[0][1][0]); r.pop('wav', None); return r
+    if len(lines) == 1 and re.fullmatch(r'[A-Z](, [A-Z])+\.', lines[0][1]): return spelled(cid, lines[0][1], 'af_heart', 'am_michael', lines[0][0])
+    last = None
     for fv, mv in [('af_heart', 'am_michael'), ('af_bella', 'am_fenrir'), ('bf_emma', 'bm_george'), ('af_sarah', 'am_michael')]:
         parts = []; sr = 24000
         for sp, t in lines:
@@ -46,7 +128,7 @@ def dialog(cid, lines):
         y = tts.pad(np.concatenate(parts[:-1]), sr)
         tts.save_mp3(y, sr, '/tmp/_cand.mp3')
         got = asr.transcribe('/tmp/_cand.mp3')
-        if canon(got) == want:
+        if same(got, full):
             os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3'); return {'ok': True, 'voice': fv + '+' + mv, 'got': got}
         last = got
     return {'ok': False, 'tried': [last]}

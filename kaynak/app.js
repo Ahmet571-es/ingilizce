@@ -50,6 +50,7 @@ const BADGES = [
   ["c400", "🏆", "400 doğru", "400 soruyu doğru cevapla", () => okCount() >= 400],
   ["u1", "🙋", "Kendini tanıtır", "Ünite 1'i bitir", () => unitDone(0)],
   ["u2", "🧳", "Yolcu", "Ünite 2'yi bitir", () => UN.length > 1 && unitDone(1)],
+  ["u3", "☕", "Otel ve kafe", "Ünite 3'ü bitir", () => UN.length > 2 && unitDone(2)],
   ["hiz", "🚀", "Hızlı parmak", "Hız turunda 20 doğru yap", () => (save.best.hiz || 0) >= 20],
   ["dinle", "👂", "İyi kulak", "Dinleme turunda 10'da 10 yap", () => (save.best.dinle || 0) >= 10],
   ["mem", "🧠", "Hafıza ustası", "Hafıza oyununu 10 hamlede bitir", () => (save.best.mem || 0) >= 90]

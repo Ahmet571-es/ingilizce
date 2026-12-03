@@ -1,0 +1,81 @@
+from dsl import *
+
+WORDS = [
+ ("I have a reservation.", "ay hev ı rezırveyşın", "Rezervasyonum var."), ("Do you have a charger?", "du yu hev ı çarcır", "Şarj aletin var mı?"),
+ ("How do you spell it?", "hau du yu spel it", "Nasıl yazılıyor?"), ("Can I pay by card?", "ken ay pey bay kard", "Kartla ödeyebilir miyim?"),
+ ("I'd like a coffee, please.", "ayd layk ı kafi, pliiz", "Bir kahve istiyorum, lütfen."), ("Anything else?", "enitin els", "Başka bir şey?"),
+ ("Can I have the bill, please?", "ken ay hev dı bil, pliiz", "Hesabı alabilir miyim, lütfen?"),
+]
+
+QS = [
+ # --- 0 · Ders 13
+ mc(0, "Boşluğu doldur: <b>She ___ a reservation.</b>", ["has", "have", "is", "are"], "She ile has gelir.", say="She has a reservation."),
+ mc(0, "<b>For three nights</b> ne demek?", ["Üç geceliğine", "Üç kişilik", "Üçüncü gece", "Üç oda"], "For: -lığına. Three nights: üç gece.", say="for three nights"),
+ build(0, "“İki kişilik bir odamız var” cümlesini kur.", "We have a double room.", ["has", "single"], "We ile have. Double room: iki kişilik oda."),
+ au(0, "Here is your key.", ["Here is your key.", "Here is your card.", "Where is your key?", "Here is your room."], "“Buyurun, anahtarınız” hangisi?", "Here is…: buyurun, işte …"),
+ mc(0, "<b>What is the wifi password?</b> ne demek?", ["Wifi şifresi ne?", "Wifi var mı?", "Pasaportun nerede?", "Wifi ne kadar?"], "Password: şifre.", say="What is the wifi password?"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("reservation", "rezervasyon"), ("key", "anahtar"), ("bed", "yatak"), ("password", "şifre")], "Otele girişin dört kelimesi."),
+ typ(0, "Double room.", "“İki kişilik oda” ifadesini İngilizce yaz (iki kelime).", "double: d-o-u-b-l-e. room: r-o-o-m."),
+ mc(0, "Hangisi YANLIŞ?", ["The hotel have wifi.", "The hotel has wifi.", "We have wifi.", "I have wifi."], "The hotel tek bir yer, yani it: has gerekir."),
+ # --- 1 · Ders 14
+ mc(1, "Olumsuz yap: <b>I have cash.</b>", ["I don't have cash.", "I doesn't have cash.", "I am not have cash.", "I not have cash."], "I ile don't: I don't have cash.", say="I don't have cash."),
+ mc(1, "Boşluğu doldur: <b>He ___ have a charger.</b>", ["doesn't", "don't", "isn't", "aren't"], "He ile doesn't gelir.", say="He doesn't have a charger."),
+ build(1, "“Havlun var mı?” cümlesini kur.", "Do you have a towel?", ["Does", "has"], "You ile Do: Do you have a towel?"),
+ au(1, "Does she have a card?", ["Does she have a card?", "Does he have a card?", "Do they have a card?", "She has a card."], "“Onun (kadının) kartı var mı?” hangisi?", "She ile Does. Soru Does ile başlıyor."),
+ mc(1, "<b>Do you have any money?</b> Hayır, yok. Ne dersin?", ["No, I don't.", "No, I'm not.", "No, I doesn't.", "No, I can't."], "Do ile sorulana do ile cevap verilir.", say="No, I don't."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("money", "para"), ("cash", "nakit"), ("pen", "kalem"), ("towel", "havlu")], "Ders 14'ün kelimeleri."),
+ typ(1, "I don't have a card.", "“Kartım yok” cümlesini İngilizce yaz (beş kelime).", "I don't have a card. Kesme işaretini yazmasan da kabul edilir.", ans=["I don't have a card", "I do not have a card"]),
+ mc(1, "<b>I have a pen, but I don't have a charger</b> ne demek?", ["Kalemim var ama şarj aletim yok", "Kalemim ve şarj aletim var", "Kalemim yok ama şarj aletim var", "Kalemim de şarj aletim de yok"], "but: ama. don't have: yok.", say="I have a pen, but I don't have a charger."),
+ # --- 2 · Ders 15
+ lau(2, "@h_i", "Dinle. Hangi harfi duydun?", "“ay” diye okunan harf hangisi?", ["I", "E", "A", "Y"], "I “ay”, E “ii”, A “ey”."),
+ lau(2, "@h_g", "Dinle. Hangi harfi duydun?", "“cii” diye okunan harf hangisi?", ["G", "J", "C", "Y"], "G “cii”, J “cey”."),
+ mc(2, "<b>How do you spell it?</b> ne demek?", ["Nasıl yazılıyor?", "Nasıl okunuyor?", "Kaç yaşındasın?", "Ne kadar?"], "Spell: harf harf söylemek.", say="How do you spell it?"),
+ ktyp(2, "sp_emma", "Dinle. Harf harf söylenen ismi yaz.", "“ii, em, em, ey” diye harf harf söylenen ismi yaz.", ["Emma", "e m m a"], "E “ii”, M “em”, A “ey”: E-M-M-A."),
+ build(2, "“Soyadın ne?” sorusunu kur.", "What is your surname?", ["first", "are"], "Surname: soyad."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("first name", "ad"), ("surname", "soyad"), ("at", "@ işareti"), ("dot", "nokta")], "Form ve e-posta kelimeleri."),
+ mc(2, "<b>ali@mail.com</b> adresi nasıl okunur?", ["ali at mail dot com", "ali and mail dot com", "ali at mail com", "ali dot mail at com"], "@ için at, nokta için dot.", say="ali at mail dot com"),
+ lau(2, "@n_407", "Dinle. Oda numarası kaç?", "Görevli <b>Your room number is four, zero, seven</b> dedi. Oda numarası kaç?", ["407", "470", "417", "704"], "four 4, zero 0, seven 7."),
+ # --- 3 · Ders 16
+ mc(3, "“İngilizce konuşabilir misin?” nasıl denir?", ["Can you speak English?", "Do you can speak English?", "Are you speak English?", "Can you speaks English?"], "Can başa geçer; ardından iş yalın gelir.", say="Can you speak English?"),
+ mc(3, "<b>Can you speak Turkish?</b> Hayır. Ne dersin?", ["No, I can't.", "No, I don't.", "No, I'm not.", "No, I can."], "Can ile sorulana can't ile: No, I can't.", say="No, I can't."),
+ build(3, "“Çıkışı göremiyorum” cümlesini kur.", "I can't see the exit.", ["don't", "open"], "I can't see the exit."),
+ au(3, "Can I pay in cash?", ["Can I pay in cash?", "Can I pay by card?", "Can you pay in cash?", "Can I pay in euros?"], "“Nakit ödeyebilir miyim?” hangisi?", "In cash: nakit olarak. By card: kartla."),
+ mc(3, "Biri <b>Can you help me?</b> dedi. Kibarca ne dersin?", ["Of course.", "Again, please.", "That's all.", "Anything else?"], "Of course: tabii ki.", say="Of course."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("speak", "konuşmak"), ("come", "gelmek"), ("a little", "biraz"), ("of course", "tabii ki")], "Ders 16'nın kelimeleri."),
+ typ(3, "Can I see the room?", "“Odayı görebilir miyim?” sorusunu İngilizce yaz (beş kelime).", "Can I see the room? See: s-e-e."),
+ mc(3, "Hangisi YANLIŞ?", ["She cans speak English.", "She can speak English.", "She can't speak English.", "Can she speak English?"], "Can hiçbir kişide s almaz."),
+ # --- 4 · Ders 17
+ mc(4, "“Bir kahve istiyorum, lütfen” nasıl denir?", ["I'd like a coffee, please.", "I'd a coffee like, please.", "I am like a coffee, please.", "I'd like please a coffee."], "I'd like…: … istiyorum.", say="I'd like a coffee, please."),
+ mc(4, "<b>Tea without sugar</b> ne demek?", ["Şekersiz çay", "Şekerli çay", "Sütsüz çay", "Çaysız şeker"], "without: -siz.", say="tea without sugar"),
+ build(4, "“Biraz su istiyorum, lütfen” cümlesini kur.", "I'd like some water, please.", ["any", "with"], "Some: biraz. I'd like some water, please."),
+ au(4, "Anything else?", ["Anything else?", "That's all.", "Again, please.", "Of course."], "“Başka bir şey?” hangisi?", "Anything else? Siparişten sonra garson sorar."),
+ mc(4, "Garson <b>Would you like some bread?</b> dedi. İstiyorsun. Ne dersin?", ["Yes, please.", "Yes, I am.", "Yes, I can.", "Yes, there is."], "Kibar kabul: Yes, please.", say="Yes, please."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("bread", "ekmek"), ("cheese", "peynir"), ("soup", "çorba"), ("the bill", "hesap")], "Kafe ve restoran kelimeleri."),
+ typ(4, "Cheese sandwich.", "“Peynirli sandviç” ifadesini İngilizce yaz (iki kelime).", "cheese: c-h-e-e-s-e. sandwich: s-a-n-d-w-i-c-h."),
+ mc(4, "Kalkıyorsun. Hesabı nasıl istersin?", ["Can I have the bill, please?", "Can I am the bill, please?", "Do I have the bill can?", "Would you like the bill?"], "Can I have the bill, please?", say="Can I have the bill, please?"),
+ # --- 5 · Büyük final
+ info(5, "Otelde ve kafede", ["Şimdi beş dersi birleştir: otele gir, soyadını harf harf söyle, odanı al, kafede sipariş ver, hesabı öde.", "Önce dört kilit cümleyi dinle ve sesli tekrar et."],
+  [("Hello. I have a reservation.", "helou, ay hev ı rezırveyşın", "Merhaba. Rezervasyonum var."), ("How do you spell it?", "hau du yu spel it", "Nasıl yazılıyor?"), ("I'd like a coffee with milk, please.", "ayd layk ı kafi vit milk, pliiz", "Sütlü bir kahve istiyorum, lütfen."), ("Can I pay by card?", "ken ay pey bay kard", "Kartla ödeyebilir miyim?")], btn="Hazırım"),
+ lau(5, "@trip18", "Dinle. Ali otele giriyor. Hangi odada, kaç gece kalacak?", "Görevli <b>A single room for three nights. You are in room fourteen</b> dedi. Hangisi doğru?", ["14 numaralı tek kişilik oda, üç gece", "40 numaralı tek kişilik oda, üç gece", "14 numaralı iki kişilik oda, üç gece", "14 numaralı tek kişilik oda, iki gece"], "Single room: tek kişilik oda. For three nights: üç gece. Fourteen: on dört."),
+ order(5, "Otele giriş konuşmasını sıraya diz.", ["Good morning. I have a reservation.", "What is your surname?", "Kaya. K-A-Y-A.", "A double room for two nights. Here is your key.", "Thank you."], "Selam ve rezervasyon, soyad sorusu, harf harf cevap, oda ve anahtar, teşekkür.", say="@d18a"),
+ build(5, "“Wifi şifresini alabilir miyim, lütfen?” cümlesini kur.", "Can I have the wifi password, please?", ["Do", "bill"], "Can I have the wifi password, please?"),
+ mc(5, "Odanda havlu yok. Resepsiyonu aradın. Ne dersin?", ["Hello. I don't have any towels. Can I have a towel, please?", "Hello. I am not any towels. Can you have a towel, please?", "Hello. I doesn't have towels. Can I has a towel, please?", "Hello. I don't towels have. I can have a towel, please?"], "Yok: I don't have any towels. Rica: Can I have a towel, please?", say="Hello. I don't have any towels. Can I have a towel, please?"),
+ lau(5, "@cafe18", "Dinle. Emma kafede ne sipariş etti?", "Emma <b>I'd like a tea with milk and a cheese sandwich, please</b> dedi. Ne istedi?", ["Sütlü çay ve peynirli sandviç", "Sütlü kahve ve peynirli sandviç", "Şekerli çay ve peynirli sandviç", "Sütlü çay ve çorba"], "A tea with milk: sütlü çay. A cheese sandwich: peynirli sandviç."),
+ order(5, "Kafedeki konuşmayı sıraya diz.", ["Hello. I'd like a coffee without sugar, please.", "Anything else?", "That's all, thank you. Can I pay by card?", "Of course. It is four euros.", "Here you are."], "Sipariş, başka bir şey sorusu, bitiriş ve ödeme sorusu, cevap ve fiyat, kartı uzatma.", say="@d18b"),
+ build(5, "“Şekersiz bir kahve istiyorum, lütfen” cümlesini kur.", "I'd like a coffee without sugar, please.", ["with", "some"], "I'd like a coffee without sugar, please.", listen=True),
+ typ(5, "That's all, thank you.", "“Hepsi bu, teşekkürler” ifadesini İngilizce yaz (dört kelime).", "That's all, thank you. Kesme işaretini yazmasan da kabul edilir.", ans=["That's all, thank you", "That is all, thank you"]),
+ mc(5, "Görevli <b>Sorry, we don't have any double rooms, but we have two single rooms</b> dedi. Ne demek?", ["İki kişilik oda yok ama iki tane tek kişilik oda var", "Tek kişilik oda yok ama iki kişilik oda var", "Hiç oda yok", "İki tane iki kişilik oda var"], "don't have any: hiç yok. but: ama.", say="Sorry, we don't have any double rooms, but we have two single rooms."),
+ mc(5, "Otelde ve kafede söylediklerini doğru kuran hangisi?", ["I have a reservation. I can speak a little English. I'd like a coffee, please.", "I has a reservation. I cans speak a little English. I'd like a coffee, please.", "I am a reservation. I can't a little English. I'd a coffee like, please.", "I have a reservation. I am can speak English a little. I'd like coffee a, please."], "Rezervasyon, dil, sipariş. Üçünü de artık İngilizce yapabiliyorsun.", say="I have a reservation. I can speak a little English. I'd like a coffee, please."),
+]
+
+LESSON = lesson(18, "Otel ve kafe sınavı", "Ders 13–17'nin karması · otele giriş ve kafede sipariş",
+  ["18.1 · Ders 13: have, has, otel", "18.2 · Ders 14: yok, var mı?", "18.3 · Ders 15: harfler, numara, e-posta", "18.4 · Ders 16: can, can't", "18.5 · Ders 17: kafede", "Büyük final · Otelde ve kafede"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 13–17 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde otele girip kafede sipariş vereceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "n_407": [("f", "Your room number is four, zero, seven.")],
+ "trip18": [("m", "Hello. I have a reservation. My name is Ali Kaya."), ("f", "Welcome to the hotel. A single room for three nights. You are in room fourteen."), ("m", "Thank you."), ("f", "Here is your key.")],
+ "d18a": [("m", "Good morning. I have a reservation."), ("f", "What is your surname?"), ("m", "Kaya. K, A, Y, A."), ("f", "A double room for two nights. Here is your key."), ("m", "Thank you.")],
+ "cafe18": [("m", "Hello. Would you like a coffee?"), ("f", "No, thank you. I'd like a tea with milk and a cheese sandwich, please."), ("m", "Anything else?"), ("f", "That's all, thank you.")],
+ "d18b": [("f", "Hello. I'd like a coffee without sugar, please."), ("m", "Anything else?"), ("f", "That's all, thank you. Can I pay by card?"), ("m", "Of course. It is four euros."), ("f", "Here you are.")],
+}

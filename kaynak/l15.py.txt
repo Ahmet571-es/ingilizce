@@ -1,0 +1,109 @@
+from dsl import *
+
+# Harf adlarının Türkçe harflerle okunuşu
+LET = {"A": "ey", "B": "bii", "C": "sii", "D": "dii", "E": "ii", "F": "ef", "G": "cii", "H": "eyç", "I": "ay", "J": "cey", "K": "key", "L": "el", "M": "em",
+       "N": "en", "O": "ou", "P": "pii", "Q": "kyuu", "R": "ar", "S": "es", "T": "tii", "U": "yuu", "V": "vii", "W": "dabılyuu", "X": "eks", "Y": "vay", "Z": "zii"}
+TR = {"Q": "Türkçe alfabede yok", "W": "Türkçe alfabede yok", "X": "Türkçe alfabede yok"}
+def L(c): return (c, LET[c], TR.get(c, c.lower() + " harfi") if c != "I" else "ı ve i harfi", "@h_" + c.lower())
+def oku(w): return ", ".join(LET[c] for c in w.upper())
+def spell(w): return ", ".join(w.upper()) + "."
+HARF = "Dinle. Hangi harfi duydun?"
+
+WORDS = [
+ ("A · H · J · K", "ey · eyç · cey · key", "adında “ey” sesi olan harfler", "@ab_ey"),
+ ("B · C · D · E · G · P · T · V · Z", "bii · sii · dii · ii · cii · pii · tii · vii · zii", "adı “ii” ile biten harfler", "@ab_ii"),
+ ("F · L · M · N · S · X", "ef · el · em · en · es · eks", "adı “e” ile başlayan harfler", "@ab_e"),
+ ("I · Y", "ay · vay", "adında “ay” sesi olan harfler", "@ab_ay"),
+ ("Q · U · W", "kyuu · yuu · dabılyuu", "adında “yuu” sesi olan harfler", "@ab_yuu"),
+ ("O · R", "ou · ar", "tek başına duran iki harf: ou, ar", "@ab_or"),
+ ("spell", "spel", "harf harf söylemek"), ("How do you spell it?", "hau du yu spel it", "Nasıl yazılıyor?"),
+ ("first name", "först neym", "ad"), ("surname", "sörneym", "soyad"), ("again", "ıgen", "tekrar"), ("Again, please.", "ıgen, pliiz", "Tekrar, lütfen."),
+ ("number", "nambır", "numara"), ("phone number", "foun nambır", "telefon numarası"), ("zero", "ziırou", "sıfır (0)"),
+ ("email", "iimeyl", "e-posta"), ("at", "et", "@ işareti"), ("dot", "dat", "nokta"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Kalemin var mı?” nasıl denir?", ["Do you have a pen?", "Are you have a pen?", "Have you a pen do?", "Does you have a pen?"], "Soru Do ile başlar: Do you have a pen?", say="Do you have a pen?"),
+ au(0, "No, I don't.", ["No, I don't.", "No, I'm not.", "No, he doesn't.", "Yes, I do."], "“Hayır, yok” kısa cevabı hangisi?", "Do ile sorulana do ile cevap verilir: No, I don't."),
+ mc(0, "<b>She doesn't have cash</b> ne demek?", ["Onun nakit parası yok", "Onun nakit parası var", "Onun kartı yok", "O nakit değil"], "doesn't have: yok. Cash: nakit.", say="She doesn't have cash."),
+ build(0, "“Hiç havlumuz yok” cümlesini kur.", "We don't have any towels.", ["doesn't", "has"], "We ile don't. Any: hiç."),
+ mc(0, "Boşluğu doldur: <b>___ he have a charger?</b>", ["Does", "Do", "Is", "Are"], "He ile Does: Does he have a charger?", say="Does he have a charger?"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("money", "para"), ("cash", "nakit"), ("towel", "havlu"), ("charger", "şarj aleti")], "Ders 14'ün kelimeleri. Bu derste adını harf harf söylemeyi öğreniyorsun."),
+ typ(0, "But.", "“Ama” kelimesini İngilizce yaz.", "but: b-u-t. u harfi burada a gibi okunur."),
+ # --- 1 · “ey” ve “ii” ailesi
+ info(1, "Harflerin adı", ["İngilizcede harflerin adı Türkçedekinden farklıdır. Adını, e-postanı, rezervasyon kodunu harf harf söylerken bu adları kullanırsın.", "Harfleri sese göre öğrenmek kolaydır. Dört harfin adında “ey” sesi var: <b>A, H, J, K</b>. Dokuz harfin adı “ii” ile biter: <b>B, C, D, E, G, P, T, V, Z</b>. Z'ye İngiltere'de ve Kanada'da “zed” de denir.", "En çok karışanlar: <b>A</b> “ey”, <b>E</b> “ii” diye okunur. <b>G</b> “cii”, <b>J</b> “cey”."],
+  [L(c) for c in "AHJKBCDEGPTVZ"]),
+ lau(1, "@h_a", HARF, "“ey” diye okunan harf hangisi?", ["A", "E", "I", "H"], "A harfinin adı “ey”. E ise “ii” diye okunur."),
+ lau(1, "@h_e", HARF, "“ii” diye okunan harf hangisi?", ["E", "I", "A", "Y"], "E harfinin adı “ii”; Türkçedeki i sesi gibi."),
+ mc(1, "<b>G</b> harfi nasıl okunur?", ["“cii”", "“cey”", "“ge”", "“gii”"], "G “cii”, J “cey”. En çok karışan çift budur.", say="@h_g"),
+ lau(1, "@h_j", HARF, "“cey” diye okunan harf hangisi?", ["J", "G", "C", "Y"], "J “cey” diye okunur. G ise “cii”."),
+ mc(1, "<b>H</b> harfi nasıl okunur?", ["“eyç”", "“ha”", "“he”", "“aş”"], "H: “eyç”. Adında h sesi yoktur.", say="@h_h"),
+ match(1, "Harfleri okunuşlarıyla eşleştir.", [("A", "ey"), ("E", "ii"), ("K", "key"), ("C", "sii")], "A ile E'yi karıştırma: A “ey”, E “ii”."),
+ mc(1, "Hangi harflerin adında “ey” sesi var?", ["A, H, J, K", "B, C, D, E", "G, P, T, V", "E, G, J, Z"], "A “ey”, H “eyç”, J “cey”, K “key”.", say="@ab_ey"),
+ ktyp(1, "sp_bed", "Dinle. Harf harf söylenen kelimeyi yaz.", "“bii, ii, dii” diye harf harf söylenen kelimeyi yaz.", ["bed", "b e d"], "B-E-D: bed, yatak. E harfi “ii” diye okunur."),
+ lau(1, "@sp_gate", "Dinle. Hangi kelime harf harf söylendi?", "“cii, ey, tii, ii” diye söylenen kelime hangisi?", ["gate", "bag", "key", "bed"], "G “cii”, A “ey”, T “tii”, E “ii”: G-A-T-E."),
+ # --- 2 · “e” ailesi ve ötekiler
+ info(2, "Kalan on üç harf", ["Altı harfin adı “e” sesiyle başlar: <b>F, L, M, N, S, X</b>.", "İki harfte “ay” sesi var: <b>I</b> “ay”, <b>Y</b> “vay”. Üç harfte “yuu” sesi var: <b>Q</b> “kyuu”, <b>U</b> “yuu”, <b>W</b> “dabılyuu”, yani “çift u”. Kalan ikisi: <b>O</b> “ou”, <b>R</b> “ar”.", "Q, W, X Türkçe alfabede yoktur. Türkçedeki ç, ğ, ı, ö, ş, ü harfleri de İngiliz alfabesinde yoktur; adında bunlar varsa c, g, i, o, s, u diye söylersin."],
+  [L(c) for c in "FLMNSXIYQUWOR"]),
+ lau(2, "@h_i", HARF, "“ay” diye okunan harf hangisi?", ["I", "E", "A", "Y"], "I harfinin adı “ay”; “ben” anlamındaki I ile aynı okunur."),
+ lau(2, "@h_r", HARF, "“ar” diye okunan harf hangisi?", ["R", "A", "Y", "L"], "R “ar” diye okunur; are kelimesi gibi."),
+ mc(2, "<b>W</b> harfi nasıl okunur?", ["“dabılyuu”", "“ve”", "“vii”", "“vay”"], "W: “dabılyuu”, yani çift u. Double kelimesini double room'dan tanıyorsun.", say="@h_w"),
+ mc(2, "<b>Y</b> harfi nasıl okunur?", ["“vay”", "“ye”", "“yuu”", "“ay”"], "Y: “vay”. U ise “yuu”.", say="@h_y"),
+ lau(2, "@h_u", HARF, "“yuu” diye okunan harf hangisi?", ["U", "Y", "Q", "W"], "U “yuu” diye okunur; you kelimesi gibi."),
+ match(2, "Harfleri okunuşlarıyla eşleştir.", [("I", "ay"), ("O", "ou"), ("U", "yuu"), ("R", "ar")], "I “ay”, O “ou”, U “yuu”, R “ar”."),
+ mc(2, "<b>Q</b> harfi nasıl okunur?", ["“kyuu”", "“ku”", "“key”", "“kuu”"], "Q: “kyuu”. K ise “key”.", say="@h_q"),
+ mc(2, "Hangi harfler Türkçe alfabede yoktur?", ["Q, W, X", "C, J, Y", "F, L, M", "G, H, K"], "Q “kyuu”, W “dabılyuu”, X “eks”.", say="@ab_qwx"),
+ ktyp(2, "sp_taxi", "Dinle. Harf harf söylenen kelimeyi yaz.", "“tii, ey, eks, ay” diye harf harf söylenen kelimeyi yaz.", ["taxi", "t a x i"], "T-A-X-I: taxi. X “eks”, I “ay” diye okunur."),
+ mc(2, "Adında <b>ş</b> ya da <b>ö</b> var. İngilizce harf harf söylerken ne yaparsın?", ["s ve o diye söylersin", "Bu harfleri atlarsın", "Türkçe adlarıyla söylersin", "Yerlerine x ve q dersin"], "İngiliz alfabesinde ç, ğ, ı, ö, ş, ü yoktur. Uçak biletinde ve formlarda da adın çoğu zaman c, g, i, o, s, u ile yazılır."),
+ # --- 3 · Harf harf söyle
+ info(3, "Nasıl yazılıyor?", ["Yurt dışında adını söylediğinde çoğu zaman şu soru gelir: <b>How do you spell it?</b> “Nasıl yazılıyor?” <b>Spell</b>, harf harf söylemek demek.", "<b>First name</b> ad, <b>surname</b> soyad demek. Formlarda hep bu iki kelimeyi görürsün.", "Kaçırdıysan ya da anlamadıysan: <b>Again, please.</b> “Tekrar, lütfen.”"],
+  [("How do you spell it?", "hau du yu spel it", "Nasıl yazılıyor?"), ("first name", "först neym", "ad"), ("surname", "sörneym", "soyad"), ("My surname is Kaya.", "may sörneym iz Kaya", "Soyadım Kaya."),
+   ("A-L-I", oku("ALI"), "Ali", "@sp_ali"), ("K-A-Y-A", oku("KAYA"), "Kaya", "@sp_kaya"), ("Again, please.", "ıgen, pliiz", "Tekrar, lütfen.")]),
+ mc(3, "<b>How do you spell it?</b> ne demek?", ["Nasıl yazılıyor?", "Nasıl okunuyor?", "Adın ne?", "Tekrar eder misin?"], "Spell: harf harf söylemek. Cevap olarak harfleri tek tek söylersin.", say="How do you spell it?"),
+ mc(3, "<b>Surname</b> ne demek?", ["Soyad", "Ad", "İmza", "Numara"], "Surname: soyad. Okunuşu “sörneym”.", say="surname"),
+ mc(3, "Formda <b>First name</b> yazan yere ne yazarsın?", ["Adını", "Soyadını", "Şifreni", "Oda numaranı"], "First name: ad.", say="first name"),
+ lau(3, "@sp_ali", "Dinle. Hangi isim harf harf söylendi?", "“ey, el, ay” diye söylenen isim hangisi?", ["Ali", "Eli", "Ale", "Ila"], "A “ey”, L “el”, I “ay”: A-L-I."),
+ build(3, "“Nasıl yazılıyor?” sorusunu kur.", "How do you spell it?", ["are", "is"], "How do you spell it?"),
+ mc(3, "Görevli hızlı konuştu, kaçırdın. Tekrar etmesini nasıl istersin?", ["Again, please.", "Here you are.", "You're welcome.", "No problem."], "Again: tekrar. Again, please: tekrar, lütfen.", say="Again, please."),
+ ktyp(3, "sp_kaya", "Dinle. Harf harf söylenen soyadı yaz.", "“key, ey, vay, ey” diye harf harf söylenen soyadı yaz.", ["Kaya", "k a y a"], "K-A-Y-A: K “key”, A “ey”, Y “vay”."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("first name", "ad"), ("surname", "soyad"), ("spell", "harf harf söylemek"), ("again", "tekrar")], "Resepsiyonda, bankada, hastanede hep bu kelimeleri duyarsın."),
+ au(3, "My surname is Kaya.", ["My surname is Kaya.", "My first name is Kaya.", "His surname is Kaya.", "My name is Ali."], "“Soyadım Kaya” hangisi?", "Surname: soyad. First name: ad."),
+ lau(3, "@sp_emma", "Dinle. Hangi isim harf harf söylendi?", "“ii, em, em, ey” diye söylenen isim hangisi?", ["Emma", "Amme", "Imma", "Enna"], "E “ii”, M “em”, A “ey”: E-M-M-A."),
+ typ(3, "Again, please.", "“Tekrar, lütfen” kalıbını İngilizce yaz (iki kelime).", "again: a-g-a-i-n."),
+ # --- 4 · Numara ve e-posta
+ info(4, "Telefon ve e-posta", ["<b>Number</b> numara demek: <b>phone number</b>, telefon numarası. Numaralar rakam rakam okunur; 0 için <b>zero</b> denir.", "<b>Email</b> e-posta demek. Adresteki @ işareti <b>at</b>, nokta <b>dot</b> diye okunur: ali@mail.com, “ali at mail dot com”.", "İki soru: <b>What is your phone number?</b> <b>What is your email?</b>"],
+  [("number", "nambır", "numara"), ("zero", "ziırou", "sıfır (0)"), ("What is your phone number?", "vat iz yur foun nambır", "Telefon numaran ne?"), ("email", "iimeyl", "e-posta"),
+   ("at", "et", "@ işareti"), ("dot", "dat", "nokta"), ("ali@mail.com", "Ali et meyl dat kam", "ali@mail.com adresinin okunuşu", "ali at mail dot com")]),
+ mc(4, "<b>Zero</b> hangi sayı?", ["0", "2", "6", "10"], "Zero: sıfır.", say="zero"),
+ mc(4, "E-posta adresindeki <b>@</b> işareti nasıl okunur?", ["at", "and", "a", "dot"], "@ işareti at diye okunur: “et”.", say="at"),
+ mc(4, "<b>Dot</b> ne demek?", ["Nokta", "@ işareti", "Sıfır", "Numara"], "Dot: nokta. E-posta ve internet adreslerinde kullanılır.", say="dot"),
+ lau(4, "@n_0532", "Dinle. Hangi numarayı duydun?", "“zero, five, three, two” hangi numara?", ["0532", "0523", "0932", "2530"], "Rakamlar tek tek okunur: zero, five, three, two."),
+ mc(4, "“Telefon numaran ne?” nasıl denir?", ["What is your phone number?", "How much is your phone number?", "Where is your phone number?", "What your phone number is?"], "What is your…?: senin …'ın ne?", say="What is your phone number?"),
+ mc(4, "<b>ali@mail.com</b> adresi nasıl okunur?", ["ali at mail dot com", "ali and mail dot com", "ali at mail com", "ali dot mail at com"], "@ için at, nokta için dot.", say="ali at mail dot com"),
+ build(4, "“E-postan ne?” sorusunu kur.", "What is your email?", ["are", "number"], "What is your email?", listen=True),
+ lau(4, "@n_tel", "Dinle. Ali'nin telefon numarası hangisi?", "Ali numarasını “five, five, five, zero, one, four, two” diye söyledi. Hangisi?", ["555 0142", "555 0412", "555 1042", "505 0142"], "five, five, five; sonra zero, one, four, two."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("number", "numara"), ("zero", "sıfır"), ("email", "e-posta"), ("dot", "nokta")], "Form doldururken karşına çıkan kelimeler."),
+ ktyp(4, "n_074", "Dinle. Duyduğun numarayı rakamla yaz.", "“zero, seven, four” diye okunan numarayı rakamla yaz.", ["074", "0 7 4", "zero seven four"], "zero 0, seven 7, four 4."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What is your surname?", "vat iz yur sörneym", "Soyadınız ne?"), ("How do you spell it?", "hau du yu spel it", "Nasıl yazılıyor?"), ("K-A-Y-A", oku("KAYA"), "Kaya", "@sp_kaya"), ("Again, please.", "ıgen, pliiz", "Tekrar, lütfen.")]),
+ order(5, "Resepsiyondaki konuşmayı sıraya diz.", ["What is your surname?", "My surname is Kaya.", "How do you spell it?", "K-A-Y-A.", "Thank you."], "Soyad sorusu, cevap, nasıl yazıldığı sorusu, harf harf cevap, teşekkür.", say="@d15"),
+ mc(5, "Görevli <b>What is your room number?</b> diye sordu. Ne soruyor?", ["Oda numaranı", "Telefon numaranı", "Soyadını", "Şifreni"], "Room number: oda numarası.", say="What is your room number?"),
+ lau(5, "@pw15", "Dinle. Wifi şifresi hangisi?", "Görevli şifreyi “ey, el, ay, zero, seven” diye söyledi. Şifre hangisi?", ["ali07", "eli07", "ali70", "ale07"], "A “ey”, L “el”, I “ay”; zero 0, seven 7."),
+ build(5, "“Soyadım Kaya” cümlesini kur.", "My surname is Kaya.", ["first", "are"], "My surname is Kaya."),
+ match(5, "Harfleri okunuşlarıyla eşleştir.", [("H", "eyç"), ("W", "dabılyuu"), ("Y", "vay"), ("X", "eks")], "Adı en çok şaşırtan dört harf."),
+ ktyp(5, "sp_ankara", "Dinle. Harf harf söylenen şehri yaz.", "“ey, en, key, ey, ar, ey” diye harf harf söylenen şehri yaz.", ["Ankara", "a n k a r a"], "A-N-K-A-R-A. A harfi her seferinde “ey” diye okunur."),
+ mc(5, "E-posta adresin <b>emma@mail.com</b>. Nasıl söylersin?", ["emma at mail dot com", "emma and mail dot com", "emma at mail and com", "emma dot mail at com"], "@ için at, nokta için dot.", say="emma at mail dot com"),
+ mc(5, "Adın Ali, soyadın Kaya. Formu doğru dolduran hangisi?", ["First name: Ali · Surname: Kaya", "First name: Kaya · Surname: Ali", "First name: Ali Kaya · Surname: Ali", "First name: Kaya · Surname: Kaya"], "First name: ad. Surname: soyad."),
+]
+
+LESSON = lesson(15, "Harf harf", "alfabe · How do you spell it? · first name, surname · telefon numarası ve e-posta",
+  ["Tekrar · Ders 1–14", "15.1 · Harfler: ilk on üçü", "15.2 · Harfler: kalan on üçü", "15.3 · Harf harf söyle", "15.4 · Numara ve e-posta", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–14'ün"))
+DIALOGS = {"d15": [("f", "What is your surname?"), ("m", "My surname is Kaya."), ("f", "How do you spell it?"), ("m", "K, A, Y, A."), ("f", "Thank you.")]}
+DIALOGS.update({"h_" + c.lower(): [("f", c + ".")] for c in LET})
+DIALOGS.update({"ab_ey": [("f", "A, H, J, K.")], "ab_ii": [("f", "B, C, D, E, G, P, T, V, Z.")], "ab_e": [("f", "F, L, M, N, S, X.")], "ab_ay": [("f", "I, Y.")],
+  "ab_yuu": [("f", "Q, U, W.")], "ab_or": [("f", "O, R.")], "ab_qwx": [("f", "Q, W, X.")]})
+DIALOGS.update({"sp_" + w: [(v, spell(w))] for w, v in [("bed", "f"), ("gate", "f"), ("taxi", "f"), ("ali", "m"), ("kaya", "m"), ("emma", "f"), ("ankara", "m")]})
+DIALOGS.update({"n_0532": [("f", "Zero, five, three, two.")], "n_074": [("f", "Zero, seven, four.")],
+  "n_tel": [("m", "My phone number is five, five, five, zero, one, four, two.")], "pw15": [("f", "The wifi password is A, L, I, zero, seven.")]})
