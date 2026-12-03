@@ -1,0 +1,85 @@
+from dsl import *
+
+WORDS = [
+ ("the", "dı", "belli olan şeyin önüne gelir"), ("airport", "erport", "havaalanı"), ("exit", "eksit", "çıkış"), ("gate", "geyt", "uçuş kapısı"),
+ ("toilet", "toylıt", "tuvalet"), ("bus", "bas", "otobüs"), ("station", "steyşın", "istasyon"),
+ ("Where is the exit?", "ver iz di eksit", "Çıkış nerede?"), ("here", "hiır", "burada"), ("over there", "ouvır deır", "şurada, ileride"),
+ ("on the left", "an dı left", "solda"), ("on the right", "an dı rayt", "sağda"), ("next to", "nekst tu", "yanında"),
+ ("It is on the left.", "it iz an dı left", "Solda."), ("Excuse me.", "ikskyuuz mi", "Affedersiniz."), ("Sorry.", "sari", "Özür dilerim."),
+ ("You're welcome.", "yor velkım", "Rica ederim."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>How old are you?</b> diye sordular. 28 yaşındasın. Ne dersin?", ["I'm twenty-eight.", "I'm eighty-two.", "It's twenty-eight dollars.", "I have twenty-eight."], "twenty 20, eight 8: twenty-eight. Yaş am ile söylenir.", say="I'm twenty-eight."),
+ au(0, "Fifteen.", ["fifteen", "fifty", "five", "fourteen"], "15 hangisi?", "Sonu uzun: fifTİİN. On beş."),
+ mc(0, "“Ne kadar?” nasıl denir?", ["How much is it?", "How old is it?", "What is it?", "Where is it?"], "How much is it?: ne kadar?", say="How much is it?"),
+ build(0, "“Bu onun (kadının) pasaportu” cümlesini kur.", "This is her passport.", ["his", "she"], "Kadın için her: This is her passport."),
+ mc(0, "<b>Seventy</b> hangi sayı?", ["70", "17", "7", "77"], "Seventy: yetmiş. Seventeen ise on yedi.", say="seventy"),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("ticket", "bilet"), ("bag", "çanta"), ("our", "bizim"), ("their", "onların")], "Ders 8'in kelimeleri. Bu derste havaalanının içinde yolunu bulacaksın."),
+ typ(0, "Thirty.", "30 sayısını İngilizce yazıyla yaz.", "thirty: t-h-i-r-t-y."),
+ # --- 1 · the
+ info(1, "the: belli olan şey", ["<b>A</b> ve <b>an</b> “herhangi bir” demekti: a hotel, bir otel. Hangisinden söz ettiğin belliyse başına <b>the</b> gelir: <b>the hotel</b>, o bildiğimiz otel.", "Türkçede the'nın tam karşılığı yoktur; çoğu zaman hiç çevrilmez. Havaalanında çıkış, tuvalet, kapı bellidir; bu yüzden hep the ile söylenir.", "Okunuşu “dı”; sesli harfle başlayan kelimenin önünde “di”: the exit, “di eksit”."],
+  [("the", "dı", "belli olan şeyin önüne gelir"), ("a hotel", "ı houtel", "(herhangi) bir otel"), ("the hotel", "dı houtel", "(o bildiğimiz) otel"), ("the airport", "di erport", "havaalanı"), ("the exit", "di eksit", "çıkış")]),
+ mc(1, "<b>A hotel</b> ile <b>the hotel</b> arasındaki fark ne?", ["a hotel: herhangi bir otel · the hotel: belli bir otel", "a hotel: belli bir otel · the hotel: herhangi bir otel", "a hotel: tek otel · the hotel: çok otel", "Fark yok"], "A: herhangi bir. The: hangisi olduğu belli."),
+ mc(1, "<b>Airport</b> ne demek?", ["Havaalanı", "Otel", "Çıkış", "Otobüs"], "Airport: havaalanı. Okunuşu “erport”.", say="airport"),
+ mc(1, "“Çıkış” nasıl denir?", ["exit", "gate", "airport", "ticket"], "Exit: çıkış. Her binada yeşil tabelada yazar.", say="exit"),
+ mc(1, "Kaldığın oteli, yani belli bir oteli söylüyorsun. Hangisi?", ["the hotel", "a hotel", "an hotel", "hotel the"], "Hangi otel olduğu belli: the hotel.", say="the hotel"),
+ mc(1, "<b>The exit</b> nasıl okunur?", ["“di eksit”", "“dı eksit”", "“te eksit”", "“de ekzit”"], "Exit sesli harfle başlıyor; the burada “di” okunur.", say="the exit"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("airport", "havaalanı"), ("exit", "çıkış"), ("a taxi", "herhangi bir taksi"), ("the taxi", "o (belli) taksi")], "A ve the aynı kelimenin anlamını değiştirir."),
+ au(1, "The airport.", ["the airport", "the passport", "an airport", "the exit"], "“Havaalanı” (the ile) hangisi?", "The airport: “di erport”."),
+ mc(1, "Boşluğu doldur: <b>This is ___ airport.</b> (Burası havaalanı.)", ["the", "a", "he", "her"], "Hangi havaalanı olduğu belli: the airport.", say="This is the airport."),
+ # --- 2 · Where is the…?
+ info(2, "… nerede?", ["<b>Where are you?</b> “Neredesin?” demekti. Bir yeri sorarken <b>are</b> yerine <b>is</b> gelir: <b>Where is the exit?</b> Çıkış nerede?", "Üç yeni yer: <b>gate</b> uçağa bindiğin kapı, <b>toilet</b> tuvalet, <b>bus</b> otobüs. <b>Station</b> istasyon demek: the bus station, otobüs terminali."],
+  [("Where is the exit?", "ver iz di eksit", "Çıkış nerede?"), ("gate", "geyt", "uçuş kapısı"), ("toilet", "toylıt", "tuvalet"), ("bus", "bas", "otobüs"), ("station", "steyşın", "istasyon"), ("Where is the toilet?", "ver iz dı toylıt", "Tuvalet nerede?")]),
+ mc(2, "<b>Gate</b> ne demek?", ["Uçağa binilen kapı", "Çıkış", "Bilet", "Otobüs"], "Gate: uçuş kapısı. Biniş kartında numarası yazar.", say="gate"),
+ mc(2, "<b>Bus</b> nasıl okunur?", ["“bas”", "“bus”", "“büs”", "“baz”"], "u harfi burada a gibi okunur: bas.", say="bus"),
+ mc(2, "“Tuvalet nerede?” nasıl denir?", ["Where is the toilet?", "Where are the toilet?", "What is the toilet?", "Where the toilet is?"], "Tek bir yer soruluyor: Where is…?", say="Where is the toilet?"),
+ build(2, "“Çıkış nerede?” cümlesini kur.", "Where is the exit?", ["are", "a"], "Where is the exit? En çok işine yarayacak sorulardan biri."),
+ mc(2, "Boşluğu doldur: <b>Where ___ the bus station?</b>", ["is", "are", "am", "the"], "The bus station tek bir yer: is.", say="Where is the bus station?"),
+ au(2, "Where is the gate?", ["Where is the gate?", "Where is the exit?", "Where is the bag?", "What is the gate?"], "“Kapı nerede?” hangisi?", "Gate: “geyt”. Uçuş kapısı."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("gate", "uçuş kapısı"), ("toilet", "tuvalet"), ("bus", "otobüs"), ("station", "istasyon")], "Dördü de havaalanı tabelalarında yazar."),
+ mc(2, "<b>Where is gate seven?</b> ne demek?", ["Yedi numaralı kapı nerede?", "Yedi kapı var mı?", "Kapı yedide mi?", "Yedinci çıkış nerede?"], "Numaralı kapılarda the kullanılmaz: gate seven, gate twelve.", say="Where is gate seven?"),
+ typ(2, "Exit.", "“Çıkış” kelimesini İngilizce yaz.", "exit: e-x-i-t."),
+ # --- 3 · Solda, sağda, yanında
+ info(3, "Solda, sağda, yanında", ["Yer sorduğunda cevap çoğu zaman <b>It is…</b> ile başlar, ardından yer tarifi gelir.", "<b>Here</b> burada, <b>over there</b> şurada, ileride. <b>There</b>, daha önce öğrendiğin <b>their</b> ile aynı okunur.", "<b>On the left</b> solda, <b>on the right</b> sağda. <b>Next to</b> “yanında” demek ve yanında durduğu şeyin önüne gelir: <b>next to the exit</b>, çıkışın yanında."],
+  [("here", "hiır", "burada"), ("over there", "ouvır deır", "şurada, ileride"), ("on the left", "an dı left", "solda"), ("on the right", "an dı rayt", "sağda"), ("next to the exit", "nekst tu di eksit", "çıkışın yanında"), ("It is on the left.", "it iz an dı left", "Solda.")]),
+ mc(3, "<b>On the left</b> ne demek?", ["Solda", "Sağda", "Yanında", "Burada"], "Left: sol. On the left: solda.", say="on the left"),
+ mc(3, "“Sağda” nasıl denir?", ["on the right", "on the left", "next to", "over there"], "Right: sağ. On the right: sağda.", say="on the right"),
+ mc(3, "<b>Next to</b> ne demek?", ["Yanında", "Solunda", "Uzağında", "İçinde"], "Next to: yanında, bitişiğinde.", say="next to"),
+ mc(3, "Tuvaleti sordun. Görevli <b>It is over there</b> dedi. Ne demek?", ["Şurada, ileride", "Burada", "Solda", "Tuvalet yok"], "Over there: şurada. Genellikle elle de gösterilir.", say="It is over there."),
+ build(3, "“Çıkış solda” cümlesini kur.", "The exit is on the left.", ["right", "a"], "The exit is on the left."),
+ mc(3, "Boşluğu doldur: <b>The toilet is next ___ the exit.</b>", ["to", "on", "in", "from"], "Kalıp: next to. İkisi hep birlikte gelir.", say="The toilet is next to the exit."),
+ au(3, "It is on the right.", ["It is on the right.", "It is on the left.", "It is over there.", "It is next to the gate."], "“Sağda” hangisi?", "Right: “rayt”. Left: “left”."),
+ mc(3, "<b>The bus station is next to the airport</b> ne demek?", ["Otobüs terminali havaalanının yanında", "Otobüs terminali havaalanının içinde", "Havaalanı otobüs terminalinin solunda", "Otobüs havaalanına gidiyor"], "Next to the airport: havaalanının yanında.", say="The bus station is next to the airport."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("here", "burada"), ("over there", "şurada"), ("on the left", "solda"), ("on the right", "sağda")], "Dört yer tarifi; çoğu soruya bunlarla cevap alırsın."),
+ mc(3, "<b>Here</b> ile <b>over there</b> arasındaki fark ne?", ["here: burada · over there: şurada", "here: şurada · over there: burada", "İkisi de “burada” demek", "here: sol · over there: sağ"], "Here yakını, over there biraz uzağı gösterir."),
+ build(3, "“Çıkışın yanında” cümlesini kur (It ile başla).", "It is next to the exit.", ["on", "left"], "It is next to the exit. Next to, yanında durduğu şeyden önce gelir.", listen=True),
+ # --- 4 · Excuse me
+ info(4, "Kibarca sormak", ["Tanımadığın birine soru sormadan önce <b>Excuse me</b> dersin: “Affedersiniz.”", "<b>Sorry</b> “özür dilerim” demek. Karşındakini duymadıysan soru gibi söylersin: <b>Sorry?</b> “Efendim, anlamadım?”", "Biri <b>Thank you</b> derse cevabı <b>You're welcome</b>: “Rica ederim.”"],
+  [("Excuse me.", "ikskyuuz mi", "Affedersiniz."), ("Sorry.", "sari", "Özür dilerim."), ("Sorry?", "sari", "Efendim? Anlamadım."), ("You're welcome.", "yor velkım", "Rica ederim.")]),
+ mc(4, "Birine yol soracaksın. Önce ne dersin?", ["Excuse me.", "You're welcome.", "Here you are.", "Good night."], "Söze girerken: Excuse me.", say="Excuse me."),
+ mc(4, "<b>You're welcome</b> ne zaman söylenir?", ["Biri teşekkür edince", "Biriyle tanışınca", "Bir şey isterken", "Vedalaşırken"], "Thank you. — You're welcome. Teşekkür ve cevabı.", say="You're welcome."),
+ mc(4, "<b>Sorry?</b> diye soru gibi söylersen ne demek istersin?", ["Efendim, anlamadım?", "Rica ederim", "Buyurun", "Hoş geldiniz"], "Duymadığında ya da anlamadığında: Sorry? Karşındaki tekrar eder.", say="Sorry?"),
+ mc(4, "Yanlışlıkla birinin ayağına bastın. Ne dersin?", ["Sorry!", "Welcome!", "Here you are.", "You're welcome."], "Özür dilerken: Sorry.", say="Sorry!"),
+ build(4, "“Affedersiniz. Çıkış nerede?” cümlesini kur.", "Excuse me. Where is the exit?", ["are", "Sorry"], "Önce Excuse me, sonra soru."),
+ tf(4, "<b>Welcome to Canada</b> ile <b>You're welcome</b> aynı anlama gelir.", False, "Welcome to…: hoş geldiniz. You're welcome: rica ederim. Aynı kelime, iki ayrı kalıp."),
+ au(4, "You're welcome.", ["You're welcome.", "Welcome to Canada.", "You are ready.", "Where are you?"], "“Rica ederim” hangisi?", "You're welcome: “yor velkım”."),
+ typ(4, "Excuse me.", "“Affedersiniz” kalıbını İngilizce yaz (iki kelime).", "Excuse me: e-x-c-u-s-e, m-e."),
+ order(4, "Havaalanındaki konuşmayı sıraya diz.", ["Excuse me. Where is gate seven?", "It is over there, on the right.", "Thank you.", "You're welcome."], "Söze giriş ve soru, tarif, teşekkür, rica.", say="@d10"),
+ # --- 5 · Karma tekrar
+ rep(5, [("Excuse me. Where is the toilet?", "ikskyuuz mi, ver iz dı toylıt", "Affedersiniz. Tuvalet nerede?"), ("It is on the left.", "it iz an dı left", "Solda."), ("Thank you.", "tenk yu", "Teşekkür ederim."), ("You're welcome.", "yor velkım", "Rica ederim.")]),
+ mc(5, "Hangisi YANLIŞ?", ["Where are the exit?", "Where is the exit?", "Where is the bus?", "Where is gate ten?"], "Tek bir yer sorulur: is. Doğrusu: Where is the exit?"),
+ mc(5, "Görevli <b>The exit is next to gate twelve</b> dedi. Çıkış nerede?", ["12 numaralı kapının yanında", "20 numaralı kapının yanında", "12 numaralı kapının solunda", "12. çıkışta"], "Next to: yanında. Twelve: on iki.", say="The exit is next to gate twelve."),
+ build(5, "“Otobüs şurada” cümlesini kur.", "The bus is over there.", ["on", "a"], "The bus is over there."),
+ au(5, "Where is the bus station?", ["Where is the bus station?", "Where is the bus?", "Where is the station?", "Where is the airport?"], "“Otobüs terminali nerede?” hangisi?", "Bus station: iki kelime, tek yer."),
+ match(5, "Kalıpları Türkçeleriyle eşleştir.", [("Excuse me.", "Affedersiniz."), ("Sorry.", "Özür dilerim."), ("You're welcome.", "Rica ederim."), ("Here you are.", "Buyurun.")], "Dört kibar kalıp. Yabancı bir ülkede her gün kullanırsın."),
+ typ(5, "On the left.", "“Solda” ifadesini İngilizce yaz (üç kelime).", "on the left: üç kısa kelime."),
+ mc(5, "Taksiye bindin; şoföre havaalanına gideceğini kısaca söyleyeceksin. Hangisi?", ["The airport, please.", "An airport, please.", "Airport is, please.", "Please the airport."], "Gideceğin yer ve please yeter: The airport, please.", say="The airport, please."),
+ mc(5, "Yolu doğru tarif eden hangisi?", ["The toilet is on the left, next to the exit.", "The toilet is on left, next the exit.", "The toilet on the left is, next to exit.", "Toilet the is on the left, next to the exit."], "on the left ve next to the exit: ikisi de eksiksiz kalıp.", say="The toilet is on the left, next to the exit."),
+]
+
+LESSON = lesson(10, "Kapı nerede?", "the · Where is…? · on the left, on the right, next to · Excuse me",
+  ["Tekrar · Ders 1–9", "10.1 · the", "10.2 · Where is the…?", "10.3 · Solda, sağda, yanında", "10.4 · Excuse me", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–9'un"))
+DIALOGS = {"d10": [("m", "Excuse me. Where is gate seven?"), ("f", "It is over there, on the right."), ("m", "Thank you."), ("f", "You're welcome.")]}

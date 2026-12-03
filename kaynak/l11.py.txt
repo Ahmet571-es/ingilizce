@@ -1,0 +1,84 @@
+from dsl import *
+
+WORDS = [
+ ("There is a bank.", "deır iz ı benk", "Bir banka var."), ("There are two hotels.", "deır ar tuu houtelz", "İki otel var."),
+ ("bank", "benk", "banka"), ("hospital", "haspitıl", "hastane"), ("pharmacy", "farmısi", "eczane"), ("supermarket", "suupırmarkıt", "süpermarket"),
+ ("restaurant", "restırant", "restoran"), ("university", "yuunivörsiti", "üniversite"), ("near here", "niır hiır", "yakınlarda"),
+ ("Is there a bank?", "iz deır ı benk", "Banka var mı?"), ("Yes, there is.", "yes, deır iz", "Evet, var."), ("No, there isn't.", "nou, deır izınt", "Hayır, yok."),
+ ("Is there a pharmacy near here?", "iz deır ı farmısi niır hiır", "Yakınlarda eczane var mı?"),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "“Çıkış nerede?” nasıl denir?", ["Where is the exit?", "Where are the exit?", "What is the exit?", "Where is a exit?"], "Tek ve belli bir yer: Where is the exit?", say="Where is the exit?"),
+ au(0, "It is on the left.", ["It is on the left.", "It is on the right.", "It is over there.", "It is next to the exit."], "“Solda” hangisi?", "Left: sol. On the left: solda."),
+ mc(0, "<b>Next to the gate</b> ne demek?", ["Kapının yanında", "Kapının solunda", "Kapının içinde", "Kapıdan sonra"], "Next to: yanında.", say="next to the gate"),
+ build(0, "“Tuvalet şurada” cümlesini kur.", "The toilet is over there.", ["on", "a"], "The toilet is over there."),
+ mc(0, "Biri sana <b>Thank you</b> dedi. Ne dersin?", ["You're welcome.", "Excuse me.", "Sorry.", "Here you are."], "Teşekkürün cevabı: You're welcome.", say="You're welcome."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("airport", "havaalanı"), ("exit", "çıkış"), ("left", "sol"), ("right", "sağ")], "Ders 10'un kelimeleri. Bu derste havaalanından çıkıp şehre iniyorsun."),
+ typ(0, "Bus.", "“Otobüs” kelimesini İngilizce yaz.", "bus: b-u-s. u harfi a gibi okunur."),
+ # --- 1 · There is
+ info(1, "Var", ["Türkçede “var” cümlenin sonuna gelir: Bir banka var. İngilizcede cümle <b>There is</b> ile başlar: <b>There is a bank.</b>", "Buradaki <b>there</b> “orada” demek değildir; <b>There is</b> birlikte “var” anlamına gelen bir kalıptır.", "Nerede olduğunu cümlenin sonuna eklersin: <b>There is a bank in the airport.</b> Havaalanında bir banka var."],
+  [("There is a bank.", "deır iz ı benk", "Bir banka var."), ("bank", "benk", "banka"), ("There is a taxi.", "deır iz ı teksi", "Bir taksi var."), ("There is a bank in the airport.", "deır iz ı benk in di erport", "Havaalanında bir banka var.")]),
+ mc(1, "<b>There is a bank</b> ne demek?", ["Bir banka var", "Banka orada", "Bu bir banka", "Banka nerede?"], "There is…: … var.", say="There is a bank."),
+ mc(1, "“Bir taksi var” nasıl denir?", ["There is a taxi.", "It is a taxi.", "This is a taxi.", "A taxi there."], "Var demek için cümle There is ile başlar.", say="There is a taxi."),
+ build(1, "“Bir otel var” cümlesini kur.", "There is a hotel.", ["are", "It"], "There is a hotel."),
+ mc(1, "<b>It is a bank</b> ile <b>There is a bank</b> arasındaki fark ne?", ["It is a bank: O bir banka · There is a bank: Bir banka var", "It is a bank: Bir banka var · There is a bank: O bir banka", "İkisi de “bir banka var” demek", "İkisi de “o bir banka” demek"], "It is, bir şeyin ne olduğunu söyler. There is, bir şeyin var olduğunu söyler."),
+ mc(1, "Boşluğu doldur: <b>There ___ a toilet next to the exit.</b>", ["is", "are", "am", "the"], "Tek bir tuvalet: There is.", say="There is a toilet next to the exit."),
+ au(1, "There is a bus.", ["There is a bus.", "There is a bank.", "This is a bus.", "Where is the bus?"], "“Bir otobüs var” hangisi?", "There is a bus. Bus “bas”, bank “benk” diye okunur."),
+ mc(1, "<b>There is a bank in the airport</b> ne demek?", ["Havaalanında bir banka var", "Banka havaalanının yanında", "Havaalanı bankanın yanında", "Havaalanında banka yok"], "in the airport: havaalanında.", say="There is a bank in the airport."),
+ build(1, "“Havaalanında bir otel var” cümlesini kur.", "There is a hotel in the airport.", ["are", "on"], "Önce ne olduğu, sonra nerede olduğu: There is a hotel in the airport."),
+ # --- 2 · Şehirde altı yer
+ info(2, "Şehirde altı yer", ["Yeni bir şehirde ilk arayacağın yerler. Çoğu Türkçedekine benziyor; okunuşlarına dikkat et.", "<b>Pharmacy</b> eczane demek; baştaki ph, f gibi okunur."],
+  [("bank", "benk", "banka"), ("hospital", "haspitıl", "hastane"), ("pharmacy", "farmısi", "eczane"), ("supermarket", "suupırmarkıt", "süpermarket"), ("restaurant", "restırant", "restoran"), ("university", "yuunivörsiti", "üniversite")]),
+ mc(2, "<b>Hospital</b> ne demek?", ["Hastane", "Otel", "Eczane", "Banka"], "Hospital: hastane. Hotel ile karıştırma.", say="hospital"),
+ mc(2, "“Eczane” nasıl denir?", ["pharmacy", "hospital", "supermarket", "station"], "Pharmacy: eczane.", say="pharmacy"),
+ mc(2, "<b>Pharmacy</b> nasıl okunur?", ["“farmısi”", "“parmaki”", "“farmaki”", "“permısi”"], "ph, f gibi okunur; sondaki cy “si” olur: farmısi.", say="pharmacy"),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("bank", "banka"), ("hospital", "hastane"), ("pharmacy", "eczane"), ("supermarket", "süpermarket")], "Dört yer, dört ihtiyaç: para, sağlık, ilaç, alışveriş."),
+ mc(2, "Başın ağrıyor, ilaç alacaksın. Nereye gidersin?", ["pharmacy", "bank", "restaurant", "university"], "İlaç için: pharmacy.", say="pharmacy"),
+ mc(2, "<b>Restaurant</b> ne demek?", ["Restoran", "Dinlenme yeri", "Tuvalet", "İstasyon"], "Restaurant: restoran. Okunuşu “restırant”.", say="restaurant"),
+ au(2, "University.", ["university", "hospital", "supermarket", "pharmacy"], "“Üniversite” hangisi?", "University: “yuunivörsiti”. Baştaki u, “yu” gibi okunur."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("restaurant", "restoran"), ("university", "üniversite"), ("station", "istasyon"), ("airport", "havaalanı")], "Hepsi şehir haritasında göreceğin kelimeler."),
+ mc(2, "Boşluğu doldur: <b>There is a ___ next to the hotel.</b> (Otelin yanında bir süpermarket var.)", ["supermarket", "pharmacy", "hospital", "restaurant"], "Supermarket: süpermarket.", say="There is a supermarket next to the hotel."),
+ typ(2, "Bank.", "“Banka” kelimesini İngilizce yaz.", "bank: b-a-n-k. Sonunda a yok."),
+ # --- 3 · There are
+ info(3, "Birden fazlası var", ["Tek şey için <b>There is</b>, birden fazlası için <b>There are</b>. He is, They are'daki kural burada da geçerli.", "Birden fazla olunca kelime -s alır: two hotels, three banks."],
+  [("There are two hotels.", "deır ar tuu houtelz", "İki otel var."), ("There are three banks.", "deır ar trii benks", "Üç banka var."), ("There is a restaurant.", "deır iz ı restırant", "Bir restoran var."), ("There are ten gates.", "deır ar ten geyts", "On kapı var.")]),
+ mc(3, "Boşluğu doldur: <b>There ___ two hotels.</b>", ["are", "is", "am", "a"], "Birden fazla: There are.", say="There are two hotels."),
+ mc(3, "Boşluğu doldur: <b>There ___ a pharmacy.</b>", ["is", "are", "am", "an"], "Tek bir eczane: There is.", say="There is a pharmacy."),
+ mc(3, "“Üç banka var” nasıl denir?", ["There are three banks.", "There is three banks.", "There are three bank.", "They are three banks."], "Birden fazla: are ve sonda -s.", say="There are three banks."),
+ build(3, "“İki restoran var” cümlesini kur.", "There are two restaurants.", ["is", "restaurant"], "There are two restaurants. Çoğul olduğu için -s var."),
+ mc(3, "Hangisi YANLIŞ?", ["There is two taxis.", "There is a taxi.", "There are two taxis.", "There are five taxis."], "Birden fazla şey için are gerekir: There are two taxis."),
+ au(3, "There are four students.", ["There are four students.", "There are fourteen students.", "They are four students.", "There is a student."], "“Dört öğrenci var” hangisi?", "There are four students. Four 4, fourteen 14."),
+ mc(3, "<b>There are fifteen gates in the airport</b> ne demek?", ["Havaalanında on beş kapı var", "Havaalanında elli kapı var", "On beşinci kapı havaalanında", "Havaalanında on beş çıkış var"], "Fifteen: on beş. Gates: kapılar.", say="There are fifteen gates in the airport."),
+ typ(3, "There is a bank.", "“Bir banka var” cümlesini İngilizce yaz (dört kelime).", "There is a bank. There, t-h-e-r-e diye yazılır."),
+ # --- 4 · Is there…?
+ info(4, "Var mı?", ["Soru sorarken <b>is</b> başa geçer, tıpkı Is he a doctor? sorusundaki gibi: <b>Is there a bank?</b> Banka var mı?", "Kısa cevaplar: <b>Yes, there is.</b> Evet, var. <b>No, there isn't.</b> Hayır, yok.", "<b>Near here</b> “yakınlarda” demek. Yabancı bir şehirde en çok işine yarayacak soru: <b>Is there a pharmacy near here?</b>"],
+  [("Is there a bank?", "iz deır ı benk", "Banka var mı?"), ("Yes, there is.", "yes, deır iz", "Evet, var."), ("No, there isn't.", "nou, deır izınt", "Hayır, yok."), ("near here", "niır hiır", "yakınlarda"), ("Is there a pharmacy near here?", "iz deır ı farmısi niır hiır", "Yakınlarda eczane var mı?")]),
+ mc(4, "<b>Is there a bank?</b> ne demek?", ["Banka var mı?", "Banka nerede?", "Bu bir banka mı?", "Bir banka var"], "Is there…?: … var mı?", say="Is there a bank?"),
+ mc(4, "Soruya çevir: <b>There is a restaurant.</b>", ["Is there a restaurant?", "Is a restaurant there is?", "Are there a restaurant?", "There a restaurant is?"], "is başa geçer: Is there a restaurant?", say="Is there a restaurant?"),
+ mc(4, "<b>Is there a hospital near here?</b> Evet, var. Ne dersin?", ["Yes, there is.", "Yes, it is.", "Yes, I am.", "Yes, there are."], "Is there…? sorusuna there ile cevap verilir: Yes, there is.", say="Yes, there is."),
+ mc(4, "<b>Is there a bank in the airport?</b> Hayır, yok. Ne dersin?", ["No, there isn't.", "No, it isn't.", "No, I'm not.", "No, there not."], "Olumsuz kısa cevap: No, there isn't.", say="No, there isn't."),
+ mc(4, "<b>Near here</b> ne demek?", ["Yakınlarda", "Tam burada", "Solda", "Çok uzakta"], "Near: yakın. Near here: buraya yakın, yakınlarda.", say="near here"),
+ build(4, "“Yakınlarda eczane var mı?” cümlesini kur.", "Is there a pharmacy near here?", ["are", "the"], "Is there a pharmacy near here?"),
+ au(4, "Is there a supermarket near here?", ["Is there a supermarket near here?", "Is there a restaurant near here?", "There is a supermarket near here.", "Where is the supermarket?"], "“Yakınlarda süpermarket var mı?” hangisi?", "Soru olduğu için Is ile başlıyor."),
+ mc(4, "<b>Is there…?</b> ile <b>There is…</b> arasındaki fark ne?", ["Is there…?: var mı? · There is…: var", "Is there…?: var · There is…: var mı?", "İkisi de soru", "İkisi de cevap"], "is başa geçince cümle soru olur."),
+ typ(4, "Yes, there is.", "“Evet, var” kısa cevabını İngilizce yaz (üç kelime).", "Yes, there is. Virgülü yazmasan da olur."),
+ build(4, "“Yakınlarda banka var mı?” cümlesini kur.", "Is there a bank near here?", ["are", "next"], "Is there a bank near here?", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Excuse me. Is there a pharmacy near here?", "ikskyuuz mi, iz deır ı farmısi niır hiır", "Affedersiniz. Yakınlarda eczane var mı?"), ("Yes, there is.", "yes, deır iz", "Evet, var."), ("It is next to the bank.", "it iz nekst tu dı benk", "Bankanın yanında."), ("Thank you.", "tenk yu", "Teşekkür ederim.")]),
+ order(5, "Sokaktaki konuşmayı sıraya diz.", ["Excuse me. Is there a pharmacy near here?", "Yes, there is. It is next to the supermarket.", "Thank you.", "You're welcome."], "Söze giriş ve soru, cevap ve tarif, teşekkür, rica.", say="@d11"),
+ mc(5, "Görevli <b>There are two restaurants in the airport</b> dedi. Kaç restoran var?", ["2", "1", "3", "Hiç yok"], "There are two restaurants: iki restoran var.", say="There are two restaurants in the airport."),
+ mc(5, "Hangisi YANLIŞ?", ["Is there a pharmacy near here? Yes, it is.", "Is there a pharmacy near here? Yes, there is.", "Is there a bank near here? No, there isn't.", "Is he a doctor? Yes, he is."], "Is there…? sorusuna it ile değil there ile cevap verilir: Yes, there is."),
+ build(5, "“Otelin yanında bir banka var” cümlesini kur.", "There is a bank next to the hotel.", ["are", "on"], "There is a bank next to the hotel."),
+ au(5, "No, there isn't.", ["No, there isn't.", "No, he isn't.", "No, it isn't.", "Yes, there is."], "“Hayır, yok” hangisi?", "No, there isn't. Ortadaki there'e dikkat et."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("There is a bank.", "Bir banka var."), ("Is there a bank?", "Banka var mı?"), ("Where is the bank?", "Banka nerede?"), ("It is a bank.", "O bir banka.")], "Aynı kelimeler, dört ayrı cümle. Sıra değişince anlam değişir."),
+ typ(5, "Hospital.", "“Hastane” kelimesini İngilizce yaz.", "hospital: h-o-s-p-i-t-a-l."),
+ mc(5, "Yeni şehrindesin, para çekeceksin. Hangisini sorarsın?", ["Excuse me. Is there a bank near here?", "Excuse me. Is there a pharmacy near here?", "Excuse me. Where is the hospital?", "Excuse me. How much is the bank?"], "Para için banka: Is there a bank near here?", say="Excuse me. Is there a bank near here?"),
+ mc(5, "Üniversiten hakkında doğru kurulmuş cümle hangisi?", ["There is a restaurant in the university.", "There are a restaurant in the university.", "There is restaurant a in the university.", "Is a restaurant in the university there."], "Tek restoran: There is a restaurant…", say="There is a restaurant in the university."),
+]
+
+LESSON = lesson(11, "Var mı?", "There is, There are · şehirde altı yer · Is there…? · near here",
+  ["Tekrar · Ders 1–10", "11.1 · There is", "11.2 · Şehirde altı yer", "11.3 · There are", "11.4 · Is there…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–10'un"))
+DIALOGS = {"d11": [("m", "Excuse me. Is there a pharmacy near here?"), ("f", "Yes, there is. It is next to the supermarket."), ("m", "Thank you."), ("f", "You're welcome.")]}

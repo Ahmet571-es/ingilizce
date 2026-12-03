@@ -1,0 +1,19 @@
+import sys, json, os
+sys.path.insert(0, '/home/claude/work/tools')
+import asr, gen
+APP = '/home/claude/work/app'
+C = json.load(open(APP + '/clips.json')); need = json.load(open(APP + '/need.json'))
+old = json.load(open(APP + '/content/l01_07.json'))
+exp = dict(C['clips'])
+for k, lines in C['dialogs'].items(): exp[k] = ' '.join(t for _, t in lines)
+for L in old['lessons']:
+    for q in L['qs']:
+        if q['t'] == 'order' and q.get('say', '').startswith('@'): exp[q['say'][1:]] = ' '.join(q['it'])
+exp['intro7'] = 'Hello, my name is Ali. I am from Türkiye. I am in Ankara. I am a student. Nice to meet you.'
+bad = []; res = {}
+for i, k in enumerate(need):
+    got = asr.transcribe(APP + '/site/audio/' + k + '.mp3')
+    ok = gen.canon(got) == gen.canon(exp[k]); res[k] = [ok, exp[k], got]
+    if not ok: bad.append(k); print('UYUŞMADI', k, '|', exp[k], '|', got, flush=True)
+json.dump(res, open(APP + '/audit_final.json', 'w'), ensure_ascii=False, indent=0)
+print('DENETİM BİTTİ: toplam', len(need), '| geçen', len(need) - len(bad), '| uyuşmayan', len(bad), bad, flush=True)

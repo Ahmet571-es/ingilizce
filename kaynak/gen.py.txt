@@ -1,0 +1,69 @@
+import sys, os, json, re, numpy as np, time
+sys.path.insert(0, '/home/claude/work/tools')
+import tts, asr
+APP = '/home/claude/work/app'; AUD = APP + '/site/audio'
+C = json.load(open(APP + '/clips.json'))
+HOMO = {}
+for grp in ['two to too', 'four for', 'there their theyre', 'your youre', 'ali ollie alley allie olly ally oli olley', 'hi high', 'bye by buy', 'no know', 'i eye', 'here hear', 'right write', 'eight ate', 'one won', 'emma ema', 'its its', 'hes his', 'toilet toilette', 'ok okay', 'bus buss', 'bank banc', 'our hour', 'bag beg', 'gate gait']:
+    w = grp.split()
+    for x in w: HOMO[x] = w[0]
+del HOMO['hes'], HOMO['his']
+def canon(t):
+    t = asr.norm(t).replace('a hundred', 'one hundred')
+    t = re.sub(r'\bturkiye (yeah|yay|ye|yea|yes)\b', 'turkiye', t)
+    return ' '.join(HOMO.get(w, w) for w in t.split())
+CAND = [('af_heart', .92), ('af_bella', .92), ('am_michael', .92), ('bf_emma', .9), ('af_heart', 1.0), ('af_sarah', .92), ('am_fenrir', .92), ('af_nicole', .95), ('bm_george', .92), ('af_bella', 1.0), ('am_michael', 1.0), ('af_heart', .85)]
+def ttstext(t):
+    t = re.sub(r'<[^>]+>', '', t).strip()
+    if t[-1] not in '.!?': t += '.'
+    return t[0].upper() + t[1:]
+def render(text, voice, speed):
+    k = tts.K()
+    ph = k.tokenizer.phonemize(ttstext(text).replace('Türkiye', 'Turkey'), 'en-us').replace('ɔɪ', 'oɪ')
+    if 'Türkiye' in text: ph = ph.replace('tˈɜːki', 'tˈɜːkijɛ')
+    x, sr = tts.synth(ph, voice=voice, speed=speed, phon=True)
+    return tts.peaknorm(tts.trim(x, sr)), sr
+def one(cid, text, start=0):
+    want = canon(text); tried = []
+    for voice, speed in CAND[start:] + CAND[:start]:
+        x, sr = render(text, voice, speed)
+        y = tts.pad(x, sr)
+        tts.save_mp3(y, sr, '/tmp/_cand.mp3')
+        got = asr.transcribe('/tmp/_cand.mp3')
+        ok = canon(got) == want
+        tried.append((voice, speed, got))
+        if ok:
+            os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3')
+            return {'ok': True, 'voice': voice, 'speed': speed, 'got': got, 'n': len(tried)}
+    return {'ok': False, 'tried': tried}
+def dialog(cid, lines):
+    want = canon(' '.join(t for _, t in lines))
+    for fv, mv in [('af_heart', 'am_michael'), ('af_bella', 'am_fenrir'), ('bf_emma', 'bm_george'), ('af_sarah', 'am_michael')]:
+        parts = []; sr = 24000
+        for sp, t in lines:
+            x, sr = render(t, fv if sp == 'f' else mv, .92)
+            parts += [x, np.zeros(int(.55 * sr), np.float32)]
+        y = tts.pad(np.concatenate(parts[:-1]), sr)
+        tts.save_mp3(y, sr, '/tmp/_cand.mp3')
+        got = asr.transcribe('/tmp/_cand.mp3')
+        if canon(got) == want:
+            os.replace('/tmp/_cand.mp3', AUD + '/' + cid + '.mp3'); return {'ok': True, 'voice': fv + '+' + mv, 'got': got}
+        last = got
+    return {'ok': False, 'tried': [last]}
+if __name__ == '__main__':
+    regen = set(a for a in sys.argv[1:] if not a.startswith('--')); START = 1 if '--alt' in sys.argv else 0
+    rep_path = APP + '/audio_report.json'
+    rep = json.load(open(rep_path)) if os.path.exists(rep_path) else {}
+    t0 = time.time(); todo = [(c, t) for c, t in C['clips'].items() if c in regen or not os.path.exists(AUD + '/' + c + '.mp3')]
+    print('üretilecek:', len(todo), '+ diyalog', flush=True)
+    for i, (c, t) in enumerate(todo):
+        rep[c] = dict(one(c, t, START), text=t)
+        if not rep[c]['ok']: print('TAKILDI', c, '|', t, '|', rep[c]['tried'][:3], flush=True)
+        if i % 20 == 19: print(i + 1, '/', len(todo), round(time.time() - t0), 's', flush=True); json.dump(rep, open(rep_path, 'w'), ensure_ascii=False, indent=0)
+    for c, lines in C['dialogs'].items():
+        if c in regen or not os.path.exists(AUD + '/' + c + '.mp3'):
+            rep[c] = dict(dialog(c, lines), text=' '.join(t for _, t in lines))
+            if not rep[c]['ok']: print('TAKILDI diyalog', c, rep[c]['tried'], flush=True)
+    json.dump(rep, open(rep_path, 'w'), ensure_ascii=False, indent=0)
+    bad = [c for c in rep if not rep[c]['ok']]
+    print('bitti', round(time.time() - t0), 's | geçen', sum(1 for c in rep if rep[c]['ok']), '| takılan', len(bad), bad, flush=True)

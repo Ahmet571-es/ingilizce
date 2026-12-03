@@ -1,0 +1,72 @@
+from dsl import *
+
+WORDS = [
+ ("Here you are.", "hiır yu ar", "Buyurun."), ("I am twenty-five.", "ay em tventi fayv", "Yirmi beş yaşındayım."), ("How much is it?", "hau maç iz it", "Ne kadar?"),
+ ("Excuse me. Where is the exit?", "ikskyuuz mi, ver iz di eksit", "Affedersiniz. Çıkış nerede?"), ("It is on the left.", "it iz an dı left", "Solda."),
+ ("Is there a pharmacy near here?", "iz deır ı farmısi niır hiır", "Yakınlarda eczane var mı?"), ("Yes, there is.", "yes, deır iz", "Evet, var."),
+]
+
+QS = [
+ # --- 0 · Ders 8
+ mc(0, "Boşluğu doldur: <b>He is an engineer. ___ name is Ali.</b>", ["His", "Her", "He", "Their"], "Ali erkek: his name.", say="His name is Ali."),
+ mc(0, "<b>Their</b> ne demek?", ["Onların", "Bizim", "Onun", "Onlar"], "Their: onların. They: onlar.", say="their"),
+ build(0, "“Bu bizim öğretmenimiz” cümlesini kur.", "This is our teacher.", ["their", "are"], "This is our teacher. Our: bizim."),
+ au(0, "This is her bag.", ["This is her bag.", "This is his bag.", "That is her bag.", "This is our bag."], "“Bu onun (kadının) çantası” hangisi?", "Her: kadına ait. Okunuşu “hör”."),
+ mc(0, "Memur <b>Passport, please</b> dedi. Pasaportu uzatırken ne dersin?", ["Here you are.", "You're welcome.", "Excuse me.", "Welcome to Canada."], "Bir şey verirken: Here you are.", say="Here you are."),
+ mc(0, "<b>What is this?</b> diye sordular. Elinde vize var. Ne dersin?", ["It's a visa.", "She's a visa.", "It's visa a.", "This a visa."], "Eşya için it: It's a visa.", say="It's a visa."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("his", "onun (erkek)"), ("her", "onun (kadın)"), ("our", "bizim"), ("their", "onların")], "my ve your ile birlikte altı kelimelik takım tamam."),
+ typ(0, "Visa.", "“Vize” kelimesini İngilizce yaz.", "visa: v-i-s-a. Ortadaki s, z gibi okunur."),
+ mc(0, "Hangisi YANLIŞ?", ["That is they hotel.", "That is their hotel.", "That is our hotel.", "That is his hotel."], "They “onlar” demek. “Onların” için their gerekir."),
+ # --- 1 · Ders 9
+ mc(1, "<b>Thirteen</b> ile <b>thirty</b> hangi sayılar?", ["13 ve 30", "30 ve 13", "3 ve 13", "13 ve 33"], "-teen ile bitenler 13–19, -ty ile bitenler onluklardır."),
+ au(1, "Ninety.", ["ninety", "nineteen", "nine", "seventy"], "90 hangisi?", "Sonu kısa: NAYNti. Doksan."),
+ mc(1, "<b>How old is she?</b> diye sordular. O 40 yaşında. Ne dersin?", ["She is forty.", "She is fourteen.", "She has forty.", "It is forty."], "Yaş is ile söylenir: She is forty.", say="She is forty."),
+ build(1, "“Bu çanta ne kadar?” cümlesini kur.", "How much is this bag?", ["old", "are"], "How much is this bag?"),
+ mc(1, "Satıcı <b>It is sixty euros</b> dedi. Kaç avro?", ["60", "16", "6", "70"], "Sixty: altmış.", say="It is sixty euros."),
+ mc(1, "48 nasıl denir?", ["forty-eight", "fourteen-eight", "eighty-four", "four-eight"], "forty 40, eight 8: forty-eight.", say="forty-eight"),
+ match(1, "Sayıları rakamlarıyla eşleştir.", [("twelve", "12"), ("twenty", "20"), ("fifteen", "15"), ("fifty", "50"), ], "İkişer ikişer karışan sayılar: twelve ve twenty, fifteen ve fifty."),
+ typ(1, "How old are you?", "“Kaç yaşındasın?” sorusunu İngilizce yaz (dört kelime).", "How old are you?"),
+ mc(1, "Hangisi YANLIŞ?", ["I have thirty years old.", "I am thirty.", "I'm thirty years old.", "She is thirty."], "Yaş have ile söylenmez; am, is, are ile söylenir."),
+ # --- 2 · Ders 10
+ mc(2, "Hangi oteli kastettiğin belli. Hangisini kullanırsın?", ["the hotel", "a hotel", "an hotel", "hotel a"], "Belli olan şey: the.", say="the hotel"),
+ mc(2, "“Otobüs terminali nerede?” nasıl denir?", ["Where is the bus station?", "Where are the bus station?", "What is the bus station?", "Where the bus station is?"], "Where is the…?", say="Where is the bus station?"),
+ au(2, "It is over there.", ["It is over there.", "It is on the left.", "It is next to the exit.", "Is it over there?"], "“Şurada, ileride” hangisi?", "Over there: şurada."),
+ build(2, "“Tuvalet sağda” cümlesini kur.", "The toilet is on the right.", ["left", "a"], "The toilet is on the right."),
+ mc(2, "Boşluğu doldur: <b>The bank is next ___ the pharmacy.</b>", ["to", "on", "in", "the"], "Kalıp: next to.", say="The bank is next to the pharmacy."),
+ mc(2, "Biri sana <b>Thank you</b> dedi. Ne dersin?", ["You're welcome.", "Welcome to Canada.", "Excuse me.", "Sorry?"], "Teşekkürün cevabı: You're welcome.", say="You're welcome."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("gate", "uçuş kapısı"), ("exit", "çıkış"), ("over there", "şurada"), ("next to", "yanında")], "Havaalanında yolunu bulduran dört kelime."),
+ typ(2, "Airport.", "“Havaalanı” kelimesini İngilizce yaz.", "airport: a-i-r-p-o-r-t."),
+ mc(2, "<b>Where is gate fifteen?</b> ne demek?", ["15 numaralı kapı nerede?", "50 numaralı kapı nerede?", "15 kapı var mı?", "Kapı 15'te mi açılıyor?"], "Fifteen: on beş.", say="Where is gate fifteen?"),
+ # --- 3 · Ders 11
+ mc(3, "“Bir eczane var” nasıl denir?", ["There is a pharmacy.", "It is a pharmacy.", "There are a pharmacy.", "A pharmacy there is."], "Var: There is…", say="There is a pharmacy."),
+ mc(3, "Boşluğu doldur: <b>There ___ three restaurants.</b>", ["are", "is", "am", "a"], "Birden fazla: There are.", say="There are three restaurants."),
+ build(3, "“Yakınlarda hastane var mı?” cümlesini kur.", "Is there a hospital near here?", ["are", "the"], "Is there a hospital near here?"),
+ mc(3, "<b>Is there a supermarket near here?</b> Hayır, yok. Ne dersin?", ["No, there isn't.", "No, it isn't.", "No, I'm not.", "No, there not."], "No, there isn't.", say="No, there isn't."),
+ au(3, "There is a pharmacy next to the hotel.", ["There is a pharmacy next to the hotel.", "There is a pharmacy next to the hospital.", "There is a bank next to the hotel.", "Is there a pharmacy next to the hotel?"], "“Otelin yanında bir eczane var” hangisi?", "Hotel ile hospital'ı ayırt et: houTEL, HASpitıl."),
+ mc(3, "<b>There are two banks in the airport</b> ne demek?", ["Havaalanında iki banka var", "Havaalanında iki banka var mı?", "İki banka havaalanının yanında", "Havaalanında banka yok"], "There are two banks: iki banka var.", say="There are two banks in the airport."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("bank", "banka"), ("hospital", "hastane"), ("pharmacy", "eczane"), ("university", "üniversite")], "Şehrin dört yeri."),
+ typ(3, "Supermarket.", "“Süpermarket” kelimesini İngilizce yaz.", "supermarket: ü yerine u ile yazılır."),
+ mc(3, "Hangisi YANLIŞ?", ["There are a bank near here.", "There is a bank near here.", "There are two banks near here.", "Is there a bank near here?"], "Tek banka için There is gerekir."),
+ # --- 4 · Büyük final
+ info(4, "Yolculuğun tamamı", ["Şimdi dört dersi birleştir: pasaport kontrolünden geç, çıkışı bul, şehre in, eczane sor.", "Önce dört kilit cümleyi dinle ve sesli tekrar et."],
+  [("Passport, please.", "pesport, pliiz", "Pasaport, lütfen."), ("Here you are.", "hiır yu ar", "Buyurun."), ("Excuse me. Where is the exit?", "ikskyuuz mi, ver iz di eksit", "Affedersiniz. Çıkış nerede?"), ("Is there a pharmacy near here?", "iz deır ı farmısi niır hiır", "Yakınlarda eczane var mı?")], btn="Hazırım"),
+ lau(4, "@trip12", "Dinle. Ali havaalanında çıkışı soruyor. Çıkış nerede?", "Görevli <b>It is over there, on the left, next to gate nine</b> dedi. Çıkış nerede?", ["Solda, 9 numaralı kapının yanında", "Sağda, 9 numaralı kapının yanında", "Solda, 19 numaralı kapının yanında", "Sağda, tuvaletin yanında"], "On the left: solda. Next to gate nine: 9 numaralı kapının yanında."),
+ order(4, "Pasaport kontrolündeki konuşmayı sıraya diz.", ["Good morning. Passport, please.", "Here you are.", "How old are you?", "I am twenty-five.", "Thank you. Welcome to England."], "İstek, buyurun, soru, cevap, hoş geldiniz.", say="@d12a"),
+ build(4, "“Affedersiniz. Otobüs nerede?” cümlesini kur.", "Excuse me. Where is the bus?", ["are", "a"], "Excuse me. Where is the bus?"),
+ mc(4, "Otelde resepsiyona soruyorsun: yakınlarda restoran var mı?", ["Is there a restaurant near here?", "Where a restaurant near here is?", "There is a restaurant near here.", "Is the restaurant there near?"], "Var mı diye sorarken: Is there…?", say="Is there a restaurant near here?"),
+ mc(4, "Bilet 35 dolar. Görevli ne der?", ["It is thirty-five dollars.", "It is thirteen-five dollars.", "It is fifty-three dollars.", "It is thirty-five dollar."], "thirty 30, five 5. Birden fazla olduğu için dollars.", say="It is thirty-five dollars."),
+ order(4, "Sokaktaki konuşmayı sıraya diz.", ["Excuse me. Is there a bank near here?", "Yes, there is. It is on the right, next to the hotel.", "Thank you.", "You're welcome."], "Söze giriş ve soru, cevap ve tarif, teşekkür, rica.", say="@d12b"),
+ build(4, "“Otelin yanında bir süpermarket var” cümlesini kur.", "There is a supermarket next to the hotel.", ["are", "on"], "There is a supermarket next to the hotel.", listen=True),
+ typ(4, "You're welcome.", "“Rica ederim” kalıbını İngilizce yaz (iki kelime).", "You're welcome. Kesme işaretini yazmasan da kabul edilir.", ans=["You're welcome", "You are welcome"]),
+ mc(4, "Yolculuğu doğru anlatan hangisi?", ["This is my passport. I am twenty-five. Where is the exit?", "This is I passport. I have twenty-five. Where are the exit?", "This my passport is. I am twenty-five years. Where the exit is?", "This is my passport. I am twenty-five dollars. What is the exit?"], "Pasaport, yaş, yol sorma. Üçünü de artık İngilizce yapabiliyorsun.", say="This is my passport. I am twenty-five. Where is the exit?"),
+]
+
+LESSON = lesson(12, "Yolculuk sınavı", "Ders 8–11'in karması · havaalanından şehre",
+  ["12.1 · Ders 8: his, her, pasaport", "12.2 · Ders 9: sayılar, yaş, fiyat", "12.3 · Ders 10: the, yol sorma", "12.4 · Ders 11: var, var mı?", "Büyük final · Yolculuğun tamamı"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 8–11 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde havaalanından şehre bütün yolculuğu İngilizce yapacaksın.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."])
+DIALOGS = {
+ "trip12": [("m", "Excuse me. Where is the exit?"), ("f", "It is over there, on the left, next to gate nine."), ("m", "Thank you."), ("f", "You're welcome.")],
+ "d12a": [("f", "Good morning. Passport, please."), ("m", "Here you are."), ("f", "How old are you?"), ("m", "I am twenty-five."), ("f", "Thank you. Welcome to England.")],
+ "d12b": [("m", "Excuse me. Is there a bank near here?"), ("f", "Yes, there is. It is on the right, next to the hotel."), ("m", "Thank you."), ("f", "You're welcome.")],
+}

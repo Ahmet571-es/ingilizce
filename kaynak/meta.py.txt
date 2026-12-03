@@ -1,0 +1,48 @@
+from dsl import mc
+
+META = {
+ "kick": "İNGİLİZCE · SIFIRDAN B1'E",
+ "h1": "Yola çık",
+ "sub": "Yurt dışına hazırlık: günde 15 dakika, sıfırdan başlayıp adım adım B1'e.",
+ "plan": 180,
+ "ver": "Sürüm 1 · 3 Aralık 2026 · 12 ders",
+ "road": "Yol üç aşama: <b>A1</b> (40 ders), <b>A2</b> (60 ders), <b>B1</b> (80 ders). Şu anda A1'in ilk 12 dersi hazır. Uygulama B1'e kadarki dilbilgisini, kelimeleri, dinlemeyi ve yazmayı çalıştırır; B1 düzeyinde konuşabilmek için yanında konuşma pratiği de gerekir.",
+ "how": [
+  "Günde bir ders yeter. Her ders, önceki derslerin tekrarıyla başlar.",
+  "Her doğru cevap 10 puan. Günlük hedef 200 puan; hedefi tuttuğun her gün serine eklenir.",
+  "Yanlış yaptığın sorular kaybolmaz: sıradaki dersin başında ve “Yanlışlarımı tekrar çöz” düğmesinde yeniden karşına çıkar.",
+  "Hoparlöre dokununca dinlersin. Duyduğunu sesli tekrar et; konuşma ancak ağızdan çıkınca gelişir.",
+  "Ders aralarında oyunlarla kelime tekrarı yap. Oyunlar, başladığın derslerin kelimelerinden kurulur.",
+  "Bir soruda hata görürsen sorunun altındaki “Hata bildir”e dokun.",
+ ],
+ "units": [
+  {"t": "Kendini tanıt", "lv": "A1", "sub": "Selamlaşma, to be, sorular, nerelisin", "a": 0, "b": 6},
+  {"t": "Yolculuk", "lv": "A1", "sub": "Pasaport kontrolü, sayılar, yol sorma, şehirde", "a": 7, "b": 11},
+ ],
+}
+
+def P(L, q, o, e):
+    d = mc(0, q, o, e); d["L"] = L; return d
+
+PL = [
+ P(0, "<b>Nice to meet you</b> ne demek?", ["Tanıştığıma memnun oldum", "Nasılsın?", "Görüşürüz", "Teşekkür ederim"], "Nice to meet you: tanıştığıma memnun oldum."),
+ P(0, "Boşluğu doldur: <b>I ___ a student.</b>", ["am", "is", "are", "be"], "I ile am gelir: I am a student."),
+ P(1, "Boşluğu doldur: <b>She ___ a doctor.</b>", ["is", "am", "are", "be"], "She ile is gelir."),
+ P(1, "Hangisi doğru?", ["He is an engineer.", "He is a engineer.", "He are an engineer.", "He an engineer is."], "Sesli harfle başlayan kelimeden önce an gelir: an engineer."),
+ P(2, "Boşluğu doldur: <b>They ___ students.</b>", ["are", "is", "am", "be"], "They ile are gelir."),
+ P(2, "<b>Eight</b> hangi sayı?", ["8", "5", "9", "6"], "Eight: sekiz."),
+ P(3, "Olumsuz yap: <b>He is tired.</b>", ["He isn't tired.", "He aren't tired.", "He not tired.", "He don't tired."], "is not, kısaca isn't."),
+ P(3, "<b>We're busy</b> ne demek?", ["Meşgulüz", "Meşgul değiliz", "Hazırız", "Yorgunuz"], "We're: we are. Busy: meşgul."),
+ P(4, "Soruya çevir: <b>She is ready.</b>", ["Is she ready?", "Does she ready?", "Are she ready?", "She ready is?"], "is başa geçer: Is she ready?"),
+ P(4, "<b>Are you a teacher?</b> Hayır. Ne dersin?", ["No, I'm not.", "No, I amn't.", "No, you aren't.", "No, I don't."], "No, I'm not."),
+ P(5, "<b>Where are you from?</b> sorusunun cevabı hangisi?", ["I'm from Türkiye.", "I'm in the hotel.", "I'm fine.", "I'm twenty."], "Where are you from: nerelisin?"),
+ P(5, "Uzaktaki bir binayı gösteriyorsun: <b>___ is a hotel.</b>", ["That", "This", "They", "There"], "Uzak için that, yakın için this."),
+ P(7, "Boşluğu doldur: <b>She is a nurse. ___ name is Emma.</b>", ["Her", "His", "She", "Their"], "Kadın için her: Her name is Emma."),
+ P(7, "Birine bir şey uzatırken ne dersin?", ["Here you are.", "You're welcome.", "Excuse me.", "Here are you."], "Here you are: buyurun."),
+ P(8, "<b>Fifty</b> ile <b>fifteen</b> hangi sayılar?", ["50 ve 15", "15 ve 50", "5 ve 15", "50 ve 55"], "-ty onluk, -teen 13–19 arası."),
+ P(8, "<b>How old are you?</b> sorusunun cevabı hangisi?", ["I am twenty-five.", "I have twenty-five years.", "It is twenty-five dollars.", "I am fine."], "Yaş am ile söylenir."),
+ P(9, "Boşluğu doldur: <b>The toilet is next ___ the exit.</b>", ["to", "on", "at", "from"], "Kalıp: next to."),
+ P(9, "Biri sana <b>Thank you</b> dedi. Ne dersin?", ["You're welcome.", "Excuse me.", "Welcome to.", "Sorry?"], "You're welcome: rica ederim."),
+ P(10, "Boşluğu doldur: <b>There ___ two banks near here.</b>", ["are", "is", "be", "has"], "Birden fazla: There are."),
+ P(10, "<b>Is there a pharmacy near here?</b> Evet, var. Ne dersin?", ["Yes, there is.", "Yes, it is.", "Yes, there are.", "Yes, is."], "Is there…? sorusuna there ile cevap verilir."),
+]

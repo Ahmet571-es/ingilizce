@@ -1,0 +1,135 @@
+import sys, os, json, threading, http.server, socketserver, functools, time
+from playwright.sync_api import sync_playwright
+SITE = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/work/app/site'
+OUT = '/home/claude/work/shots'; os.makedirs(OUT, exist_ok=True)
+PORT = 8765
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+socketserver.TCPServer.allow_reuse_address = True
+srv = socketserver.TCPServer(('127.0.0.1', PORT), functools.partial(H, directory=SITE))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+errs = []; shots = []
+def shot(page, name, full=False):
+    p = '%s/%s.png' % (OUT, name); page.screenshot(path=p, full_page=full); shots.append(p)
+
+STEP = """() => {
+  const q = cq(), st = run.st, by = (sel, txt) => [...document.querySelectorAll(sel)].find(b => b.textContent.trim().replace(/^[A-D1-9]\\s*/, '') === txt || b.querySelector('span:last-child') && b.querySelector('span:last-child').textContent === txt);
+  if (q.t === 'info') return {t: 'info'};
+  if (q.t === 'mc') return {t: 'mc', txt: q.o[q.a || 0], wrong: q.o[(q.a || 0) === 0 ? 1 : 0]};
+  if (q.t === 'match') return {t: 'match', p: q.p};
+  if (q.t === 'type') return {t: 'type', a: (q.ans || [q.au])[0]};
+  return {t: q.t, it: q.it};
+}"""
+def click_text(page, sel, txt, nth=0):
+    loc = page.locator(sel).filter(has_text=txt)
+    n = loc.count()
+    for i in range(n):
+        el = loc.nth(i)
+        spans = el.locator('span')
+        t = spans.nth(spans.count() - 1).inner_text() if spans.count() else el.inner_text()
+        if t.strip() == txt: el.click(); return True
+    raise RuntimeError('bulunamadı: %s %r (%d aday)' % (sel, txt, n))
+def solve(page, wrong=False, snap=None):
+    s = page.evaluate(STEP)
+    if s['t'] == 'info':
+        if snap: shot(page, snap + '_info')
+        page.click('#nx'); return s['t']
+    if s['t'] == 'mc':
+        click_text(page, 'button.opt', s['wrong'] if wrong else s['txt'])
+    elif s['t'] == 'match':
+        for l, (a, b) in enumerate(s['p']):
+            page.locator('.match .col').nth(0).locator('button.mi').nth(l).click()
+            click_text(page, '.match .col:nth-child(2) button.mi', b)
+        if snap: shot(page, snap + '_match_pre')
+        page.click('[data-act=check]')
+    elif s['t'] == 'type':
+        page.fill('#ti', s['a'].upper() + ' ' if not wrong else 'xyz')
+        if snap: shot(page, snap + '_type_pre')
+        page.click('[data-act=check]')
+    else:
+        sel = '.pool button.oi' if s['t'] == 'order' else '.pool button.chip'
+        seq = list(reversed(s['it'])) if wrong and len(s['it']) > 1 else s['it']
+        for tok in seq:
+            loc = page.locator(sel); done = False
+            for i in range(loc.count()):
+                if loc.nth(i).inner_text().strip() == tok: loc.nth(i).click(); done = True; break
+            if not done: raise RuntimeError('parça yok: ' + tok)
+        if snap: shot(page, snap + '_%s_pre' % s['t'])
+        page.click('[data-act=check]')
+    if snap: shot(page, snap + '_' + s['t'], full=True)
+    page.click('#nx'); return s['t']
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, locale='tr-TR')
+    page = ctx.new_page()
+    page.on('console', lambda m: errs.append('console.%s: %s' % (m.type, m.text)) if m.type in ('error', 'warning') else None)
+    page.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
+    page.on('requestfailed', lambda r: errs.append('requestfailed: ' + r.url))
+    page.on('response', lambda r: errs.append('http %d: %s' % (r.status, r.url)) if r.status >= 400 else None)
+    page.goto('http://127.0.0.1:%d/index.html' % PORT); page.wait_for_selector('.hero')
+    time.sleep(.6); shot(page, '01_home', full=True)
+    # seviye testi: hepsi doğru, yalnız Ders 9 ve 10 soruları yanlış -> Ders 9 önerilmeli
+    page.click('[data-act=pl]'); n = 0
+    while page.evaluate('view') == 'run':
+        L = page.evaluate('cq().L'); solve(page, wrong=(L in (8, 9))); n += 1
+    print('seviye testi soru:', n, '| sonuç:', page.evaluate('JSON.stringify(plr)'), '| start:', page.evaluate('save.start'))
+    shot(page, '02_plres')
+    page.click('[data-act=lesson]'); shot(page, '03_lesson', full=True)
+    # Ders 9: gerçek tıklamalarla, üç soruyu bilerek yanlış
+    page.click('[data-act=all]'); k = 0; seen = set(); types = {}
+    while page.evaluate('view') == 'run':
+        t = page.evaluate('cq().t'); k += 1
+        snap = None
+        if t not in seen: seen.add(t); snap = '04_' + t
+        if page.evaluate('!!cq().au') and ('au' + t) not in seen: seen.add('au' + t); snap = '04_au' + t
+        r = solve(page, wrong=(k in (5, 12, 30)), snap=snap); types[r] = types.get(r, 0) + 1
+    print('ders 9 adımlar:', k, types, '| xp:', page.evaluate('save.xp'), '| bugün:', page.evaluate('today()'), '| seri:', page.evaluate('streak()'), '| rozet:', page.evaluate('JSON.stringify(save.bd)'))
+    time.sleep(.5); shot(page, '05_score', full=True)
+    # hata bildir paneli + yanlışları tekrar
+    page.click('[data-act=review]'); page.click('[data-act=report]'); shot(page, '06_report', full=True)
+    while page.evaluate('view') == 'run': solve(page)
+    page.click('[data-act=home]'); page.click('[data-act=words]'); shot(page, '07_words')
+    page.click('[data-act=home]'); page.click('[data-act=course]')
+    time.sleep(.3); shot(page, '08_home2', full=True)
+    page.click('[data-act=badges]'); shot(page, '09_badges', full=True); page.click('[data-act=course]')
+    # oyunlar
+    page.click('[data-act=game][data-id=hiz]'); shot(page, '10_hiz')
+    for i in range(6):
+        idx = page.evaluate('gm.cur.opts.indexOf(gm.cur.r)'); page.locator('button.opt').nth(idx if i != 3 else (idx + 1) % 3).click(); time.sleep(.45 if i != 3 else 1.3)
+    page.evaluate('gm.end = Date.now() + 400'); time.sleep(1.2); shot(page, '11_hiz_end')
+    print('hız turu:', page.evaluate('JSON.stringify({s:gm.score,w:gm.wrong,done:gm.done,best:save.best})'))
+    page.click('[data-act=course]'); page.click('[data-act=game][data-id=dinle]'); shot(page, '12_dinle')
+    for i in range(10):
+        idx = page.evaluate('gm.cur.opts.indexOf(gm.cur.r)'); page.locator('button.opt').nth(idx).click(); time.sleep(.5)
+    time.sleep(.3); print('dinleme:', page.evaluate('JSON.stringify({s:gm.score,done:gm.done})'))
+    page.click('[data-act=course]'); page.click('[data-act=game][data-id=mem]')
+    cards = page.evaluate('gm.cards.map(c => c.k)'); first = True
+    for kk in sorted(set(cards)):
+        a, c = [i for i, x in enumerate(cards) if x == kk]
+        page.locator('button.mc').nth(a).click(); page.locator('button.mc').nth(c).click()
+        if first: shot(page, '13_mem'); first = False
+    time.sleep(1.0); print('hafıza:', page.evaluate('JSON.stringify({m:gm.moves,done:gm.done,best:save.best})')); shot(page, '14_mem_end')
+    page.click('[data-act=course]')
+    # kalıcılık: sayfayı yenile, ilerleme duruyor mu
+    page.reload(); page.wait_for_selector('.hero')
+    print('yenileme sonrası:', page.evaluate('JSON.stringify({xp:save.xp,res:Object.keys(save.res).length,start:save.start,pl:save.pl})'))
+    # bütün dersler: motorla baştan sona (her soru türü, her ders) — hata fırlatan var mı
+    res = page.evaluate("""() => { const out = []; for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
+      while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;
+        if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0));
+        else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
+        else if (q.t === 'type') { st.val = typeAns(q)[0]; check(); }
+        else if (q.t !== 'info') { const used = {}; st.seq = q.it.map(t => { const i = st.toks.findIndex((x, j) => x === t && !used[j]); used[i] = 1; return i; }); check(); }
+        if (isQ(q) && !st.ok) out.push('YANLIŞ SAYILDI ' + q.id);
+        next(); }
+      out.push('Ders ' + (L + 1) + ': ' + run.right.length + '/' + (run.right.length + run.wrong.length) + ' view=' + view); }
+      return out; }""")
+    print('\n'.join(res)); time.sleep(.5)
+    page.evaluate("view='course'; run=null; draw(true)"); shot(page, '15_home_done', full=True)
+    print('son durum:', page.evaluate('JSON.stringify({xp:save.xp,ok:okCount(),bd:Object.keys(save.bd),next:nextLesson()})'))
+    # geniş ekran
+    page.set_viewport_size({'width': 1280, 'height': 800}); shot(page, '16_desktop')
+    b.close()
+print('HATALAR (%d):' % len(errs)); [print(' ', e) for e in errs[:25]]
+print('görüntüler:', len(shots))

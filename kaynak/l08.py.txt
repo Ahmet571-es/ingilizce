@@ -1,0 +1,84 @@
+from dsl import *
+
+WORDS = [
+ ("his", "hiz", "onun (erkek için)"), ("her", "hör", "onun (kadın için)"), ("our", "auır", "bizim"), ("their", "deır", "onların"),
+ ("passport", "pesport", "pasaport"), ("ticket", "tikıt", "bilet"), ("bag", "beg", "çanta"), ("visa", "viizı", "vize"),
+ ("His name is Ali.", "hiz neym iz Ali", "Onun adı Ali."), ("Her name is Emma.", "hör neym iz Emma", "Onun adı Emma."),
+ ("What is this?", "vat iz dis", "Bu ne?"), ("Passport, please.", "pesport, pliiz", "Pasaport, lütfen."),
+ ("Here you are.", "hiır yu ar", "Buyurun."), ("Welcome to Canada.", "velkım tu kenıdı", "Kanada'ya hoş geldiniz."),
+]
+
+QS = [
+ # --- 0 · Tekrar
+ mc(0, "<b>Where are you from?</b> diye sordular. Ne dersin?", ["I'm from Türkiye.", "I'm fine, thank you.", "My name is Ali.", "Yes, I am."], "Where are you from: nerelisin? Cevap from ile verilir.", say="I'm from Türkiye."),
+ mc(0, "<b>Your</b> ne demek?", ["Senin", "Benim", "Sen", "Onlar"], "Your: senin. My: benim. Bu derste takımın kalanını öğreneceksin.", say="your"),
+ build(0, "“Bu benim telefonum” cümlesini kur.", "This is my phone.", ["your", "are"], "This is my phone. My, eşyanın önüne gelir."),
+ au(0, "What is your name?", ["What is your name?", "Where are you from?", "How are you?", "Are you ready?"], "“Adın ne?” hangisi?", "What is your name: adın ne?"),
+ mc(0, "Olumsuz yap: <b>She is a nurse.</b>", ["She isn't a nurse.", "She aren't a nurse.", "She not is a nurse.", "She am not a nurse."], "She ile is gelir; olumsuzu isn't.", say="She isn't a nurse."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("my", "benim"), ("your", "senin"), ("this", "bu"), ("that", "şu")], "My ve your'u biliyorsun; şimdi sıra “onun, bizim, onların”da."),
+ mc(0, "<b>They are in England</b> ne demek?", ["Onlar İngiltere'de", "Onlar İngiltereli", "O İngiltere'de", "Biz İngiltere'deyiz"], "in: -de, -da. from olsaydı “İngiltereli” olurdu.", say="They are in England."),
+ # --- 1 · his, her
+ info(1, "Onun: his, her", ["<b>My</b> benim, <b>your</b> senin demekti. “Onun” derken İngilizce, kişinin erkek mi kadın mı olduğuna bakar: erkek için <b>his</b>, kadın için <b>her</b>.", "Türkçede “ad-ı” gibi bir ek gelir. İngilizcede ek yoktur; his ya da her kelimenin önüne gelir: <b>his name</b>, <b>her name</b>."],
+  [("his", "hiz", "onun (erkek için)"), ("her", "hör", "onun (kadın için)"), ("His name is Ali.", "hiz neym iz Ali", "Onun adı Ali."), ("Her name is Emma.", "hör neym iz Emma", "Onun adı Emma.")]),
+ mc(1, "<b>His</b> ne demek?", ["Onun (erkek için)", "Onun (kadın için)", "Benim", "Senin"], "His: onun. Bir erkekten söz ederken kullanılır.", say="his"),
+ mc(1, "<b>Her</b> ne demek?", ["Onun (kadın için)", "Onun (erkek için)", "Bizim", "Onların"], "Her: onun. Bir kadından söz ederken kullanılır. Okunuşu “hör”.", say="her"),
+ mc(1, "Boşluğu doldur: <b>He is a doctor. ___ name is Ali.</b>", ["His", "Her", "He", "My"], "Ali erkek: his. He “o”, his “onun” demek.", say="His name is Ali."),
+ mc(1, "Boşluğu doldur: <b>She is a nurse. ___ name is Emma.</b>", ["Her", "His", "She", "Your"], "Emma kadın: her. She “o”, her “onun” demek.", say="Her name is Emma."),
+ mc(1, "<b>He</b> ile <b>his</b> arasındaki fark ne?", ["he: o · his: onun", "he: onun · his: o", "İkisi de “o” demek", "İkisi de “onun” demek"], "He is a doctor: O bir doktor. His name is Ali: Onun adı Ali."),
+ build(1, "“Onun (kadın) adı Emma” cümlesini kur.", "Her name is Emma.", ["His", "She"], "Her name is Emma. Kadın için her."),
+ au(1, "His name is Ali.", ["His name is Ali.", "Her name is Ali.", "He is Ali.", "My name is Ali."], "“Onun (erkek) adı Ali” hangisi?", "His name is Ali. Baştaki h sesini ve sondaki z sesini duy: “hiz”."),
+ mc(1, "<b>This is her phone</b> ne demek?", ["Bu onun (kadının) telefonu", "Bu onun (erkeğin) telefonu", "Bu benim telefonum", "Bu senin telefonun"], "Her: bir kadına ait. This is her phone.", say="This is her phone."),
+ mc(1, "Ali'nin kitabını gösteriyorsun. Hangisi doğru?", ["This is his book.", "This is her book.", "This is he book.", "This is she book."], "Ali erkek: his book. He ve she eşyanın önüne gelmez.", say="This is his book."),
+ # --- 2 · our, their
+ info(2, "Bizim, onların", ["<b>We</b> biz, <b>our</b> bizim. <b>They</b> onlar, <b>their</b> onların.", "Takım tamamlandı: my, your, his, her, our, their. Hepsi kişinin ya da eşyanın önüne gelir ve hiç değişmez."],
+  [("our", "auır", "bizim"), ("their", "deır", "onların"), ("our teacher", "auır tiiçır", "bizim öğretmenimiz"), ("their hotel", "deır houtel", "onların oteli")]),
+ mc(2, "<b>Our</b> ne demek?", ["Bizim", "Onların", "Senin", "Onun"], "Our: bizim. We are students. This is our teacher.", say="our"),
+ mc(2, "<b>Their</b> ne demek?", ["Onların", "Bizim", "Onlar", "Onun"], "Their: onların. They “onlar”, their “onların”.", say="their"),
+ mc(2, "Boşluğu doldur: <b>We are students. This is ___ teacher.</b>", ["our", "their", "we", "his"], "We ile our eşleşir: biz, bizim.", say="This is our teacher."),
+ mc(2, "Boşluğu doldur: <b>They are in Canada. That is ___ hotel.</b>", ["their", "our", "they", "her"], "They ile their eşleşir: onlar, onların.", say="That is their hotel."),
+ match(2, "Kişiyi “-in” hâliyle eşleştir.", [("I", "my"), ("he", "his"), ("she", "her"), ("they", "their")], "I → my, he → his, she → her, they → their. Kalanlar: you → your, we → our."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("our", "bizim"), ("their", "onların"), ("his", "onun (erkek)"), ("her", "onun (kadın)")], "Dördü de eşyanın ya da kişinin önüne gelir."),
+ build(2, "“Bu bizim otelimiz” cümlesini kur.", "This is our hotel.", ["their", "are"], "This is our hotel. Our: bizim."),
+ au(2, "That is their hotel.", ["That is their hotel.", "That is our hotel.", "This is their hotel.", "That is her hotel."], "“Şu onların oteli” hangisi?", "That: şu. Their: onların."),
+ mc(2, "<b>They</b> ile <b>their</b> karışmasın. Hangisi doğru?", ["Their teacher is from England.", "They teacher is from England.", "Their are from England.", "They is from England."], "Their teacher: onların öğretmeni. They tek başına “onlar” demektir ve arkasından are gelir.", say="Their teacher is from England."),
+ # --- 3 · Yolcunun eşyaları
+ info(3, "Dört yolculuk kelimesi", ["Havaalanında en çok duyacağın dört kelime. Çoğu Türkçedekine benziyor.", "<b>What is this?</b> “Bu ne?” demek. Cevap <b>It is…</b> ya da kısaca <b>It's…</b> ile başlar."],
+  [("passport", "pesport", "pasaport"), ("ticket", "tikıt", "bilet"), ("bag", "beg", "çanta"), ("visa", "viizı", "vize"), ("What is this?", "vat iz dis", "Bu ne?"), ("It's a ticket.", "its ı tikıt", "Bu bir bilet.")]),
+ mc(3, "<b>Ticket</b> ne demek?", ["Bilet", "Çanta", "Pasaport", "Vize"], "Ticket: bilet. Okunuşu “tikıt”.", say="ticket"),
+ mc(3, "“Çanta” nasıl denir?", ["bag", "book", "ticket", "visa"], "Bag: çanta. Ortadaki a, e ile a arası okunur: “beg”.", say="bag"),
+ mc(3, "<b>Passport</b> nasıl okunur?", ["“pesport”", "“pasaport”", "“paşport”", "“pespor”"], "Vurgu başta: PES-port. Sondaki t okunur.", say="passport"),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("passport", "pasaport"), ("ticket", "bilet"), ("bag", "çanta"), ("visa", "vize")], "Dört kelime, yolculuğun dört parçası."),
+ mc(3, "<b>What is this?</b> diye sordular. Elinde bilet var. Ne dersin?", ["It's a ticket.", "He's a ticket.", "I'm a ticket.", "It's ticket a."], "Eşya için it kullanılır: It's a ticket.", say="It's a ticket."),
+ build(3, "“Bu benim pasaportum” cümlesini kur.", "This is my passport.", ["your", "are"], "This is my passport. Pasaport kontrolünde işine yarayacak."),
+ mc(3, "<b>Is this your bag?</b> Evet. Ne dersin?", ["Yes, it is.", "Yes, I am.", "Yes, he is.", "Yes, this."], "Soru eşya hakkında: kısa cevap it ile verilir.", say="Yes, it is."),
+ typ(3, "Ticket.", "“Bilet” kelimesini İngilizce yaz.", "ticket: t-i-c-k-e-t. Ortadaki ck, tek bir k gibi okunur."),
+ au(3, "This is her bag.", ["This is her bag.", "This is his bag.", "This is her book.", "That is her bag."], "“Bu onun (kadının) çantası” hangisi?", "Her: kadına ait. Bag: çanta."),
+ mc(3, "<b>That is his visa</b> ne demek?", ["Şu onun (erkeğin) vizesi", "Bu onun (kadının) vizesi", "Şu benim vizem", "Şu onların vizesi"], "That: şu. His: onun (erkek). Visa: vize.", say="That is his visa."),
+ # --- 4 · Pasaport kontrolü
+ info(4, "Pasaport kontrolünde", ["Memur senden bir şey isterken çoğu zaman tek kelime ve <b>please</b> kullanır: <b>Passport, please.</b>", "Bir şeyi uzatırken <b>Here you are</b> dersin: “Buyurun.” Kelime kelime çevirmeye çalışma; kalıp olarak öğren.", "<b>Welcome to…</b> “…-e hoş geldiniz” demek."],
+  [("Passport, please.", "pesport, pliiz", "Pasaport, lütfen."), ("Here you are.", "hiır yu ar", "Buyurun."), ("Welcome to Canada.", "velkım tu kenıdı", "Kanada'ya hoş geldiniz.")]),
+ mc(4, "Memur <b>Passport, please</b> dedi. Pasaportu uzatırken ne dersin?", ["Here you are.", "Nice to meet you.", "Welcome to Canada.", "I'm fine, thank you."], "Bir şey verirken: Here you are.", say="Here you are."),
+ mc(4, "<b>Here you are</b> ne demek?", ["Buyurun", "Buradasın", "Nerelisin?", "Hoş geldiniz"], "Kelime kelime bakınca başka bir şey gibi görünür; kalıbın anlamı “buyurun”dur.", say="Here you are."),
+ mc(4, "<b>Welcome to Canada</b> ne demek?", ["Kanada'ya hoş geldiniz", "Kanadalı mısınız?", "Kanada'dan geliyorum", "Kanada'da mısınız?"], "Welcome to…: …-e hoş geldiniz.", say="Welcome to Canada."),
+ build(4, "“Pasaport, lütfen” cümlesini kur.", "Passport, please.", ["Here", "you"], "Passport, please. Kısa ve kibar."),
+ mc(4, "Memur <b>What is your name?</b> diye sordu. Ne dersin?", ["My name is Ali.", "His name is Ali.", "I'm from Türkiye.", "Here you are."], "Kendi adını söylüyorsun: my name.", say="My name is Ali."),
+ mc(4, "Memur pasaportunu geri verip <b>Welcome to England</b> dedi. Ne dersin?", ["Thank you.", "Here you are.", "Passport, please.", "Good night."], "Hoş geldiniz diyene teşekkür edilir: Thank you.", say="Thank you."),
+ typ(4, "Here you are.", "“Buyurun” kalıbını İngilizce yaz (üç kelime).", "Here you are. Üç ayrı kelime: here, you, are."),
+ build(4, "“Kanada'ya hoş geldiniz” cümlesini kur.", "Welcome to Canada.", ["from", "you"], "Welcome to Canada. Ülke adından önce to gelir.", listen=True),
+ order(4, "Pasaport kontrolündeki konuşmayı sıraya diz.", ["Good morning. Passport, please.", "Here you are.", "Thank you. What is your name?", "My name is Ali.", "Welcome to Canada."], "Selam ve istek, buyurun, soru, cevap, hoş geldiniz. Pasaport kontrolü çoğu zaman bu kadar kısadır.", say="@d8"),
+ # --- 5 · Karma tekrar
+ rep(5, [("Here you are.", "hiır yu ar", "Buyurun."), ("This is my passport.", "dis iz may pesport", "Bu benim pasaportum."), ("His name is Ali.", "hiz neym iz Ali", "Onun adı Ali."), ("Welcome to Canada.", "velkım tu kenıdı", "Kanada'ya hoş geldiniz.")]),
+ mc(5, "Hangisi YANLIŞ?", ["This is she bag.", "This is her bag.", "This is his bag.", "This is our bag."], "She “o” demek, “onun” değil. Doğrusu: This is her bag."),
+ mc(5, "<b>Is that their taxi?</b> ne demek?", ["Şu onların taksisi mi?", "Şu bizim taksimiz mi?", "Bu onların taksisi", "Onlar takside mi?"], "Is that…?: şu … mi? Their: onların.", say="Is that their taxi?"),
+ build(5, "“Onun (erkek) adı Ali” cümlesini kur.", "His name is Ali.", ["Her", "He"], "His name is Ali. Erkek için his."),
+ au(5, "Here you are.", ["Here you are.", "How are you?", "Where are you?", "You are here."], "“Buyurun” hangisi?", "Here you are: buyurun. How are you: nasılsın? Baştaki kelimeye dikkat et."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("Passport, please.", "Pasaport, lütfen."), ("Here you are.", "Buyurun."), ("What is this?", "Bu ne?"), ("Welcome to Canada.", "Kanada'ya hoş geldiniz.")], "Bu dört cümle pasaport kontrolünün tamamını karşılar."),
+ typ(5, "Passport.", "“Pasaport” kelimesini İngilizce yaz.", "passport: çift s ile yazılır, sonunda t var."),
+ mc(5, "Emma ile Ali aynı otelde kalıyor. Otellerini gösterip ne dersin?", ["That is their hotel.", "That is they hotel.", "That is his hotel.", "That is her hotel."], "İki kişiye ait: their hotel.", say="That is their hotel."),
+ mc(5, "Kendi pasaportunu doğru uzatan hangisi?", ["This is my passport. Here you are.", "This is I passport. Here you are.", "This is my passport. Here are you.", "This my passport is. Here you are."], "This is my passport. Here you are. İkisi de kalıp olarak aklında kalsın.", say="This is my passport. Here you are."),
+]
+
+LESSON = lesson(8, "Pasaport, lütfen", "his, her, our, their · pasaport, bilet, çanta · Here you are",
+  ["Tekrar · Ders 1–6", "8.1 · his, her", "8.2 · our, their", "8.3 · Yolcunun eşyaları", "8.4 · Pasaport kontrolü", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–6'nın"))
+DIALOGS = {"d8": [("f", "Good morning. Passport, please."), ("m", "Here you are."), ("f", "Thank you. What is your name?"), ("m", "My name is Ali."), ("f", "Welcome to Canada.")]}
