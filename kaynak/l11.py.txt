@@ -82,3 +82,7 @@ LESSON = lesson(11, "Var mı?", "There is, There are · şehirde altı yer · Is
   ["Tekrar · Ders 1–10", "11.1 · There is", "11.2 · Şehirde altı yer", "11.3 · There are", "11.4 · Is there…?", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–10'un"))
 DIALOGS = {"d11": [("m", "Excuse me. Is there a pharmacy near here?"), ("f", "Yes, there is. It is next to the supermarket."), ("m", "Thank you."), ("f", "You're welcome.")]}
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['Excuse me. Is there a bank near here?', 'Excuse me. Is there a pharmacy near here?', '@d11']}

@@ -91,3 +91,7 @@ LESSON = lesson(22, "Saat kaç?", "What time is it? · half past, quarter · at 
   ["Tekrar · Ders 1–21", "22.1 · What time is it?", "22.2 · half past, quarter", "22.3 · at + saat · open, close, start, finish", "22.4 · in the morning, at night", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–21'in"))
 DIALOGS = {"d22": [("m", "Excuse me. What time is it?"), ("f", "It's half past eight."), ("m", "Thank you. What time does the restaurant open?"), ("f", "It opens at nine in the morning and closes at ten at night.")]}
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['@d22']}

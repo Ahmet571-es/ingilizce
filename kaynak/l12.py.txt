@@ -70,3 +70,7 @@ DIALOGS = {
  "d12a": [("f", "Good morning. Passport, please."), ("m", "Here you are."), ("f", "How old are you?"), ("m", "I am twenty-five."), ("f", "Thank you. Welcome to England.")],
  "d12b": [("m", "Excuse me. Is there a bank near here?"), ("f", "Yes, there is. It is on the right, next to the hotel."), ("m", "Thank you."), ("f", "You're welcome.")],
 }
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['Excuse me. Where is the bus?', '@d12b', '@trip12']}

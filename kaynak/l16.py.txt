@@ -86,3 +86,7 @@ LESSON = lesson(16, "Yapabilir miyim?", "can, can't · Can you…? · Can I…? 
   ["Tekrar · Ders 1–15", "16.1 · can", "16.2 · can't", "16.3 · Can you…?", "16.4 · Can I…?", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–15'in"))
 DIALOGS = {"d16": [("m", "Excuse me. Can you speak English?"), ("f", "Yes, a little."), ("m", "Can you help me? Where is the station?"), ("f", "Of course. It is over there, on the left."), ("m", "Thank you.")]}
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['Excuse me. Can you help me?', '@d16']}

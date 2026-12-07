@@ -76,3 +76,7 @@ DIALOGS = {
  "d30a": [("m", "Excuse me. How can I get to the bank?"), ("f", "Go straight and turn right at the pharmacy."), ("m", "Is it far?"), ("f", "No, it isn't. It is five minutes on foot."), ("m", "Thank you.")],
  "d30b": [("f", "Hello. Can I help you?"), ("m", "Yes, please. I'd like a black jacket."), ("f", "What size?"), ("m", "Small, please. Can I try it on?"), ("f", "Of course.")],
 }
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['Excuse me. How can I get to the university?', '@city30', '@d30a']}

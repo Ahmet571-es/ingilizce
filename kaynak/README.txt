@@ -6,8 +6,9 @@ Bu klasör uygulamanın bir parçası değildir; yeni ders eklerken çalışma a
 Kurulum (boş bir çalışma alanında):
   /home/claude/work/app/            build.py, audiomap.json, clips.json
   /home/claude/work/app/src/        app.js, style.css
-  /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l70.py, l01_07.json (ilk 7 ders, eski biçim)
-  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, sameid.py, a2sahte.py, a2test.py
+  /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l100.py, l01_07.json (ilk 7 ders, eski biçim)
+  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, sameid.py, a2sahte.py, a2test.py,
+                                    phoncheck.py, plscan.py, audiocap.py
   /home/claude/work/app/site/audio/ eski sesler: depodaki a/<numara>.mp3 dosyaları audiomap.json'a göre <ad>.mp3 adıyla kopyalanır
   (bu klasördeki *.py.txt dosyalarının sonundaki .txt atılır)
   pip install --break-system-packages kokoro-onnx sherpa-onnx playwright   (tarayıcı: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers hazır gelir)
@@ -39,7 +40,12 @@ Akış:
      python3 tools/keycheck.py [ilk_ders]  -> boşluk doldurma sorularında doğru seçenek boşluğa konunca ses metniyle aynı cümle çıkıyor mu
                                               (Türkçe cevaplı ve iki boşluklu sorular listede görünür; onlar hata değildir).
      python3 tools/same.py <yayındaki index.html> <yeni index.html> -> ders verisi, soru sırası, seviye testi ve ses numaraları yayındakiyle aynı mı
-                                              (ders yazmayan sohbetlerde “yayındaki derslerin soruları ve sırası değişmedi” bununla gösterilir)
+                                              (ders yazmayan sohbetlerde “yayındaki derslerin soruları ve sırası değişmedi” bununla gösterilir;
+                                              son satır [ön ek]: birleştirmede yayındaki dersler, test soruları, üniteler ve ses numaraları yeni derlemenin başında aynen duruyor mu)
+     python3 tools/plscan.py [ilk_soru]     -> seviye testi sorularında, sorunun dersine kadar öğretilmemiş kelime (birleştirmede eklenen sorular için; 7 Aralık 2026'da eklenenler 116'dan başlar)
+     python3 tools/phoncheck.py [kelime …]   -> eş yazımlı kelimelerin okunuşu: her kaydın ses motoruna giden son fonemleri (gen.py düzeltmeleri ve PHON uygulanmış)
+                                              kelime kelime kümelenir (excuse “ekskyuus/ekskyuuz”, use, geçmiş zamanda read, lives, close …). Konuşma tanıma bu farkları yakalayamaz.
+     python3 tools/audiocap.py /home/claude/s -> bir oturumda 1100 farklı ses çalınınca ses hâlâ çalıyor mu (Chrome'un “too many WebMediaPlayers” engeli; app.js keepA)
      python3 tools/sameid.py               -> aynı dosya adına (aid) düşen farklı ses metni var mı (bütün dersler ve seviye testi; “were” / “We're”,
                                               “well” / “We'll”, “am” / “a.m.” gibi). Birleştirmede çalıştırılır; çıktı “farklı metinli ortak ad: 0” olmalı.
      python3 tools/sescheck.py <klasör|adres> -> her dersin istediği ses yerinde mi, açılıyor mu (dinlemez). /home/claude/s, /home/claude/sp,
@@ -56,7 +62,7 @@ Akış:
         GitHub sürümünde PK = null'dır ve sesler eskisi gibi a/<numara>.mp3 olarak okunur.
         Deneme: tools/uitest.py /home/claude/sp (paketli sürüm de aynı denemeden geçer).
 
-Birleştirme (paralel ünite dalları; birinci A2 birleştirmesinde, 7 Aralık 2026, böyle yapıldı):
+Birleştirme (paralel ünite dalları; iki A2 birleştirmesinde de, 7 Aralık 2026, böyle yapıldı):
   - git merge --no-ff origin/unite-N (ünite sırasıyla). Dallar yalnız kaynak/lNN.py.txt ve kaynak/ses/<ad>.mp3 ekler; aynı ad iki dalda varsa
     içerikleri aynı olmalı (farklıysa git çakışma verir). Adı audiomap.json'da bulunan ses dallardan alınmaz.
   - Çalışma alanı: ders dosyaları content/'e, kaynak/ses/*.mp3 site/audio/'ya kopyalanır; meta.py'ye üniteler ve seviye testi soruları eklenir.
@@ -64,6 +70,11 @@ Birleştirme (paralel ünite dalları; birinci A2 birleştirmesinde, 7 Aralık 2
   - Tam ses denetimi yalnız yeni kayıtlar için: python3 tools/audit.py <yayın klasörünün kopyası> $(yeni adlar)   (denetim sürerken build.py
     /home/claude/s'yi sildiği için kopya üzerinde çalıştırılır; kayıt başına yaklaşık 2 saniye, aynı anda ekran denemesi çalışırsa iki katı).
   - Yayından sonra kaynak/ses/ silinir (sesler a/<numara>.mp3 olarak durur).
+  - İkinci birleştirmede eklenen adımlar: tools/phoncheck.py (eş yazımlı kelimeler; yanlış okunan kayıt PHON ile aynı numarada yeniden üretilir, sonra
+    o kaydın yayınlanmış olduğu Claude bağlantısı paketi de yeniden gönderilir), tools/plscan.py (yeni seviye testi soruları), tools/same.py [ön ek] satırı.
+  - Bellek: uitest.py'nin bütün dersleri motorla çözen ve 360 px'te ölçen bölümleri 100 derste tek çağrıda tarayıcının belleğini dolduruyordu (Chromium
+    DOM çöpünü ancak çağrı bitince toplar; 3,9 GB'ta süreç öldü). Artık ders ders ayrı çağrı yapılıyor, 360 px bölümünden önce sayfa yenileniyor.
+  - Süre: tam ses denetimi (1653 yeni kayıt) ekran denemeleriyle aynı anda çalışınca yaklaşık 80 dakika sürdü (2 işlemcili çalışma alanı).
 
 Önemli:
   - Ses dosyası numaraları audiomap.json'da kalıcıdır; var olan numara asla değişmez, yeni kayıt sondan numara alır.
@@ -111,6 +122,16 @@ Okunuş düzeltmesi (PHON), 7 Aralık 2026:
   - gen.py'deki genel düzeltme (lˈaɪv -> lˈɪv) life'ın çoğulu "lives" için yanlıştır; gerekirse o kayıtta PHON ile geri alınır: [("lˈɪv", "lˈaɪv")].
   - "Ms" harf harf ("em es") okunuyordu; gen.py render() içinde "miz" yapıldı. Mr ve Mrs doğru okunuyor.
   - Denendi, doğru okunuyor: work permit, a refund (isim vurgusu), wind (rüzgâr).
+  - “Excuse me”: ses motoru excuse'u isim gibi (“ekskyuus”) okur. A2 derslerinde baştan PHON ile düzeltilmişti; A1'de yayındaki 24 kayıt (13 kayıt, 11 diyalog)
+    yanlıştı. 7 Aralık 2026'da kanıtlandı (yayındaki “Excuse me.” kaydı, düzeltmesiz fonemlerle yeniden üretilince bayt bayt aynı çıktı) ve aynı numaralarla,
+    aynı seslerle yeniden üretildi; PHON l10, l11, l12, l14, l16, l22, l25, l26, l30 sonundadır. Yeni bir “Excuse me” kaydı için PHON şarttır:
+        PHON = {"Excuse me, …": [("ɛkskjˈuːs", "ɛkskjˈuːz")]}
+  - use (fiil) bazı cümlelerde “yuus” okunuyor: “Until then, please use the stairs.” (Ders 82) aynı gün düzeltildi. Yeni ses yazınca tools/phoncheck.py çalıştırılır.
+
+Ses öğesi sınırı (app.js keepA, 7 Aralık 2026):
+  - Uygulama her çalınan ses için bir Audio öğesi saklıyordu ve hiç bırakmıyordu. Chrome bir sayfada 1000 ses/görüntü öğesinden sonrasını engelliyor
+    (“Blocked attempt to create a WebMediaPlayer …”); denemede Sürüm 4'te 1000 farklı sesten sonra yeni sesler çalmadı. Telefonda sınır daha düşük olabilir.
+  - Artık en son kullanılan 24 ses saklanıyor (ACN), eskisi bırakılıyor (src siliniyor), gerekince yeniden kuruluyor. Deneme: tools/audiocap.py.
 
 A2 soru türleri (7 Aralık 2026 motor hazırlığı; örnekler dsl.py içindeki açıklamalarda):
   - Okuma parçası. Ders dosyasında: READS = {"r41": ("Başlık ya da None", ["birinci paragraf", "ikinci paragraf"])} ve lesson(..., reads=READS).

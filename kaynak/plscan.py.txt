@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Seviye testi (meta.py PL) sorularında, sorunun dersine kadar öğretilmemiş kelime var mı (scan.py mantığıyla; seçenekler ve kalın bölümler).
+Bilerek yanlış kurulmuş tek kelimelik seçenekler (falled, teached) taranmaz. Kişi adları serbesttir.
+Kullanım: python3 tools/plscan.py [ilk_soru_sırası]   (ikinci A2 birleştirmesinde yazıldı; o gün eklenen sorular 116'dan başlar)"""
+import sys, io, contextlib
+sys.dont_write_bytecode = True
+FROM = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+sys.path.insert(0, '/home/claude/work/tools'); sys.argv = ['scan', '999']
+with contextlib.redirect_stdout(io.StringIO()): import scan
+import meta
+seenat = []; seen = set()
+for L, d in enumerate(scan.lessons):
+    seen |= scan.intro_of(d)
+    if L < 7:
+        for q in d['qs']:
+            for _, s in scan.texts(q): seen.update(scan.tok(s))
+    seenat.append(set(seen))
+NAMES = {'emma', 'ali', 'tom', 'anna', 'david', 'lisa', 'kaya', 'brown', 'smith'}
+bad = 0
+for i, q in enumerate(meta.PL[FROM:], FROM):
+    L = q['L']; S = seenat[L] | NAMES
+    for kind, s in scan.texts(q):
+        for w in scan.tok(s):
+            if w in S: continue
+            soft = any(f in S for f in scan.forms(w, L + 1))
+            print('soru %d (Ders %d) %s %-10s | %s' % (i, L + 1, 'çekim' if soft else 'YENİ ', w, scan.plain(s)[:80])); bad += not soft
+print('YENİ kelime:', bad)

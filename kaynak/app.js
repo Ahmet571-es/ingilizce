@@ -113,6 +113,15 @@ const packOf = text => { const n = PK && text ? AM[aid(text)] : 0; return n && !
 function warm(texts){ if (!PK) return; const s = {}; texts.forEach(t => { const n = packOf(t); if (n) s[n] = 1; }); Object.keys(s).forEach(n => pack(+n)); }
 const srcOf = id => EMB ? (EMB[id] ? "data:audio/mpeg;base64," + EMB[id] : "") : !AM[id] ? "" : PK ? (PB[AM[id]] || "") : "a/" + AM[id] + ".mp3";
 let wantA = null;
+/* Her ses için bir Audio öğesi saklanır (tekrar dinlemek anında olsun diye), ama en çok ACN tanesi: Chrome bir sayfada belli sayının üstünde ses öğesine
+   izin vermiyor ("too many WebMediaPlayers"; 1000, eski telefonlarda daha az) ve her öğe bellek tutar. En eski kullanılan bırakılır, yeniden gerekince yeniden kurulur.
+   (İkinci A2 birleştirmesinde, 7 Aralık 2026: 100 derslik denemede bir oturumda 1000 farklı ses çalınınca yeni sesler engelleniyordu.) */
+const ACQ = [], ACN = 24;
+function keepA(id){
+  if (id === "hello") return;
+  const i = ACQ.indexOf(id); if (i >= 0) ACQ.splice(i, 1); ACQ.push(id);
+  while (ACQ.length > ACN) { const k = ACQ.shift(), o = AC[k]; delete AC[k]; try { o.pause(); o.removeAttribute("src"); o.load(); } catch (e) {} }
+}
 function play(text, rate){
   if (!text || !audioOK) return;
   try {
@@ -123,6 +132,7 @@ function play(text, rate){
     if (!src) return;
     if (curA) curA.pause();
     const a = AC[id] || (AC[id] = new Audio(src));
+    keepA(id);
     try { a.currentTime = 0; } catch (e) {}
     try { a.defaultPlaybackRate = a.playbackRate = rate || 1; } catch (e) {}
     curA = a;

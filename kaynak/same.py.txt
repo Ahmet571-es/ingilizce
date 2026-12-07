@@ -12,3 +12,8 @@ print('ses numaraları (AM) aynı:', am_a == am_b, len(am_a))
 ua = [{k: v for k, v in u.items() if k != 'bd'} for u in a['units']]; ub = [{k: v for k, v in u.items() if k != 'bd'} for u in b['units']]
 print('üniteler aynı (rozet alanı hariç):', ua == ub)
 print('COURSE içinde değişen alanlar:', sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)))
+# Birleştirmede: yayındaki derslerin yeni derlemenin başında değişmeden durduğu (yeni dersler sona eklenir)
+n = len(a['lessons']); d = [i + 1 for i in range(n) if json.dumps(a['lessons'][i], sort_keys=True) != json.dumps(b['lessons'][i], sort_keys=True)]
+print('[ön ek] yayındaki %d ders aynı:' % n, not d, d[:10], '| seviye testinin yayındaki %d sorusu aynı:' % len(a['pl']), a['pl'] == b['pl'][:len(a['pl'])],
+      '| yayındaki %d ünite aynı:' % len(a['units']), a['units'] == b['units'][:len(a['units'])],
+      '| yayındaki %d ses numarası aynı:' % len(am_a), all(am_b.get(k) == v for k, v in am_a.items()), '| yeni toplam ders/soru/ses:', len(b['lessons']), len(b['pl']), len(am_b))

@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Bir oturumda çok sayıda farklı ses çalınınca Chrome'un "too many WebMediaPlayers" engeli çıkıyor mu (ikinci A2 birleştirmesinde yazıldı).
+Sayfayı açar, play() ile 1100 farklı sesi sırayla çaldırır; sonunda konsolda engel var mı, saklanan ses öğesi sayısı ve son sesin gerçekten çalıp çalmadığına bakar.
+Kullanım: python3 tools/audiocap.py <yayın klasörü>   (a/<numara>.mp3 sürümü; /home/claude/s)"""
+import sys, time, threading, http.server, socketserver, functools
+from playwright.sync_api import sync_playwright
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+socketserver.TCPServer.allow_reuse_address = True; socketserver.TCPServer.handle_error = lambda *a: None      # tarayıcının yarıda bıraktığı ses istekleri (BrokenPipe) yazdırılmasın
+srv = socketserver.TCPServer(('127.0.0.1', 8767), functools.partial(H, directory=sys.argv[1])); threading.Thread(target=srv.serve_forever, daemon=True).start()
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg = b.new_page()
+    errs = []; pg.on('console', lambda m: errs.append(m.text) if 'WebMediaPlayer' in m.text or m.type == 'error' else None)
+    pg.goto('http://127.0.0.1:8767/index.html'); pg.wait_for_selector('.hero')
+    ids = pg.evaluate('Object.keys(AM).filter(k => k !== "hello").slice(0, 1100)')
+    for i in range(0, len(ids), 50):
+        pg.evaluate('ids => ids.forEach(id => play("@" + id))', ids[i:i + 50]); time.sleep(.05)
+    pg.evaluate('id => play("@" + id)', ids[-1]); time.sleep(1.5)
+    r = pg.evaluate('({kept: Object.keys(AC).length, playing: !!curA && !curA.paused && curA.currentTime > 0, src: curA && curA.src, err: curA && curA.error && curA.error.code})')
+    b.close()
+print('çalınan farklı ses:', len(ids), '| saklanan ses öğesi:', r['kept'], '| son ses çalıyor:', r['playing'], r['src'], '| hata:', r['err'], '| konsoldaki engel/hata:', len(errs), errs[:3])
+sys.exit(0 if r['playing'] and not errs else 1)

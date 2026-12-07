@@ -93,3 +93,6 @@ DIALOGS = {
  "d82b": [("m", "Good evening, Mrs Smith. This is David from flat four."), ("f", "Hello, David. How can I help you?"), ("m", "The heating doesn't work, and it's very cold in the flat."), ("f", "Have you checked the switch in the kitchen?"),
           ("m", "Yes, I have. I turned it off and on, but it still doesn't work."), ("f", "OK. I'll call the plumber. If he's free, he will come tomorrow."), ("m", "Thank you. I have a small child, so it's urgent."), ("f", "I understand. Until the plumber comes, I'll bring you some blankets tonight.")],
 }
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): use fiil olarak "yuuz" (ses motoru isim okunuşunu, "yuus", veriyordu).
+PHON = {"Until then, please use the stairs.": [("jˈuːs", "jˈuːz")]}

@@ -85,3 +85,7 @@ LESSON = lesson(26, "Alışveriş", "renkler ve giysiler · these, those · too 
   ["Tekrar · Ders 1–25", "26.1 · Renkler ve giysiler", "26.2 · these, those", "26.3 · Beden ve fiyat", "26.4 · too · Can I try it on?", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–25'in"))
 DIALOGS = {"d26": [("m", "Excuse me. How much is this jacket?"), ("f", "It is fifty euros."), ("m", "Can I try it on?"), ("f", "Of course. What size?"), ("m", "Small, please.")]}
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['@d26']}

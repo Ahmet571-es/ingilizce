@@ -86,3 +86,7 @@ LESSON = lesson(14, "Var mı, yok mu?", "don't have, doesn't have · Do you have
   ["Tekrar · Ders 1–13", "14.1 · don't have", "14.2 · doesn't have", "14.3 · Do you have…?", "14.4 · Does he have…? · but", "Karma tekrar · Dersin tamamı"],
   WORDS, QS, HOW("1–13'ün"))
 DIALOGS = {"d14": [("m", "Excuse me. Does the room have wifi?"), ("f", "Yes, it does."), ("m", "Do you have a charger?"), ("f", "No, I don't. Sorry."), ("m", "No problem. Thank you.")]}
+
+# Okunuş düzeltmesi (7 Aralık 2026, ikinci A2 birleştirmesi): ses motoru "Excuse me" içindeki excuse'u isim gibi ("ekskyuus") okuyordu;
+# fiil okunuşu "ekskyuuz". Bu kayıtlar aynı numarayla yeniden üretildi (A2'deki Ders 53, 54, 57, 62, 64, 83, 84, 88, 97 düzeltmesiyle aynı).
+PHON = {k: [("ɛkskjˈuːs", "ɛkskjˈuːz")] for k in ['Excuse me. Do you have a charger?', 'Excuse me. Do you have any towels?', '@d14']}

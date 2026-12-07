@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Eş yazımlı kelimelerin okunuş denetimi (ikinci A2 birleştirmesinde, 7 Aralık 2026 yazıldı).
+Konuşma tanıma "excuse" (ekskyuus / ekskyuuz), "use" (yuus / yuuz), geçmiş zamandaki "read" (riid / red) gibi farkları yakalayamaz.
+Bu betik her kaydın ses motoruna giden SON fonemlerini (gen.py render() düzeltmeleri ve derslerin PHON sözlükleri uygulanmış hâliyle)
+çıkarır ve verilen kelimelerin her geçtiği yerde nasıl okunduğunu kümeler. Yanlış küme görülürse ilgili derse PHON yazılır ve kayıt
+python3 tools/gen.py <ad> ile yeniden üretilir (numara değişmez).
+Kullanım: python3 tools/phoncheck.py [kelime …]   (önce python3 build.py; kelime verilmezse aşağıdaki liste)"""
+import sys, json, re, collections
+sys.path.insert(0, '/home/claude/work/tools')
+import gen
+APP = '/home/claude/work/app'
+am = json.load(open(APP + '/audiomap.json')); PH = gen.C['phon']
+WORDS = sys.argv[1:] or ('excuse use uses used read lives live close closed separate record present permit refund transfer contract object minute wind tear lead '
+                         'wound bow row does produce increase project subject discount update address content perfect estimate graduate polish').split()
+def final(k, t):
+    ph = gen.phon(t).replace('ɔɪ', 'oɪ').replace('lˈaɪv', 'lˈɪv').replace('klˈoʊs', 'klˈoʊz')
+    if 'Türkiye' in t: ph = ph.replace('tˈɜːki', 'tˈɜːkijɛ')
+    ph = ph.replace('ˌɛmˈɛs', 'mˈɪz')
+    for a, b in PH.get(k, []): ph = ph.replace(a, b)
+    return ph
+D = [(am.get(k, 0), k, t, final(k, t)) for k, t in gen.C['clips'].items()]
+D += [(am.get(k, 0), '@' + k, t, final(k, t)) for k, lines in gen.C['dialogs'].items() for _, t in lines]
+for w in WORDS:
+    real = collections.defaultdict(list)
+    for n, k, t, ph in D:
+        tw = re.findall(r"[A-Za-z']+|\d+", t.replace('’', "'")); pw = re.sub(r'[,.?!:]', ' ', ph).split()
+        idx = [i for i, x in enumerate(tw) if x.lower() == w]
+        if not idx: continue
+        if len(tw) == len(pw):
+            for i in idx: real[pw[i]].append((n, k, t))
+        else: real['(hizalanamadı: ' + ' '.join(x for x in pw if any(c in x for c in 'ˈˌ'))[:40] + '…)'].append((n, k, t))
+    if not real: continue
+    print('==', w)
+    for r, L in sorted(real.items(), key=lambda x: -len(x[1])):
+        print('  %-16s %3d  %s' % (r, len(L), ' || '.join('%s %s' % (a, c) for a, b, c in L[:4])[:260]))

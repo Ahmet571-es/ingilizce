@@ -2,7 +2,7 @@
 # amblem, ünite rozetleri, biten ünitelerin kapanması, iki aşamalı seviye testi ve seviye dosyaları gerçek tıklamalarla denenir.
 # Kullanım: python3 a2test.py <web klasörü> <A1 dosyası> <A2 dosyası>
 # Birinci A2 birleştirmesinden (7 Aralık 2026) beri gerçek Ders 41–70 ile de çalışır: A2 test sorusu sayısı sayfadan okunur (sahte derslerde 48, gerçekte 50).
-# Ünite 13–17 gelince (100 ders) ünite, satır ve rozet sayıları güncellenmelidir.
+# İkinci A2 birleştirmesinde (7 Aralık 2026) 100 derse (17 ünite) göre güncellendi: ünite, satır, çentik ve rozet sayıları; A2 tamam rozeti (u17) denetimi eklendi.
 import sys, os, json, time, shutil, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 WEB, F1, F2 = sys.argv[1:4]
@@ -40,17 +40,17 @@ def fresh(b, port=8801, path='index.html', w=390):
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    print('1) İlk açılış, 70 ders (40 A1 + 30 A2)')
+    print('1) İlk açılış, 100 ders (40 A1 + 60 A2)')
     ctx, pg = fresh(b); time.sleep(2.8); shot(pg, '01_home_ilk')
     pg.locator('.hero').screenshot(path=OUT + '01_amblem_A1.png')
     i = pg.evaluate('({lv: heroLevel(), tk: document.querySelectorAll(".tk").length, on: document.querySelectorAll(".tk.on").length, na: document.querySelectorAll(".tk.na").length, units: document.querySelectorAll(".unit").length, fin: document.querySelectorAll("button.unit.fin").length, bd: BADGES.map(b => b[0]).join(","), lvl: JSON.stringify(LVL)})')
     print('  ', i)
     check(i['lv'] == 'A1' and i['tk'] == 40 and i['on'] == 0 and i['na'] == 0, 'amblem A1, 40 çentik, hiçbiri yanık değil')
-    check(i['units'] == 12 and i['fin'] == 0, '12 ünite listede, hiçbiri kapalı değil')
-    check(i['bd'] == 'first,perfect,s3,s7,c100,c400,u1,u2,u3,u4,u5,u6,u7,u8,u9,u10,u11,u12,hiz,dinle,mem', 'ünite rozetleri ünite listesinden geldi (u1–u12)')
+    check(i['units'] == 17 and i['fin'] == 0, '17 ünite listede, hiçbiri kapalı değil')
+    check(i['bd'] == 'first,perfect,s3,s7,c100,c400,u1,u2,u3,u4,u5,u6,u7,u8,u9,u10,u11,u12,u13,u14,u15,u16,u17,hiz,dinle,mem', 'ünite rozetleri ünite listesinden geldi (u1–u17)')
     pg.click('[data-act=badges]'); shot(pg, '02_rozetler'); over(pg, 'rozetler')
     names = pg.evaluate('[...document.querySelectorAll(".bg b")].map(e => e.textContent)')
-    check('A1 tamam' in names and 'Yeni gelen' in names and 'İşe hazır' in names, 'rozet adları: ' + ', '.join(names[6:18]))
+    check('A1 tamam' in names and 'Yeni gelen' in names and 'İşe hazır' in names and 'A2 tamam' in names, 'rozet adları: ' + ', '.join(names[6:23]))
     ctx.close()
 
     print('2) Seviye testi: A1 hepsi doğru -> ara ekran -> A2 sorularına geç; A2\'de Ders 51 ve 55 yanlış')
@@ -74,13 +74,13 @@ with sync_playwright() as p:
     shot(pg, '05_home_A2'); pg.locator('.hero').screenshot(path=OUT + '05_amblem_A2.png')
     i = pg.evaluate('({lv: heroLevel(), tk: document.querySelectorAll(".tk").length, on: document.querySelectorAll(".tk.on").length, na: document.querySelectorAll(".tk.na").length, fin: document.querySelectorAll("button.unit.fin").length, rows: document.querySelectorAll("button.row").length, h1: document.querySelector(".hero h1").textContent})')
     print('  ', i)
-    check(i['lv'] == 'A2' and i['tk'] == 60 and i['on'] == 10 and i['na'] == 30, 'amblem A2: 60 çentik, 10 yanık (Ders 41–50), 30 soluk (hazır değil)')
-    check(i['fin'] == 8 and i['rows'] == 24, 'biten 8 ünite kapalı; açık ünitelerde 24 ders satırı')
+    check(i['lv'] == 'A2' and i['tk'] == 60 and i['on'] == 10 and i['na'] == 0, 'amblem A2: 60 çentik, 10 yanık (Ders 41–50), soluk yok (A2 dersleri hepsi hazır)')
+    check(i['fin'] == 8 and i['rows'] == 54, 'biten 8 ünite kapalı; açık ünitelerde 54 ders satırı')
     pg.locator('button.unit.fin').first.click()
-    check(pg.locator('button.row').count() == 31, 'Ünite 1 başlığına dokununca 7 dersi açıldı')
+    check(pg.locator('button.row').count() == 61, 'Ünite 1 başlığına dokununca 7 dersi açıldı')
     check(pg.locator('button.unit.fin').first.get_attribute('aria-expanded') == 'true', 'açık ünitede aria-expanded=true')
     shot(pg, '06_unite_acik'); over(pg, 'açılmış ünite')
-    pg.locator('button.unit.fin').first.click(); check(pg.locator('button.row').count() == 24, 'yeniden dokununca kapandı')
+    pg.locator('button.unit.fin').first.click(); check(pg.locator('button.row').count() == 54, 'yeniden dokununca kapandı')
     pg.set_viewport_size({'width': 360, 'height': 740}); over(pg, 'ana ekran (A2 amblemi, kapalı üniteler)'); shot(pg, '07_home_360')
     ctx.close()
 
@@ -111,11 +111,11 @@ with sync_playwright() as p:
     pg.click('[data-act=plmore]')
     while pg.evaluate('view') == 'run': answer(pg)
     r = pg.evaluate('({s: plr.s, start: save.start})'); print('  ', r)
-    check(r['start'] == 70, 'hepsi doğru: bütün hazır dersler biliniyor (70)')
+    check(r['start'] == 100, 'hepsi doğru: bütün hazır dersler biliniyor (100)')
     check(pg.locator('.score .big').inner_text().strip() == 'Tebrikler', 'sonuç: Tebrikler')
     pg.click('[data-act=course]'); time.sleep(.3)
     i = pg.evaluate('({lv: heroLevel(), on: document.querySelectorAll(".tk.on").length, fin: document.querySelectorAll("button.unit.fin").length, panel: document.querySelector(".cta .panel .lh").textContent})')
-    check(i['lv'] == 'A2' and i['on'] == 30 and i['fin'] == 12, 'amblem son seviyede (A2, 30 yanık), 12 ünite kapalı: ' + json.dumps(i, ensure_ascii=False))
+    check(i['lv'] == 'A2' and i['on'] == 60 and i['fin'] == 17, 'amblem son seviyede (A2, 60 yanık), 17 ünite kapalı: ' + json.dumps(i, ensure_ascii=False))
     ctx.close()
 
     print('7) Amblem geçişi: A1\'in bütün dersleri çözülünce A2 amblemi baştan çizilir; Ünite 7 rozeti')
@@ -129,15 +129,18 @@ with sync_playwright() as p:
     check(pg.evaluate('heroLevel()') == 'A2' and pg.locator('button.unit.fin').count() == 7, 'yenileme sonrası A2 amblemi, A1\'in 7 ünitesi kapalı')
     pg.evaluate("""() => { for (let L = 40; L < 46; L++) LS[L].qs.forEach(q => { if (isQ(q)) save.res[q.id] = now(); }); persist(); checkBadges(true); }""")
     check(pg.evaluate('!!save.bd.u8'), 'Ünite 8 bitince "Yeni gelen" rozeti')
+    check(pg.evaluate('!save.bd.u17'), 'A2 tamam rozeti henüz yok')
+    pg.evaluate("""() => { for (let L = 46; L < 100; L++) LS[L].qs.forEach(q => { if (isQ(q)) save.res[q.id] = now(); }); persist(); checkBadges(true); }""")
+    check(pg.evaluate('["u9","u10","u11","u12","u13","u14","u15","u16","u17"].every(k => !!save.bd[k])'), 'A2\'nin bütün dersleri bitince Ünite 9–17 rozetleri ve "A2 tamam" (u17)')
     ctx.close()
 
     print('8) Seviye dosyası A2 (tek dosyalı yedek): yalnız A2 dersleri, sesleri dosyanın içinde')
     ctx, pg = fresh(b, 8802, 'f2/index.html'); time.sleep(2.8); shot(pg, '08_A2_dosyasi')
     i = pg.evaluate('({lvf: LVF, lv: heroLevel(), units: [...document.querySelectorAll(".unit .lh")].map(e => e.textContent).join(" | "), rows: document.querySelectorAll("button.row").length, first: document.querySelector(".cta .primary").textContent, bd: BADGES.map(b => b[0]).join(","), st: plStages().map(s => s.length), audio: audioOK, ver: COURSE.ver})')
     print('  ', i)
-    check(i['lvf'] == 'A2' and i['lv'] == 'A2' and i['rows'] == 30 and 'Ünite 1 ' not in i['units'], 'yalnız A2 üniteleri görünüyor (30 ders)')
+    check(i['lvf'] == 'A2' and i['lv'] == 'A2' and i['rows'] == 60 and 'Ünite 1 ' not in i['units'], 'yalnız A2 üniteleri görünüyor (60 ders)')
     check('Ders 41' in i['first'], 'Başla düğmesi Ders 41: ' + i['first'])
-    check(i['bd'] == 'first,perfect,s3,s7,c100,c400,u8,u9,u10,u11,u12,hiz,dinle,mem', 'rozetlerde yalnız A2 üniteleri')
+    check(i['bd'] == 'first,perfect,s3,s7,c100,c400,u8,u9,u10,u11,u12,u13,u14,u15,u16,u17,hiz,dinle,mem', 'rozetlerde yalnız A2 üniteleri')
     check(i['st'] == [NA2], 'seviye testi yalnız A2 soruları (%d)' % NA2)
     check(i['audio'], 'ses denetimi (hello) dosyanın içinden geçti')
     miss = pg.evaluate("""() => { const out = []; LS.forEach((d, L) => { if (!VIS[L]) return; lessonAudio(L).forEach(t => { if (t && !srcOf(aid(t))) out.push((L + 1) + ':' + t); }); }); return out; }""")
@@ -147,7 +150,7 @@ with sync_playwright() as p:
     pg.click('[data-act=game][data-id=dinle]'); gm_ok = pg.evaluate('gm.P.every(r => !r.a || !!srcOf(aid(r.a)))')
     check(gm_ok, 'dinleme oyununun bütün kelimeleri dosyadaki seslerden'); pg.click('[data-act=course]')
     over(pg, 'A2 dosyası ana ekran')
-    pg.click('button.row[data-v="69"]'); pg.click('[data-act=all]')
+    pg.click('button.row[data-v="99"]'); pg.click('[data-act=all]')
     pg.evaluate("""() => { let n = 0; while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;
         if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0)); else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
         else if (q.t === 'type' || q.t === 'fill') { st.val = typeAns(q)[0]; check(); }

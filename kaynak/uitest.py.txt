@@ -152,7 +152,7 @@ with sync_playwright() as p:
         if page.evaluate('view') != 'score' or st['ok'] != st['n']: errs.append('DERS %d TAMAMLANMADI: %s' % (L + 1, st))
         print('ders %d gerçek tıklama: adım %d | görünüm %s | sonuç %s' % (L + 1, k, page.evaluate('view'), json.dumps(st)))
     # bütün dersler: motorla baştan sona (her soru türü, her ders) — hata fırlatan var mı
-    res = page.evaluate("""() => { const out = []; for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
+    ENG = """(L) => { const out = []; { cur = L; start('all'); let n = 0;
       while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;
         if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0));
         else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
@@ -161,14 +161,18 @@ with sync_playwright() as p:
         if (isQ(q) && !st.ok) out.push('YANLIŞ SAYILDI ' + q.id);
         next(); }
       out.push('Ders ' + (L + 1) + ': ' + run.right.length + '/' + (run.right.length + run.wrong.length) + ' view=' + view); }
-      return out; }""")
+      return out; }"""
+    res = []
+    for L in range(page.evaluate('LS.length')): res += page.evaluate(ENG, L)
     print('\n'.join(res)); time.sleep(.5)
     page.evaluate("view='course'; run=null; draw(true)"); shot(page, '15_home_done', full=True)
     print('son durum:', page.evaluate('JSON.stringify({xp:save.xp,ok:okCount(),bd:Object.keys(save.bd),next:nextLesson()})'))
     # dar telefon ekranı (360 px): bütün sorular motorla açılır, her soruda ve cevap sonrasında taşma ölçülür
     page.set_viewport_size({'width': 360, 'height': 740}); page.evaluate("view='course'; run=null; draw(true)"); over(page, 'ana ekran'); shot(page, '15b_home_360', full=True)
-    res360 = page.evaluate("""() => { const OV = %s; const out = []; let nq = 0;
-      for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
+    # (100 derste tek çağrı tarayıcının belleğini dolduruyordu: ikinci A2 birleştirmesinde ders ders ayrı çağrıya bölündü, öncesinde sayfa yenilenir)
+    page.reload(); page.wait_for_selector('.hero'); page.evaluate("view='course'; run=null; draw(true)")
+    M360 = """(L) => { const OV = %s; const out = []; let nq = 0;
+      { cur = L; start('all'); let n = 0;
         while (view === 'run' && n++ < 500) { const q = cq(), st = run.st; nq++;
           let o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (soru, 360 px): ' + o.join('; '));
           if (q.ctx) { run.rd = 1; draw(); o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (okuma metni açık, 360 px): ' + o.join('; ')); run.rd = 0; draw(); }
@@ -179,7 +183,10 @@ with sync_playwright() as p:
           if (q.tr) { st.tr = 1; draw(); }
           o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (cevap sonrası, 360 px): ' + o.join('; '));
           next(); } }
-      return [nq, out]; }""" % OVER)
+      return [nq, out]; }""" % OVER
+    res360 = [0, []]
+    for L in range(page.evaluate('LS.length')):
+        r = page.evaluate(M360, L); res360[0] += r[0]; res360[1] += r[1]
     print('360 px ekranda ölçülen adım:', res360[0], '| taşma:', len(res360[1])); errs += res360[1]
     for L in range(page.evaluate('LS.length')):      # her dersin giriş sayfası ve kelime kartları
         page.evaluate("view='course'; run=null; draw(true)"); open_lesson(page, L); over(page, 'ders %d girişi' % (L + 1))
