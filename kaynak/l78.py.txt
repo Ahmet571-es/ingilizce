@@ -1,0 +1,123 @@
+from dsl import *
+
+WORDS = [
+ ("if", "if", "eğer, -rsa / -rse"), ("broken", "broukın", "bozuk, kırık"), ("leak", "liik", "sızdırmak, su kaçırmak"),
+ ("tap", "tep", "musluk"), ("sink", "sink", "lavabo, evye"), ("washing machine", "voşing mışiin", "çamaşır makinesi"),
+ ("fridge", "fric", "buzdolabı"), ("oven", "avın", "fırın"), ("light", "layt", "ışık, lamba (yeni anlam; Ders 53'te “hafif”)"),
+ ("switch", "sviç", "düğme, şalter"), ("turn on", "törn on", "açmak (ışık, makine, su)"), ("turn off", "törn of", "kapatmak (ışık, makine, su)"),
+ ("lock", "lak", "kilit; kilitlemek"), ("noise", "noyz", "ses, gürültü"), ("smell", "smel", "koku"), ("urgent", "örcınt", "acil"),
+ ("fix", "fiks", "tamir etmek", "fix it"), ("repair", "ripeır", "tamir etmek, onarmak"), ("plumber", "plamır", "tesisatçı"), ("electrician", "ilektrişın", "elektrikçi"),
+ ("The heating doesn't work.", "dı hiiting dazınt vörk", "Kalorifer çalışmıyor."), ("The tap is leaking.", "dı tep iz liiking", "Musluk su kaçırıyor."),
+ ("The washing machine is broken.", "dı voşing mışiin iz broukın", "Çamaşır makinesi bozuk."),
+ ("If it doesn't work, I'll call the landlord.", "if it dazınt vörk ayl kol dı lendlord", "Çalışmazsa ev sahibini ararım."),
+ ("If you turn it off, it will stop.", "if yu törn it of it vil stap", "Kapatırsan durur."),
+ ("Can you send someone to fix it?", "ken yu send samvan tu fiks it", "Tamir etmesi için birini gönderebilir misiniz?"), ("It's urgent.", "its örcınt", "Acil."),
+]
+
+READS = {
+ "r78": ("Problems in flat 3", [
+   "Hello Mr Brown, there are three problems in my flat. First, the tap in the kitchen is leaking and there is water under the sink. Second, the light in the bathroom doesn't work. I have checked the switch, but it still doesn't work. Finally, the washing machine is very noisy.",
+   "The kitchen tap is urgent. If nobody comes this week, I'll call a plumber and send you the bill. Thank you, Tom"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: hurt, şimdiki zaman, emir · A2: while, will, Could you…?, just)
+ mc(0, "<b>My back hurts.</b> ne demek?", ["Sırtım ağrıyor", "Başım ağrıyor", "Midem ağrıyor", "Dişim ağrıyor"], "Back: sırt. Hurt: acımak, ağrımak.", say="My back hurts."),
+ fill(0, "Boşluğu doldur: <b>I am ___ (wait) for the bus.</b>", ["waiting"], "Şimdiki zaman: am + -ing. Wait → waiting.", "I am waiting for the bus."),
+ au(0, "Please call me tomorrow.", ["Please call me tomorrow.", "Please call me today.", "Please tell me tomorrow.", "Please call him tomorrow."], "“Lütfen yarın beni ara” hangisi?", "Call me: beni ara. Tomorrow: yarın."),
+ mc(0, "<b>While I was cooking, I cut my finger.</b> ne demek?", ["Yemek yaparken parmağımı kestim", "Yemek yaptıktan sonra parmağımı kestim", "Yemek yapmadan önce parmağımı kestim", "Parmağımı kestiğim için yemek yapamadım"], "While + was / were + -ing: bir iş sürerken. Cut: kesmek; geçmişi de cut.", say="While I was cooking, I cut my finger."),
+ fill(0, "Boşluğu doldur: <b>Don't worry. I ___ help you.</b>", ["will"], "Söz ve yardım teklifi: will. Kısaca I'll.", "Don't worry. I will help you."),
+ build(0, "“Bana yardım edebilir misiniz, lütfen?” cümlesini kur.", "Could you help me, please?", ["helps", "can't"], "Kibar rica: Could you…?"),
+ au(0, "I've just sent the email.", ["I've just sent the email.", "I've just read the email.", "I haven't sent the email.", "I've just sent the letter."], "“E-postayı az önce gönderdim” hangisi?", "Just: az önce. Send → sent → sent."),
+ # --- 1 · Arıza: doesn't work, is broken, is leaking
+ info(1, "Bir şey bozuldu: doesn't work · is broken · is leaking", [
+   "Evde bir şey bozulunca üç kalıp yeter: <b>The heating doesn't work.</b> Kalorifer çalışmıyor. · <b>The washing machine is broken.</b> Çamaşır makinesi bozuk. · <b>The tap is leaking.</b> Musluk su kaçırıyor.",
+   "Work, makine için “çalışmak” demektir. <b>broken</b>: bozuk, kırık. <b>leak</b>: sızdırmak, su kaçırmak; o anda süren sorun için şimdiki zaman: is leaking.",
+   "Mutfak ve banyo: <b>tap</b> musluk, <b>sink</b> lavabo, evye, <b>fridge</b> buzdolabı, <b>oven</b> fırın. <b>light</b> burada ışık, lamba demek; Ders 53'te “hafif” demekti."],
+  [("The heating doesn't work.", "dı hiiting dazınt vörk", "Kalorifer çalışmıyor."), ("The washing machine is broken.", "dı voşing mışiin iz broukın", "Çamaşır makinesi bozuk."),
+   ("The tap is leaking.", "dı tep iz liiking", "Musluk su kaçırıyor."), ("broken", "broukın", "bozuk, kırık"), ("washing machine", "voşing mışiin", "çamaşır makinesi"),
+   ("tap", "tep", "musluk"), ("sink", "sink", "lavabo, evye"), ("fridge", "fric", "buzdolabı"), ("oven", "avın", "fırın"), ("light", "layt", "ışık, lamba")]),
+ mc(1, "<b>The fridge doesn't work.</b> ne demek?", ["Buzdolabı çalışmıyor", "Buzdolabı boş", "Fırın çalışmıyor", "Buzdolabı çok soğuk"], "Fridge: buzdolabı. Doesn't work: çalışmıyor.", say="The fridge doesn't work."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("tap", "musluk"), ("sink", "lavabo"), ("fridge", "buzdolabı"), ("oven", "fırın")], "Mutfağın dört kelimesi."),
+ fill(1, "Boşluğu doldur: <b>The oven ___ work.</b> (çalışmıyor)", ["doesn't", "does not"], "It ile olumsuz geniş zaman: doesn't work.", "The oven doesn't work."),
+ fill(1, "Boşluğu doldur: <b>The tap in the bathroom is ___ (leak).</b>", ["leaking"], "O anda süren sorun: is + -ing. Leak → leaking.", "The tap in the bathroom is leaking."),
+ au(1, "The washing machine is broken.", ["The washing machine is broken.", "The washing machine is open.", "The washing machine is full.", "The washing machine isn't broken."], "“Çamaşır makinesi bozuk” hangisi?", "Broken: bozuk. “Broukın”."),
+ mc(1, "Boşluğu doldur: <b>The kitchen light is ___.</b> (bozuk)", ["broken", "break", "broke", "breaking"], "Bozuk: broken. Broke geçmiş zamandır (kırdı).", say="The kitchen light is broken."),
+ mc(1, "<b>The light in the bathroom doesn't work.</b> Burada <b>light</b> ne demek?", ["ışık, lamba", "hafif", "açık renk", "erken"], "Light'ın iki anlamı var: hafif (Ders 53) ve ışık. Burada ışık.", say="The light in the bathroom doesn't work."),
+ build(1, "“Mutfaktaki musluk su kaçırıyor” cümlesini kur.", "The tap in the kitchen is leaking.", ["leak", "sink"], "Is + -ing: şu anda süren sorun.", listen=True),
+ typ(1, "The heating doesn't work.", "“Kalorifer çalışmıyor” cümlesini İngilizce yaz (The heating ile başla).", "The heating doesn't work. Heating: “hiiting”.", ans=["The heating doesn't work", "The heating does not work"]),
+ # --- 2 · turn on / turn off, lock, noise, smell, urgent
+ info(2, "Aç, kapat, kilitle: turn on · turn off · lock", [
+   "<b>turn on</b>: açmak, <b>turn off</b>: kapatmak; ışık, makine, ısıtma, su ve gaz için. Türkçede “ışığı aç” deriz ama İngilizcede <b>open the light</b> denmez: <b>turn on the light</b>. Kapı ve pencere için open kullanılır.",
+   "<b>switch</b>: düğme, şalter. <b>lock</b>: kilit; fiil olarak kilitlemek. <b>The door doesn't lock.</b> Kapı kilitlenmiyor.",
+   "Sorunu tarif ederken: <b>noise</b> ses, gürültü; <b>smell</b> koku. <b>There is a bad smell in the kitchen.</b> Çok önemliyse: <b>urgent</b> acil. <b>It's urgent.</b>"],
+  [("turn on", "törn on", "açmak"), ("turn off", "törn of", "kapatmak"), ("Turn off the water, please.", "törn of dı votır pliiz", "Suyu kapat, lütfen."), ("switch", "sviç", "düğme, şalter"),
+   ("lock", "lak", "kilit; kilitlemek"), ("The door doesn't lock.", "dı dor dazınt lak", "Kapı kilitlenmiyor."), ("noise", "noyz", "ses, gürültü"), ("smell", "smel", "koku"),
+   ("There is a bad smell in the kitchen.", "deır iz ı bed smel in dı kiçın", "Mutfakta kötü bir koku var."), ("urgent", "örcınt", "acil"), ("It's urgent.", "its örcınt", "Acil.")]),
+ mc(2, "<b>Turn off the light, please.</b> ne demek?", ["Işığı kapat, lütfen", "Işığı aç, lütfen", "Kapıyı kilitle, lütfen", "Musluğu kapat, lütfen"], "Turn off: kapatmak. Turn on: açmak.", say="Turn off the light, please."),
+ mc(2, "Oda karanlık; ışığı açmak istiyorsun. Ne dersin?", ["Can you turn on the light?", "Can you turn off the light?", "Can you open the light?", "Can you lock the light?"], "Işık için open denmez: turn on the light. Bu, Türklerin en sık yaptığı hatalardan biridir.", say="Can you turn on the light?"),
+ fill(2, "Boşluğu doldur: <b>Please turn ___ the water. The tap is leaking.</b>", ["off"], "Turn off: kapatmak. Su kaçıyorsa önce suyu kapatırsın.", "Please turn off the water. The tap is leaking."),
+ au(2, "There is a bad smell in the kitchen.", ["There is a bad smell in the kitchen.", "There is a bad smell in the bathroom.", "There is a loud noise in the kitchen.", "There was a bad smell in the kitchen."], "“Mutfakta kötü bir koku var” hangisi?", "Smell: koku. Noise: gürültü."),
+ mc(2, "<b>The front door doesn't lock.</b> ne demek?", ["Ön kapı kilitlenmiyor", "Ön kapı açılmıyor", "Ön kapı kilitli", "Ön kapının anahtarı yok"], "Lock: kilitlemek. Doesn't lock: kilitlenmiyor.", say="The front door doesn't lock."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("turn on", "açmak"), ("turn off", "kapatmak"), ("noise", "gürültü"), ("urgent", "acil")], "Arıza bildirirken bu dördü çok işine yarar."),
+ fill(2, "Boşluğu doldur: <b>Please ___ the door at night.</b> (kilitle)", ["lock"], "Lock: kilitlemek.", "Please lock the door at night."),
+ build(2, "“Acil. Lavabonun altında su var.” cümlelerini kur.", "It's urgent. There is water under the sink.", ["sinks", "on"], "It's urgent: acil. Under the sink: lavabonun altında."),
+ typ(2, "It's urgent.", "“Acil” demek istiyorsun. İngilizce yaz (iki kelime, It's ile başla).", "It's urgent. Urgent: u-r-g-e-n-t.", ans=["It's urgent", "It is urgent"]),
+ # --- 3 · If + geniş zaman, … will …
+ info(3, "Olursa, yaparım: If + geniş zaman, … will …", [
+   "<b>if</b>: eğer, -rsa / -rse. Olabilecek bir durumu ve sonucunu anlatır: <b>If it doesn't work, I'll call the landlord.</b> Çalışmazsa ev sahibini ararım.",
+   "Kural: if'li bölümde <b>geniş zaman</b>, öbür bölümde <b>will</b>. If'li bölümde will kullanılmaz: <b>If it rains</b> (If it will rain değil).",
+   "If'li bölüm başa gelirse araya virgül konur. Sona da gelebilir; o zaman virgül yok: <b>I'll call the landlord if it doesn't work.</b>"],
+  [("if", "if", "eğer, -rsa / -rse"), ("If it doesn't work, I'll call the landlord.", "if it dazınt vörk ayl kol dı lendlord", "Çalışmazsa ev sahibini ararım."),
+   ("If you turn it off, it will stop.", "if yu törn it of it vil stap", "Kapatırsan durur."), ("I'll call the landlord if it doesn't work.", "ayl kol dı lendlord if it dazınt vörk", "Çalışmazsa ev sahibini ararım."),
+   ("If it rains, we will stay at home.", "if it reynz vi vil stey et houm", "Yağmur yağarsa evde kalırız.")]),
+ mc(3, "<b>If it doesn't work, I'll call the landlord.</b> ne demek?", ["Çalışmazsa ev sahibini ararım", "Çalışmadı, ev sahibini aradım", "Çalışmıyor, ev sahibini arıyorum", "Çalışsaydı ev sahibini arardım"], "If + geniş zaman, I'll + fiil: -rsa …rım.", say="If it doesn't work, I'll call the landlord."),
+ mc(3, "Hangisi doğru?", ["If the tap leaks, I will call the landlord.", "If the tap will leak, I will call the landlord.", "If the tap leaks, I call will the landlord.", "If the tap leak, I will calling the landlord."], "If'li bölümde geniş zaman (the tap leaks), öbür bölümde will + yalın fiil.", say="If the tap leaks, I will call the landlord."),
+ fill(3, "Boşluğu doldur: <b>If you turn it off, it ___ stop.</b>", ["will"], "Sonuç bölümünde will gelir.", "If you turn it off, it will stop."),
+ fill(3, "Boşluğu doldur: <b>If it ___ (rain) tomorrow, we will stay at home.</b>", ["rains"], "If'li bölümde geniş zaman: it ile rains. Will gelmez.", "If it rains tomorrow, we will stay at home."),
+ au(3, "If you need help, I'll come.", ["If you need help, I'll come.", "If you need help, I'll call.", "If you need help, I came.", "If he needs help, I'll come."], "“Yardıma ihtiyacın olursa gelirim” hangisi?", "If you need help: yardıma ihtiyacın olursa. I'll come: gelirim."),
+ build(3, "“Kapatırsan durur” cümlesini kur.", "If you turn it off, it will stop.", ["turns", "stops"], "If + geniş zaman, it will + yalın fiil."),
+ mc(3, "Boşluğu doldur: <b>I'll call the landlord ___ the heating doesn't work.</b>", ["if", "or", "than", "also"], "If sona da gelebilir; o zaman virgül konmaz.", say="I'll call the landlord if the heating doesn't work."),
+ typ(3, "If it doesn't work, I'll call the landlord.", "“Çalışmazsa ev sahibini ararım” cümlesini İngilizce yaz (If ile başla, I'll kullan).", "If it doesn't work, I'll call the landlord.",
+     ans=["If it doesn't work, I'll call the landlord", "If it does not work, I'll call the landlord", "If it doesn't work, I will call the landlord", "If it does not work, I will call the landlord"]),
+ mc(3, "Hangisi YANLIŞ?", ["If it will rain, I will take an umbrella.", "If it rains, I will take an umbrella.", "I will take an umbrella if it rains.", "If it rains, I'll take an umbrella."], "If'li bölümde will olmaz: If it rains."),
+ # --- 4 · Tamirci: fix, repair, plumber, electrician
+ info(4, "Tamirci çağır: fix · repair · plumber · electrician", [
+   "<b>fix</b> ve <b>repair</b>: tamir etmek. Günlük konuşmada fix daha çok kullanılır.",
+   "Kimi çağırırsın? Su ve musluk için <b>plumber</b> (tesisatçı; b okunmaz: “plamır”), elektrik ve ışık için <b>electrician</b> (elektrikçi).",
+   "Ev sahibine: <b>Can you send someone to fix it?</b> Tamir etmesi için birini gönderebilir misiniz? Acilse ekle: <b>It's urgent.</b>"],
+  [("fix", "fiks", "tamir etmek", "fix it"), ("repair", "ripeır", "tamir etmek, onarmak"), ("plumber", "plamır", "tesisatçı"), ("electrician", "ilektrişın", "elektrikçi"),
+   ("Can you send someone to fix it?", "ken yu send samvan tu fiks it", "Tamir etmesi için birini gönderebilir misiniz?"), ("The plumber will come tomorrow.", "dı plamır vil kam tımorou", "Tesisatçı yarın gelecek.")]),
+ mc(4, "Musluk su kaçırıyor. Kimi çağırırsın?", ["a plumber", "an electrician", "a waiter", "a receptionist"], "Plumber: tesisatçı. Su, musluk, lavabo onun işi.", say="a plumber"),
+ mc(4, "Evin ışıkları çalışmıyor. Kimi çağırırsın?", ["an electrician", "a plumber", "a cleaner", "a dentist"], "Electrician: elektrikçi.", say="an electrician"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("fix", "tamir etmek"), ("plumber", "tesisatçı"), ("electrician", "elektrikçi"), ("broken", "bozuk")], "Arıza bildiriminin dört kelimesi."),
+ fill(4, "Boşluğu doldur: <b>Can you send someone to ___ it?</b> (tamir etmek)", ["fix", "repair"], "Fix ya da repair: tamir etmek.", "Can you send someone to fix it?"),
+ au(4, "The electrician will come on Monday.", ["The electrician will come on Monday.", "The electrician came on Monday.", "The plumber will come on Monday.", "The electrician will come on Sunday."], "“Elektrikçi pazartesi gelecek” hangisi?", "Electrician: “ilektrişın”. Will come: gelecek."),
+ mc(4, "<b>Can you send someone to fix it?</b> ne demek?", ["Tamir etmesi için birini gönderebilir misiniz?", "Bunu kendiniz tamir edebilir misiniz?", "Ne zaman tamir edeceksiniz?", "Tamir ücretini gönderebilir misiniz?"], "Send someone: birini göndermek. To fix it: tamir etmesi için.", say="Can you send someone to fix it?"),
+ fill(4, "Boşluğu doldur: <b>If the plumber can't come today, I'll ___ the landlord.</b> (ara)", ["call"], "I'll + yalın fiil: I'll call.", "If the plumber can't come today, I'll call the landlord."),
+ build(4, "“Tesisatçı lavaboyu yarın tamir edecek” cümlesini kur.", "The plumber will repair the sink tomorrow.", ["repairs", "electrician"], "Will + yalın fiil: will repair."),
+ typ(4, "Can you send someone to fix it?", "“Tamir etmesi için birini gönderebilir misiniz?” sorusunu İngilizce yaz (Can you ile başla).", "Can you send someone to fix it? Someone: biri.",
+     ans=["Can you send someone to fix it", "Can you send somebody to fix it"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("The tap is leaking.", "dı tep iz liiking", "Musluk su kaçırıyor."), ("The washing machine is broken.", "dı voşing mışiin iz broukın", "Çamaşır makinesi bozuk."),
+         ("If it doesn't work, I'll call the landlord.", "if it dazınt vörk ayl kol dı lendlord", "Çalışmazsa ev sahibini ararım."), ("Can you send someone to fix it?", "ken yu send samvan tu fiks it", "Tamir etmesi için birini gönderebilir misiniz?")]),
+ order(5, "Ev sahibine arızayı bildirdiğin konuşmayı sıraya diz.", ["Hello, Mr Smith. This is Anna from flat two. The heating doesn't work.", "I'm sorry. Did you turn it on?", "Yes, I did. It's very cold in the flat.", "OK. I'll send someone to fix it.", "Thank you. It's urgent.", "Don't worry. Someone will come this afternoon."],
+       "Önce kim olduğunu ve sorunu söylersin; ev sahibi soru sorar, sonra çözümü söyler.", say="@d78"),
+ read("r78", mc(5, "Tom'a göre hangi sorun acil?", ["Mutfaktaki musluk", "Banyodaki ışık", "Çamaşır makinesi", "Kapı kilidi"], "The kitchen tap is urgent.")),
+ read("r78", mc(5, "Banyodaki sorun ne?", ["Işık çalışmıyor; Tom düğmeye bakmış", "Musluk su kaçırıyor", "Lavabonun altında su var", "Çamaşır makinesi çok gürültülü"], "The light in the bathroom doesn't work. I have checked the switch, but it still doesn't work.")),
+ read("r78", fill(5, "Metne göre boşluğu doldur: <b>If nobody comes this week, Tom will call a ___.</b>", ["plumber"], "If nobody comes this week, I'll call a plumber.", "If nobody comes this week, Tom will call a plumber.")),
+ lau(5, "@d78a", "Dinle. David'in evindeki sorun ne?", "David <b>The washing machine is broken. It makes a very loud noise.</b> dedi. Sorun ne?", ["Çamaşır makinesi bozuk, çok gürültü yapıyor", "Buzdolabı çalışmıyor", "Musluk su kaçırıyor", "Kalorifer çalışmıyor"], "Washing machine: çamaşır makinesi. Loud noise: yüksek ses.", ll=True),
+ lau(5, "@d78a", "Yeniden dinle. Ev sahibi David'den ne istiyor?", "Ev sahibi <b>Please turn it off and don't use it.</b> dedi. Ne istiyor?", ["Makineyi kapatmasını ve kullanmamasını", "Tesisatçıyı kendisinin aramasını", "Yerdeki suyu temizlemesini", "Faturayı göndermesini"], "Turn it off: kapat. Don't use it: kullanma.", ll=True),
+ lau(5, "@d78a", "Son kez dinle. Tesisatçı ne zaman gelecek?", "Ev sahibi <b>If the plumber is free, he will come tomorrow morning.</b> dedi. Tesisatçı ne zaman gelecek?", ["Müsaitse yarın sabah", "Bugün öğleden sonra", "Pazartesi", "Gelmeyecek"], "If the plumber is free: tesisatçı müsaitse. Tomorrow morning: yarın sabah.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["If the light doesn't work, I'll call an electrician.", "If the light won't work, I'll call an electrician.", "If the light doesn't work, I call will an electrician.", "If the light don't work, I'll calling an electrician."], "If + geniş zaman (doesn't work), I'll + yalın fiil (call).", say="If the light doesn't work, I'll call an electrician."),
+ mc(5, "Ev sahibine arızayı doğru bildiren hangisi?", ["The tap is leaking. Can you send someone to fix it? It's urgent.", "The tap is leak. Can you send someone fix it? It's urgent.", "The tap leaking. Can you sending someone to fix it? Is urgent.", "The tap are leaking. Can you send someone for fix it? It urgent."], "Is leaking · send someone to fix it · It's urgent. Artık evdeki bir arızayı bildirebiliyorsun.", say="The tap is leaking. Can you send someone to fix it? It's urgent."),
+]
+
+LESSON = lesson(78, "Bir şey bozuldu", "doesn't work, is broken, is leaking · turn on, turn off · If + geniş zaman, … will … · tamirci",
+  ["Tekrar · Ders 1–77", "78.1 · Bozuk, çalışmıyor", "78.2 · Aç, kapat, kilitle", "78.3 · If …, … will …", "78.4 · Tamirci çağır", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–77'nin") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d78": [("f", "Hello, Mr Smith. This is Anna from flat two. The heating doesn't work."), ("m", "I'm sorry. Did you turn it on?"), ("f", "Yes, I did. It's very cold in the flat."), ("m", "OK. I'll send someone to fix it."), ("f", "Thank you. It's urgent."), ("m", "Don't worry. Someone will come this afternoon.")],
+ "d78a": [("m", "Good morning, Mrs Kaya. This is David from flat five."), ("f", "Hello, David. Is there a problem?"), ("m", "Yes. The washing machine is broken. It makes a very loud noise."), ("f", "Is there any water in the kitchen?"),
+          ("m", "Yes, there is a little water. And there is a bad smell."), ("f", "OK. Please turn it off and don't use it."), ("m", "Can you send someone to fix it?"), ("f", "Yes. If the plumber is free, he will come tomorrow morning.")],
+}

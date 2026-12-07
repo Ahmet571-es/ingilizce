@@ -1,0 +1,123 @@
+from dsl import *
+
+WORDS = [
+ ("as soon as", "ez suun ez", "-ır -ımaz, … gelir gelmez"), ("it takes", "it teyks", "(zaman) sürer (take'in yeni anlamı)"),
+ ("move in", "muuv in", "eve taşınmak"), ("move out", "muuv aut", "evden çıkmak, taşınmak"),
+ ("furniture", "förniçır", "mobilya"), ("sofa", "soufı", "kanepe"), ("wardrobe", "vordroub", "gardırop"), ("shelf", "şelf", "raf"),
+ ("cupboard", "kabırd", "dolap (mutfak dolabı)"), ("mirror", "mirır", "ayna"), ("carpet", "karpit", "halı"), ("curtain", "körtın", "perde"),
+ ("blanket", "blenkit", "battaniye"), ("pillow", "pilou", "yastık"),
+ ("parcel", "parsıl", "koli, paket"), ("post office", "poust ofis", "postane"), ("postcode", "poustkoud", "posta kodu"),
+ ("deliver", "dilivır", "teslim etmek, getirmek"), ("delivery", "diliviri", "teslimat"),
+ ("I'll call you when I arrive.", "ayl kol yu ven ay ırayv", "Varınca seni ararım."), ("Wait here until I come back.", "veyt hiır antil ay kam bek", "Ben dönene kadar burada bekle."),
+ ("As soon as the plumber comes, I'll tell you.", "ez suun ez dı plamır kamz ayl tel yu", "Tesisatçı gelir gelmez sana söylerim."),
+ ("How long does it take?", "hau long daz it teyk", "Ne kadar sürer?"), ("It takes two days.", "it teyks tuu deyz", "İki gün sürer."),
+ ("I'll pay the deposit before I move in.", "ayl pey dı dipazit bifor ay muuv in", "Taşınmadan önce depozitoyu öderim."),
+]
+
+READS = {
+ "r79": ("Moving in on Saturday", [
+   "Hi Lisa, welcome to your new flat! I'll meet you at the flat on Saturday at ten o'clock and give you the keys. Please pay the deposit before you move in.",
+   "The flat has a sofa, a wardrobe and a big mirror, but there are no curtains. The internet company will come on Monday morning; it takes one hour. As soon as you arrive, please check the gas and electricity meters and send me a photo. David"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: on + gün, yer edatları, düzensiz geçmiş · A2: after, going to, Have you ever…?, anybody)
+ au(0, "See you on Monday.", ["See you on Monday.", "See you on Sunday.", "See you in March.", "See you tomorrow."], "“Pazartesi görüşürüz” hangisi?", "On + gün: on Monday."),
+ mc(0, "Boşluğu doldur: <b>The bag is ___ the table.</b> (masanın altında)", ["under", "between", "behind", "in front of"], "Under: altında. Behind: arkasında.", say="The bag is under the table."),
+ fill(0, "Boşluğu doldur: <b>Yesterday I ___ (buy) a new chair.</b>", ["bought"], "Buy → bought (düzensiz).", "Yesterday I bought a new chair."),
+ mc(0, "<b>After lunch I cleaned the flat.</b> ne demek?", ["Öğle yemeğinden sonra daireyi temizledim", "Öğle yemeğinden önce daireyi temizledim", "Öğle yemeğinde daireyi temizledim", "Daireyi temizledikten sonra öğle yemeği yedim"], "After + isim: -den sonra.", say="After lunch I cleaned the flat."),
+ fill(0, "Boşluğu doldur: <b>We're going to ___ (look) for a new flat.</b>", ["look"], "Going to + yalın fiil: going to look.", "We're going to look for a new flat."),
+ au(0, "Have you ever lived abroad?", ["Have you ever lived abroad?", "Have you ever worked abroad?", "Did you live abroad?", "Have you ever lived alone?"], "“Hiç yurt dışında yaşadın mı?” hangisi?", "Have you ever…?: hiç …dın mı?"),
+ mc(0, "Bir kaza oldu. Yaralı biri var mı diye soruyorsun. Ne dersin?", ["Is anybody hurt?", "Is nobody hurt?", "Is somebody hurts?", "Are anybody hurt?"], "Soru cümlesinde anybody: biri, kimse.", say="Is anybody hurt?"),
+ # --- 1 · when / as soon as + geniş zaman, … will …
+ info(1, "Varınca ararım: when · as soon as + geniş zaman", [
+   "Gelecekten söz ederken <b>when</b> (-ınca, -dığında) ve <b>as soon as</b> (-ır -ımaz) ile kurulan bölümde <b>geniş zaman</b> kullanılır: <b>I'll call you when I arrive.</b> Varınca seni ararım. When I will arrive denmez.",
+   "Ders 78'deki if kuralının aynısı: zaman bölümünde geniş zaman, ana cümlede will. <b>As soon as the plumber comes, I'll tell you.</b> Tesisatçı gelir gelmez sana söylerim.",
+   "Soru sorarken will olabilir: When will you arrive? Ama cümlenin içindeki when bölümünde olmaz."],
+  [("I'll call you when I arrive.", "ayl kol yu ven ay ırayv", "Varınca seni ararım."), ("as soon as", "ez suun ez", "-ır -ımaz"),
+   ("As soon as the plumber comes, I'll tell you.", "ez suun ez dı plamır kamz ayl tel yu", "Tesisatçı gelir gelmez sana söylerim."),
+   ("When I get home, I'll cook dinner.", "ven ay get houm ayl kuk dinır", "Eve gelince akşam yemeği yapacağım.")]),
+ mc(1, "<b>I'll call you when I arrive.</b> ne demek?", ["Varınca seni ararım", "Vardığımda seni aradım", "Ne zaman varacağımı söyleyeceğim", "Seni aradığımda vardım"], "When + geniş zaman: -ınca. I'll call: ararım.", say="I'll call you when I arrive."),
+ mc(1, "Hangisi doğru?", ["I'll call you when I get home.", "I'll call you when I will get home.", "I call you when I will get home.", "I'll calling you when I get home."], "When'li bölümde geniş zaman; will yalnız ana cümlede.", say="I'll call you when I get home."),
+ fill(1, "Boşluğu doldur: <b>I'll send you a message when I ___ (finish) work.</b>", ["finish"], "When'li bölümde geniş zaman: I finish. Will gelmez.", "I'll send you a message when I finish work."),
+ fill(1, "Boşluğu doldur: <b>As soon as she ___ (arrive), we will start.</b>", ["arrives"], "She ile geniş zaman -s alır: arrives.", "As soon as she arrives, we will start."),
+ mc(1, "<b>As soon as the plumber comes, I'll tell you.</b> ne demek?", ["Tesisatçı gelir gelmez sana söylerim", "Tesisatçı geldikten bir saat sonra söylerim", "Tesisatçı gelmeden önce söylerim", "Tesisatçı gelirse söylemem"], "As soon as: -ır -ımaz, hemen.", say="As soon as the plumber comes, I'll tell you."),
+ mc(1, "Boşluğu doldur: <b>When the landlord ___, I'll ask him about the deposit.</b>", ["comes", "will come", "came", "coming"], "When'li bölümde geniş zaman: comes.", say="When the landlord comes, I'll ask him about the deposit."),
+ au(1, "I'll call you as soon as I arrive.", ["I'll call you as soon as I arrive.", "I'll call you as soon as I leave.", "I called you as soon as I arrived.", "I'll call you when I arrive."], "“Varır varmaz seni ararım” hangisi?", "As soon as: -ır -ımaz."),
+ build(1, "“Ev sahibi gelince ona söylerim” cümlesini kur.", "I'll tell the landlord when he comes.", ["will", "came"], "When'li bölümde geniş zaman: when he comes."),
+ typ(1, "I'll call you when I arrive.", "“Varınca seni ararım” cümlesini İngilizce yaz (I'll ile başla).", "I'll call you when I arrive. When'li bölümde will yok.", ans=["I'll call you when I arrive", "I will call you when I arrive"]),
+ # --- 2 · before / after / until · move in, move out
+ info(2, "Önce, sonra, -e kadar: before · after · until", [
+   "Aynı kural <b>before</b> (-meden önce), <b>after</b> (-dikten sonra) ve <b>until</b> (-e kadar) için de geçerli: <b>I'll pay the deposit before I move in.</b> Taşınmadan önce depozitoyu öderim.",
+   "<b>until</b>: -ene kadar. <b>Wait here until I come back.</b> Ben dönene kadar burada bekle.",
+   "<b>move in</b>: eve taşınmak, <b>move out</b>: evden çıkmak. Move, Ders 42'de “taşınmak” demekti; in ve out yönü gösterir."],
+  [("I'll pay the deposit before I move in.", "ayl pey dı dipazit bifor ay muuv in", "Taşınmadan önce depozitoyu öderim."), ("Wait here until I come back.", "veyt hiır antil ay kam bek", "Ben dönene kadar burada bekle."),
+   ("move in", "muuv in", "eve taşınmak"), ("move out", "muuv aut", "evden çıkmak, taşınmak"), ("I'll clean the flat before I move out.", "ayl kliin dı flet bifor ay muuv aut", "Taşınmadan önce daireyi temizleyeceğim.")]),
+ mc(2, "<b>I'll pay the deposit before I move in.</b> ne demek?", ["Taşınmadan önce depozitoyu öderim", "Taşındıktan sonra depozitoyu öderim", "Taşınırken depozitoyu ödedim", "Depozitoyu ödersem taşınırım"], "Before I move in: taşınmadan önce.", say="I'll pay the deposit before I move in."),
+ fill(2, "Boşluğu doldur: <b>Wait here until I ___ (come) back.</b>", ["come"], "Until'li bölümde geniş zaman: I come back.", "Wait here until I come back."),
+ mc(2, "<b>move out</b> ne demek?", ["evden çıkmak, taşınmak", "eve taşınmak", "dışarı çıkmak, gezmek", "eşyaları taşımak"], "Move in: eve taşınmak. Move out: evden çıkmak.", say="move out"),
+ au(2, "I'll clean the flat before I move out.", ["I'll clean the flat before I move out.", "I'll clean the flat after I move out.", "I'll clean the flat before I move in.", "I cleaned the flat before I moved out."], "“Taşınmadan önce daireyi temizleyeceğim” hangisi?", "Before I move out: evden çıkmadan önce."),
+ fill(2, "Boşluğu doldur: <b>I'll pay the deposit ___ I move in.</b> (-meden önce)", ["before"], "Before: -meden önce.", "I'll pay the deposit before I move in."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("move in", "eve taşınmak"), ("move out", "evden çıkmak"), ("until", "-e kadar"), ("as soon as", "-ır -ımaz")], "Taşınma gününün dört kalıbı."),
+ build(2, "“Taşındıktan sonra yeni bir masa alacağız” cümlesini kur.", "We will buy a new table after we move in.", ["moved", "before"], "After'lı bölümde geniş zaman: after we move in.", listen=True),
+ typ(2, "Wait here until I come back.", "“Ben dönene kadar burada bekle” cümlesini İngilizce yaz (Wait ile başla).", "Wait here until I come back. Until: -e kadar."),
+ mc(2, "Hangisi YANLIŞ?", ["I'll call you after I will finish.", "I'll call you after I finish.", "I'll wait until you come back.", "I'll pay before I move in."], "After'lı bölümde will olmaz: after I finish."),
+ # --- 3 · Mobilya
+ info(3, "Mobilya: furniture", [
+   "<b>furniture</b>: mobilya. Sayılamaz; -s almaz, önüne a gelmez: <b>some furniture</b> (furnitures değil).",
+   "Oturma odası: <b>sofa</b> kanepe, <b>carpet</b> halı, <b>curtain</b> perde, <b>shelf</b> raf. Yatak odası: <b>wardrobe</b> gardırop, <b>mirror</b> ayna, <b>blanket</b> battaniye, <b>pillow</b> yastık.",
+   "Mutfakta: <b>cupboard</b> dolap. Okunuşuna dikkat: p okunmaz, “kabırd”."],
+  [("furniture", "förniçır", "mobilya"), ("We need some furniture.", "vi niid sam förniçır", "Biraz mobilyaya ihtiyacımız var."), ("sofa", "soufı", "kanepe"), ("carpet", "karpit", "halı"),
+   ("curtain", "körtın", "perde"), ("shelf", "şelf", "raf"), ("wardrobe", "vordroub", "gardırop"), ("mirror", "mirır", "ayna"), ("blanket", "blenkit", "battaniye"),
+   ("pillow", "pilou", "yastık"), ("cupboard", "kabırd", "dolap")]),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("sofa", "kanepe"), ("wardrobe", "gardırop"), ("mirror", "ayna"), ("carpet", "halı")], "Evin dört eşyası."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("curtain", "perde"), ("blanket", "battaniye"), ("pillow", "yastık"), ("shelf", "raf")], "Dört eşya daha."),
+ mc(3, "Hangisi doğru?", ["We need some furniture.", "We need some furnitures.", "We need a furniture.", "We need many furnitures."], "Furniture sayılamaz: -s almaz, önüne a gelmez.", say="We need some furniture."),
+ au(3, "We need a new sofa for the living room.", ["We need a new sofa for the living room.", "We need a new sofa for the bedroom.", "We need a new carpet for the living room.", "We have a new sofa for the living room."], "“Oturma odası için yeni bir kanepeye ihtiyacımız var” hangisi?", "Sofa: kanepe. Living room: oturma odası."),
+ mc(3, "Kıyafetlerini nereye koyarsın?", ["in the wardrobe", "in the fridge", "in the oven", "in the sink"], "Wardrobe: gardırop.", say="in the wardrobe"),
+ fill(3, "Boşluğu doldur: <b>The flat is empty. There is no ___.</b> (mobilya)", ["furniture"], "Furniture: mobilya. Sayılamaz.", "The flat is empty. There is no furniture."),
+ fill(3, "Boşluğu doldur: <b>I need a ___ and a blanket for the bed.</b> (yastık)", ["pillow"], "Pillow: yastık. Blanket: battaniye.", "I need a pillow and a blanket for the bed."),
+ build(3, "“Kitaplar rafta” cümlesini kur.", "The books are on the shelf.", ["under", "shelfs"], "On the shelf: rafta."),
+ mc(3, "<b>cupboard</b> nasıl okunur?", ["kabırd", "kapbord", "kupbord", "kabbort"], "P okunmaz: “kabırd”. Mutfak dolabı.", say="cupboard"),
+ typ(3, "We need some furniture.", "“Biraz mobilyaya ihtiyacımız var” cümlesini İngilizce yaz (We need ile başla).", "We need some furniture. Furniture -s almaz."),
+ # --- 4 · Ne kadar sürer? teslimat ve posta
+ info(4, "Ne kadar sürer? How long does it take? · teslimat", [
+   "Süre sorarken: <b>How long does it take?</b> Ne kadar sürer? Cevap: <b>It takes two days.</b> İki gün sürer. Take'in yeni anlamı: (zaman) sürmek.",
+   "Kargo ve posta: <b>parcel</b> koli, paket; <b>post office</b> postane; <b>postcode</b> posta kodu.",
+   "<b>deliver</b>: teslim etmek, getirmek; <b>delivery</b>: teslimat. <b>The delivery takes three days.</b> Teslimat üç gün sürer."],
+  [("How long does it take?", "hau long daz it teyk", "Ne kadar sürer?"), ("It takes two days.", "it teyks tuu deyz", "İki gün sürer."), ("parcel", "parsıl", "koli, paket"),
+   ("post office", "poust ofis", "postane"), ("postcode", "poustkoud", "posta kodu"), ("deliver", "dilivır", "teslim etmek, getirmek"), ("delivery", "diliviri", "teslimat"),
+   ("The delivery takes three days.", "dı diliviri teyks tri deyz", "Teslimat üç gün sürer.")]),
+ mc(4, "<b>How long does it take?</b> ne demek?", ["Ne kadar sürer?", "Ne kadar tutar?", "Ne kadar uzak?", "Kaç tane alırsın?"], "Take burada (zaman) sürmek demek.", say="How long does it take?"),
+ fill(4, "Boşluğu doldur: <b>It ___ (take) two days.</b>", ["takes"], "It ile -s: takes. It takes: sürer.", "It takes two days."),
+ au(4, "The delivery takes three days.", ["The delivery takes three days.", "The delivery takes two days.", "The delivery took three days.", "The delivery takes three hours."], "“Teslimat üç gün sürer” hangisi?", "Delivery: teslimat. Takes: sürer."),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("parcel", "koli"), ("postcode", "posta kodu"), ("delivery", "teslimat"), ("post office", "postane")], "Kargonun dört kelimesi."),
+ mc(4, "<b>They will deliver the sofa on Friday.</b> ne demek?", ["Kanepeyi cuma günü getirecekler", "Kanepeyi cuma günü alacaklar", "Kanepeyi cuma günü sipariş ettiler", "Kanepe cumaya kadar hazır olacak"], "Deliver: teslim etmek, getirmek.", say="They will deliver the sofa on Friday."),
+ fill(4, "Boşluğu doldur: <b>What is your ___? We need it for the delivery.</b> (posta kodu)", ["postcode", "post code"], "Postcode: posta kodu.", "What is your postcode? We need it for the delivery."),
+ mc(4, "Koli göndermek istiyorsun. Nereye gidersin?", ["the post office", "the police", "the town hall", "the bakery"], "Post office: postane.", say="the post office"),
+ build(4, "“Teslimat ne kadar sürer?” sorusunu kur.", "How long does the delivery take?", ["takes", "much"], "How long does … take?: ne kadar sürer?"),
+ typ(4, "It takes two days.", "“İki gün sürer” cümlesini İngilizce yaz (It ile başla).", "It takes two days. Takes: it ile -s.", ans=["It takes two days", "It takes 2 days"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("I'll call you when I arrive.", "ayl kol yu ven ay ırayv", "Varınca seni ararım."), ("Wait here until I come back.", "veyt hiır antil ay kam bek", "Ben dönene kadar burada bekle."),
+         ("As soon as the plumber comes, I'll tell you.", "ez suun ez dı plamır kamz ayl tel yu", "Tesisatçı gelir gelmez sana söylerim."), ("How long does it take?", "hau long daz it teyk", "Ne kadar sürer?")]),
+ order(5, "Kanepe teslimatı için yapılan telefon konuşmasını sıraya diz.", ["Hello. This is City Furniture. We can deliver your sofa on Thursday.", "Great. What time will you come?", "Between nine and twelve o'clock.", "I'm at work in the morning. Can you come after twelve?", "Yes, we can come at two.", "Perfect. I'll be at home. Please call me when you arrive."],
+       "Mağaza günü söyler; sen saati sorarsın; sabah işte olduğun için başka saat istersin; anlaşırsınız.", say="@d79"),
+ read("r79", mc(5, "Lisa depozitoyu ne zaman ödemeli?", ["Taşınmadan önce", "Taşındıktan sonra", "Pazartesi", "Anahtarı aldıktan bir hafta sonra"], "Please pay the deposit before you move in.")),
+ read("r79", mc(5, "Dairede ne yok?", ["Perde", "Kanepe", "Gardırop", "Ayna"], "The flat has a sofa, a wardrobe and a big mirror, but there are no curtains.")),
+ read("r79", fill(5, "Metne göre boşluğu doldur: <b>As soon as you arrive, please check the gas and electricity ___.</b>", ["meters"], "Meter: sayaç. İki sayaç olduğu için meters.", "As soon as you arrive, please check the gas and electricity meters.")),
+ lau(5, "@d79a", "Dinle. Adam koliyi nereye gönderiyor?", "Adam <b>I'd like to send this parcel to Berlin</b> dedi. Koliyi nereye gönderiyor?", ["Berlin'e", "Londra'ya", "Paris'e", "Ankara'ya"], "Send this parcel to Berlin: bu koliyi Berlin'e göndermek.", ll=True),
+ lau(5, "@d79a", "Yeniden dinle. Göndermek ne kadar tutuyor?", "Görevli <b>It's four kilos, so it costs twenty-two euros fifty</b> dedi. Ne kadar tutuyor?", ["22,50 avro", "20,50 avro", "4 avro", "25 avro"], "Twenty-two euros fifty: 22,50 avro. Dört kilo, koli ağırlığı.", ll=True),
+ lau(5, "@d79a", "Son kez dinle. Koli ne zaman varacak?", "Görevli <b>If you send it today, it will arrive on Thursday</b> dedi. Koli ne zaman varacak?", ["Bugün gönderirse perşembe", "Cuma", "Üç gün sonra, pazartesi", "Yarın"], "If you send it today, it will arrive on Thursday: bugün gönderirsen perşembe varır.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["I'll tell you as soon as the parcel arrives.", "I'll tell you as soon as the parcel will arrive.", "I tell you as soon as the parcel will arrive.", "I'll tell you as soon the parcel arrives."], "As soon as'li bölümde geniş zaman; ana cümlede will.", say="I'll tell you as soon as the parcel arrives."),
+ mc(5, "Taşınma gününü doğru anlatan hangisi?", ["I'll pay the deposit before I move in, and I'll call you when I arrive.", "I'll pay the deposit before I will move in, and I'll call you when I will arrive.", "I pay the deposit before I'll move in, and I call you when I'll arrive.", "I'll pay the deposit before I moving in, and I'll call you when I arriving."],
+    "Zaman bölümlerinde (when, before, after, until, as soon as) geniş zaman, ana cümlede will. Artık taşınmayı ve teslimatı planlayabiliyorsun.", say="I'll pay the deposit before I move in, and I'll call you when I arrive."),
+]
+
+LESSON = lesson(79, "Geldiğinde ararım", "when, before, after, until, as soon as + geniş zaman · How long does it take? · mobilya, teslimat",
+  ["Tekrar · Ders 1–78", "79.1 · when, as soon as", "79.2 · before, after, until", "79.3 · Mobilya", "79.4 · Ne kadar sürer? Teslimat", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–78'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d79": [("m", "Hello. This is City Furniture. We can deliver your sofa on Thursday."), ("f", "Great. What time will you come?"), ("m", "Between nine and twelve o'clock."), ("f", "I'm at work in the morning. Can you come after twelve?"), ("m", "Yes, we can come at two."), ("f", "Perfect. I'll be at home. Please call me when you arrive.")],
+ "d79a": [("m", "Good afternoon. I'd like to send this parcel to Berlin."), ("f", "Of course. Please put it here. It's four kilos, so it costs twenty-two euros fifty."), ("m", "How long does it take?"), ("f", "It usually takes three days."),
+          ("m", "It's for my sister's birthday on Friday. Will it arrive before Friday?"), ("f", "Yes. If you send it today, it will arrive on Thursday."), ("m", "Great. Can I pay by card?"), ("f", "Of course. Please write the address and the postcode here.")],
+}

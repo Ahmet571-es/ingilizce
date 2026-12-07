@@ -1,0 +1,122 @@
+from dsl import *
+
+WORDS = [
+ ("neighbour", "neybır", "komşu"), ("upstairs", "apsteırz", "üst katta, yukarıda"), ("downstairs", "daunsteırz", "alt katta, aşağıda"),
+ ("next door", "nekst dor", "yan dairede, yan evde"), ("opposite", "apızit", "karşıda, karşısında"),
+ ("lift", "lift", "asansör"), ("garden", "gardın", "bahçe"), ("balcony", "belkıni", "balkon"), ("wall", "vol", "duvar"), ("letterbox", "letırbaks", "posta kutusu"),
+ ("animal", "enimıl", "hayvan"), ("pet", "pet", "evcil hayvan"), ("dog", "dog", "köpek"), ("cat", "ket", "kedi"), ("owner", "ounır", "sahip"),
+ ("rent", "rent", "kiralamak (yeni anlam; Ders 31'de “kira”)"), ("complain", "kımpleyn", "şikâyet etmek"), ("apologise", "ıpalıcayz", "özür dilemek"), ("share", "şeır", "paylaşmak"), ("flatmate", "fletmeyt", "ev arkadaşı"),
+ ("The woman who lives upstairs is a nurse.", "dı vumın hu livz apsteırz iz ı nörs", "Üst katta oturan kadın hemşire."),
+ ("This is the key that opens the door.", "dis iz dı kii det oupınz dı dor", "Kapıyı açan anahtar bu."),
+ ("The flat which I rented is small.", "dı flet viç ay rentid iz smol", "Kiraladığım daire küçük."),
+ ("My neighbour's dog is very loud.", "may neybırz dog iz veri laud", "Komşumun köpeği çok gürültülü."),
+ ("I'm sorry about the noise.", "aym sari ıbaut dı noyz", "Gürültü için özür dilerim."),
+]
+
+READS = {
+ "r80": ("Your new neighbours", [
+   "Hi David, welcome to the building! Here is some information about your neighbours. The woman who lives opposite you is Mrs Brown. She has a cat and she is very friendly.",
+   "The family who lives upstairs has two small children, so it is sometimes noisy in the afternoon. The man who lives downstairs is a doctor. He works at night, so please be quiet in the morning. The lift is next to the letterboxes. Emma"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: Who…?, sıklık, was · A2: en üstünlük, should, because, stole)
+ mc(0, "<b>Who is that man?</b> sorusunun cevabı hangisi?", ["He's my brother.", "He's from England.", "He's thirty.", "He's fine."], "Who: kim. Kim olduğunu sorar.", say="He's my brother."),
+ typ(0, "I usually walk to work.", "“Genellikle işe yürüyerek giderim” cümlesini İngilizce yaz (I usually ile başla).", "I usually walk to work. Sıklık kelimesi fiilden önce gelir."),
+ au(0, "The weather was cold yesterday.", ["The weather was cold yesterday.", "The weather was hot yesterday.", "The weather is cold today.", "The water was cold yesterday."], "“Dün hava soğuktu” hangisi?", "Weather: hava. Was: -di (geçmiş)."),
+ mc(0, "Boşluğu doldur: <b>This is the ___ flat in the area.</b> (en ucuz)", ["cheapest", "cheaper", "most cheap", "cheap"], "Kısa sıfat: the + -est. The cheapest: en ucuz.", say="This is the cheapest flat in the area."),
+ fill(0, "Boşluğu doldur: <b>You ___ talk to your landlord.</b> (konuşmalısın; tavsiye)", ["should"], "Tavsiye: should + yalın fiil.", "You should talk to your landlord."),
+ mc(0, "<b>I stayed at home because I was tired.</b> ne demek?", ["Yorgun olduğum için evde kaldım", "Evde kaldım, bu yüzden yoruldum", "Yorgundum ama evde kalmadım", "Evde kalınca yoruldum"], "Because: çünkü, -dığı için.", say="I stayed at home because I was tired."),
+ build(0, "“Biri cüzdanımı çaldı” cümlesini kur.", "Somebody stole my wallet.", ["steal", "nobody"], "Steal → stole → stolen. Somebody: biri."),
+ # --- 1 · who: üst katta oturan kadın · komşular
+ info(1, "Üst katta oturan kadın: who", [
+   "İnsanlardan söz ederken iki cümleyi <b>who</b> ile birleştiririz: <b>The woman who lives upstairs is a nurse.</b> Üst katta oturan kadın hemşire.",
+   "Who burada soru değil; Türkçedeki “-en, -an” ekidir: the man who works here = burada çalışan adam. Türkçede açıklama ismin önüne gelir, İngilizcede arkasına.",
+   "Komşular: <b>neighbour</b> komşu, <b>upstairs</b> üst katta, <b>downstairs</b> alt katta, <b>next door</b> yan dairede, yan evde, <b>opposite</b> karşıda, karşısında."],
+  [("The woman who lives upstairs is a nurse.", "dı vumın hu livz apsteırz iz ı nörs", "Üst katta oturan kadın hemşire."), ("neighbour", "neybır", "komşu"),
+   ("upstairs", "apsteırz", "üst katta, yukarıda"), ("downstairs", "daunsteırz", "alt katta, aşağıda"), ("next door", "nekst dor", "yan dairede, yan evde"),
+   ("opposite", "apızit", "karşıda, karşısında"), ("The man who lives next door is a teacher.", "dı men hu livz nekst dor iz ı tiiçır", "Yan dairede oturan adam öğretmen.")]),
+ mc(1, "<b>The woman who lives upstairs is a nurse.</b> ne demek?", ["Üst katta oturan kadın hemşire", "Kadın üst kata taşındı; o bir hemşire", "Hemşire olan kadın alt katta oturuyor", "Üst kattaki hemşire kim?"], "Who lives upstairs: üst katta oturan.", say="The woman who lives upstairs is a nurse."),
+ fill(1, "Boşluğu doldur: <b>The man ___ lives next door is a teacher.</b>", ["who", "that"], "İnsan için who (ya da that).", "The man who lives next door is a teacher."),
+ mc(1, "<b>downstairs</b> ne demek?", ["alt katta", "üst katta", "yan dairede", "karşıda"], "Down: aşağı. Downstairs: alt katta. Upstairs: üst katta.", say="downstairs"),
+ au(1, "The man who lives downstairs is very friendly.", ["The man who lives downstairs is very friendly.", "The man who lives upstairs is very friendly.", "The woman who lives downstairs is very friendly.", "The man who lived downstairs was very friendly."], "“Alt katta oturan adam çok cana yakın” hangisi?", "Downstairs: alt katta. Friendly: cana yakın."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("upstairs", "üst katta"), ("downstairs", "alt katta"), ("next door", "yan dairede"), ("opposite", "karşıda")], "Komşunun nerede oturduğunu bunlarla söylersin."),
+ mc(1, "Hangisi doğru?", ["I know the woman who lives opposite.", "I know the woman which lives opposite.", "I know the woman who live opposite.", "I know the woman she lives who opposite."], "İnsan için who; woman tekil olduğu için lives.", say="I know the woman who lives opposite."),
+ build(1, "“Yan dairede oturan komşu bir hemşire” cümlesini kur.", "The neighbour who lives next door is a nurse.", ["which", "live"], "Who lives next door: yan dairede oturan."),
+ mc(1, "Boşluğu doldur: <b>Is there a pharmacy ___ the hospital?</b> (karşısında)", ["opposite", "upstairs", "downstairs", "next door"], "Opposite: karşısında.", say="Is there a pharmacy opposite the hospital?"),
+ typ(1, "The woman who lives upstairs is a nurse.", "“Üst katta oturan kadın hemşire” cümlesini İngilizce yaz (The woman ile başla).", "The woman who lives upstairs is a nurse.", ans=["The woman who lives upstairs is a nurse", "The woman that lives upstairs is a nurse"]),
+ # --- 2 · that / which: kapıyı açan anahtar · binada
+ info(2, "Kapıyı açan anahtar: that · which", [
+   "Eşyalar ve yerler için <b>which</b> ya da <b>that</b>: <b>This is the key that opens the door.</b> Kapıyı açan anahtar bu. <b>The flat which I rented is small.</b> Kiraladığım daire küçük. <b>rent</b> burada fiildir: kiralamak (Ders 31'de “kira” demekti).",
+   "<b>who</b> yalnız insanlar, <b>which</b> yalnız şeyler içindir. <b>that</b> ikisi için de kullanılabilir; konuşmada çok yaygındır.",
+   "Binada: <b>lift</b> asansör, <b>garden</b> bahçe, <b>balcony</b> balkon, <b>wall</b> duvar, <b>letterbox</b> posta kutusu."],
+  [("This is the key that opens the door.", "dis iz dı kii det oupınz dı dor", "Kapıyı açan anahtar bu."), ("The flat which I rented is small.", "dı flet viç ay rentid iz smol", "Kiraladığım daire küçük."),
+   ("lift", "lift", "asansör"), ("garden", "gardın", "bahçe"), ("balcony", "belkıni", "balkon"), ("wall", "vol", "duvar"), ("letterbox", "letırbaks", "posta kutusu"),
+   ("I'd like a flat that has a balcony.", "ayd layk ı flet det hez ı belkıni", "Balkonu olan bir daire istiyorum.")]),
+ mc(2, "<b>This is the key that opens the door.</b> ne demek?", ["Kapıyı açan anahtar bu", "Bu anahtar kapıyı açmıyor", "Kapıyı bu anahtarla aç", "Kapının anahtarı nerede?"], "That opens the door: kapıyı açan.", say="This is the key that opens the door."),
+ mc(2, "Boşluğu doldur: <b>The flat ___ I rented is small.</b>", ["which", "who", "where", "what"], "Eşya ve yer için which (ya da that). Who yalnız insanlar için.", say="The flat which I rented is small."),
+ fill(2, "Boşluğu doldur: <b>I'd like a flat ___ has a garden.</b>", ["that", "which"], "Daire bir şeydir: that ya da which.", "I'd like a flat that has a garden."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("lift", "asansör"), ("balcony", "balkon"), ("wall", "duvar"), ("letterbox", "posta kutusu")], "Binanın dört kelimesi."),
+ au(2, "The lift doesn't work again.", ["The lift doesn't work again.", "The light doesn't work again.", "The lift didn't work again.", "The lift doesn't work today."], "“Asansör yine çalışmıyor” hangisi?", "Lift: asansör. Light: ışık. Sonları farklı: lift'te f var."),
+ mc(2, "Hangisi YANLIŞ?", ["The phone who is on the table is mine.", "The phone that is on the table is mine.", "The phone which is on the table is mine.", "The man who is at the door is my neighbour."], "Telefon bir eşyadır; who yalnız insanlar için kullanılır."),
+ fill(2, "Boşluğu doldur: <b>Your letters are in the ___.</b> (posta kutusu)", ["letterbox", "letter box"], "Letterbox: posta kutusu.", "Your letters are in the letterbox."),
+ build(2, "“Bahçesi olan bir ev istiyoruz” cümlesini kur.", "We want a house that has a garden.", ["who", "have"], "A house that has a garden: bahçesi olan bir ev.", listen=True),
+ typ(2, "This is the key that opens the door.", "“Kapıyı açan anahtar bu” cümlesini İngilizce yaz (This is ile başla).", "This is the key that opens the door.", ans=["This is the key that opens the door", "This is the key which opens the door"]),
+ # --- 3 · Evcil hayvanlar ve şikâyet
+ info(3, "Evcil hayvanlar ve şikâyet: pet · owner · complain", [
+   "<b>pet</b>: evcil hayvan, <b>animal</b>: hayvan, <b>dog</b> köpek, <b>cat</b> kedi. <b>owner</b>: sahip. The owner of the dog: köpeğin sahibi. The owner of the flat: dairenin sahibi.",
+   "<b>complain</b>: şikâyet etmek. Neyden şikâyet ettiğini about ile söylersin: <b>She complained about the noise.</b> Gürültüden şikâyet etti.",
+   "<b>My neighbour's dog is very loud.</b> Komşumun köpeği çok gürültülü. 's ile sahiplik Ders 27'den: Ali's mother."],
+  [("pet", "pet", "evcil hayvan"), ("animal", "enimıl", "hayvan"), ("dog", "dog", "köpek"), ("cat", "ket", "kedi"), ("owner", "ounır", "sahip"), ("complain", "kımpleyn", "şikâyet etmek"),
+   ("My neighbour's dog is very loud.", "may neybırz dog iz veri laud", "Komşumun köpeği çok gürültülü."), ("She complained about the noise.", "şi kımpleynd ıbaut dı noyz", "Gürültüden şikâyet etti.")]),
+ mc(3, "<b>My neighbour's dog is very loud.</b> ne demek?", ["Komşumun köpeği çok gürültülü", "Komşum köpeklerden çok korkuyor", "Komşumun çok büyük bir köpeği var", "Köpeğim komşuma çok havlıyor"], "Neighbour's dog: komşunun köpeği. Loud: gürültülü, yüksek sesli.", say="My neighbour's dog is very loud."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("pet", "evcil hayvan"), ("owner", "sahip"), ("complain", "şikâyet etmek"), ("cat", "kedi")], "Bu derste komşularla ilgili dört kelime."),
+ fill(3, "Boşluğu doldur: <b>She ___ (complain) about the noise yesterday.</b>", ["complained"], "Geçmiş zaman: complain → complained.", "She complained about the noise yesterday."),
+ au(3, "Do you have any pets?", ["Do you have any pets?", "Do you have any cats?", "Do you like pets?", "Do they have any pets?"], "“Evcil hayvanın var mı?” hangisi?", "Pets: evcil hayvanlar. Any: soru cümlesinde."),
+ mc(3, "<b>Who is the owner of this car?</b> ne demek?", ["Bu arabanın sahibi kim?", "Bu arabayı kim sürüyor?", "Bu araba kimin için?", "Bu arabayı kim aldı?"], "Owner: sahip. The owner of this car: bu arabanın sahibi.", say="Who is the owner of this car?"),
+ fill(3, "Boşluğu doldur: <b>The dog ___ lives next door is very loud.</b>", ["that", "which"], "Hayvan için that ya da which.", "The dog that lives next door is very loud."),
+ mc(3, "Ev sahibinin kuralı: <b>Pets are not allowed.</b> Ne demek?", ["Evcil hayvan yasak", "Evcil hayvan serbest", "Evcil hayvanlar bahçede kalmalı", "Evcil hayvan için ek ücret var"], "Not allowed: izin yok, yasak (Ders 60).", say="Pets are not allowed."),
+ build(3, "“Komşum gürültüden şikâyet etti” cümlesini kur.", "My neighbour complained about the noise.", ["complain", "for"], "Complain about: -den şikâyet etmek."),
+ typ(3, "My neighbour's dog is very loud.", "“Komşumun köpeği çok gürültülü” cümlesini İngilizce yaz (My neighbour's ile başla).", "My neighbour's dog is very loud. Neighbour: n-e-i-g-h-b-o-u-r.",
+     ans=["My neighbour's dog is very loud", "My neighbor's dog is very loud"]),
+ # --- 4 · Özür ve paylaşma
+ info(4, "Özür dilemek ve paylaşmak: apologise · share · flatmate", [
+   "Komşuna özür dilerken: <b>I'm sorry about the noise.</b> Gürültü için özür dilerim. Daha resmî fiil: <b>apologise</b> özür dilemek. <b>I apologise for the noise.</b>",
+   "<b>share</b>: paylaşmak. <b>flatmate</b>: ev arkadaşı, aynı daireyi paylaştığın kişi. <b>I share a flat with two flatmates.</b>",
+   "Şikâyet ederken de kibar ol: <b>Could you be a bit quieter, please?</b> Biraz daha sessiz olabilir misiniz, lütfen?"],
+  [("I'm sorry about the noise.", "aym sari ıbaut dı noyz", "Gürültü için özür dilerim."), ("apologise", "ıpalıcayz", "özür dilemek"), ("I apologise for the noise.", "ay ıpalıcayz for dı noyz", "Gürültü için özür dilerim."),
+   ("share", "şeır", "paylaşmak"), ("flatmate", "fletmeyt", "ev arkadaşı"), ("I share a flat with two flatmates.", "ay şeır ı flet vit tuu fletmeyts", "İki ev arkadaşıyla bir daireyi paylaşıyorum."),
+   ("Could you be a bit quieter, please?", "kud yu bii ı bit kvayıtır pliiz", "Biraz daha sessiz olabilir misiniz, lütfen?")]),
+ mc(4, "<b>I'm sorry about the noise.</b> ne demek?", ["Gürültü için özür dilerim", "Gürültüden şikâyetçiyim", "Gürültüyü duymadım", "Gürültü yapma, lütfen"], "Sorry about: … için özür dilerim.", say="I'm sorry about the noise."),
+ mc(4, "Komşun gece yüksek sesle müzik dinliyor. Kibarca ne dersin?", ["Could you be a bit quieter, please?", "You are very loud. Stop it!", "Could you be a bit louder, please?", "Why are you quiet?"], "Could you…, please?: kibar rica. Quieter: daha sessiz.", say="Could you be a bit quieter, please?"),
+ fill(4, "Boşluğu doldur: <b>I ___ a flat with two friends.</b> (paylaşıyorum)", ["share"], "Share: paylaşmak.", "I share a flat with two friends."),
+ au(4, "I apologise for the noise.", ["I apologise for the noise.", "I complained about the noise.", "I'm sorry about the noise.", "We apologise for the noise."], "“Gürültü için özür dilerim” hangisi? Apologise ile söyleneni seç.", "Apologise: “ıpalıcayz”, özür dilemek."),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("share", "paylaşmak"), ("flatmate", "ev arkadaşı"), ("apologise", "özür dilemek"), ("neighbour", "komşu")], "Ev ve komşuluk kelimeleri."),
+ mc(4, "<b>flatmate</b> kimdir?", ["Aynı daireyi paylaştığın kişi", "Ev sahibi", "Alt kattaki komşu", "Emlakçı"], "Flat: daire. Mate: arkadaş. Flatmate: ev arkadaşı.", say="flatmate"),
+ build(4, "“Ev arkadaşım mutfağı temizlemiyor” cümlesini kur.", "My flatmate doesn't clean the kitchen.", ["don't", "cleans"], "He / she ile olumsuz: doesn't + yalın fiil."),
+ fill(4, "Boşluğu doldur: <b>I'm sorry ___ the noise last night.</b>", ["about", "for"], "Sorry about (ya da for): … için özür dilerim.", "I'm sorry about the noise last night."),
+ typ(4, "I'm sorry about the noise.", "“Gürültü için özür dilerim” cümlesini İngilizce yaz (I'm sorry ile başla).", "I'm sorry about the noise.", ans=["I'm sorry about the noise", "I am sorry about the noise", "I'm sorry for the noise", "I am sorry for the noise"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("The woman who lives upstairs is a nurse.", "dı vumın hu livz apsteırz iz ı nörs", "Üst katta oturan kadın hemşire."), ("This is the key that opens the door.", "dis iz dı kii det oupınz dı dor", "Kapıyı açan anahtar bu."),
+         ("My neighbour's dog is very loud.", "may neybırz dog iz veri laud", "Komşumun köpeği çok gürültülü."), ("I'm sorry about the noise.", "aym sari ıbaut dı noyz", "Gürültü için özür dilerim.")]),
+ order(5, "Alt kattaki komşuyla konuşmayı sıraya diz.", ["Hello. I'm Tom. I live downstairs.", "Hi, Tom. Nice to meet you. Is there a problem?", "Yes. Your music was very loud last night.", "I'm sorry about the noise. We had a party.", "It's OK. But I start work at six in the morning.", "I understand. It won't happen again."],
+       "Tanışma, sorun var mı sorusu, şikâyet, özür ve açıklama, neden önemli olduğu, söz.", say="@d80"),
+ read("r80", mc(5, "Karşı dairede kim oturuyor?", ["Kedisi olan Mrs Brown", "İki çocuklu bir aile", "Gece çalışan bir doktor", "Emma"], "The woman who lives opposite you is Mrs Brown. She has a cat.")),
+ read("r80", mc(5, "David neden sabahları sessiz olmalı?", ["Alt kattaki doktor geceleri çalışıyor", "Üst kattaki çocuklar sabah uyuyor", "Mrs Brown'ın kedisi korkuyor", "Asansör sabahları çalışmıyor"], "The man who lives downstairs is a doctor. He works at night, so please be quiet in the morning.")),
+ read("r80", fill(5, "Metne göre boşluğu doldur: <b>The family who lives ___ has two small children.</b>", ["upstairs"], "Upstairs: üst katta.", "The family who lives upstairs has two small children.")),
+ lau(5, "@d80a", "Dinle. Anna yalnız mı yaşıyor?", "Anna <b>I share it with a flatmate. She's a nurse who works at night.</b> dedi. Yalnız mı yaşıyor?", ["Hayır; gece çalışan hemşire bir ev arkadaşı var", "Evet; yalnız yaşıyor", "Hayır; ailesiyle yaşıyor", "Hayır; ev sahibiyle yaşıyor"], "Flatmate: ev arkadaşı. A nurse who works at night: gece çalışan bir hemşire.", ll=True),
+ lau(5, "@d80a", "Yeniden dinle. Binadaki sorun ne?", "Anna <b>The man who lives upstairs has a big dog</b> dedi. Sorun ne?", ["Üst kattaki adamın büyük köpeği", "Asansör çalışmıyor", "Alt kattaki adam gürültü yapıyor", "Bahçe çok kirli"], "The man who lives upstairs: üst katta oturan adam.", ll=True),
+ lau(5, "@d80a", "Son kez dinle. Ev arkadaşı ne yaptı, ev sahibi ne yaptı?", "Anna <b>My flatmate complained to the owner last week. He apologised and he talked to the man.</b> dedi.", ["Ev sahibine şikâyet etti; ev sahibi özür diledi ve adamla konuştu", "Adamla kendisi konuştu; adam özür diledi", "Polisi aradı; adam taşındı", "Hiçbir şey yapmadı"], "Complained to the owner: dairenin sahibine şikâyet etti. Apologised: özür diledi.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["The woman who lives upstairs has a dog that is very loud.", "The woman which lives upstairs has a dog who is very loud.", "The woman who live upstairs has a dog that are very loud.", "The woman lives upstairs who has a dog very loud."], "İnsan için who, hayvan ve eşya için that ya da which.", say="The woman who lives upstairs has a dog that is very loud."),
+ mc(5, "Yeni komşuna kendini doğru tanıtan hangisi?", ["Hello, I'm Ali. I'm the new tenant who lives opposite you. I'm sorry about the noise yesterday.", "Hello, I'm Ali. I'm the new tenant which live opposite you. I'm sorry for about the noise yesterday.", "Hello, I'm Ali. I'm the new tenant who opposite you lives. I sorry about the noise yesterday.", "Hello, I'm Ali. I'm new tenant that lives you opposite. I'm sorry the noise yesterday."],
+    "Who lives opposite you · I'm sorry about the noise. Artık komşularını anlatabiliyor, şikâyet edip özür dileyebiliyorsun.", say="Hello, I'm Ali. I'm the new tenant who lives opposite you. I'm sorry about the noise yesterday."),
+]
+
+LESSON = lesson(80, "Üst kattaki komşu", "who, that, which · komşular, bina · evcil hayvan, şikâyet, özür",
+  ["Tekrar · Ders 1–79", "80.1 · who · komşular", "80.2 · that, which · binada", "80.3 · Evcil hayvan, şikâyet", "80.4 · Özür, paylaşmak", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–79'un") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d80": [("m", "Hello. I'm Tom. I live downstairs."), ("f", "Hi, Tom. Nice to meet you. Is there a problem?"), ("m", "Yes. Your music was very loud last night."), ("f", "I'm sorry about the noise. We had a party."), ("m", "It's OK. But I start work at six in the morning."), ("f", "I understand. It won't happen again.")],
+ "d80a": [("m", "Your new flat is great, Anna. Do you live here alone?"), ("f", "No, I share it with a flatmate. She's a nurse who works at night."), ("m", "Is the building quiet?"), ("f", "Usually, yes. But the man who lives upstairs has a big dog."),
+          ("m", "Is the dog loud?"), ("f", "Sometimes. My flatmate complained to the owner last week."), ("m", "What did the owner do?"), ("f", "He apologised and he talked to the man.")],
+}

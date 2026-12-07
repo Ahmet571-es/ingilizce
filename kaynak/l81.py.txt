@@ -1,0 +1,123 @@
+from dsl import *
+
+WORDS = [
+ ("rubbish", "rabiş", "çöp"), ("bin", "bin", "çöp kutusu"), ("throw away", "trou ıvey", "atmak (çöpe)"), ("collect", "kılekt", "toplamak"),
+ ("recycle", "riisaykıl", "geri dönüştürmek"), ("recycling", "riisaykling", "geri dönüşüm"), ("paper", "peypır", "kâğıt"), ("separate", "sepıreyt", "ayırmak"),
+ ("build", "bild", "inşa etmek, yapmak"), ("built", "bilt", "yaptı; yapılmış (build → built → built)"), ("sell", "sel", "satmak"), ("sold", "sould", "sattı; satılmış (sell → sold → sold)"),
+ ("serve", "sörv", "sunmak, servis etmek"), ("require", "rikvayır", "istemek, gerektirmek"), ("notice", "noutis", "duyuru, ilan"),
+ ("open", "oupın", "açık (yeni anlam; Ders 22'de “açılmak”)"), ("closed", "klouzd", "kapalı"), ("laundry", "londri", "çamaşırhane"), ("basement", "beysmınt", "bodrum katı"), ("resident", "rezidınt", "(binada) oturan, sakin"),
+ ("Bills are included in the rent.", "bilz ar inkluudid in dı rent", "Faturalar kiraya dahildir."), ("Pets are not allowed.", "pets ar nat ılaud", "Evcil hayvan yasaktır."),
+ ("The rubbish is collected on Mondays.", "dı rabiş iz kılektid on mandeyz", "Çöpler pazartesileri toplanır."), ("The door is locked at ten.", "dı dor iz lakt et ten", "Kapı saat onda kilitlenir."),
+ ("English is spoken here.", "ingliş iz spoukın hiır", "Burada İngilizce konuşulur."),
+ ("This building was built in 1990.", "dis bilding vaz bilt in nayntiin naynti", "Bu bina 1990'da yapıldı.", "This building was built in nineteen ninety."),
+ ("A deposit is required.", "ı dipazit iz rikvayırd", "Depozito istenir."),
+]
+
+READS = {
+ "r81": ("House rules", [
+   "Welcome to the building. Please read the rules. The front door is locked at eleven at night. Residents must not smoke in the building, and pets are not allowed.",
+   "The rubbish is collected on Tuesdays and Fridays. Please separate paper, plastic and bottles; the bins are behind the building. The laundry is in the basement and it is open from eight to eight. It is cleaned every Monday morning, so it is closed then."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: saat, tarih, -ed · A2: mustn't, was born, might, hers)
+ au(0, "The bank opens at nine.", ["The bank opens at nine.", "The bank closes at nine.", "The bank opens at five.", "The bank opened at nine."], "“Banka dokuzda açılır” hangisi?", "Opens: açılır. Closes: kapanır."),
+ mc(0, "<b>What's the date today?</b> sorusunun cevabı hangisi?", ["It's the third of May.", "It's three o'clock.", "It's Monday.", "It's sunny."], "Date: tarih. Gün ve ay söylenir: the third of May.", say="It's the third of May."),
+ fill(0, "Boşluğu doldur: <b>Yesterday I ___ (clean) the kitchen.</b>", ["cleaned"], "Düzenli fiil: -ed. Clean → cleaned.", "Yesterday I cleaned the kitchen."),
+ mc(0, "<b>You mustn't smoke in the building.</b> ne demek?", ["Binada sigara içmek yasak", "Binada sigara içmek zorundasın", "Binada sigara içmene gerek yok", "Binada sigara içebilirsin"], "Mustn't: yasak.", say="You mustn't smoke in the building."),
+ mc(0, "Boşluğu doldur: <b>I ___ born in Ankara.</b>", ["was", "am", "were", "did"], "Doğum: I was born. Bu derste aynı yapıyı başka fiillerle göreceksin.", say="I was born in Ankara."),
+ au(0, "It might rain this afternoon.", ["It might rain this afternoon.", "It might rain this evening.", "It will rain this afternoon.", "It might snow this afternoon."], "“Bu öğleden sonra yağmur yağabilir” hangisi?", "Might: -abilir, belki."),
+ build(0, "“Bu çanta onunki (kadının)” cümlesini kur.", "This bag is hers.", ["her", "she"], "Hers: onunki (kadın). Arkasından isim gelmez."),
+ # --- 1 · Edilgen çatı (tanıma): is / are + 3. hâl
+ info(1, "Burada İngilizce konuşulur: is / are + 3. hâl", [
+   "Kuralları ve ilanları anlamak için: <b>is / are + fiilin 3. hâli</b>. İşi kimin yaptığı önemli değildir: <b>English is spoken here.</b> Burada İngilizce konuşulur.",
+   "Türkçedeki “-ılır, -ilir, -nır” ekine benzer: <b>Bills are included in the rent.</b> Faturalar kiraya dahildir. <b>A deposit is required.</b> Depozito istenir. <b>Pets are not allowed.</b> Evcil hayvan yasaktır.",
+   "Bu yapıyı şimdilik tanıman yeterli: tabelada, sözleşmede, ilanda görünce anla. Tekil isimle is, çoğul isimle are. <b>require</b>: istemek, gerektirmek."],
+  [("English is spoken here.", "ingliş iz spoukın hiır", "Burada İngilizce konuşulur."), ("Bills are included in the rent.", "bilz ar inkluudid in dı rent", "Faturalar kiraya dahildir."),
+   ("A deposit is required.", "ı dipazit iz rikvayırd", "Depozito istenir."), ("Pets are not allowed.", "pets ar nat ılaud", "Evcil hayvan yasaktır."), ("require", "rikvayır", "istemek, gerektirmek")]),
+ mc(1, "<b>English is spoken here.</b> ne demek?", ["Burada İngilizce konuşulur", "Burada İngilizce konuşuyorum", "Burada İngilizce konuşmalısın", "Burada İngilizce konuşulmaz"], "Is + 3. hâl (spoken): konuşulur.", say="English is spoken here."),
+ mc(1, "Boşluğu doldur: <b>Pets ___ not allowed.</b>", ["are", "is", "do", "have"], "Pets çoğul: are.", say="Pets are not allowed."),
+ mc(1, "<b>A deposit is required.</b> ne demek?", ["Depozito istenir", "Depozito iade edilir", "Depozito dahil değildir", "Depozito ödendi"], "Require: istemek, gerektirmek. Is required: istenir.", say="A deposit is required."),
+ fill(1, "Boşluğu doldur: <b>Bills are ___ in the rent.</b> (dahildir)", ["included"], "Are + 3. hâl: included. Faturalar kiraya dahildir.", "Bills are included in the rent."),
+ au(1, "Smoking is not allowed in the building.", ["Smoking is not allowed in the building.", "Smoking is not allowed in the garden.", "Smoking is allowed in the building.", "Pets are not allowed in the building."], "“Binada sigara içmek yasaktır” hangisi?", "Not allowed: yasak, izin yok."),
+ mc(1, "Hangisi doğru?", ["Bills are included in the rent.", "Bills is included in the rent.", "Bills are include in the rent.", "Bills are including in the rent."], "Çoğul isim: are. Ardından 3. hâl: included.", say="Bills are included in the rent."),
+ match(1, "Kalıpları Türkçeleriyle eşleştir.", [("is spoken", "konuşulur"), ("is required", "istenir"), ("are included", "dahildir"), ("is not allowed", "yasaktır")], "Hepsi is / are + 3. hâl."),
+ build(1, "“Su ve ısıtma kiraya dahildir” cümlesini kur.", "Water and heating are included in the rent.", ["is", "has"], "İki şey var, çoğul: are included.", listen=True),
+ typ(1, "English is spoken here.", "“Burada İngilizce konuşulur” cümlesini İngilizce yaz (English ile başla).", "English is spoken here. Speak → spoke → spoken."),
+ # --- 2 · Çöp ve geri dönüşüm
+ info(2, "Çöp ve geri dönüşüm: rubbish · bin · recycle", [
+   "<b>rubbish</b>: çöp. <b>bin</b>: çöp kutusu. <b>throw away</b>: atmak, çöpe atmak. <b>collect</b>: toplamak. <b>The rubbish is collected on Mondays.</b> Çöpler pazartesileri toplanır.",
+   "<b>recycle</b>: geri dönüştürmek; <b>recycling</b>: geri dönüşüm. Birçok ülkede çöp ayrılır: <b>separate</b> ayırmak. <b>paper</b> kâğıt, plastic ve bottles ayrı kutulara.",
+   "Çoğu şehirde çöp günleri bellidir; yanlış gün çöp çıkarmanın para cezası olabilir (a fine)."],
+  [("rubbish", "rabiş", "çöp"), ("bin", "bin", "çöp kutusu"), ("throw away", "trou ıvey", "atmak (çöpe)"), ("collect", "kılekt", "toplamak"),
+   ("The rubbish is collected on Mondays.", "dı rabiş iz kılektid on mandeyz", "Çöpler pazartesileri toplanır."), ("recycle", "riisaykıl", "geri dönüştürmek"), ("recycling", "riisaykling", "geri dönüşüm"),
+   ("separate", "sepıreyt", "ayırmak"), ("paper", "peypır", "kâğıt"), ("Please separate paper and plastic.", "pliiz sepıreyt peypır ınd plestik", "Lütfen kâğıdı ve plastiği ayırın.")]),
+ mc(2, "<b>The rubbish is collected on Mondays.</b> ne demek?", ["Çöpler pazartesileri toplanır", "Çöpleri pazartesi günü topladım", "Çöpleri pazartesiye kadar topla", "Pazartesi çöp toplanmaz"], "Is collected: toplanır. On Mondays: pazartesileri.", say="The rubbish is collected on Mondays."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("rubbish", "çöp"), ("bin", "çöp kutusu"), ("recycling", "geri dönüşüm"), ("paper", "kâğıt")], "Çöp kuralının dört kelimesi."),
+ fill(2, "Boşluğu doldur: <b>Don't ___ away the bottles. We recycle them.</b>", ["throw"], "Throw away: atmak.", "Don't throw away the bottles. We recycle them."),
+ au(2, "Please put the paper in the blue bin.", ["Please put the paper in the blue bin.", "Please put the paper in the green bin.", "Please put the plastic in the blue bin.", "Please put the paper in the blue box."], "“Lütfen kâğıdı mavi çöp kutusuna koy” hangisi?", "Bin: çöp kutusu. Paper: kâğıt."),
+ mc(2, "Boşluğu doldur: <b>Please ___ the paper and the plastic.</b> (ayırın)", ["separate", "collect", "share", "fix"], "Separate: ayırmak. Fiil olarak “sepıreyt” okunur.", say="Please separate the paper and the plastic."),
+ fill(2, "Boşluğu doldur: <b>The rubbish is ___ (collect) on Mondays.</b>", ["collected"], "Is + 3. hâl: collected.", "The rubbish is collected on Mondays."),
+ mc(2, "<b>recycle</b> ne demek?", ["geri dönüştürmek", "çöpe atmak", "toplamak", "temizlemek"], "Recycle: geri dönüştürmek. Recycling: geri dönüşüm.", say="recycle"),
+ build(2, "“Plastik şişeleri geri dönüştürürüz” cümlesini kur.", "We recycle plastic bottles.", ["recycling", "throw"], "Recycle: geri dönüştürmek."),
+ typ(2, "The rubbish is collected on Mondays.", "“Çöpler pazartesileri toplanır” cümlesini İngilizce yaz (The rubbish ile başla).", "The rubbish is collected on Mondays. Collect → collected."),
+ # --- 3 · Binada: bodrum, çamaşırhane, duyuru
+ info(3, "Binada: basement · laundry · notice", [
+   "Apartmanda: <b>basement</b> bodrum katı, <b>laundry</b> çamaşırhane (ortak çamaşır odası). <b>resident</b>: binada oturan kişi, sakin. Kurallar çoğu zaman bir <b>notice</b> (duyuru, ilan) ile asılır.",
+   "Duyuruların dili çoğu zaman edilgendir: <b>The door is locked at ten.</b> Kapı saat onda kilitlenir.",
+   "<b>open</b> açık, <b>closed</b> kapalı: <b>The laundry is open from eight to eight.</b> <b>serve</b>: (yemek) sunmak, servis etmek. Otelde: <b>Breakfast is served from seven to ten.</b> Kahvaltı yediden ona kadar verilir."],
+  [("basement", "beysmınt", "bodrum katı"), ("laundry", "londri", "çamaşırhane"), ("resident", "rezidınt", "(binada) oturan, sakin"), ("notice", "noutis", "duyuru, ilan"),
+   ("The door is locked at ten.", "dı dor iz lakt et ten", "Kapı saat onda kilitlenir."), ("serve", "sörv", "sunmak, servis etmek"),
+   ("Breakfast is served from seven to ten.", "brekfıst iz sörvd fram sevın tu ten", "Kahvaltı yediden ona kadar verilir.")]),
+ mc(3, "<b>The door is locked at ten.</b> ne demek?", ["Kapı saat onda kilitlenir", "Kapıyı saat onda kilitledim", "Kapı saat ona kadar kilitli", "Kapı on dakika kilitli kalır"], "Is locked: kilitlenir.", say="The door is locked at ten."),
+ mc(3, "Ortak çamaşır makineleri çoğu zaman binanın en altındadır. <b>The laundry is in the ___.</b>", ["basement", "balcony", "letterbox", "wardrobe"], "Basement: bodrum katı.", say="The laundry is in the basement."),
+ fill(3, "Boşluğu doldur: <b>Breakfast is ___ (serve) from seven to ten.</b>", ["served"], "Is + 3. hâl: served. Kahvaltı verilir.", "Breakfast is served from seven to ten."),
+ au(3, "Please read the notice on the wall.", ["Please read the notice on the wall.", "Please read the notice on the door.", "Please write the notice on the wall.", "Please read the message on the wall."], "“Lütfen duvardaki duyuruyu oku” hangisi?", "Notice: duyuru. Wall: duvar."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("basement", "bodrum katı"), ("laundry", "çamaşırhane"), ("resident", "sakin, oturan"), ("notice", "duyuru")], "Apartman duyurularının dört kelimesi."),
+ mc(3, "Tabelada <b>for residents only</b> yazıyor. Ne demek?", ["Yalnız binada oturanlar için", "Yalnız ziyaretçiler için", "Yalnız ev sahibi için", "Herkes için"], "Resident: binada oturan. Only: yalnız.", say="for residents only"),
+ tf(3, "Duyuruda <b>The laundry is closed on Sundays.</b> yazıyor. Pazar günü çamaşırhaneyi kullanabilirsin.", False, "Closed on Sundays: pazar günleri kapalı.", say="The laundry is closed on Sundays."),
+ build(3, "“Kapı gece yarısı kilitlenir” cümlesini kur.", "The door is locked at midnight.", ["lock", "noon"], "Is locked: kilitlenir. Midnight: gece yarısı."),
+ typ(3, "The door is locked at ten.", "“Kapı saat onda kilitlenir” cümlesini İngilizce yaz (The door ile başla).", "The door is locked at ten. Lock → locked.", ans=["The door is locked at ten", "The door is locked at 10"]),
+ # --- 4 · Geçmişte: was built, was sold
+ info(4, "Bu bina 1990'da yapıldı: was / were + 3. hâl", [
+   "Geçmiş için is / are yerine <b>was / were</b>: <b>This building was built in 1990.</b> Bu bina 1990'da yapıldı. Ders 45'teki <b>I was born</b> da aynı yapıdır.",
+   "İki düzensiz fiil: <b>build → built → built</b> (inşa etmek, yapmak), <b>sell → sold → sold</b> (satmak). <b>The flat was sold last year.</b> Daire geçen yıl satıldı.",
+   "Yıl iki parça okunur: 1990 = <b>nineteen ninety</b>, 2015 = <b>twenty fifteen</b>."],
+  [("This building was built in 1990.", "dis bilding vaz bilt in nayntiin naynti", "Bu bina 1990'da yapıldı.", "This building was built in nineteen ninety."), ("build", "bild", "inşa etmek, yapmak"),
+   ("built", "bilt", "yaptı; yapılmış"), ("sell", "sel", "satmak"), ("sold", "sould", "sattı; satılmış"), ("The flat was sold last year.", "dı flet vaz sould last yiır", "Daire geçen yıl satıldı.")]),
+ mc(4, "<b>This building was built in 1990.</b> ne demek?", ["Bu bina 1990'da yapıldı", "Bu binayı 1990'da ben yaptım", "Bu bina 1990'dan beri boş", "Bu bina 1990'da satıldı"], "Was built: yapıldı.", say="This building was built in nineteen ninety."),
+ fill(4, "Boşluğu doldur: <b>The house was ___ (sell) last month.</b>", ["sold"], "Sell → sold → sold.", "The house was sold last month."),
+ fill(4, "Boşluğu doldur: <b>This school was ___ (build) ten years ago.</b>", ["built"], "Build → built → built.", "This school was built ten years ago."),
+ au(4, "The flat was sold last year.", ["The flat was sold last year.", "The flat was sold last week.", "The car was sold last year.", "The flat was built last year."], "“Daire geçen yıl satıldı” hangisi?", "Sold: satıldı. Built: yapıldı."),
+ mc(4, "Boşluğu doldur: <b>These houses ___ built ten years ago.</b>", ["were", "was", "are", "did"], "Çoğul isim, geçmiş: were built.", say="These houses were built ten years ago."),
+ match(4, "Fiili 3. hâliyle eşleştir.", [("build", "built"), ("sell", "sold"), ("buy", "bought"), ("speak", "spoken")], "Dördü de düzensiz."),
+ mc(4, "<b>1990</b> yıl olarak nasıl okunur?", ["nineteen ninety", "one thousand nine hundred ninety", "nineteen nine zero", "one nine nine zero"], "Yıl iki parça okunur: 19 · 90.", say="nineteen ninety"),
+ build(4, "“Bu bina 1990'da yapıldı” cümlesini kur.", "This building was built in nineteen ninety.", ["build", "is"], "Was built: yapıldı. Yıl iki parça: nineteen ninety."),
+ typ(4, "The flat was sold last year.", "“Daire geçen yıl satıldı” cümlesini İngilizce yaz (The flat ile başla).", "The flat was sold last year. Sell → sold."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Bills are included in the rent.", "bilz ar inkluudid in dı rent", "Faturalar kiraya dahildir."), ("The rubbish is collected on Mondays.", "dı rabiş iz kılektid on mandeyz", "Çöpler pazartesileri toplanır."),
+         ("The door is locked at ten.", "dı dor iz lakt et ten", "Kapı saat onda kilitlenir."), ("This building was built in 1990.", "dis bilding vaz bilt in nayntiin naynti", "Bu bina 1990'da yapıldı.", "This building was built in nineteen ninety.")]),
+ order(5, "Yeni kiracının komşusuyla konuşmasını sıraya diz.", ["Hi. I'm new here. When is the rubbish collected?", "On Mondays and Thursdays. The bins are behind the building.", "Thank you. And where is the laundry?", "It's in the basement. It's for residents only.", "Is it open at night?", "No. It's closed after ten o'clock."],
+       "Çöp günü sorusu ve cevabı, sonra çamaşırhane sorusu, yeri, açık olduğu saat.", say="@d81"),
+ read("r81", mc(5, "Ön kapı ne zaman kilitlenir?", ["Gece saat on birde", "Gece saat onda", "Sabah sekizde", "Hiç kilitlenmez"], "The front door is locked at eleven at night.")),
+ read("r81", mc(5, "Çöpler hangi günler toplanır?", ["Salı ve cuma", "Pazartesi ve perşembe", "Her gün", "Yalnız pazartesi"], "The rubbish is collected on Tuesdays and Fridays.")),
+ read("r81", fill(5, "Metne göre boşluğu doldur: <b>The laundry is in the ___.</b>", ["basement"], "Basement: bodrum katı. Pazartesi sabahları temizlendiği için kapalı.", "The laundry is in the basement.")),
+ lau(5, "@d81a", "Dinle. Bu bir duyuru. Asansöre ne olacak?", "Duyuruda <b>Next week, an electrician will repair the lift, so please use the stairs</b> deniyor. Asansöre ne olacak?", ["Elektrikçi tamir edecek; o günler merdiven kullanılacak", "Yeni asansör yapılacak", "Asansör artık yalnız sakinler için", "Asansör geceleri kilitlenecek"], "Repair the lift: asansörü tamir etmek. Use the stairs: merdiveni kullanın.", ll=True),
+ lau(5, "@d81a", "Yeniden dinle. Çöp günü ne oldu?", "Duyuruda <b>The rubbish is now collected on Tuesdays, not on Mondays</b> deniyor. Ne değişti?", ["Artık salı günü toplanıyor", "Artık pazartesi toplanıyor", "Artık her gün toplanıyor", "Artık toplanmıyor"], "Now: artık. On Tuesdays, not on Mondays: pazartesi değil, salı.", ll=True),
+ lau(5, "@d81a", "Son kez dinle. Bina sahibi ne istiyor?", "Duyuruda <b>Please don't put bags next to the bins</b> deniyor.", ["Çöp kutularının yanına poşet bırakılmamasını", "Kâğıt ve plastiğin ayrılmasını", "Gece gürültü yapılmamasını", "Kiranın havaleyle ödenmesini"], "Don't put bags next to the bins: çöp kutularının yanına poşet koymayın.", ll=True, tr=True),
+ mc(5, "Bir otoparkın tabelası: “Yalnız binada oturanlar park edebilir.” İngilizcesi hangisi?", ["Parking for residents only.", "Parking is required for residents.", "Residents are not allowed.", "Parking is sold here."], "For residents only: yalnız binada oturanlar için.", say="Parking for residents only."),
+ mc(5, "Ev kurallarını doğru anlatan hangisi?", ["The rubbish is collected on Mondays, and pets are not allowed.", "The rubbish collects on Mondays, and pets is not allow.", "The rubbish is collect on Mondays, and pets are not allowing.", "The rubbish are collected on Mondays, and pets not allowed are."],
+    "Is / are + 3. hâl: is collected, are not allowed. Artık ev kurallarını, ilanları ve duyuruları anlayabiliyorsun.", say="The rubbish is collected on Mondays, and pets are not allowed."),
+]
+
+LESSON = lesson(81, "Ev kuralları", "edilgen çatı (tanıma): is / are + 3. hâl · was built · çöp, geri dönüşüm, duyurular",
+  ["Tekrar · Ders 1–80", "81.1 · is / are + 3. hâl", "81.2 · Çöp ve geri dönüşüm", "81.3 · Binada, duyurular", "81.4 · was built, was sold", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–80'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d81": [("f", "Hi. I'm new here. When is the rubbish collected?"), ("m", "On Mondays and Thursdays. The bins are behind the building."), ("f", "Thank you. And where is the laundry?"), ("m", "It's in the basement. It's for residents only."), ("f", "Is it open at night?"), ("m", "No. It's closed after ten o'clock.")],
+ "d81a": [("f", "Good evening, residents. This is a message from the owner of the building."), ("f", "Next week, an electrician will repair the lift, so please use the stairs from Monday to Wednesday."), ("f", "Also, the rubbish is now collected on Tuesdays, not on Mondays."),
+          ("f", "Please don't put bags next to the bins. If you have any questions, please send me a message. Thank you.")],
+}
+# Okunuş düzeltmesi: separate fiil olarak “sepıreyt” (ses motoru sıfat okunuşunu veriyor: “seprıt”); use fiil olarak “yuuz”.
+PHON = {t: [("sˈɛpɹət", "sˈɛpəɹˌeɪt")] for t in ["separate", "Please separate paper and plastic.", "Please separate the paper and the plastic."]}
+PHON["@d81a"] = [("jˈuːs", "jˈuːz")]
