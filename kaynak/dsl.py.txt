@@ -15,8 +15,20 @@ def tf(s, q, true, e, say=None):
     return mc(s, q, ["Doğru", "Yanlış"], e, say=say, a=0 if true else 1, fix=True)
 def au(s, text, o, qf, e):
     return {"s": s, "t": "mc", "au": text, "q": "Dinle. Hangisini duydun?", "qf": qf, "o": list(o), "e": e}
-def lau(s, key, q, qf, o, e):
-    return {"s": s, "t": "mc", "au": key, "q": q, "qf": qf, "o": list(o), "e": e}
+def lau(s, key, q, qf, o, e, ll=False, tr=False):
+    # adlı kayıtla (DIALOGS) çoktan seçmeli. ll=True: uzun dinleme sorusu, "Yavaş dinle" düğmesi çıkar.
+    # tr=True: cevaptan sonra kaydın metni açılabilir; aynı kayda bağlı soruların yalnız SONUNCUSUNA verilir (metin öbür soruların cevabını göstermesin).
+    d = {"s": s, "t": "mc", "au": key, "q": q, "qf": qf, "o": list(o), "e": e}
+    if ll: d["ll"] = 1
+    if tr: d["tr"] = 1
+    return d
+def read(key, q):
+    # soruyu bir okuma parçasına bağlar: read("r41", mc(...)). Parça dersin READS sözlüğündedir; soru çözülürken ekranda kalır.
+    q["ctx"] = key; return q
+def fill(s, q, ans, e, say):
+    # yazarak boşluk doldurma (sessiz soru). q: içinde kalın yazılmış, tek boşluklu (___) bir cümle; ipucu parantezde: "<b>Yesterday I ___ (go) to the bank.</b>"
+    # ans: kabul edilen cevap ya da cevaplar (ilk sıradaki "doğrusu" diye gösterilir). say: boşluğu doldurulmuş tam cümle; cevaptan sonra dinlenir.
+    return {"s": s, "t": "fill", "q": q, "ans": [ans] if isinstance(ans, str) else list(ans), "say": say, "e": e}
 def match(s, q, p, e):
     return {"s": s, "t": "match", "q": q, "p": [list(x) for x in p], "e": e}
 def build(s, q, text, x, e, listen=False):
@@ -36,5 +48,8 @@ HOW = lambda rng: ["İlk bölüm Ders %s tekrarıdır; yeni konu ondan sonra ba�
     "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.",
     "“Dinle ve yaz” sorularında duyduğunu klavyeyle yazarsın; büyük-küçük harf ve noktalama önemli değil.",
     "Hoparlöre dokununca kelimeyi dinlersin. Duyduğunu sesli tekrar et."]
-def lesson(no, h1, sub, secs, words, qs, how, minutes=15):
-    return {"no": no, "h1": h1, "sub": sub, "minutes": minutes, "how": how, "secs": secs, "words": [list(w) for w in words], "qs": qs}
+def lesson(no, h1, sub, secs, words, qs, how, minutes=15, reads=None):
+    # reads: okuma parçaları, {"r41": ("Başlık ya da None", ["birinci paragraf", "ikinci paragraf"])}; yalnız İngilizce metin
+    d = {"no": no, "h1": h1, "sub": sub, "minutes": minutes, "how": how, "secs": secs, "words": [list(w) for w in words], "qs": qs}
+    if reads: d["reads"] = {k: {"h": v[0] or "", "p": [v[1]] if isinstance(v[1], str) else list(v[1])} for k, v in reads.items()}
+    return d

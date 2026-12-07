@@ -10,7 +10,8 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 - Birleştirmede bulunan hata: Ders 37'nin kelime kartındaki “were”, dosya adı Ders 4'teki “We're” ile aynı olduğu için o kaydı çalıyordu. Adlı kayıt `w_were` ile düzeltildi (ayrıntı `kaynak/README.txt`, “Adlı kayıtlar”).
 - Bu birleştirmede tam ses denetimi (audit.py) kullanıcının isteğiyle çalıştırılmadı; her dersin istediği ses dosyasının yerinde olduğu ve açıldığı doğrulandı (tools/sescheck.py). Dalların sesleri kendi sohbetlerinde tek tek denetlenmişti.
 - A2 müfredatı yazıldı (7 Aralık 2026): Ders 41–100, Ünite 8–17; her ders için başlık, dilbilgisi ve yeni kelimeler aşağıda “A2 müfredatı” bölümünde. O sohbette ders yazılmadı, kod yazılmadı, yayındaki uygulamaya dokunulmadı; yalnız bu dosya değişti.
-- Sıradaki işler, bu sırayla: (1) motor hazırlığı, tek sohbet (“A2 müfredatı” içinde “Motor hazırlığı”); (2) birinci dalga: Ünite 8–12, beş paralel sohbet; (3) birinci birleştirme, 70 ders; (4) ikinci dalga: Ünite 13–17, beş paralel sohbet; (5) ikinci birleştirme, 100 ders, A2 tamam. Motor hazırlığı atlanırsa dersler yine yazılabilir ama okuma parçaları sorular çözülürken ekranda kalmaz ve ses denetimi yılları, saatleri, fiyatları yanlışlıkla “uyuşmadı” sayar.
+- Motor hazırlığının birinci bölümü yapıldı ve yayınlandı (7 Aralık 2026): yeni soru türleri (okuma parçası, yazarak boşluk doldurma, uzun dinlemede “Yavaş dinle” ve “Dinlediğin metni gör”), ses denetiminin A2'ye hazırlanması, okunuş düzeltmesi (PHON) ve açılışın önbellekten yapılması. Ders 1–40'ın verisi değişmedi (derleme çıktısındaki ders verisi yayındakiyle birebir aynı). 40 dersin 2079 sorusu yeni motorla gerçek tıklamalarla baştan sona çözüldü, 360 px ekranda 2247 adımda taşma ölçüldü: hata yok; ses yerinde denetimi (sescheck.py) iki yayın için de 1710 / 1710. Tam ses denetimi (audit.py) yeniden çalıştırıldı: yayındaki 1710 kaydın hepsi metniyle uyuşuyor (3 tarih kaydı önce “5 June” yazımı yüzünden uyuşmadı görünüyordu; karşılaştırmaya tarih kuralı eklenince geçti). Ayrıntı: “Motor hazırlığı” başlığı ve `kaynak/README.txt`.
+- Sıradaki işler, bu sırayla: (1) birinci dalga: Ünite 8–12, beş paralel sohbet; (2) birinci birleştirme, 70 ders. Motor hazırlığının ikinci bölümü (amblem, rozetler, seviye testi; “Motor hazırlığı” başlığında) A2 dersleri yayına girmeden gerekmez; birinci birleştirmeden önce ayrı bir sohbette ya da birleştirme sohbetinde yapılır; (3) ikinci dalga: Ünite 13–17, beş paralel sohbet; (4) ikinci birleştirme, 100 ders, A2 tamam.
 - Açılış hızı 100 ders için ölçüldü (7 Aralık 2026): telefonun kendi işi yarım saniye dolayında kalıyor; asıl yavaşlama zayıf bağlantıda indirmede. Ölçüm ve öneri “A2 müfredatı” içinde “100 derste açılış hızı” başlığında.
 - Claude bağlantısı (artifact "İngilizce B1") sesleri tek tek dosya olarak değil ders paketleri olarak taşır (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
 - Tek dosyalı HTML 30,7 MB (seslerin tamamı içinde). Dağıtım bağlantıdan yapılır; tek dosya yedektir.
@@ -21,7 +22,7 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 | Kullanıcı ne yazar | Sohbet ne yapar |
 |---|---|
 | `İngilizce B1 uygulaması` | Sıradaki işi (bu dosyadaki "Durum"a göre) yapar; sonunda "Durum"u günceller. Soru sormadan başlar. |
-| `İngilizce B1 uygulaması: motor hazırlığı` | Ders yazmaz. “A2 müfredatı” içindeki “Motor hazırlığı” listesini uygular, 40 dersi yeniden dener, yayınlar. |
+| `İngilizce B1 uygulaması: motor hazırlığı` | Ders yazmaz. “A2 müfredatı” içindeki “Motor hazırlığı” listesinin kalan maddelerini uygular (birinci bölüm 7 Aralık 2026'da yapıldı), 40 dersi yeniden dener, yayınlar. |
 | `İngilizce B1 uygulaması: Ünite N` | Paralel çalışma: yalnız Ünite N'nin derslerini kendi dalında yazar (aşağıdaki kurallar). Yayınlamaz. |
 | `İngilizce B1 uygulaması: birleştir` | Paralel dalları sırayla birleştirir, sesleri numaralar, dener, yayınlar. A2'de iki kez yapılır: Ünite 8–12, sonra Ünite 13–17 (“A2 birleştirme notları”). |
 
@@ -172,7 +173,7 @@ Tablolar bir betikle denetlendi: aynı kelime iki derste yeni diye yazılmış m
 1. Ders yapısı A1'deki gibidir (tekrar 7 soru, dört konu bölümü, karma tekrar). Soru sayısı 45–55 kalır; süre 15–20 dakikadır (`minutes=20`).
 2. Tekrar bölümündeki 7 sorunun en az 3'ü A1 konularından, kalanı önceki A2 ünitelerinden seçilir; A1 unutulmasın.
 3. Her konu dersinde bir okuma parçası (3 soru) ve bir uzun dinleme (3 soru) bulunur; ünite sınavlarında ikişer tane. Yerleri 4. bölüm ya da karma tekrardır. Okuma parçasının uzunluğu: Ünite 8–10'da 50–70 kelime, Ünite 11–14'te 70–90, Ünite 15–17'de 90–110. Ders 98'de dört okuma, üç uzun dinleme vardır.
-4. Her konu dersinde en az 4 soru, biçimi hatırlayıp yazdırır (düzensiz fiil, karşılaştırma, 3. hâl). Yeni tür hazırsa “yazarak boşluk doldurma”, değilse “dinle ve yaz” kullanılır (aşağıda “Yeni alıştırma türleri”).
+4. Her konu dersinde en az 4 soru, biçimi hatırlayıp yazdırır (düzensiz fiil, karşılaştırma, 3. hâl). Bunun için “yazarak boşluk doldurma” (`fill`) kullanılır (aşağıda “Yeni alıştırma türleri”).
 5. Çekim: düzenli çekimler serbesttir (-s, -es, -ing, -ed, 's; Ders 53'ten sonra -er, Ders 54'ten sonra -est; Ders 65'ten sonra düzenli fiilin 3. hâli). Düzensiz biçim yalnız tabloda yazılıysa kullanılır (held, threw, drew, meant, lay yazılı değildir; kullanılmaz). -ly ile biten zarf da yalnız tabloda yazılıysa kullanılır.
 6. Bilinen bir kelime yeni anlamıyla ilk kez geçiyorsa (book: ayırtmak, fine: para cezası, park: park etmek, light: ışık, change: aktarma, pass, break, kind) o dersin kelime kartına yeni anlamıyla eklenir ve mini anlatımda söylenir.
 7. Yazım ve kelime seçimi A1'deki gibi İngiliz ağırlıklıdır (flat, lift, autumn, holiday, queue; centre, favourite, neighbour, programme, organised, apologise, practise, licence, grey, theatre, kilometre, travelling, cancelled, enrol). “Dinle ve yaz” ve yazarak boşluk doldurma sorularında Amerikan yazımı da kabul edilir (`ans` listesine eklenir). Amerikan kelime karşılıkları Ders 97'de tanıtılır; ondan önce kullanılmaz.
@@ -309,28 +310,26 @@ Ana ekrandaki alt başlık: E-posta yazmak, okul ve kurs, İngiliz ve Amerikan �
 | 99 | Bütün zamanlar bir arada | A2 zamanlarının toplu tekrarı: geniş zaman, şimdiki zaman, geçmiş zaman, past continuous, present perfect, going to, will · zaman ifadesine göre doğru zamanı seçme | dream, success, successful, give up, step by step, believe, achieve, challenge, so far, one day, at first, since then, nowadays · I came here two years ago. · At first, I couldn't speak English. · Since then, I have learned a lot. · Now I'm working in a hotel. · Next year I'm going to apply to a university. · I believe I will pass the exam. · Don't give up. |
 | 100 | A2 final sınavı | Ünite 8–17 karması | Yeni kelime yok. Final: hayat hikâyeni anlat, bir sorunu çöz, planlarını anlat. |
 
-### Yeni alıştırma türleri (öneri; 7 Aralık 2026 sohbetinde kod yazılmadı)
+### Yeni alıştırma türleri (7 Aralık 2026'da motora eklendi)
 
-Bugünkü türler: çoktan seçmeli, doğru–yanlış, dinle ve seç, eşleştirme, cümle kurma, sıralama, dinle ve yaz, dinle ve tekrar et. A2 için üç ekleme öneriliyor; hepsi isteğe bağlı alan ya da yeni tür olduğu için yayındaki 40 dersi değiştirmez.
+Eski türler aynen durur: çoktan seçmeli, doğru–yanlış, dinle ve seç, eşleştirme, cümle kurma, sıralama, dinle ve yaz, dinle ve tekrar et. A2 için üç ekleme yapıldı; hepsi isteğe bağlı alan ya da yeni tür olduğu için yayındaki 40 dersin verisi değişmedi. Yazım kuralları ve örnekler `kaynak/README.txt` içinde “A2 soru türleri” başlığında ve `dsl.py` içindeki açıklamalardadır.
 
-1. **Okuma parçası.** 50–110 kelimelik metin (ilan, mesaj, e-posta, form, tabela, kısa hikâye) ve ona bağlı 3–4 soru. Metin, sorular çözülürken ekranda kalmalıdır (katlanabilir kutu). Öneri: soruya isteğe bağlı bir metin alanı; motor metni sorunun üstünde gösterir. Bugünkü motorla metin bir bilgi kartında gösterilebilir ama soruya geçince kaybolur; o zaman soru okumayı değil hafızayı ölçer. “A2'ye bırakılanlar”daki “uzun okuma parçaları” bu türle karşılanır.
-2. **Uzun dinleme.** 4–8 satırlık iki sesli konuşma ya da 40–70 kelimelik anons; aynı kayda bağlı 3–4 soru. Bugünkü düzenle yazılabiliyor (`DIALOGS` içinde adlı kayıt ve `lau`; örnek Ders 36'daki `flat36`). Eklenmesi önerilen: son sorudan sonra “Metni gör” düğmesi ve uzun kayıtta yavaş çalma (0,8 hız).
-3. **Yazarak boşluk doldurma.** Sessiz soru; cevap klavyeyle yazılır: “Yesterday I ___ (go) to the bank.” Bugünkü “dinle ve yaz” yalnız duyulanı yazdırıyor; düzensiz fiili, karşılaştırma biçimini, 3. hâli hatırlayıp üretmeyi ölçen tür yok. Cevaptan sonra cümlenin sesi çalar.
-4. İsteğe bağlı, öncelik düşük: **konuşma zinciri.** 4–6 adımlı durum konuşması; karşı tarafın sesi çalar, öğrenci doğru cevabı seçer, konuşma baloncuk hâlinde birikir. Ardışık `lau` sorularıyla da yaklaşık yapılabilir; yeni tür yalnız görünümü iyileştirir.
+1. **Okuma parçası.** 50–110 kelimelik metin (ilan, mesaj, e-posta, form, tabela, kısa hikâye) ve ona bağlı 3–4 soru. Ders dosyasında `READS` sözlüğü ve `lesson(..., reads=READS)`; soru `read("r41", mc(...))` ile bağlanır. Metin sorular çözülürken sorunun üstünde bir kutuda kalır; sığmayan metin kutunun içinde kayar ya da “Tamamını göster” ile açılır. “A2'ye bırakılanlar”daki “uzun okuma parçaları” bu türle karşılanır.
+2. **Uzun dinleme.** 4–8 satırlık iki sesli konuşma ya da 40–70 kelimelik anons (`DIALOGS` içinde adlı kayıt); aynı kayda bağlı 3–4 soru `lau(..., ll=True)` ile yazılır: “Dinle”nin yanında “Yavaş dinle” (0,8 hız) çıkar. Kayda bağlı son soruya `tr=True` verilir: cevaptan sonra “Dinlediğin metni gör” düğmesi çıkar.
+3. **Yazarak boşluk doldurma.** `fill(bölüm, "Boşluğu doldur: <b>Yesterday I ___ (go) to the bank.</b>", ["went"], açıklama, "Yesterday I went to the bank.")`. Sessiz soru; cevap klavyeyle yazılır, birden çok cevap kabul edilebilir, cevaptan sonra tam cümle dinlenir.
+4. Yapılmadı, isteğe bağlı, öncelik düşük: **konuşma zinciri** (4–6 adımlı durum konuşması, baloncuk görünümü). Ardışık `lau` sorularıyla yaklaşık yapılabilir.
 
 Yapılamayan, dürüstçe: serbest yazma (örneğin baştan bir e-posta yazmak) ve konuşma, uygulamada kendiliğinden puanlanamaz. Ders 95'te e-posta; sıralama, cümle kurma ve boşluk doldurma ile çalıştırılır. Değişmez kural 7 geçerlidir.
-
-Yardımcı adları motor hazırlığı sohbetinde belirlenir ve `kaynak/README.txt` içine yazılır. Ünite sohbeti `dsl.py` içinde bu yardımcıları bulamazsa durmaz: okuma parçasını bilgi kartı ve ardından gelen sorularla, yazarak boşluk doldurmayı “dinle ve yaz” ile yazar ve sonda bunu bildirir.
 
 ### A2 ses notları (ünite sohbetleri için)
 
 - Aynı dosya adına düşen metinler (ad, metinden harf ve rakam dışındaki her şey atılarak türetilir): `a.m.` ile `am` · `We'll` ile `well` · `I'll` ile `ill` (bu yüzden ill öğretilmez). Bu kelimeler tek başına kayıt olacaksa adlı kayıt verilir (Ders 37'deki `w_were` gibi).
-- `read` şimdiki zamanda “riid”, geçmişte “red” okunur ama yazımı aynıdır; geçmiş hâlinin tek başına kaydı adlı kayıttır ve fonemle üretilir. Cümle içinde doğru okunduğunu konuşma tanıma ayırt edemez; bu kayıtlar ayrıca kontrol edilir.
-- `gen.py` içindeki düzeltme satırı (lˈaɪv → lˈɪv) `life` kelimesinin çoğulu `lives` (“layvz”) için yanlış okutur. Ders 42'den sonra isim olan `lives` gerekiyorsa o kayıt için satır atlanır; gerekmiyorsa kullanılmaz.
-- Vurgusu isimde ve fiilde değişen kelimeler: permit, refund, transfer, contract, present, record. Konuşma tanıma vurgu farkını yakalamaz; tek başına kayıtlar fonemle üretilir.
-- `wind` (rüzgâr) tek başına “waynd” okunabilir; denetlenir.
-- Eş sesliler, denetimde `HOMO` listesine eklenir: flew / flu · knew / new · wear / where · piece / peace · whose / who's · theirs / there's · rode / road · through / threw · sent / cent · made / maid · plane / plain · allowed / aloud · break / brake · steal / steel · way / weigh · sale / sail · mail / male · sell / cell · meet / meat · fare / fair · would / wood · wait / weight · past / passed · bored / board · guest / guessed · heard / herd.
-- Konuşma tanımanın rakamla ya da başka yazımla yazdıkları, karşılaştırmadan önce çevrilmelidir (README.txt'deki açık işin devamı): yıllar (1995), tarihler ve sıra sayıları (3rd floor), saatler (9.15), fiyatlar (12.50), büyük sayılar (1,200), yüzde (50%), a.m. / p.m., Mr / Mrs / Ms, kısaltmalar (CV, ID, TV, OK, SIM, X-ray), per cent / percent ve Amerikan yazımı (center, favorite, neighbor, program, organized, apologize, practice, license, gray, theater, kilometer, traveling, canceled, enroll). Yıllar Ders 45'te gerekir; bu iş birinci dalgadan önce yapılmalıdır.
+- `read` şimdiki zamanda “riid”, geçmişte “red” okunur ama yazımı aynıdır. Denendi: ses motoru geçmiş zaman cümlesinde de “riid” okuyor ve konuşma tanıma bunu yakalayamıyor. Geçmiş zamandaki her `read` kaydına ders dosyasında okunuş düzeltmesi yazılır: `PHON = {"I read the letter yesterday.": [("ɹˈiːd", "ɹˈɛd")]}` (ayrıntı README.txt, “Okunuş düzeltmesi”). Tek başına geçmiş hâli adlı kayıttır.
+- `gen.py` içindeki düzeltme satırı (lˈaɪv → lˈɪv) `life` kelimesinin çoğulu `lives` (“layvz”) için yanlış okutur. Ders 42'den sonra isim olan `lives` gerekiyorsa o kayıtta `PHON` ile geri alınır: `[("lˈɪv", "lˈaɪv")]`; gerekmiyorsa kullanılmaz.
+- Vurgusu isimde ve fiilde değişen kelimeler: permit, refund, transfer, contract, present, record. Konuşma tanıma vurgu farkını yakalamaz. Denendi, doğru okunuyor: “a work permit”, “a refund”, `wind` (rüzgâr). Öbürleri için fonemlere `python3 tools/gen.py --phon "metin"` ile bakılır, yanlışsa `PHON` ile düzeltilir.
+- `Ms` harf harf okunuyordu; `gen.py` içinde düzeltildi (“miz”). `Mr` ve `Mrs` doğru okunuyor.
+- Eş sesliler `gen.py` içindeki `HOMO` listesine eklendi (yenisi gerekirse oraya eklenir): flew / flu · knew / new · wear / where · piece / peace · whose / who's · theirs / there's · rode / road · through / threw · sent / cent · made / maid · plane / plain · allowed / aloud · break / brake · steal / steel · way / weigh · sale / sail · mail / male · sell / cell · meet / meat · fare / fair · would / wood · wait / weight · past / passed · bored / board · guest / guessed · heard / herd.
+- Konuşma tanımanın rakamla ya da başka yazımla yazdıkları artık doğru sayılıyor (7 Aralık 2026; README.txt'deki eski açık iş kapandı; 50 gerçek cümle seslendirilip tanıtılarak denendi): yıllar (1995), tarihler ve sıra sayıları (3rd floor), saatler (9.15), fiyatlar (12.50), büyük sayılar (1,200), yüzde (50%), a.m. / p.m., Mr / Mrs / Ms, kısaltmalar (CV, ID, TV, OK, SIM, X-ray), per cent / percent ve Amerikan yazımı (center, favorite, neighbor, program, organized, apologize, practice, license, gray, theater, kilometer, traveling, canceled, enroll). Ses metinlerinde sayılar yazıyla yazılır (“nineteen ninety-five”, “nine fifteen”, “twelve euros fifty”).
 - Uzun dinleme kayıtları `DIALOGS` içinde iki sesle yazılır, her satır ayrı denetlenir. Ders başına ses boyu yaklaşık 0,2 MB artar (tahmin).
 
 ### 100 derste açılış hızı (ölçüm, 7 Aralık 2026)
@@ -356,25 +355,31 @@ Sonuç:
 - Bugünkü service worker her açılışta önce ağa sorar (`sw.js`: önce `fetch`, yalnız ağ hata verirse önbellek). Denemede görüldü: sayfanın kopyası cihazda dururken bile, bağlantı çok yavaşsa uygulama yeni sürümün tamamı inene kadar boş ekranda bekliyor; ağ hiç yokken ise hemen açılıyor. Bu sorun bugün de vardır; sayfa büyüdükçe büyür. Deneme sunucusu tarayıcı önbelleğini kapalı tutuyordu (en kötü durum); canlı sitede sürüm değişmediyse bekleme daha kısa olabilir.
 - Tek dosyalı HTML yedeği 100 derste telefonda kullanışlı olmaz (78 MB dosya, açılış 6 saniye).
 
-Önerilen çözüm (kod motor hazırlığı sohbetinde):
+Çözüm:
 
-1. Service worker'da sayfa için “önce önbellek, arkadan güncelle”: uygulama cihazdaki kopyadan hemen açılır, yeni sürüm arkada iner ve bir sonraki açılışta geçerli olur (“Yeni sürüm hazır” bildirimiyle). Sesler için “önce önbellek” (ses numaraları kalıcıdır; her yeni sürümde önbellek zaten yenilenir). Bu tek değişiklik, zayıf bağlantıdaki beklemeyi ve güncelleme sonrası yavaş açılışı kaldırır.
+1. Yapıldı (7 Aralık 2026): service worker sayfayı önce cihazdaki kopyadan açıyor; yeni sürüm arkada iniyor ve bir sonraki açılışta geçerli oluyor (“Yeni sürüm indi” bildirimiyle). Denemede çok yavaş ağda açılış 0,1 saniyeye indi (önce 100 derslik sayfada 34,6 saniye). İnen sayfa sürümle uyuşmuyorsa kurulum yapılmıyor. Sesler bilerek eskisi gibi bırakıldı (önce ağ): iPhone'da ses dosyalarının önbellekten verilmesi sorun çıkarabilir ve iPhone'da deneme yapılamadı. Ayrıntı README.txt, “Service worker”.
 2. Tek dosyalı HTML yedeği seviye başına ayrı üretilir (A1 dosyası, A2 dosyası) ya da A2'den sonra bırakılır.
 3. Ders verisini parçalara bölmek (ana sayfada yalnız ders başlıkları, soruların ünite dosyalarından gerektiğinde gelmesi) 100 ders için gerekli değildir. B1 ile 180 derse çıkıldığında sayfa yaklaşık 3,1 MB (sıkıştırılmış 0,7 MB) olur; o aşamada yeniden ölçülmeli, gerekirse veri seviye başına üç dosyaya bölünmelidir. Bu, oyunları, “yanlışlarım” listesini ve seviye testini etkileyen büyük bir değişikliktir; şimdiden yapılması önerilmez.
 4. Ana ekranda 100 satır çizim hızını etkilemez ama kaydırmayı uzatır; biten ünitelerin kapalı gelmesi düşünülebilir.
 
 Doğrulanamayanlar: canlı sitenin önbellek başlıklarına bu sohbetten bakılamadı (ağ izni yok). Claude bağlantısında bir yayın çağrısı en çok 64 MiB taşıyabiliyor (araç tanımına göre); 100 dersin ses paketleri yaklaşık 85–110 MB tutar, bu yüzden birleştirmede yalnız değişen dosyalar gönderilmelidir. Bağlantının toplam boyut sınırı bilinmiyor.
 
-### Motor hazırlığı (birinci dalgadan önce, tek sohbet)
+### Motor hazırlığı
 
-Ders yazmaz; motoru A2'ye hazırlar ve yayınlar. Yayındaki 40 dersin soruları ve sırası değişmez.
+Ders yazmaz; motoru A2'ye hazırlar. Yayındaki 40 dersin soruları ve sırası değişmez.
 
-1. Yeni türler: okuma parçası, yazarak boşluk doldurma, uzun dinlemede “Metni gör” ve yavaş çalma (`app.js`, `style.css`, `dsl.py`). `build.py` doğrulaması ve kelime taraması, `scan.py`, `keycheck.py`, `uitest.py` yeni alanları tanır.
-2. Ses denetimi: “A2 ses notları”ndaki çeviriler ve eş sesliler (`gen.py`, `audit.py`).
-3. Açılış: service worker değişikliği (yukarıda 1. madde).
-4. Ana ekran: amblemdeki sabit “A1” yazısı seviyeye göre değişir; Ünite 8–17 rozetleri ve “A2 tamam” rozeti (rozetler ünite listesinden üretilmeli); isteğe bağlı olarak biten ünitelerin kapalı gelmesi.
-5. Seviye testi iki aşamalı olur: önce A1 soruları, hepsi doğruysa A2 soruları. Yoksa A2 ile test 66 sorudan 166 soruya çıkar ve “beş dakikalık test” sözü tutmaz.
-6. 40 dersin ekran denemesi (`uitest.py`) ve ses yerinde denetimi (`sescheck.py`) yeniden çalıştırılır; sonra `main` ve `gh-pages`e gönderilir, Claude bağlantısı güncellenir, README.txt'ye yeni yardımcılar yazılır.
+Birinci bölüm, yapıldı ve yayınlandı (7 Aralık 2026):
+
+1. Yeni türler: okuma parçası, yazarak boşluk doldurma, uzun dinlemede “Yavaş dinle” ve “Dinlediğin metni gör” (`app.js`, `style.css`, `dsl.py`). `build.py` doğrulaması ve kelime taraması, `scan.py`, `keycheck.py`, `uitest.py` yeni alanları tanıyor. `build.py` ders dosyalarını kendiliğinden buluyor; ünitesi olmayan ders, bağlanmamış okuma parçası, tutarsız boşluk doldurma, iki derste farklı metinle geçen adlı kayıt hata veriyor.
+2. Ses denetimi: sayılar, yıllar, saatler, fiyatlar, yüzde, İngiliz–Amerikan yazımı ve A2 eş seslileri (`gen.py`, `asr.py`); okunuş düzeltmesi (`PHON`).
+3. Açılış: service worker sayfayı önce önbellekten açıyor.
+4. Denemeler: yeni türler geçici bir deneme dersiyle gerçek tıklamalarla çözüldü (yayına girmedi); service worker altı durumda denendi; 40 dersin ekran denemesi ve tam ses denetimi yeniden çalıştırıldı (sonuçlar “Durum”da).
+
+İkinci bölüm, kaldı (A2 dersleri yayına girmeden gerekmez; birinci birleştirmeden önce ya da birleştirme sohbetinde yapılır):
+
+5. Ana ekran: amblemdeki sabit “A1” yazısı seviyeye göre değişir; Ünite 8–17 rozetleri ve “A2 tamam” rozeti (rozetler ünite listesinden üretilmeli); isteğe bağlı olarak biten ünitelerin kapalı gelmesi.
+6. Seviye testi iki aşamalı olur: önce A1 soruları, hepsi doğruysa A2 soruları. Yoksa A2 ile test 66 sorudan 166 soruya çıkar ve “beş dakikalık test” sözü tutmaz.
+7. Tek dosyalı HTML yedeğinin seviye başına ayrılması (“100 derste açılış hızı”, 2. madde).
 
 ### A2 birleştirme notları
 

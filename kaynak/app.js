@@ -106,17 +106,18 @@ const packOf = text => { const n = PK && text ? AM[aid(text)] : 0; return n && !
 function warm(texts){ if (!PK) return; const s = {}; texts.forEach(t => { const n = packOf(t); if (n) s[n] = 1; }); Object.keys(s).forEach(n => pack(+n)); }
 const srcOf = id => EMB ? (EMB[id] ? "data:audio/mpeg;base64," + EMB[id] : "") : !AM[id] ? "" : PK ? (PB[AM[id]] || "") : "a/" + AM[id] + ".mp3";
 let wantA = null;
-function play(text){
+function play(text, rate){
   if (!text || !audioOK) return;
   try {
     const id = aid(text), pn = packOf(text);
     wantA = id;
-    if (pn) { pack(pn).then(ok => { if (ok && wantA === id && PB[AM[id]]) play(text); }); return; }
+    if (pn) { pack(pn).then(ok => { if (ok && wantA === id && PB[AM[id]]) play(text, rate); }); return; }
     const src = srcOf(id);
     if (!src) return;
     if (curA) curA.pause();
     const a = AC[id] || (AC[id] = new Audio(src));
     try { a.currentTime = 0; } catch (e) {}
+    try { a.defaultPlaybackRate = a.playbackRate = rate || 1; } catch (e) {}
     curA = a;
     const p = a.play(); if (p && p.catch) p.catch(() => {});
   } catch (e) {}
@@ -352,16 +353,33 @@ function enter(){
   if (q.t === "mc") { const ix = q.o.map((_, i) => i); st.ord = q.fix ? ix : shuffle(ix); st.pick = null; }
   else if (q.t === "match") { st.R = shuffle(q.p.map((_, i) => i), true); st.pairs = {}; st.sel = 0; }
   else if (q.t === "build" || q.t === "order") { st.toks = q.it.concat(q.x || []); st.pool = shuffle(st.toks.map((_, i) => i), true); st.seq = []; }
-  else if (q.t === "type") { st.val = ""; }
+  else if (q.t === "type" || q.t === "fill") { st.val = ""; }
   run.st = st; run.rp = 0;
   warm(qAudio(q).concat(run.list[run.k + 1] ? qAudio(run.list[run.k + 1]) : []));
   if (q.au && isQ(q) && save.snd) play(q.au);
 }
 const secName = q => run.mode === "pl" ? "Seviye belirleme testi" : q.L === run.L ? LS[q.L].secs[q.s] : run.mode === "all" ? `Senin yanlışların · Ders ${q.L + 1}` : `Ders ${q.L + 1} · ${LS[q.L].secs[q.s]}`;
 
+/* ---------- A2 türleri ----------
+   Okuma parçası: soru "ctx" ile dersin "reads" sözlüğündeki bir metne bağlanır; metin sorunun üstünde, sorular boyunca ekranda kalır.
+   Uzun dinleme: "ll" işaretli soruda "Yavaş dinle" düğmesi çıkar; "tr" işaretli soruda cevaptan sonra kaydın metni açılabilir (dersin "tr" sözlüğü).
+   Yazarak boşluk doldurma: tür "fill"; sessiz soru, cevap klavyeyle yazılır ("ans" kabul edilen cevaplar), cevaptan sonra "say" cümlesi dinlenir. */
+const readOf = q => (q.ctx && q.L != null && LS[q.L] && LS[q.L].reads && LS[q.L].reads[q.ctx]) || null;
+const trOf = q => (q.tr && q.au && q.L != null && LS[q.L] && LS[q.L].tr && LS[q.L].tr[aid(q.au)]) || null;
+function readBox(q){
+  const r = readOf(q); if (!r) return "";
+  return `<section class="rd${run.rd ? " open" : ""}"><div class="rdh"><span>Okuma metni</span><button class="ghost" data-act="rd">${run.rd ? "Küçült" : "Tamamını göster"}</button></div>`
+    + `<div class="rdb">${r.h ? `<b class="rdt">${r.h}</b>` : ""}${r.p.map(p => `<p>${p}</p>`).join("")}</div></section>`;
+}
+function trBox(q){
+  const t = trOf(q); if (!t) return "";
+  if (!run.st.tr) return `<button class="secondary" data-act="tr">Dinlediğin metni gör</button>`;
+  const two = new Set(t.map(r => r[0])).size > 1, nm = {}; let k = 0;
+  return `<section class="panel trb"><div class="lh">Dinlediğin metin</div>` + t.map(r => { if (!(r[0] in nm)) nm[r[0]] = "ABCD"[k++] || "?"; return `<p>${two ? `<b>${nm[r[0]]}:</b> ` : ""}${esc(r[1])}</p>`; }).join("") + `</section>`;
+}
 function fb(q, ok, ansHtml){
   const hear = (q.say || q.au) && audioOK ? `<div class="hear">${sayBtn(q.say || q.au)}<span>Dinle ve sesli tekrar et</span></div>` : "";
-  return `<div class="fb ${ok ? "good" : "bad"}"><div class="verdict">${ok ? "Doğru" + (run.mode === "pl" ? "" : " · +10 puan") : "Yanlış"}</div>${ansHtml || ""}<p class="exp">${q.e}</p>${hear}</div>`;
+  return `<div class="fb ${ok ? "good" : "bad"}"><div class="verdict">${ok ? "Doğru" + (run.mode === "pl" ? "" : " · +10 puan") : "Yanlış"}</div>${ansHtml || ""}<p class="exp">${q.e}</p>${hear}</div>` + trBox(q);
 }
 const nextBtn = () => `<button class="primary" id="nx" data-act="next">${run.k === run.list.length - 1 ? "Sonucu gör" : "Devam"}</button>`;
 const normT = s => String(s).toLowerCase().replace(/[’‘`´']/g, "").replace(/[.,!?;:"“”-]/g, " ").replace(/\s+/g, " ").trim();
@@ -374,7 +392,9 @@ function vRun(){
   let h = `<div class="bar"><button class="ghost" data-act="${run.base}">‹ ${run.base === "course" ? "Ana ekran" : "Bölümler"}</button><span class="cnt">${isQ(q) ? `Soru ${kQ} / ${nQ}` : "Mini anlatım"}</span>`
     + (audioOK ? `<button class="ghost snd" data-act="snd" aria-pressed="${save.snd ? "true" : "false"}">${save.snd ? "Ses açık" : "Ses kapalı"}</button>` : `<span></span>`) + `</div>`;
   h += `<div class="prog"><i style="width:${pct}%"></i></div><div class="sec">${secName(q)}</div>`;
-  const bigSay = listen ? `<button class="say big" data-act="say" data-id="${esc(q.au)}">${ICON}<span>Dinle</span></button>` : "";
+  h += readBox(q);
+  const sayBig = `<button class="say big" data-act="say" data-id="${esc(q.au)}">${ICON}<span>Dinle</span></button>`;
+  const bigSay = !listen ? "" : q.ll ? `<div class="says">${sayBig}<button class="say big slow" data-act="say" data-r="0.8" data-id="${esc(q.au)}"><span>Yavaş dinle</span></button></div>` : sayBig;
 
   if (q.t === "info") {
     h += `<h2 class="q">${q.h}</h2>` + q.p.map(p => `<p class="lead">${p}</p>`).join("") + exs(q.ex)
@@ -407,8 +427,8 @@ function vRun(){
     if (!st.done) h += `<button class="primary" data-act="check"${Object.keys(st.pairs).length === q.p.length ? "" : " disabled"}>Kontrol et</button>`;
     else h += fb(q, st.ok, `<ul class="pairs">` + q.p.map(p => `<li><b>${esc(p[0])}</b> <span>→</span> ${esc(p[1])}</li>`).join("") + `</ul>`) + nextBtn();
   }
-  else if (q.t === "type") {
-    h += `<h2 class="q">${listen ? q.q : q.qf}</h2>` + bigSay;
+  else if (q.t === "type" || q.t === "fill") {
+    h += `<h2 class="q">${q.t === "fill" ? q.q : listen ? q.q : q.qf}</h2>` + bigSay;
     h += `<input id="ti" class="ti${st.done ? (st.ok ? " right" : " wrong") : ""}" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Buraya yaz" value="${esc(st.val)}"${st.done ? " disabled" : ""}>`;
     if (!st.done) h += `<button class="primary" data-act="check">Kontrol et</button>`;
     else h += fb(q, st.ok, `<p class="ans">Doğrusu: <b>${esc(typeAns(q)[0])}</b></p>`) + nextBtn();
@@ -449,7 +469,7 @@ function vRun(){
 function ansText(q){
   if (q.t === "mc") return q.o[q.a || 0];
   if (q.t === "match") return q.p.map(p => p[0] + " = " + p[1]).join(", ");
-  if (q.t === "type") return typeAns(q)[0];
+  if (q.t === "type" || q.t === "fill") return typeAns(q)[0];
   return q.it.join(" ");
 }
 const qText = q => plain(q.t === "type" ? q.qf : (q.qf || q.q || q.h || ""));
@@ -646,9 +666,19 @@ function vGame(){
 }
 
 function draw(top){
+  const rb = top ? null : app.querySelector(".rdb"), sc = rb ? rb.scrollTop : 0;
   app.innerHTML = view === "course" ? vCourse() : view === "home" ? vHome() : view === "words" ? vWords() : view === "score" ? vScore() : view === "badges" ? vBadges() : view === "game" ? vGame() : view === "plres" ? vPlres() : vRun();
   if (top) window.scrollTo(0, 0);
+  const nb = app.querySelector(".rdb");
+  if (nb) { if (sc) nb.scrollTop = sc; rdMark(nb); }
 }
+/* okuma kutusu: metin kutuya sığmıyorsa "Tamamını göster" düğmesi ve altta devam ettiğini gösteren solma görünür */
+function rdMark(b){
+  const box = b.parentNode, open = box.classList.contains("open");
+  box.classList.toggle("ovf", open || b.scrollHeight > b.clientHeight + 4);
+  box.classList.toggle("more", !open && b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+}
+app.addEventListener("scroll", ev => { const t = ev.target; if (t && t.classList && t.classList.contains("rdb")) rdMark(t); }, true);
 function record(ok){
   const q = cq();
   (ok ? run.right : run.wrong).push(q);
@@ -697,7 +727,7 @@ function check(){
   if (q.t === "match") {
     if (Object.keys(st.pairs).length !== q.p.length) return;
     st.ok = q.p.every((_, l) => st.pairs[l] === l);
-  } else if (q.t === "type") {
+  } else if (q.t === "type" || q.t === "fill") {
     const v = normT(st.val);
     if (!v) { const el = document.getElementById("ti"); if (el) el.focus(); return; }
     st.ok = typeAns(q).some(a => normT(a) === v);
@@ -748,7 +778,9 @@ app.addEventListener("click", ev => {
   else if (a === "pl") start("pl");
   else if (a === "resume") resume();
   else if (a === "words") { wordsOf = v; view = "words"; draw(true); if (v >= 0) warm(LS[v].words.map(rowAudio)); }
-  else if (a === "say") play(b.dataset.id);
+  else if (a === "say") play(b.dataset.id, +b.dataset.r || 1);
+  else if (a === "rd") { if (run) { run.rd = run.rd ? 0 : 1; draw(); } }
+  else if (a === "tr") { if (run && run.st) { run.st.tr = 1; draw(); } }
   else if (a === "snd") { save.snd = save.snd ? 0 : 1; persistLocal(); if (!save.snd && curA) curA.pause(); draw(); }
   else if (a === "pick") pick(v);
   else if (a === "l") tapL(v);
@@ -799,7 +831,11 @@ try {
 if (WEB) {
   try {
     const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.json"; document.head.appendChild(l);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) toast("Yeni sürüm indi. Uygulamayı kapatıp açınca gelir."); });
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   } catch (e) {}
 }
 initSync();

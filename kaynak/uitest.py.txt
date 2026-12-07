@@ -17,7 +17,7 @@ STEP = """() => {
   if (q.t === 'info') return {t: 'info'};
   if (q.t === 'mc') return {t: 'mc', txt: q.o[q.a || 0], wrong: q.o[(q.a || 0) === 0 ? 1 : 0]};
   if (q.t === 'match') return {t: 'match', p: q.p};
-  if (q.t === 'type') return {t: 'type', a: (q.ans || [q.au])[0]};
+  if (q.t === 'type' || q.t === 'fill') return {t: 'type', a: (q.ans || [q.au])[0]};
   return {t: q.t, it: q.it};
 }"""
 # Telefon ekranına sığmayan öğe var mı: sayfa yana kayıyor mu, ekranın dışına taşan görünür öğe var mı
@@ -38,6 +38,10 @@ def click_text(page, sel, txt, nth=0):
     raise RuntimeError('bulunamadı: %s %r (%d aday)' % (sel, txt, n))
 def solve(page, wrong=False, snap=None):
     s = page.evaluate(STEP); over(page, 'soru')
+    if page.locator('[data-act=rd]').count():          # okuma parçası: tamamını aç, ölç, yeniden küçült
+        page.click('[data-act=rd]'); over(page, 'okuma metni açık')
+        if snap: shot(page, snap + '_okuma', full=True)
+        page.click('[data-act=rd]')
     if s['t'] == 'info':
         if snap: shot(page, snap + '_info')
         page.click('#nx'); return s['t']
@@ -63,6 +67,9 @@ def solve(page, wrong=False, snap=None):
             if not done: raise RuntimeError('parça yok: ' + tok)
         if snap: shot(page, snap + '_%s_pre' % s['t'])
         page.click('[data-act=check]')
+    if page.locator('[data-act=tr]').count():          # uzun dinleme: cevaptan sonra metni aç, ölç
+        page.click('[data-act=tr]'); over(page, 'dinleme metni açık')
+        if page.locator('.trb').count() != 1: errs.append('DİNLEME METNİ AÇILMADI ' + page.evaluate('cq().id'))
     if snap: shot(page, snap + '_' + s['t'], full=True)
     over(page, 'cevap sonrası')
     page.click('#nx'); return s['t']
@@ -142,7 +149,7 @@ with sync_playwright() as p:
       while (view === 'run' && n++ < 500) { const q = cq(), st = run.st;
         if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0));
         else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
-        else if (q.t === 'type') { st.val = typeAns(q)[0]; check(); }
+        else if (q.t === 'type' || q.t === 'fill') { st.val = typeAns(q)[0]; check(); }
         else if (q.t !== 'info') { const used = {}; st.seq = q.it.map(t => { const i = st.toks.findIndex((x, j) => x === t && !used[j]); used[i] = 1; return i; }); check(); }
         if (isQ(q) && !st.ok) out.push('YANLIŞ SAYILDI ' + q.id);
         next(); }
@@ -157,10 +164,12 @@ with sync_playwright() as p:
       for (let L = 0; L < LS.length; L++) { cur = L; start('all'); let n = 0;
         while (view === 'run' && n++ < 500) { const q = cq(), st = run.st; nq++;
           let o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (soru, 360 px): ' + o.join('; '));
+          if (q.ctx) { run.rd = 1; draw(); o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (okuma metni açık, 360 px): ' + o.join('; ')); run.rd = 0; draw(); }
           if (q.t === 'mc') pick(st.ord.indexOf(q.a || 0));
           else if (q.t === 'match') { q.p.forEach((_, l) => st.pairs[l] = l); check(); }
-          else if (q.t === 'type') { st.val = typeAns(q)[0]; check(); }
+          else if (q.t === 'type' || q.t === 'fill') { st.val = typeAns(q)[0]; check(); }
           else if (q.t !== 'info') { const used = {}; st.seq = q.it.map(t => { const i = st.toks.findIndex((x, j) => x === t && !used[j]); used[i] = 1; return i; }); check(); }
+          if (q.tr) { st.tr = 1; draw(); }
           o = OV(); if (o.length) out.push('TAŞMA ' + q.id + ' (cevap sonrası, 360 px): ' + o.join('; '));
           next(); } }
       return [nq, out]; }""" % OVER)

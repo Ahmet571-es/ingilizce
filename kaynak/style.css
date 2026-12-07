@@ -212,3 +212,22 @@ ul.pairs{list-style:none;padding-left:0}
   .primary:not(:disabled):hover{background:#D9603F}
 }
 @media (min-width:700px){ #app{padding-top:28px} .mem{grid-template-columns:repeat(4,1fr)} }
+
+/* ---------- A2 türleri: okuma parçası, uzun dinleme ---------- */
+.rd{position:relative;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:12px;padding:6px 14px 12px}
+.rd.more::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:46px;border-radius:0 0 11px 0;background:linear-gradient(rgba(255,255,255,0),var(--card));pointer-events:none}
+.rd:not(.ovf) .rdh .ghost{visibility:hidden}
+.rdh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--violet)}
+.rdh .ghost{padding:8px 0 8px 10px;font-size:13.5px;letter-spacing:0}
+.rdb{max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-family:var(--read);font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.rd.open .rdb{max-height:none}
+.rdb p{margin:0 0 8px}
+.rdb p:last-child{margin-bottom:0}
+.rdb .rdt{display:block;font-family:var(--ui);font-size:16px;margin-bottom:6px}
+.rdb b{font-family:var(--ui)}
+.says{display:flex;gap:10px}
+.says .say.big{flex:1 1 0;width:auto;min-width:0}
+.say.big.slow{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.say.big.slow:active{background:#EEF0F4}
+.trb p{margin:0;font-family:var(--read);font-size:16.5px;line-height:1.5;overflow-wrap:anywhere}
+.trb p b{font-family:var(--ui)}

@@ -20,14 +20,23 @@ for x, y in [("Bu iki kalıp bu haftanın temelidir.", "Bu iki kalıp bu üniten
 old = json.loads(oldtxt)
 lessons = old["lessons"][:]
 dialogs = {}
-NEW = ["l%02d" % n for n in range(8, 41)]
+# Yeni biçimli dersler: content/ içindeki lNN.py dosyalarının hepsi (Ders 8'den başlar, numaralar kesintisiz olmalı)
+nums = sorted(int(f[1:-3]) for f in os.listdir(os.path.join(ROOT, "content")) if re.fullmatch(r"l\d{2,3}\.py", f))
+assert nums and nums == list(range(8, 8 + len(nums))), "content/ içindeki ders dosyaları kesintisiz değil: %s" % nums
+NEW = ["l%02d" % n for n in nums]
+dupdlg = []; phonfix = {}      # phonfix: dersin PHON sözlüğünden gelen okunuş düzeltmeleri (kayıt adı -> [[eski fonem, yeni fonem], …])
 for name in NEW:
     m = importlib.import_module(name)
+    for k, v in getattr(m, "PHON", {}).items(): phonfix[aid(k)] = [list(x) for x in v]
+    if m.LESSON["no"] != int(name[1:]): dupdlg.append("%s: no alanı %r" % (name, m.LESSON["no"]))
+    for k, v in m.DIALOGS.items():
+        if k in dialogs and [tuple(x) for x in dialogs[k]] != [tuple(x) for x in v]: dupdlg.append("%s: adlı kayıt %s başka bir derste farklı metinle var" % (name, k))
     lessons.append(m.LESSON); dialogs.update(m.DIALOGS)
 course = dict(meta.META); course["lessons"] = lessons; course["pl"] = meta.PL
 
 # ---------- doğrulama ----------
-errs = []; clips = {}; first = {}; curL = [1]      # first: her sesin ilk kullanıldığı ders (Claude bağlantısındaki ses paketleri buna göre kurulur)
+errs = list(dupdlg); clips = {}; first = {}; curL = [1]; curD = [None]; usedreads = set()
+normf = lambda s: re.sub(r"\s+", " ", re.sub(r"[.,!?;:\"“”…-]", " ", re.sub(r"[’‘`´']", "", plain(s).lower()))).strip()      # first: her sesin ilk kullanıldığı ders (Claude bağlantısındaki ses paketleri buna göre kurulur)
 def clip(t, where):
     if not t: return
     t = plain(t)
@@ -47,6 +56,11 @@ def check_q(q, where, nsec):
         return
     if "e" not in q: errs.append(where + ": açıklama yok")
     clip(q.get("say"), where); clip(q.get("au"), where)
+    if q.get("ctx") is not None:          # okuma parçasına bağlı soru
+        if not curD[0] or q["ctx"] not in (curD[0].get("reads") or {}): errs.append(where + ": okuma parçası yok: %s" % q["ctx"])
+        else: usedreads.add(q["ctx"])
+    if q.get("ll") or q.get("tr"):        # uzun dinleme işaretleri yalnız adlı kayıtla
+        if not (q.get("au") and q["au"][0] == "@" and q["au"][1:] in dialogs): errs.append(where + ": ll/tr yalnız DIALOGS içindeki adlı kayıtla kullanılır")
     if t == "mc":
         o = q["o"]
         if len(set(o)) != len(o) or len(o) < 2: errs.append(where + ": seçenekler tekrar ediyor ya da az")
@@ -64,17 +78,35 @@ def check_q(q, where, nsec):
         if not q.get("qf") or not q.get("ans"): errs.append(where + ": yaz sorusunda qf/ans eksik")
         norm = lambda s: re.sub(r"\s+", " ", re.sub(r"[.,!?;:\"“”-]", " ", re.sub(r"[’‘`´']", "", s.lower()))).strip()
         if q["au"][0] != "@" and norm(q["au"]) not in [norm(a) for a in q["ans"]]: errs.append(where + ": ses metni kabul edilen cevaplarda yok")
+    elif t == "fill":
+        if not q.get("ans") or not all(isinstance(a, str) and a.strip() for a in q["ans"]): errs.append(where + ": fill sorusunda ans eksik")
+        if q.get("au"): errs.append(where + ": fill sorusu sessizdir, au verilmez")
+        bl = re.findall(r"<b>([^<]*___[^<]*)</b>", q.get("q", ""))
+        if len(bl) != 1 or bl[0].count("___") != 1: errs.append(where + ": fill sorusunda kalın yazılmış, tek boşluklu (___) bir cümle olmalı")
+        elif not q.get("say") or q["say"][0] == "@": errs.append(where + ": fill sorusunda say (boşluğu dolu tam cümle) gerekli")
+        elif q.get("ans") and normf(re.sub(r"\s*\([^)]*\)", "", bl[0].replace("___", q["ans"][0]))) != normf(q["say"]): errs.append(where + ": boşluk ilk cevapla dolunca say cümlesi çıkmıyor")
     else: errs.append(where + ": bilinmeyen tür " + t)
 for L, d in enumerate(lessons):
-    curL[0] = L + 1
+    curL[0] = L + 1; curD[0] = d; usedreads.clear()
     for w in d["words"]: row(w, "Ders %d kelime" % (L + 1))
     used = set()
     for i, q in enumerate(d["qs"]):
         check_q(q, "Ders %d soru %d" % (L + 1, i), len(d["secs"])); used.add(q.get("s", 0))
     if used != set(range(len(d["secs"]))): errs.append("Ders %d: boş bölüm var" % (L + 1))
+    for k, r in (d.get("reads") or {}).items():
+        if not r.get("p") or not all(isinstance(x, str) and x.strip() for x in r["p"]): errs.append("Ders %d: okuma parçası boş: %s" % (L + 1, k))
+        if k not in usedreads: errs.append("Ders %d: okuma parçası hiçbir soruya bağlı değil: %s" % (L + 1, k))
+    trk = sorted({aid(q["au"]) for q in d["qs"] if q.get("tr") and q.get("au")})
+    if trk: d["tr"] = {k: [list(x) for x in dialogs[k]] for k in trk if k in dialogs}      # uzun dinlemenin metni sayfaya girer
+curD[0] = None
 for i, q in enumerate(meta.PL): check_q(q, "Seviye testi %d" % i, 1)
+for k in phonfix:
+    if k not in clips and k not in dialogs: errs.append("PHON anahtarı hiçbir ses kaydıyla eşleşmiyor: %s" % k)
+cov = [0] * len(lessons)
 for u in meta.META["units"]:
-    if not (0 <= u["a"] <= u["b"] < len(lessons)): errs.append("ünite aralığı hatalı")
+    if not (0 <= u["a"] <= u["b"] < len(lessons)): errs.append("ünite aralığı hatalı"); continue
+    for L in range(u["a"], u["b"] + 1): cov[L] += 1
+if any(c != 1 for c in cov): errs.append("meta.py ünitelerinde olmayan ya da iki ünitede geçen ders: %s" % [i + 1 for i, c in enumerate(cov) if c != 1])
 
 # öğretilmemiş kelime taraması: yeni derslerdeki İngilizce cümlelerde, o derse kadar görülmemiş kelime var mı
 tok = lambda s: re.findall(r"[a-z']+", plain(s).lower().replace("’", "'"))
@@ -84,6 +116,7 @@ def eng_of(q):
         if q.get(k) and q[k][0] != "@": out.append(q[k])
     if q["t"] in ("build", "order"): out.append(" ".join(q["it"] + q.get("x", [])))
     if q["t"] == "info": out += [r[0] for r in q["ex"]]
+    if q["t"] == "fill": out += list(q["ans"])
     return out
 seen = set(); unknown = {}
 for L, d in enumerate(lessons):
@@ -97,10 +130,10 @@ for L, d in enumerate(lessons):
             for s in eng_of(q): seen.update(tok(s))
         seen |= intro; continue
     seen |= intro
-    for i, q in enumerate(d["qs"]):
-        for s in eng_of(q):
-            for w in tok(s):
-                if w not in seen: unknown.setdefault(L + 1, set()).add(w)
+    rtexts = [x for r in (d.get("reads") or {}).values() for x in [r.get("h") or ""] + r["p"]]
+    for s in rtexts + [s for q in d["qs"] for s in eng_of(q)]:
+        for w in tok(s):
+            if w not in seen: unknown.setdefault(L + 1, set()).add(w)
 
 if errs:
     print("HATALAR:"); [print(" -", e) for e in errs]; sys.exit(1)
@@ -108,7 +141,37 @@ nq = sum(1 for d in lessons for q in d["qs"] if q["t"] != "info")
 print("dersler:", len(lessons), "| soru:", nq, "| ses kaydı:", len(clips), "+", len(dialogs), "yeni diyalog")
 print("ders başına soru:", [sum(1 for q in d["qs"] if q["t"] != "info") for d in lessons])
 print("öğretilmeden kullanılan kelimeler:", {k: sorted(v) for k, v in unknown.items()} or "yok")
-json.dump({"clips": clips, "dialogs": dialogs}, open(os.path.join(ROOT, "clips.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+json.dump({"clips": clips, "dialogs": dialogs, "phon": phonfix}, open(os.path.join(ROOT, "clips.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+
+# service worker: sayfa önce önbellekten açılır, yeni sürüm arkada iner (ayrıntı kaynak/README.txt)
+SW = r'''const V = "b1-__V__";
+/* Sayfa önce cihazdaki kopyadan açılır. Yeni sürüm, bu dosya değişince arkada iner (install) ve bir sonraki açılışta geçerli olur.
+   İnen sayfa bu sürümün sayfası değilse (yayın yarıda yakalandıysa) kurulum vazgeçer; tarayıcı sonraki açılışta yeniden dener.
+   Sesler eskisi gibi önce ağdan istenir, ağ yoksa daha önce dinlenmiş kayıt önbellekten gelir. */
+const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+self.addEventListener("install", e => { e.waitUntil((async () => {
+  const res = await fetch(new Request("./", {cache: "reload"}));
+  if (!res.ok || res.redirected) throw new Error("sayfa alınamadı");
+  const h = hex(await crypto.subtle.digest("SHA-256", await res.clone().arrayBuffer())).slice(0, 10);
+  if ("b1-" + h !== V) throw new Error("sayfa bu sürümün değil");
+  const c = await caches.open(V);
+  await c.put("./", res);
+  await c.addAll(["manifest.json", "icon-192.png"].map(u => new Request(u, {cache: "reload"}))).catch(() => {});
+  await self.skipWaiting();
+})()); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const BASE = new URL("./", location).pathname;
+self.addEventListener("fetch", e => {
+  const r = e.request; if (r.method !== "GET") return;
+  const u = new URL(r.url); if (u.origin !== location.origin) return;
+  const net = () => fetch(r).then(res => { if (res.status === 200) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)).catch(() => {}); } return res; });
+  const p = u.pathname.indexOf(BASE) === 0 ? u.pathname.slice(BASE.length) : null;
+  const page = p === "" || p === "index.html";
+  if (page || p === "manifest.json" || /^icon-\d+\.png$/.test(p || ""))
+    e.respondWith(caches.open(V).then(c => c.match(page ? "./" : r)).then(m => m || net()).catch(() => net()));
+  else e.respondWith(net().catch(() => caches.match(r).then(m => m || Response.error())));
+});
+'''
 
 # ---------- sayfa ----------
 css = open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read()
@@ -135,15 +198,7 @@ json.dump({"name": "İngilizce B1", "short_name": "İngilizce B1", "description"
     "background_color": "#FBF8F2", "theme_color": "#101B30",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]},
     open(os.path.join(site, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False)
-open(os.path.join(site, "sw.js"), "w").write("""const V = "b1-%s";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(["./", "manifest.json", "icon-192.png"])).catch(() => {})); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", e => {
-  const r = e.request; if (r.method !== "GET") return;
-  const u = new URL(r.url); if (u.origin !== location.origin || u.pathname.indexOf("/audio/") >= 0) return;
-  e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then(m => m || caches.match("./"))));
-});
-""" % ver)
+open(os.path.join(site, "sw.js"), "w", encoding="utf-8").write(SW.replace("__V__", ver))
 open(os.path.join(site, ".nojekyll"), "w").write("")
 try:
     from PIL import Image, ImageDraw, ImageFont

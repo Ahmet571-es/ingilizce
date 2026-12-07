@@ -22,7 +22,7 @@ def num(n):
     if n<100: return TENS[n//10]+('' if n%10==0 else ' '+ONES[n%10])
     if n<1000: return ONES[n//100]+' hundred'+('' if n%100==0 else ' '+num(n%100))
     return str(n)
-ALIAS={'turkey':'turkiye','turkiya':'turkiye','turkia':'turkiye','okay':'ok','alright':'all right','wi fi':'wifi','wi-fi':'wifi','mr':'mister','mrs':'missus','dr':'doctor','st':'street'}
+ALIAS={'turkey':'turkiye','turkiya':'turkiye','turkia':'turkiye','okay':'ok','alright':'all right','wi fi':'wifi','wi-fi':'wifi','mr':'mister','mrs':'missus','misses':'missus','ms':'miss','miz':'miss','mizz':'miss','dr':'doctor','st':'street'}
 def norm(t):
     t=t.lower().replace('’',"'").replace('ü','u').replace('İ','i').replace('ı','i')
     import unicodedata

@@ -13,7 +13,9 @@ Kurulum (boş bir çalışma alanında):
   pip install --break-system-packages kokoro-onnx sherpa-onnx playwright   (tarayıcı: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers hazır gelir)
 
 Akış:
-  1. Yeni ders: content/lNN.py yaz (dsl.py yardımcılarıyla), build.py içindeki NEW listesine ve meta.py'deki ünitelere ekle.
+  1. Yeni ders: content/lNN.py yaz (dsl.py yardımcılarıyla) ve meta.py'deki ünitelere ekle.
+     build.py, content/ içindeki lNN.py dosyalarını kendiliğinden bulur (NEW listesine elle ekleme yok; numaralar 8'den başlayıp kesintisiz olmalı).
+     Bir ders hiçbir ünitede yoksa ya da iki ünitede geçiyorsa build.py hata verir.
      meta.py'deki seviye testine (PL) her yeni konu dersi için iki soru eklenir; eklenmezse test bütün dersleri "biliyorsun" sayabilir.
   2. python3 build.py            -> doğrulama, clips.json, site/index.html
      Deneme derlemeleri audiomap.json'a numara ekler. Metinler kesinleşene kadar her deneme derlemesinden sonra audiomap.json
@@ -29,7 +31,9 @@ Akış:
      uitest.py her adımda ekrana sığmayan öğe var mı diye ölçer (390 px gerçek tıklama, ardından 360 px'te bütün sorular);
      40 dersin tamamı için: python3 tools/uitest.py /home/claude/s $(seq 0 39)   (yaklaşık 8 dakika)
   6b. Yardımcı denetimler:
-     python3 tools/scan.py [ilk_ders]      -> geniş öğretilmemiş kelime taraması: seçenekler, eşleştirmeler, yazma cevapları, kalın İngilizce bölümler de taranır.
+     (scan.py ve keycheck.py content/ içindeki bütün ders dosyalarına bakar; yeni dersler kendiliğinden girer.)
+     python3 tools/scan.py [ilk_ders]      -> geniş öğretilmemiş kelime taraması: seçenekler, eşleştirmeler, yazma cevapları, kalın İngilizce bölümler,
+                                              okuma parçaları ve yazarak boşluk doldurma cevapları da taranır.
                                               “YENİ” satırları tek tek okunur; bilerek yanlış kurulmuş biçimler (He cans, goed) serbesttir.
      python3 tools/keycheck.py [ilk_ders]  -> boşluk doldurma sorularında doğru seçenek boşluğa konunca ses metniyle aynı cümle çıkıyor mu
                                               (Türkçe cevaplı ve iki boşluklu sorular listede görünür; onlar hata değildir).
@@ -74,7 +78,49 @@ Ses üretimi ve denetimi notları (Ünite 4–7 sohbetlerinden):
   - "son" konuşma tanımada "sun" çıkar (eş sesli); gen.py HOMO listesine 'son sun' eklendi.
   - "see → saw" satırının ses metni bilerek "see. saw" (noktalı); virgüllü okununca "seesaw" duyuluyor.
   - "fifth" kaydı am_adam sesiyle, hız 1.0 ile üretildi (CAND listesindeki sesler tek kelimede geçmedi).
-  - AÇIK İŞ (tam denetim çalıştırılacaksa): konuşma tanıma tarihleri, sıra sayılarını ve yılları rakamla yazar ("5 June", "5th", "1995").
-    audit.py / gen.py karşılaştırmasından önce canon'a şu çeviriler eklenmelidir, yoksa Ders 33 ve 36'nın doğru kayıtları "UYUŞMADI" görünür:
-    tarih ("5 June", "5th June", "the 5th of June" -> "the fifth of june"), sıra sayısı (1st -> first … 31st -> thirty first),
-    yıl (1995 -> nineteen ninety five), forth -> fourth, "I.D." -> "ID". Bu çeviriler henüz yazılmadı; 3 Aralık 2026 birleştirmesinde tam denetim çalıştırılmadı.
+  - Sayılar ve yazım farkları (7 Aralık 2026'da çözüldü; önceki "açık iş"): konuşma tanıma tarihleri, sıra sayılarını, yılları, saatleri, fiyatları
+    rakamla ("5th", "1995", "9:15", "€12.50", "1,200", "50%") ve kelimeleri Amerikan yazımıyla ("center", "favorite") yazar. gen.same() artık bunları
+    doğru sayar: gen.variants() her rakam grubunun olası okunuşlarını üretir (yıl okunuşu, "oh" ile okuma, rakam rakam okuma), gen.canon() iki tarafı da
+    Amerikan yazımına çevirir (SPELLING), "and" ve "per cent" farkını siler; bitişik ya da ayrı yazım ("seat belt" = "seatbelt", "a.m." = "am", "I.D." = "ID")
+    fark sayılmaz. Harf harf söylenen kayıtlarda (K, A, Y, A) bu gevşetme uygulanmaz. Ses metinlerinde sayılar yazıyla yazılır ("nineteen ninety-five").
+    Tarihler: konuşma tanıma "the fifth of June" cümlesini "5 June" diye yazar; canon() iki tarafı da "fifth june" biçimine getirir.
+  - Tam ses denetimi 7 Aralık 2026'da yeniden çalıştırıldı (audit.py, yayındaki 1710 kayıt): 1707 kayıt doğrudan geçti; kalan 3 kayıt tarih kayıtlarıydı
+    ("5 June" yazımı), tarih kuralı eklenince onlar da geçti. Uyuşmayan kayıt yok. Denetim yaklaşık 50 dakika sürer.
+  - A2 eş seslileri gen.py HOMO listesine eklendi (flew / flu, knew / new, read / red, whose / who's …). Yeni bir özel ad ya da eş sesli gerekiyorsa oraya eklenir.
+
+Okunuş düzeltmesi (PHON), 7 Aralık 2026:
+  - Ses motoru bazı kelimeleri yanlış okur ve konuşma tanıma bunu yakalayamaz. Bilinen örnek: geçmiş zamandaki read ("red" okunmalı) her cümlede "riid" okunuyor.
+    Ders dosyasına PHON sözlüğü yazılır; anahtar kaydın metni (ya da adlı kayıt için "@ad"), değer fonem değişiklikleri listesidir:
+        PHON = {"I read the letter yesterday.": [("ɹˈiːd", "ɹˈɛd")], "@d44a": [("ɹˈiːd", "ɹˈɛd")]}
+    build.py bunları clips.json'a yazar (anahtar hiçbir kayıtla eşleşmezse hata verir), gen.py o kaydı üretirken uygular.
+    Bir metnin fonemlerini görmek için: python3 tools/gen.py --phon "I read the letter yesterday."
+  - gen.py'deki genel düzeltme (lˈaɪv -> lˈɪv) life'ın çoğulu "lives" için yanlıştır; gerekirse o kayıtta PHON ile geri alınır: [("lˈɪv", "lˈaɪv")].
+  - "Ms" harf harf ("em es") okunuyordu; gen.py render() içinde "miz" yapıldı. Mr ve Mrs doğru okunuyor.
+  - Denendi, doğru okunuyor: work permit, a refund (isim vurgusu), wind (rüzgâr).
+
+A2 soru türleri (7 Aralık 2026 motor hazırlığı; örnekler dsl.py içindeki açıklamalarda):
+  - Okuma parçası. Ders dosyasında: READS = {"r41": ("Başlık ya da None", ["birinci paragraf", "ikinci paragraf"])} ve lesson(..., reads=READS).
+    Soru parçaya read("r41", mc(...)) ile bağlanır (mc, tf, fill, build… hepsi olur). Parça sorunun üstünde bir kutuda durur; kutuya sığmayan metin kutunun
+    içinde kayar, "Tamamını göster" ile açılır. Parça yalnız İngilizce metindir; kelimeleri öğretilmemiş kelime taramasına girer.
+    Hiçbir soruya bağlanmamış ya da tanımsız parça build.py'de hatadır.
+  - Yazarak boşluk doldurma: fill(bölüm, "Boşluğu doldur: <b>Yesterday I ___ (go) to the bank.</b>", ["went"], açıklama, "Yesterday I went to the bank.")
+    Sessiz sorudur; cevap klavyeyle yazılır. İkinci öğe kabul edilen cevap ya da cevaplar (büyük-küçük harf, kesme işareti, noktalama önemsiz; Amerikan yazımı
+    ayrıca eklenir). Son öğe boşluğu dolu tam cümledir, cevaptan sonra dinlenir. Kalın bölümde tek boşluk olmalı; boşluk ilk cevapla dolunca (parantezli ipucu
+    atılarak) tam cümle çıkmazsa build.py hata verir.
+  - Uzun dinleme: DIALOGS içinde adlı kayıt (4–8 satır ya da tek kişilik anons), aynı kayda bağlı 3–4 soru: lau(bölüm, "@d47a", soru, yedek soru, seçenekler,
+    açıklama, ll=True). ll=True "Yavaş dinle" düğmesini çıkarır (0,8 hız). Kayda bağlı SON soruya ayrıca tr=True verilir: cevaptan sonra "Dinlediğin metni gör"
+    düğmesi çıkar (metin öbür soruların cevabını göstermesin diye yalnız sonuncuda). Adlı kayıtların adı ders numarasıyla başlar (d47a, d47b).
+  - Bu alanların hepsi isteğe bağlıdır; Ders 1–40'ın verisi değişmedi (7 Aralık 2026 derlemesinde ders verisi yayındakiyle birebir aynıydı).
+  - uitest.py yeni türleri gerçek tıklamalarla çözer: okuma kutusunu açıp kapatır, dinleme metnini açar, her adımda taşma ölçer.
+  - Yazım örneği: kaynak/ornek_a2.py.txt (üç türün de kullanıldığı küçük bir deneme dersi; ders değildir).
+
+Service worker (7 Aralık 2026):
+  - Eskiden her açılışta önce ağa soruyordu; çok yavaş bağlantıda sayfanın tamamı inene kadar boş ekran kalıyordu (100 derslik sayfada 35 saniye ölçüldü).
+  - Şimdi sayfa önce cihazdaki kopyadan açılır. Yeni sürüm, sw.js değişince arkada iner ve bir sonraki açılışta geçerli olur; o sırada uygulama açıksa
+    "Yeni sürüm indi" bildirimi çıkar. Kurulum, inen sayfanın özetini sw.js'teki sürümle karşılaştırır; tutmuyorsa (yayın yarıda yakalandıysa) kurulmaz,
+    sonraki açılışta yeniden dener. Bu yüzden sw.js ile index.html her zaman aynı derlemeden, birlikte yayınlanır.
+  - Sesler eskisi gibi önce ağdan istenir; ağ yoksa daha önce dinlenmiş kayıt önbellekten gelir. Sesleri "önce önbellek" yapmak bilerek ertelendi:
+    iPhone'da ses dosyalarının parça parça istenmesi önbellekten verilen cevapla sorun çıkarabilir ve iPhone'da deneme yapılamadı.
+  - Deneme betiği: kaynak/swtest.py.txt (eski sürümden geçiş, yavaş ağ, ağ yok, yeni sürüm, yarım yayın, ilk kez gelen kullanıcı). sw.js ya da kayıt kodu
+    değişirse yeniden çalıştırılır: python3 swtest.py (yollar betiğin başında; /home/claude/s ve /home/claude/base/index.html ister).
+    iPhone (Safari) üzerinde denenmedi.

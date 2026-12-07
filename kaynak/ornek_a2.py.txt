@@ -1,0 +1,31 @@
+from dsl import *
+# ÖRNEK: A2 soru türlerinin (okuma parçası, yazarak boşluk doldurma, uzun dinleme) nasıl yazıldığını gösterir. Ders değildir, yayına girmez;
+# 7 Aralık 2026 motor hazırlığında bu dosya geçici olarak l41.py adıyla derlenip ekran denemesinden geçirildi. Kelimeleri müfredata göre seçilmemiştir.
+WORDS = [("flight", "flayt", "uçuş"), ("suitcase", "suutkeys", "bavul"), ("very", "veri", "çok")]
+READS = {
+ "r41": ("A message from Ali", [
+   "Hi Emma! I arrived in Canada yesterday. The flight was very long and I was very tired. At the airport there were many people and I waited for two hours. I lost my suitcase, but a woman at the airport found it.",
+   "Now I am in my new flat. It is small, but it is near the station and the rent is not expensive. Tomorrow I am going to the bank, because I need to open an account. On Monday I start my English course. I miss my family, but I am happy here. See you on Saturday!"]),
+ "r41b": (None, "FOR RENT. Small flat near the university. One bedroom, kitchen and bathroom. Six hundred euros a month. Call Tom: 0532 100 20 30."),
+}
+DIALOGS = {
+ "d41a": [("m", "Good morning. How was your flight?"), ("f", "It was very long. And I lost my suitcase at the airport."), ("m", "I am sorry. Did you find it?"), ("f", "Yes. A woman found it. I waited for two hours."), ("m", "Good. Are you tired?"), ("f", "Yes, I am very tired. I want to go to my hotel.")],
+ "d41b": [("f", "The train to the airport is late today. Please wait at gate four. Thank you.")],
+}
+QS = [
+ info(0, "Yeni türlerin denemesi", ["Bu ders yalnız deneme içindir."], [("flight", "flayt", "uçuş"), ("suitcase", "suutkeys", "bavul"), ("very", "veri", "çok")]),
+ read("r41", mc(0, "Ali ne zaman Kanada'ya geldi?", ["Dün", "Bugün", "Geçen hafta", "Cumartesi"], "I arrived in Canada yesterday: dün geldim.")),
+ read("r41", tf(0, "Ali'nin bavulu hâlâ kayıp.", False, "A woman at the airport found it: havaalanında bir kadın buldu.")),
+ read("r41", mc(0, "Ali yarın nereye gidecek ve neden?", ["Bankaya; hesap açması gerekiyor", "İstasyona; ailesi geliyor", "Üniversiteye; kursu başlıyor", "Havaalanına; bavulunu alacak"], "Tomorrow I am going to the bank, because I need to open an account.")),
+ read("r41", fill(0, "Metne göre boşluğu doldur: <b>The flat is near the ___.</b>", "station", "It is near the station: istasyona yakın.", "The flat is near the station.")),
+ read("r41b", mc(1, "İlandaki dairenin kirası ne kadar?", ["Ayda 600 avro", "Ayda 500 avro", "Haftada 600 avro", "Ayda 60 avro"], "Six hundred euros a month.")),
+ fill(1, "Boşluğu doldur: <b>Yesterday I ___ (go) to the bank.</b>", ["went"], "go fiilinin geçmişi went.", "Yesterday I went to the bank."),
+ fill(1, "Boşluğu doldur: <b>She ___ (not, work) yesterday.</b>", ["didn't work", "did not work"], "Geçmişte olumsuz: didn't + fiilin yalın hâli.", "She didn't work yesterday."),
+ fill(1, "Boşluğu doldur: <b>I ___ (lose) my suitcase at the airport.</b>", "lost", "lose fiilinin geçmişi lost.", "I lost my suitcase at the airport."),
+ lau(2, "@d41a", "Dinle. Kadının uçuşu nasıldı?", "Kadın <b>It was very long</b> dedi. Uçuş nasıldı?", ["Çok uzundu", "Çok kısaydı", "Çok ucuzdu", "Çok güzeldi"], "It was very long: çok uzundu.", ll=True),
+ lau(2, "@d41a", "Yeniden dinle. Kadın havaalanında ne kadar bekledi?", "Kadın <b>I waited for two hours</b> dedi. Ne kadar bekledi?", ["İki saat", "İki gün", "Yarım saat", "On dakika"], "For two hours: iki saat.", ll=True),
+ lau(2, "@d41a", "Son kez dinle. Kadın şimdi ne yapmak istiyor?", "Kadın <b>I want to go to my hotel</b> dedi. Ne yapmak istiyor?", ["Oteline gitmek", "Bavulunu aramak", "Kahve içmek", "Bankaya gitmek"], "I want to go to my hotel: otelime gitmek istiyorum.", ll=True, tr=True),
+ lau(2, "@d41b", "Dinle. Anons ne diyor?", "Anons <b>The train to the airport is late today</b> dedi. Ne diyor?", ["Havaalanı treni bugün gecikiyor", "Havaalanı treni bugün yok", "Tren dördüncü kapıdan şimdi kalkıyor", "Otobüs bugün gecikiyor"], "The train is late: tren gecikiyor.", ll=True, tr=True),
+ typ(2, "The flight was very long.", "“Uçuş çok uzundu” cümlesini İngilizce yaz.", "The flight was very long."),
+]
+LESSON = lesson(41, "Deneme dersi", "okuma parçası · yazarak boşluk doldurma · uzun dinleme", ["Okuma parçası", "Yazarak boşluk doldurma", "Uzun dinleme"], WORDS, QS, HOW("1–40"), minutes=20, reads=READS)
