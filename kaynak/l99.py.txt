@@ -1,0 +1,106 @@
+from dsl import *
+
+WORDS = [
+ ("nowadays", "nauıdeyz", "bugünlerde, son zamanlarda"), ("at first", "et först", "ilk başta"), ("so far", "sou far", "şimdiye kadar"), ("since then", "sins den", "o zamandan beri"),
+ ("one day", "van dey", "bir gün (gelecekte)"), ("believe", "biliiv", "inanmak"), ("dream", "driim", "hayal, rüya; hayal etmek"),
+ ("success", "sıkses", "başarı"), ("successful", "sıksesfıl", "başarılı"), ("achieve", "ıçiiv", "başarmak, ulaşmak"), ("challenge", "çelınc", "zorluk, meydan okuma"),
+ ("give up", "giv ap", "vazgeçmek, bırakmak"), ("step by step", "step bay step", "adım adım"),
+ ("I came here two years ago.", "ay keym hiır tuu yiırz ıgou", "Buraya iki yıl önce geldim."), ("At first, I couldn't speak English.", "et först, ay kudınt spiik ingliş", "İlk başta İngilizce konuşamıyordum."),
+ ("Since then, I have learned a lot.", "sins den, ay hev lörnd ı lat", "O zamandan beri çok şey öğrendim."), ("Now I'm working in a hotel.", "nau aym vörking in ı houtel", "Şimdi bir otelde çalışıyorum."),
+ ("Next year I'm going to apply to a university.", "nekst yiır aym gouing tu ıplay tu ı yuunivörsiti", "Gelecek yıl bir üniversiteye başvuracağım."),
+ ("I believe I will pass the exam.", "ay biliiv ay vil pes di igzem", "Sınavı geçeceğime inanıyorum."), ("Don't give up.", "dount giv ap", "Vazgeçme."),
+]
+
+READS = {
+ "r99": ("My life in Toronto", [
+   "I came to Toronto three years ago. At first, life was not easy. I couldn't speak English, and I didn't have a job. One evening I was walking home when I saw an advert for a free English course. I started the course the next day.",
+   "Since then, I have learned a lot. So far I have passed two exams, and nowadays I'm working as a receptionist in a big hotel.",
+   "My dream is to study history at a university. Next year I'm going to apply, and I believe I will be successful. It's a challenge, but I'm not going to give up. Ali"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: were, sıklık zarfı, me · A2: the best, mine, twice a week, except)
+ mc(0, "Boşluğu doldur: <b>Where ___ you yesterday?</b>", ["were", "was", "are", "did"], "You ile geçmişte were: Where were you?", say="Where were you yesterday?"),
+ mc(0, "Hangisi doğru?", ["I usually get up at seven.", "I get up usually at seven.", "I usually gets up at seven.", "I am usually get up at seven."], "Sıklık zarfı fiilden önce gelir: I usually get up.", say="I usually get up at seven."),
+ fill(0, "Boşluğu doldur: <b>Can you help ___? I'm lost.</b> (bana)", ["me"], "Nesne zamiri: me (beni, bana).", "Can you help me? I'm lost."),
+ fill(0, "Boşluğu doldur: <b>It was the ___ (good) day of my life.</b>", ["best"], "Good → better → the best. Düzensizdir.", "It was the best day of my life."),
+ mc(0, "<b>Is this bag yours?</b> Evet, benim. Ne dersin?", ["Yes, it's mine.", "Yes, it's my.", "Yes, it's me.", "Yes, it's I."], "Mine: benimki. My'dan sonra isim gelir; mine tek başına durur.", say="Yes, it's mine."),
+ au(0, "I play tennis twice a week.", ["I play tennis twice a week.", "I play tennis once a week.", "I play tennis twice a month.", "I play football twice a week."], "“Haftada iki kez tenis oynarım” hangisi?", "Twice a week: haftada iki kez."),
+ mc(0, "<b>Open daily except Monday</b> ne demek?", ["Pazartesi hariç her gün açık", "Yalnız pazartesi açık", "Pazartesi dahil her gün kapalı", "Haftada bir gün açık"], "Daily: her gün. Except: hariç.", say="Open daily except Monday."),
+ # --- 1 · Şimdi: geniş zaman ve şimdiki zaman
+ info(1, "Şimdi: geniş zaman mı, şimdiki zaman mı?", [
+   "<b>Geniş zaman</b>: her zaman ya da düzenli olarak olan şeyler. <b>I work in a hotel.</b> · <b>She usually walks to work.</b> İpuçları: every day, usually, often, never.",
+   "<b>Şimdiki zaman</b> (am, is, are + -ing): şu anda ya da bu aralar süren şeyler. <b>Now I'm working in a hotel.</b> · <b>I'm studying for an exam at the moment.</b> İpuçları: now, at the moment, right now.",
+   "<b>nowadays</b>: bugünlerde. <b>Nowadays I'm learning German, too.</b> Know, want, like gibi fiiller genellikle -ing almaz: <b>I know the answer.</b>"],
+  [("I work in a hotel.", "ay vörk in ı houtel", "Bir otelde çalışırım."), ("Now I'm working in a hotel.", "nau aym vörking in ı houtel", "Şimdi bir otelde çalışıyorum."), ("I'm studying for an exam at the moment.", "aym stadiing for ın igzem et dı moumınt", "Şu anda bir sınava çalışıyorum."), ("nowadays", "nauıdeyz", "bugünlerde"), ("Nowadays I'm learning German, too.", "nauıdeyz aym lörning cörmın, tuu", "Bugünlerde Almanca da öğreniyorum."), ("I know the answer.", "ay nou di ensır", "Cevabı biliyorum.")]),
+ mc(1, "Boşluğu doldur: <b>I ___ to work by bus every day.</b>", ["go", "am going", "went", "have gone"], "Every day: her gün, düzenli iş. Geniş zaman: go.", say="I go to work by bus every day."),
+ mc(1, "Boşluğu doldur: <b>Look! It ___.</b>", ["is snowing", "snows", "snowed", "has snowed"], "Look!: şu anda oluyor. Şimdiki zaman: is snowing.", say="Look! It is snowing."),
+ mc(1, "<b>Nowadays I'm learning German.</b> ne demek?", ["Bugünlerde Almanca öğreniyorum", "Bir gün Almanca öğreneceğim", "Eskiden Almanca öğrendim", "Hiç Almanca öğrenmedim"], "Nowadays: bugünlerde. Am learning: öğreniyorum.", say="Nowadays I'm learning German."),
+ fill(1, "Boşluğu doldur: <b>She ___ (work) at a hospital. She is a nurse.</b>", ["works"], "Her zamanki işi: geniş zaman. She ile fiil -s alır.", "She works at a hospital. She is a nurse."),
+ fill(1, "Boşluğu doldur: <b>Be quiet! The baby ___ (sleep).</b>", ["is sleeping", "'s sleeping"], "Şu anda süren iş: is + fiil-ing.", "Be quiet! The baby is sleeping."),
+ mc(1, "Hangisi YANLIŞ?", ["I'm knowing the answer.", "I know the answer.", "I'm studying now.", "I study every day."], "Know -ing almaz: I know the answer."),
+ au(1, "At the moment I'm looking for a new job.", ["At the moment I'm looking for a new job.", "At the moment I'm looking for a new flat.", "At the moment I'm working at a new job.", "Last month I looked for a new job."], "“Şu anda yeni bir iş arıyorum” hangisi?", "Look for: aramak. At the moment: şu anda."),
+ typ(1, "Now I'm working in a hotel.", "“Şimdi bir otelde çalışıyorum” cümlesini İngilizce yaz (Now ile başla).", "Now I'm working in a hotel. Şimdiki zaman: am + fiil-ing.", ans=["Now I'm working in a hotel", "Now I am working in a hotel"]),
+ # --- 2 · Geçmiş: geçmiş zaman, past continuous, present perfect
+ info(2, "Geçmiş: hangi zaman?", [
+   "<b>Geçmiş zaman</b>: zamanı belli, bitmiş işler. <b>I came here two years ago.</b> İpuçları: yesterday, last year, ago, in 2020.",
+   "<b>Past continuous</b> (was, were + -ing): geçmişte bir anda süren iş; çoğu zaman araya kısa bir iş girer. <b>I was working in a café when I met Anna.</b>",
+   "<b>Present perfect</b> (have, has + 3. hâl): zamanı söylenmeyen deneyim ve bugüne kadar gelen durum. <b>So far I have visited three countries.</b> (<b>so far</b>: şimdiye kadar) · <b>Since then, I have learned a lot.</b> (<b>since then</b>: o zamandan beri)",
+   "<b>at first</b>: ilk başta. <b>At first, I couldn't speak English.</b>"],
+  [("I came here two years ago.", "ay keym hiır tuu yiırz ıgou", "Buraya iki yıl önce geldim."), ("I was working in a café when I met Anna.", "ay vaz vörking in ı kefey ven ay met enı", "Anna ile tanıştığımda bir kafede çalışıyordum."), ("at first", "et först", "ilk başta"), ("At first, I couldn't speak English.", "et först, ay kudınt spiik ingliş", "İlk başta İngilizce konuşamıyordum."), ("since then", "sins den", "o zamandan beri"), ("Since then, I have learned a lot.", "sins den, ay hev lörnd ı lat", "O zamandan beri çok şey öğrendim."), ("so far", "sou far", "şimdiye kadar"), ("So far I have visited three countries.", "sou far ay hev vizitıd trii kantriz", "Şimdiye kadar üç ülke gezdim.")]),
+ mc(2, "Boşluğu doldur: <b>I ___ to London two years ago.</b>", ["came", "have come", "come", "was coming"], "Two years ago: zamanı belli. Geçmiş zaman: came.", say="I came to London two years ago."),
+ mc(2, "Boşluğu doldur: <b>I ___ dinner when you called.</b>", ["was cooking", "cooked", "have cooked", "am cooking"], "Süren iş past continuous, araya giren kısa iş geçmiş zaman.", say="I was cooking dinner when you called."),
+ mc(2, "Boşluğu doldur: <b>I ___ here since January.</b>", ["have lived", "lived", "live", "was living"], "Since ile bugüne kadar süren durum: have lived.", say="I have lived here since January."),
+ fill(2, "Boşluğu doldur: <b>At first, I ___ (can, olumsuz) speak English.</b>", ["couldn't", "could not"], "Geçmişte yapamamak: couldn't.", "At first, I couldn't speak English."),
+ fill(2, "Boşluğu doldur: <b>Since then, I have ___ (learn) a lot.</b>", ["learned", "learnt"], "Have + 3. hâl. Learn düzenlidir: learned (İngilizler learnt da yazar).", "Since then, I have learned a lot."),
+ fill(2, "Boşluğu doldur: <b>So far I have ___ (see) three cities.</b>", ["seen"], "See → saw → seen.", "So far I have seen three cities."),
+ mc(2, "<b>so far</b> ne demek?", ["şimdiye kadar", "o zamandan beri", "ilk başta", "bir gün"], "So far: şimdiye kadar. Present perfect ile kullanılır.", say="so far"),
+ au(2, "I was living in Ankara when I found this job.", ["I was living in Ankara when I found this job.", "I was living in Ankara when I lost this job.", "I was working in Ankara when I found this job.", "I lived in Ankara before I found this job."], "“Bu işi bulduğumda Ankara'da yaşıyordum” hangisi?", "Was living: yaşıyordum. Found: buldum."),
+ build(2, "“İlk başta İngilizce konuşamıyordum” cümlesini kur.", "At first, I couldn't speak English.", ["can't", "then"], "At first: ilk başta. Couldn't: geçmişte yapamamak."),
+ # --- 3 · Gelecek ve hayaller
+ info(3, "Gelecek ve hayaller", [
+   "Gelecek (Ders 96): plan için <b>going to</b>, tahmin ve söz için <b>will</b>, ayarlanmış buluşma için şimdiki zaman. <b>Next year I'm going to apply to a university.</b>",
+   "<b>believe</b>: inanmak. <b>I believe I will pass the exam.</b> Sınavı geçeceğime inanıyorum.",
+   "<b>dream</b>: hayal, rüya; hayal etmek. <b>My dream is to study abroad.</b> <b>one day</b>: bir gün (gelecekte). <b>One day I will speak English very well.</b>"],
+  [("Next year I'm going to apply to a university.", "nekst yiır aym gouing tu ıplay tu ı yuunivörsiti", "Gelecek yıl bir üniversiteye başvuracağım."), ("believe", "biliiv", "inanmak"), ("I believe I will pass the exam.", "ay biliiv ay vil pes di igzem", "Sınavı geçeceğime inanıyorum."), ("dream", "driim", "hayal, rüya"), ("My dream is to study abroad.", "may driim iz tu stadi ıbrod", "Hayalim yurt dışında okumak."), ("one day", "van dey", "bir gün"), ("One day I will speak English very well.", "van dey ay vil spiik ingliş veri vel", "Bir gün çok iyi İngilizce konuşacağım.")]),
+ mc(3, "<b>I believe I will pass the exam.</b> ne demek?", ["Sınavı geçeceğime inanıyorum", "Sınavı geçtiğime inanamıyorum", "Sınavı geçmek zorundayım", "Sınavı geçtim"], "Believe: inanmak. Will pass: geçeceğim.", say="I believe I will pass the exam."),
+ mc(3, "Boşluğu doldur: <b>My dream is ___ study abroad.</b>", ["to", "for", "at", "of"], "My dream is to + fiil: hayalim …mek.", say="My dream is to study abroad."),
+ mc(3, "Boşluğu doldur: <b>One day I ___ a big house.</b> (hayal, tahmin)", ["will have", "had", "have had", "am having"], "One day: bir gün, gelecekte. Will + yalın fiil.", say="One day I will have a big house."),
+ fill(3, "Boşluğu doldur: <b>I think it ___ (be) a great year.</b>", ["will be"], "I think ile tahmin: will be.", "I think it will be a great year."),
+ fill(3, "Boşluğu doldur: <b>Tomorrow I ___ (meet) my teacher at ten. It's in my calendar.</b>", ["am meeting", "'m meeting"], "Ayarlanmış buluşma: şimdiki zaman, am meeting.", "Tomorrow I am meeting my teacher at ten. It's in my calendar."),
+ au(3, "One day I will speak English very well.", ["One day I will speak English very well.", "One day I will speak English very fast.", "Every day I speak English very well.", "One day I will speak German very well."], "“Bir gün çok iyi İngilizce konuşacağım” hangisi?", "One day: bir gün. Will speak: konuşacağım."),
+ build(3, "“Sınavı geçeceğime inanıyorum” cümlesini kur.", "I believe I will pass the exam.", ["believes", "passed"], "I believe + cümle. Will pass: geçeceğim.", listen=True),
+ typ(3, "My dream is to study abroad.", "“Hayalim yurt dışında okumak” cümlesini İngilizce yaz (My dream ile başla).", "My dream is to study abroad. Abroad: yurt dışında."),
+ # --- 4 · Hedefe adım adım
+ info(4, "Hedefe adım adım", [
+   "<b>success</b>: başarı (isim) · <b>successful</b>: başarılı (sıfat). <b>She is a successful lawyer.</b>",
+   "<b>achieve</b>: başarmak, bir hedefe ulaşmak. <b>You can achieve your goals.</b> <b>challenge</b>: zorluk, meydan okuma. <b>Learning a language is a big challenge.</b>",
+   "<b>give up</b>: vazgeçmek, bırakmak (geçmişi gave up). <b>Don't give up.</b> <b>step by step</b>: adım adım. <b>We learn step by step.</b>"],
+  [("success", "sıkses", "başarı"), ("successful", "sıksesfıl", "başarılı"), ("She is a successful lawyer.", "şi iz ı sıksesfıl loyır", "Başarılı bir avukattır."), ("achieve", "ıçiiv", "başarmak, ulaşmak"), ("You can achieve your goals.", "yu ken ıçiiv yur goulz", "Hedeflerine ulaşabilirsin."), ("challenge", "çelınc", "zorluk"), ("Learning a language is a big challenge.", "lörning ı lengvic iz ı big çelınc", "Bir dil öğrenmek büyük bir zorluktur."), ("give up", "giv ap", "vazgeçmek"), ("Don't give up.", "dount giv ap", "Vazgeçme."), ("step by step", "step bay step", "adım adım"), ("We learn step by step.", "vi lörn step bay step", "Adım adım öğreniriz.")]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("success", "başarı"), ("successful", "başarılı"), ("challenge", "zorluk"), ("step by step", "adım adım")], "Hedeflerden söz ederken kullanılan dört kelime."),
+ mc(4, "<b>Don't give up!</b> ne demek?", ["Vazgeçme!", "Yukarı bakma!", "Bunu verme!", "Acele etme!"], "Give up: vazgeçmek. Don't: yapma.", say="Don't give up!"),
+ mc(4, "Boşluğu doldur: <b>She is a very ___ lawyer.</b>", ["successful", "success", "successes", "achieve"], "İsimden önce sıfat gelir: successful (başarılı). Success isimdir.", say="She is a very successful lawyer."),
+ fill(4, "Boşluğu doldur: <b>Learning English is a big ___.</b> (zorluk)", ["challenge"], "Challenge: zorluk, meydan okuma.", "Learning English is a big challenge."),
+ fill(4, "Boşluğu doldur: <b>Last year he ___ (give) up smoking.</b>", ["gave"], "Give up geçmişte gave up olur: give → gave.", "Last year he gave up smoking."),
+ mc(4, "<b>You can achieve your goals step by step.</b> ne demek?", ["Hedeflerine adım adım ulaşabilirsin", "Hedeflerini hemen unutabilirsin", "Adım adım yürümelisin", "Hedeflerin çok büyük"], "Achieve: ulaşmak. Step by step: adım adım.", say="You can achieve your goals step by step."),
+ au(4, "Learning a language is a big challenge.", ["Learning a language is a big challenge.", "Learning a language is a big success.", "Learning a language is a good challenge.", "Teaching a language is a big challenge."], "“Bir dil öğrenmek büyük bir zorluktur” hangisi?", "Challenge: “çelınc”, zorluk."),
+ typ(4, "Don't give up.", "“Vazgeçme” cümlesini İngilizce yaz (üç kelime).", "Don't give up. Give up: vazgeçmek.", ans=["Don't give up", "Do not give up"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("At first, I couldn't speak English.", "et först, ay kudınt spiik ingliş", "İlk başta İngilizce konuşamıyordum."), ("Since then, I have learned a lot.", "sins den, ay hev lörnd ı lat", "O zamandan beri çok şey öğrendim."), ("Now I'm working in a hotel.", "nau aym vörking in ı houtel", "Şimdi bir otelde çalışıyorum."), ("Next year I'm going to apply to a university.", "nekst yiır aym gouing tu ıplay tu ı yuunivörsiti", "Gelecek yıl bir üniversiteye başvuracağım.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["How long have you lived in London?", "I came here two years ago.", "Was it difficult at first?", "Yes, it was. At first, I couldn't speak English.", "And now? Your English is very good!", "Thank you. Since then, I have learned a lot."], "Soru, cevap; ikinci soru, cevap; en sonda iltifat ve teşekkür.", say="@d99"),
+ read("r99", mc(5, "Ali ilk başta neden zorlandı?", ["İngilizce bilmiyordu ve işi yoktu", "Ailesini çok özlüyordu", "Hava çok soğuktu", "Kalacak yer bulamıyordu"], "I couldn't speak English, and I didn't have a job.")),
+ read("r99", mc(5, "Ali kursun ilanını ne zaman gördü?", ["Bir akşam eve yürürken", "Otelde çalışırken", "Sınavdan sonra", "Toronto'ya gelmeden önce"], "One evening I was walking home when I saw an advert.")),
+ read("r99", fill(5, "Metne göre boşluğu doldur: <b>So far I have ___ two exams.</b>", ["passed"], "So far I have passed two exams: şimdiye kadar iki sınav geçtim.", "So far I have passed two exams.")),
+ lau(5, "@d99a", "Dinle. David Amsterdam'a ilk geldiğinde ne iş yapıyordu?", "David <b>At first, I was working as a waiter</b> dedi. İlk başta ne iş yapıyordu?", ["Garsonluk", "Aşçılık", "Resepsiyon görevliliği", "Öğretmenlik"], "Was working as a waiter: garson olarak çalışıyordu.", ll=True),
+ lau(5, "@d99a", "Yeniden dinle. David kafeyi ne zaman açtı?", "David <b>I opened it two years ago</b> dedi. Kafeyi ne zaman açtı?", ["İki yıl önce", "Beş yıl önce", "Geçen ay", "Henüz açmadı"], "Two years ago: iki yıl önce. Beş yıl önce Amsterdam'a gelmişti.", ll=True),
+ lau(5, "@d99a", "Son kez dinle. David'in gelecek yıl için planı ne?", "David <b>Next year I'm going to open a second café</b> dedi. Planı ne?", ["İkinci bir kafe açmak", "Kafeyi satmak", "Üniversiteye başlamak", "Türkiye'ye dönmek"], "I'm going to open a second café: ikinci bir kafe açacağım.", ll=True, tr=True),
+ mc(5, "Hayat hikâyeni doğru anlatan hangisi?", ["I came here two years ago. At first, I couldn't speak English, but since then I have learned a lot. Now I'm working in a hotel, and next year I'm going to apply to a university.", "I have come here two years ago. At first, I can't speak English, but since then I learned a lot. Now I work in a hotel at the moment, and next year I apply to a university.", "I came here two years ago. At first, I couldn't speak English, but since then I learn a lot. Now I'm work in a hotel, and next year I going to apply to a university.", "I come here two years ago. At first, I couldn't speak English, but since then I have learn a lot. Now I working in a hotel, and next year I'm going apply to a university."], "Ago ile geçmiş zaman, since then ile present perfect, now ile şimdiki zaman, plan için going to. A2'nin bütün zamanlarını bir arada kullanabiliyorsun.", say="I came here two years ago. At first, I couldn't speak English, but since then I have learned a lot. Now I'm working in a hotel, and next year I'm going to apply to a university."),
+]
+
+LESSON = lesson(99, "Bütün zamanlar bir arada", "A2 zamanlarının toplu tekrarı · zaman ifadesine göre doğru zaman · hedefler",
+  ["Tekrar · Ders 1–98", "99.1 · Şimdi: geniş zaman, şimdiki zaman", "99.2 · Geçmiş: hangi zaman?", "99.3 · Gelecek ve hayaller", "99.4 · Hedefe adım adım", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–98'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d99": [("f", "How long have you lived in London?"), ("m", "I came here two years ago."), ("f", "Was it difficult at first?"), ("m", "Yes, it was. At first, I couldn't speak English."), ("f", "And now? Your English is very good!"), ("m", "Thank you. Since then, I have learned a lot.")],
+ "d99a": [("f", "David, you have a very successful café in Amsterdam. How did it start?"), ("m", "I moved here five years ago. At first, I was working as a waiter."), ("f", "Was it difficult?"), ("m", "Yes. I worked long hours, and I was studying English in the evenings."), ("f", "When did you open the café?"), ("m", "I opened it two years ago. Since then, it has been very busy."), ("f", "What are your plans?"), ("m", "Next year I'm going to open a second café. My dream is to have five!")],
+}

@@ -1,0 +1,129 @@
+from dsl import *
+
+WORDS = [
+ ("for rent", "for rent", "kiralık"), ("for sale", "for seyl", "satılık"), ("sale", "seyl", "indirim (dönemi); satış"),
+ ("including", "inkluuding", "dahil"), ("except", "iksept", "hariç"),
+ ("opening hours", "oupıning auırz", "çalışma saatleri"), ("daily", "deyli", "her gün; günlük"), ("weekly", "viikli", "haftada bir; haftalık"),
+ ("public holiday", "pablik halıdey", "resmî tatil"), ("out of order", "aut ıv ordır", "bozuk, çalışmıyor"), ("temporarily", "tempıreırıli", "geçici olarak"),
+ ("warning", "worning", "uyarı"), ("attention", "ıtenşın", "dikkat"), ("due to", "duu tu", "…yüzünden, …nedeniyle", "due to bad weather"), ("because of", "bikoz ıv", "…yüzünden"),
+ ("further", "fördır", "daha fazla, ek"), ("adult", "ıdalt", "yetişkin"), ("group", "gruup", "grup"),
+ ("Out of order.", "aut ıv ordır", "Bozuk."), ("For rent: two-bedroom flat near the city centre.", "for rent: tuu bedruum flet niır dı siti sentır", "Kiralık: şehir merkezine yakın iki yatak odalı daire."),
+ ("The shop is closed on public holidays.", "dı şap iz klouzd an pablik halıdeyz", "Dükkân resmî tatillerde kapalıdır."), ("Open daily except Sunday.", "oupın deyli iksept sandey", "Pazar hariç her gün açık."),
+ ("Due to bad weather, all flights are cancelled.", "duu tu bed vedır, ol flayts ar kensıld", "Kötü hava nedeniyle bütün uçuşlar iptal edildi."),
+ ("For further information, please contact reception.", "for fördır infırmeyşın, pliiz kantekt risepşın", "Daha fazla bilgi için lütfen resepsiyonla iletişime geçin."),
+]
+
+READS = {
+ "r98a": ("FOR RENT: two-bedroom flat near the city centre", [
+   "This flat is on the second floor of a quiet building, and there is a lift. It has two bedrooms, a big living room, a new kitchen and a small balcony. The bus stop is two minutes away, and there is a supermarket and a pharmacy in the same street.",
+   "The rent is one thousand one hundred euros a month, including bills, except the internet. The deposit is two thousand euros. Pets are not allowed. The flat is free from the first of March.",
+   "For further information, please call Mr Brown. Please don't call on Sundays or public holidays."]),
+ "r98b": ("CITY MUSEUM", [
+   "Opening hours: open daily from 10 a.m. to 6 p.m., except Mondays. The museum is closed on public holidays.",
+   "Tickets: adults twelve euros, students eight euros, children under twelve free. Groups of ten or more pay seven euros a person. Please book group visits one week before. There is a tour in English every day at 11 a.m.",
+   "Warning: the lift on the ground floor is temporarily out of order. Please use the stairs or ask a member of staff for help. Photos are allowed, but food and drinks are not allowed in the museum."]),
+ "r98c": ("NOTICE TO ALL RESIDENTS", [
+   "Dear residents, please read this notice carefully.",
+   "The lift is temporarily out of order. A repair team is coming on Thursday, so you will have to use the stairs until then. There will be no hot water on Friday from 9 a.m. to 1 p.m. because of work in the basement.",
+   "Also, please do not leave your rubbish outside your door. Rubbish is collected weekly, every Monday morning, and the bins are behind the building. If you have any questions, please call me. We are sorry for the problems.",
+   "The building manager"]),
+ "r98d": ("LANGUAGE CAFÉ", [
+   "Do you want to practise your English? Come to our language café at the city library! We meet weekly, every Wednesday from 6 to 8 p.m., except in August. Adults of all levels are welcome, and it's free. You don't have to book; you can join us any week. Children can come with an adult.",
+   "We talk in small groups of five or six people. Every week there is a new subject, for example food, sport or travelling. Tea and coffee are included. For further information, please ask at the library desk."]),
+}
+
+PHON = {"Please use the stairs.": [("jˈuːs", "jˈuːz")]}
+
+QS = [
+ # --- 0 · Tekrar (A1: saat, on + gün, Is there…? · A2: No entry, edilgen çatı, delayed, restroom)
+ mc(0, "<b>The bank opens at half past nine.</b> Banka saat kaçta açılıyor?", ["9.30", "9.15", "8.30", "10.30"], "Half past nine: dokuz buçuk.", say="The bank opens at half past nine."),
+ mc(0, "Boşluğu doldur: <b>See you ___ Monday.</b>", ["on", "in", "at", "to"], "Günlerden önce on gelir: on Monday.", say="See you on Monday."),
+ fill(0, "Boşluğu doldur: <b>___ there a bank near here?</b>", ["Is"], "Tekil isimle Is there…?: … var mı?", "Is there a bank near here?"),
+ mc(0, "<b>No entry</b> tabelası ne demek?", ["Girilmez", "Çıkış", "Giriş ücretsiz", "Sigara içilmez"], "Entry: giriş. No entry: girilmez.", say="No entry."),
+ fill(0, "Boşluğu doldur: <b>Pets are not ___.</b> (izin verilen)", ["allowed"], "Not allowed: izin verilmez, yasaktır. Ders 60 ve 81.", "Pets are not allowed."),
+ au(0, "The train is delayed.", ["The train is delayed.", "The train is cancelled.", "The plane is delayed.", "The train is direct."], "“Tren rötarlı” hangisi?", "Delayed: gecikmeli, rötarlı. Cancelled: iptal."),
+ mc(0, "Amerika'da <b>restroom</b> ne demek?", ["tuvalet", "dinlenme odası", "restoran", "yatak odası"], "Restroom: Amerika'da dışarıdaki tuvalet (Ders 97).", say="restroom"),
+ # --- 1 · İlanlar
+ info(1, "İlanlar: kiralık, satılık, indirim", [
+   "<b>for rent</b>: kiralık · <b>for sale</b>: satılık · <b>sale</b>: indirim dönemi; satış. İlanlar kısa yazılır, the ve fiil çoğu zaman atılır: <b>For rent: two-bedroom flat near the city centre.</b> · <b>Car for sale.</b>",
+   "<b>including</b>: dahil. <b>The rent is nine hundred euros a month, including bills.</b> Faturalar kiraya dahil.",
+   "<b>except</b>: hariç. <b>Open every day except Sunday.</b> Pazar hariç her gün açık."],
+  [("for rent", "for rent", "kiralık"), ("For rent: two-bedroom flat near the city centre.", "for rent: tuu bedruum flet niır dı siti sentır", "Kiralık: şehir merkezine yakın iki yatak odalı daire."), ("for sale", "for seyl", "satılık"), ("Car for sale.", "kar for seyl", "Satılık araba."), ("sale", "seyl", "indirim; satış"), ("Big sale! Everything is twenty per cent cheaper.", "big seyl! evritink iz tventi pör sent çiipır", "Büyük indirim! Her şey yüzde yirmi daha ucuz."), ("including", "inkluuding", "dahil"), ("The rent is nine hundred euros a month, including bills.", "dı rent iz nayn handrıd yurouz ı mant, inkluuding bilz", "Kira ayda dokuz yüz euro, faturalar dahil."), ("except", "iksept", "hariç"), ("Open every day except Sunday.", "oupın evri dey iksept sandey", "Pazar hariç her gün açık.")]),
+ mc(1, "Bir ilanda <b>FOR RENT</b> yazıyor. İlan neyle ilgili?", ["Kiralık bir yer", "Satılık bir yer", "İndirimli ürünler", "Kayıp bir eşya"], "For rent: kiralık. For sale: satılık.", say="for rent"),
+ mc(1, "<b>Car for sale</b> ne demek?", ["Satılık araba", "Kiralık araba", "Araba indirimde", "Araba park etmek yasak"], "For sale: satılık.", say="Car for sale."),
+ mc(1, "<b>The rent is nine hundred euros a month, including bills.</b> Faturalar için ayrıca para ödeyecek misin?", ["Hayır, faturalar kiraya dahil", "Evet, faturalar ayrı", "Yalnız elektrik ayrı", "İlk ay hiçbir şey ödemezsin"], "Including bills: faturalar dahil.", say="The rent is nine hundred euros a month, including bills."),
+ fill(1, "Boşluğu doldur: <b>The shop is open every day ___ Sunday.</b> (hariç)", ["except"], "Except: hariç.", "The shop is open every day except Sunday."),
+ fill(1, "Boşluğu doldur: <b>Flat ___ rent: three bedrooms, big kitchen.</b>", ["for"], "For rent: kiralık.", "Flat for rent: three bedrooms, big kitchen."),
+ au(1, "Big sale! Everything is twenty per cent cheaper.", ["Big sale! Everything is twenty per cent cheaper.", "Big sale! Everything is thirty per cent cheaper.", "Big sale! Everything is twenty euros cheaper.", "Car for sale! It is twenty per cent cheaper."], "“Büyük indirim! Her şey yüzde yirmi daha ucuz” hangisi?", "Sale: indirim. Per cent: yüzde."),
+ typ(1, "The flat is for rent.", "“Daire kiralık” cümlesini İngilizce yaz (The ile başla).", "The flat is for rent. For rent: kiralık."),
+ # --- 2 · Tabelalar ve uyarılar
+ info(2, "Tabelalar ve uyarılar", [
+   "<b>opening hours</b>: çalışma saatleri. <b>daily</b>: her gün · <b>weekly</b>: haftada bir, haftalık. <b>Open daily except Sunday.</b>",
+   "<b>public holiday</b>: resmî tatil. <b>The shop is closed on public holidays.</b>",
+   "Çalışmayan makinenin üstünde: <b>Out of order.</b> Bozuk. <b>temporarily</b>: geçici olarak. <b>This lift is temporarily out of order.</b>",
+   "<b>warning</b>: uyarı. <b>attention</b>: dikkat; anonslar çoğu zaman <b>Attention, please.</b> ile başlar."],
+  [("opening hours", "oupıning auırz", "çalışma saatleri"), ("daily", "deyli", "her gün; günlük"), ("weekly", "viikli", "haftada bir; haftalık"), ("Open daily except Sunday.", "oupın deyli iksept sandey", "Pazar hariç her gün açık."), ("public holiday", "pablik halıdey", "resmî tatil"), ("The shop is closed on public holidays.", "dı şap iz klouzd an pablik halıdeyz", "Dükkân resmî tatillerde kapalıdır."), ("Out of order.", "aut ıv ordır", "Bozuk."), ("temporarily", "tempıreırıli", "geçici olarak"), ("This lift is temporarily out of order.", "dis lift iz tempıreırıli aut ıv ordır", "Bu asansör geçici olarak çalışmıyor."), ("warning", "worning", "uyarı"), ("attention", "ıtenşın", "dikkat"), ("Attention, please.", "ıtenşın, pliiz", "Dikkatinize, lütfen.")]),
+ mc(2, "Bir makinenin üstünde <b>OUT OF ORDER</b> yazıyor. Ne demek?", ["Bozuk, çalışmıyor", "Sırayla kullanın", "Satılık", "Yalnız personel için"], "Out of order: bozuk.", say="Out of order."),
+ mc(2, "<b>Open daily except Sunday</b> ne demek?", ["Pazar hariç her gün açık", "Yalnız pazar açık", "Pazar dahil her gün açık", "Her gün kapalı"], "Daily: her gün. Except: hariç.", say="Open daily except Sunday."),
+ mc(2, "<b>The bank is closed on public holidays</b> ne demek?", ["Banka resmî tatillerde kapalıdır", "Banka tatilde açıktır", "Banka hafta sonları kapalıdır", "Banka her gün açıktır"], "Public holiday: resmî tatil.", say="The bank is closed on public holidays."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("opening hours", "çalışma saatleri"), ("warning", "uyarı"), ("weekly", "haftalık"), ("temporarily", "geçici olarak")], "Tabelalarda ve duyurularda sık geçen dört kelime."),
+ fill(2, "Boşluğu doldur: <b>This lift is ___ out of order.</b> (geçici olarak)", ["temporarily"], "Temporarily: geçici olarak.", "This lift is temporarily out of order."),
+ au(2, "Attention, please. The museum closes in ten minutes.", ["Attention, please. The museum closes in ten minutes.", "Attention, please. The museum closes in two minutes.", "Attention, please. The museum opens in ten minutes.", "Attention, please. The shop closes in ten minutes."], "“Dikkatinize! Müze on dakika sonra kapanıyor” hangisi?", "Attention: dikkat. Closes: kapanıyor."),
+ build(2, "“Dükkân resmî tatillerde kapalıdır” cümlesini kur.", "The shop is closed on public holidays.", ["open", "at"], "Is closed: kapalıdır. On public holidays: resmî tatillerde.", listen=True),
+ typ(2, "Out of order.", "Bozuk makinenin üstündeki “Bozuk” tabelasını İngilizce yaz (üç kelime).", "Out of order. Order: o-r-d-e-r."),
+ # --- 3 · Anonslar: due to, because of
+ info(3, "Anonslar: due to, because of, further", [
+   "<b>due to</b> ve <b>because of</b>: …yüzünden, …nedeniyle. İkisinden sonra isim gelir. Due to anonslarda ve resmî yazıda kullanılır: <b>Due to bad weather, all flights are cancelled.</b>",
+   "<b>because</b> ile farkı: because'dan sonra cümle gelir: <b>because it is snowing</b>. Because of'tan sonra isim gelir: <b>because of the snow</b>.",
+   "Duyurular çoğu zaman edilgen çatı ve emir kipiyle yazılır: <b>The road is closed.</b> · <b>Please use the stairs.</b> <b>further</b>: daha fazla, ek: <b>For further information, please contact reception.</b>"],
+  [("due to", "duu tu", "…yüzünden, …nedeniyle", "due to bad weather"), ("because of", "bikoz ıv", "…yüzünden"), ("Due to bad weather, all flights are cancelled.", "duu tu bed vedır, ol flayts ar kensıld", "Kötü hava nedeniyle bütün uçuşlar iptal edildi."), ("The train is late because of the snow.", "dı treyn iz leyt bikoz ıv dı snou", "Tren kar yüzünden geç kaldı."), ("further", "fördır", "daha fazla, ek"), ("For further information, please contact reception.", "for fördır infırmeyşın, pliiz kantekt risepşın", "Daha fazla bilgi için lütfen resepsiyonla iletişime geçin."), ("Please use the stairs.", "pliiz yuuz dı steırz", "Lütfen merdivenleri kullanın.")]),
+ mc(3, "<b>Due to bad weather, all flights are cancelled.</b> ne demek?", ["Kötü hava nedeniyle bütün uçuşlar iptal edildi", "Kötü havaya rağmen bütün uçuşlar yapılacak", "Bütün uçuşlar biraz gecikecek", "Hava düzelince uçuşlar başlayacak"], "Due to: nedeniyle. Cancelled: iptal edildi.", say="Due to bad weather, all flights are cancelled."),
+ mc(3, "Boşluğu doldur: <b>The train is late because ___ the snow.</b>", ["of", "to", "for", "from"], "Because of + isim: kar yüzünden.", say="The train is late because of the snow."),
+ mc(3, "Boşluğu doldur: <b>The match is cancelled ___ it is raining.</b>", ["because", "because of", "due to", "so"], "Ardından cümle geliyor (it is raining): because. Because of ve due to'dan sonra isim gelir.", say="The match is cancelled because it is raining."),
+ fill(3, "Boşluğu doldur: <b>For ___ information, please contact reception.</b> (daha fazla)", ["further"], "Further information: daha fazla bilgi.", "For further information, please contact reception."),
+ fill(3, "Boşluğu doldur: <b>___ to bad weather, the road is closed.</b> (…nedeniyle)", ["Due"], "Due to + isim: …nedeniyle.", "Due to bad weather, the road is closed."),
+ au(3, "The flight to Paris is delayed due to bad weather.", ["The flight to Paris is delayed due to bad weather.", "The flight to Paris is cancelled due to bad weather.", "The flight to Berlin is delayed due to bad weather.", "The train to Paris is delayed due to bad weather."], "“Paris uçuşu kötü hava nedeniyle rötarlı” hangisi?", "Delayed: rötarlı. Due to: nedeniyle."),
+ typ(3, "Please use the stairs.", "“Lütfen merdivenleri kullanın” cümlesini İngilizce yaz (Please ile başla).", "Please use the stairs. Stairs: merdiven."),
+ # --- 4 · Biletler, ilan ve müze, havaalanı anonsu
+ info(4, "Bilet tablosu: adult, group", [
+   "<b>adult</b>: yetişkin. <b>group</b>: grup. Bilet tablosunda: <b>Adults: twelve euros.</b> · <b>Groups of ten or more get a discount.</b>",
+   "İlan ve duyuru okurken önce şu soruların cevabını ara: Ne? Nerede? Ne zaman? Ne kadar? Sonra hariç olanlara (except) ve dahil olanlara (including) bak."],
+  [("adult", "ıdalt", "yetişkin"), ("Adults: twelve euros.", "ıdalts: tvelv yurouz", "Yetişkinler: on iki euro."), ("group", "gruup", "grup"), ("Groups of ten or more get a discount.", "gruups ıv ten or mor get ı diskaunt", "On kişi ya da daha kalabalık gruplar indirim alır.")]),
+ mc(4, "<b>Adults: twelve euros. Children: free.</b> İki yetişkin ve bir çocuk kaç euro öder?", ["Yirmi dört", "On iki", "Otuz altı", "Hiç ödemez"], "Adult: yetişkin. İki yetişkin 2 × 12 = 24 euro; çocuk ücretsiz."),
+ fill(4, "Boşluğu doldur: <b>___ of ten or more get a discount.</b> (gruplar)", ["Groups"], "Group: grup; çoğulu groups.", "Groups of ten or more get a discount."),
+ read("r98a", mc(4, "Kiraya hangisi dahil DEĞİL?", ["İnternet", "Elektrik", "Su", "Isınma"], "Including bills, except the internet: faturalar dahil, internet hariç.")),
+ read("r98a", tf(4, "Evcil hayvanınla bu daireye taşınabilirsin.", False, "Pets are not allowed: evcil hayvan yasak.")),
+ read("r98a", fill(4, "Metne göre boşluğu doldur: <b>The flat is free from the first of ___.</b>", ["March"], "The flat is free from the first of March: daire 1 Mart'tan itibaren boş.", "The flat is free from the first of March.")),
+ read("r98b", mc(4, "Müze hangi gün kapalı?", ["Pazartesi", "Pazar", "Cumartesi", "Hiçbir gün"], "Open daily … except Mondays: pazartesi hariç her gün açık.")),
+ read("r98b", mc(4, "On kişilik bir grupsunuz. Kişi başı kaç euro ödersiniz?", ["Yedi", "On iki", "Sekiz", "Hiç"], "Groups of ten or more pay seven euros a person.")),
+ read("r98b", tf(4, "Zemin kattaki asansör şu anda çalışmıyor.", True, "The lift on the ground floor is temporarily out of order.")),
+ lau(4, "@d98a", "Dinle. Londra uçuşuna ne oldu?", "Anons <b>Due to bad weather in London, the ten fifteen flight is delayed</b> diyor. Londra uçuşuna ne oldu?", ["Rötar yaptı", "İptal edildi", "Erkene alındı", "Kapısı değişti"], "Delayed: rötarlı, gecikmeli.", ll=True),
+ lau(4, "@d98a", "Yeniden dinle. Londra uçuşunun yeni kalkış saati ne?", "Anons <b>The new departure time is twelve thirty</b> diyor. Yeni kalkış saati ne?", ["12.30", "10.15", "12.15", "10.30"], "Twelve thirty: 12.30. Ten fifteen eski saatti.", ll=True),
+ lau(4, "@d98a", "Son kez dinle. Paris yolcuları ne yapmalı?", "Anons <b>Passengers to Paris, please go to the information desk on the ground floor</b> diyor. Ne yapmalılar?", ["Zemin kattaki danışma masasına gitmeli", "Uçağa binmeli", "Bir saat beklemeli", "Otele dönmeli"], "The flight to Paris is cancelled: Paris uçuşu iptal. Information desk: danışma masası.", ll=True, tr=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Out of order.", "aut ıv ordır", "Bozuk."), ("Open daily except Sunday.", "oupın deyli iksept sandey", "Pazar hariç her gün açık."), ("Due to bad weather, all flights are cancelled.", "duu tu bed vedır, ol flayts ar kensıld", "Kötü hava nedeniyle bütün uçuşlar iptal edildi."), ("For further information, please contact reception.", "for fördır infırmeyşın, pliiz kantekt risepşın", "Daha fazla bilgi için lütfen resepsiyonla iletişime geçin.")]),
+ order(5, "Kiralık daire için yapılan telefon konuşmasını sıraya diz.", ["Hello. I'm calling about the flat for rent near the city centre.", "Yes. It's still available.", "Great. Are the bills included in the rent?", "Yes, they are, except the internet.", "Can I see the flat tomorrow?", "Of course. How about ten o'clock?"], "Arama sebebi, cevap, fatura sorusu ve cevabı, görme isteği, en sonda saat.", say="@d98"),
+ read("r98c", mc(5, "Asansörü tamir edecek ekip ne zaman geliyor?", ["Perşembe", "Cuma", "Pazartesi", "Bugün"], "A repair team is coming on Thursday.")),
+ read("r98c", mc(5, "Cuma sabahı ne olmayacak?", ["Sıcak su", "Elektrik", "İnternet", "Asansör tamircisi"], "There will be no hot water on Friday from 9 a.m. to 1 p.m.")),
+ read("r98c", fill(5, "Metne göre boşluğu doldur: <b>Rubbish is collected ___, every Monday morning.</b>", ["weekly"], "Weekly: haftada bir.", "Rubbish is collected weekly, every Monday morning.")),
+ lau(5, "@d98b", "Dinle. Amsterdam treni neden gecikiyor?", "Anons <b>The train to Amsterdam at eight forty is delayed by twenty minutes because of a problem on the line</b> diyor. Neden gecikiyor?", ["Hatta bir sorun var", "Hava kötü", "Tren dolu", "Bir kaza oldu"], "Because of a problem on the line: hattaki bir sorun yüzünden.", ll=True),
+ lau(5, "@d98b", "Yeniden dinle. Berlin treni hangi perondan kalkacak?", "Anons <b>Passengers to Berlin: your train will leave from platform six, not platform four</b> diyor. Hangi perondan kalkacak?", ["Altı", "Dört", "Sekiz", "İki"], "Platform six, not platform four: dört değil, altı.", ll=True),
+ lau(5, "@d98b", "Son kez dinle. Bu hafta sonu Paris'e nasıl gidilebilir?", "Anons <b>There are no trains to Paris this weekend. A bus service is available outside the station</b> diyor. Nasıl gidilebilir?", ["İstasyonun dışındaki otobüsle", "Altıncı perondan trenle", "Uçakla", "Hiç gidilemez"], "Bus service: otobüs seferi. Available: var, kullanılabilir.", ll=True, tr=True),
+ read("r98d", mc(5, "Dil kafesi ne zaman toplanıyor?", ["Her çarşamba 18.00–20.00, ağustos hariç", "Her gün 18.00–20.00", "Yalnız ağustosta, her çarşamba", "Ayda bir, çarşamba günü"], "Weekly, every Wednesday from 6 to 8 p.m., except in August.")),
+ read("r98d", tf(5, "Dil kafesine katılmak için para ödemek gerekiyor.", False, "Adults of all levels are welcome, and it's free.")),
+ read("r98d", mc(5, "Kafede kaç kişilik gruplarla konuşuluyor?", ["Beş ya da altı", "On ya da daha fazla", "İki", "Yirmi"], "We talk in small groups of five or six people.")),
+ lau(5, "@d98c", "Dinle. Banka cumartesi saat kaçta kapanıyor?", "Kayıt <b>On Saturdays we are open from ten a.m. to one p.m.</b> diyor. Cumartesi kaçta kapanıyor?", ["13.00", "17.00", "10.00", "Cumartesi kapalı"], "From ten a.m. to one p.m.: 10.00'dan 13.00'e kadar.", ll=True),
+ lau(5, "@d98c", "Yeniden dinle. Bu hafta banka hangi gün kapalı?", "Kayıt <b>This week we are closed on Thursday because of a public holiday</b> diyor. Hangi gün kapalı?", ["Perşembe", "Cuma", "Pazartesi", "Cumartesi"], "Closed on Thursday because of a public holiday: resmî tatil yüzünden perşembe kapalı.", ll=True),
+ lau(5, "@d98c", "Son kez dinle. Daha fazla bilgi için ne yapmalı?", "Kayıt <b>For further information, please visit our website</b> diyor. Ne yapmalı?", ["Web sitesine bakmalı", "Şubeye gitmeli", "Yarın yeniden aramalı", "E-posta yazmalı"], "Visit our website: web sitemizi ziyaret edin.", ll=True, tr=True),
+ mc(5, "<b>Due to repairs, the swimming pool is temporarily closed.</b> ne demek?", ["Tamir nedeniyle yüzme havuzu geçici olarak kapalı", "Yüzme havuzu tamir için her gün kapalı", "Yüzme havuzu tamirden sonra açıldı", "Yüzme havuzunda tamir yapılmayacak"], "Due to: nedeniyle. Temporarily: geçici olarak. Artık ilanları, tabelaları ve anonsları anlayabiliyorsun.", say="Due to repairs, the swimming pool is temporarily closed."),
+]
+
+LESSON = lesson(98, "Duyurular ve ilanlar", "ilanlar · tabelalar ve uyarılar · anonslar · due to, because of · okuma ve dinleme",
+  ["Tekrar · Ders 1–97", "98.1 · İlanlar: kiralık, satılık, indirim", "98.2 · Tabelalar ve uyarılar", "98.3 · Anonslar: due to, because of", "98.4 · Bilet tablosu, ilan, müze, havaalanı", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–97'nin") + ["Bu ders okuma ve dinleme ağırlıklıdır: dört okuma parçası, üç anons var. Okuma parçası sorunun üstünde durur; anonsları “Yavaş dinle” düğmesiyle yavaş da dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d98": [("m", "Hello. I'm calling about the flat for rent near the city centre."), ("f", "Yes. It's still available."), ("m", "Great. Are the bills included in the rent?"), ("f", "Yes, they are, except the internet."), ("m", "Can I see the flat tomorrow?"), ("f", "Of course. How about ten o'clock?")],
+ "d98a": [("f", "Attention, please. This is an announcement for passengers to London. Due to bad weather in London, the ten fifteen flight is delayed. The new departure time is twelve thirty. The flight to Paris is cancelled. Passengers to Paris, please go to the information desk on the ground floor. For further information, please look at the screens. Thank you.")],
+ "d98b": [("m", "Attention, please. The train to Amsterdam at eight forty is delayed by twenty minutes because of a problem on the line. Passengers to Berlin: your train will leave from platform six, not platform four. Due to work on the line, there are no trains to Paris this weekend. A bus service is available outside the station. We are sorry for the delay.")],
+ "d98c": [("f", "Hello, and thank you for calling City Bank. Our opening hours are Monday to Friday, nine a.m. to five p.m. On Saturdays we are open from ten a.m. to one p.m. We are closed on Sundays and public holidays. This week we are closed on Thursday because of a public holiday. For further information, please visit our website. Thank you.")],
+}

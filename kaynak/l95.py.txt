@@ -1,0 +1,125 @@
+from dsl import *
+
+WORDS = [
+ ("dear", "diır", "sevgili; resmî yazıda “sayın”"), ("subject", "sabcekt", "konu (e-postanın konu satırı)"),
+ ("regards", "rigardz", "saygılar, selamlar"), ("sincerely", "sinsiırli", "içtenlikle (Yours sincerely: saygılarımla)"), ("signature", "signıçır", "imza"),
+ ("formal", "formıl", "resmî"), ("informal", "informıl", "samimi, resmî olmayan"),
+ ("attach", "ıteç", "eklemek (e-postaya dosya)"), ("attachment", "ıteçmınt", "ek, ekli dosya"),
+ ("request", "rikvest", "rica, talep; rica etmek"), ("confirm", "kınförm", "onaylamak"), ("confirmation", "kanfırmeyşın", "onay"),
+ ("inform", "inform", "bilgilendirmek"), ("however", "hauevır", "ancak, fakat"),
+ ("look forward to", "luk forvırd tu", "dört gözle beklemek"), ("take care", "teyk keır", "kendine iyi bak"),
+ ("capital letter", "kepitıl letır", "büyük harf"), ("comma", "kamı", "virgül (,)"), ("full stop", "ful stap", "nokta (cümle sonunda)"),
+ ("dash", "deş", "kısa çizgi (-)"), ("underscore", "andırskor", "alt çizgi (_)"),
+ ("Dear Sir or Madam,", "diır sör or medım", "Sayın yetkili, (adını bilmediğin kişiye)"),
+ ("I am writing to ask about the course.", "ay em rayting tu esk ıbaut dı kors", "Kurs hakkında bilgi almak için yazıyorum."),
+ ("Please find attached my CV.", "pliiz faynd ıteçt may sii vii", "Özgeçmişimi ekte bulabilirsiniz."),
+ ("I look forward to hearing from you.", "ay luk forvırd tu hiırıng fram yu", "Cevabınızı bekliyorum."),
+ ("Best regards,", "best rigardz", "Saygılarımla, (kapanış)"),
+ ("Thank you for your email.", "tenk yu for yur iimeyl", "E-postanız için teşekkür ederim."),
+ ("Could you confirm my appointment?", "kud yu kınförm may ıpoyntmınt", "Randevumu onaylayabilir misiniz?"),
+]
+
+READS = {
+ "r95": ("Subject: Evening English course", [
+   "Dear Sir or Madam,",
+   "I am writing to ask about your evening English course. I moved to London three months ago and I would like to improve my English. At the moment my level is basic. However, I can read and write short emails.",
+   "Could you tell me the price of the course and the start date? Also, do I have to take a test before the course? I work during the day, so I can only come in the evening.",
+   "Please find attached my CV. I look forward to hearing from you.",
+   "Best regards,<br>Ali Kaya"]),
+}
+
+PHON = {"Use a capital letter.": [("jˈuːs", "jˈuːz")], "Use a capital letter and a full stop.": [("jˈuːs", "jˈuːz")]}
+
+QS = [
+ # --- 0 · Tekrar (A1: on + tarih, send a message, bought · A2: yet, past continuous + when, if … will, Hold on)
+ mc(0, "Boşluğu doldur: <b>My birthday is ___ the fifth of May.</b>", ["on", "in", "at", "to"], "Tarihten önce on gelir: on the fifth of May. Yalnız ay söylenince in: in May.", say="My birthday is on the fifth of May."),
+ au(0, "Can you send me a message?", ["Can you send me a message?", "Can you send me a photo?", "Can I send you a message?", "Can you show me a message?"], "“Bana bir mesaj gönderebilir misin?” hangisi?", "Send me: bana gönder. Can you…?: …ebilir misin?"),
+ fill(0, "Boşluğu doldur: <b>Last week I ___ (buy) a new laptop.</b>", ["bought"], "Buy düzensizdir: buy → bought.", "Last week I bought a new laptop."),
+ mc(0, "Boşluğu doldur: <b>I haven't received your email ___.</b>", ["yet", "already", "just", "still"], "Olumsuz present perfect cümlesinde “henüz” yet'tir ve sona gelir.", say="I haven't received your email yet."),
+ mc(0, "Boşluğu doldur: <b>I was writing an email when my boss ___.</b>", ["called", "was calling", "calls", "call"], "Süren iş past continuous (was writing), araya giren kısa iş geçmiş zaman: called.", say="I was writing an email when my boss called."),
+ fill(0, "Boşluğu doldur: <b>If you send me the form, I ___ (sign) it today.</b>", ["will sign"], "Birinci koşul: if + geniş zaman, ana cümlede will + fiil.", "If you send me the form, I will sign it today."),
+ mc(0, "Telefonda <b>Hold on, please</b> ne demek?", ["Lütfen hatta kalın", "Lütfen telefonu kapatın", "Lütfen sonra yeniden arayın", "Lütfen mesaj bırakın"], "Hold on: hatta kal, bekle.", say="Hold on, please."),
+ # --- 1 · Resmî e-posta
+ info(1, "Resmî e-posta nasıl başlar, nasıl biter?", [
+   "Resmî (<b>formal</b>) e-postanın üstünde konu satırı vardır: <b>subject</b>. Örnek: <b>Subject: English course</b>.",
+   "E-posta <b>Dear</b> ile başlar: <b>Dear Mr Brown,</b> · <b>Dear Mrs Smith,</b>. Kişinin adını bilmiyorsan: <b>Dear Sir or Madam,</b> (Sayın yetkili). Selamdan sonra virgül konur.",
+   "İlk cümle neden yazdığını söyler: <b>I am writing to ask about the course.</b> To + fiil amaç bildirir. Resmî yazıda kısaltma yerine tam biçim yazılır: I am, I would.",
+   "Sonunda <b>Best regards,</b> yazılır, altına adın. Adını bildiğin birine çok resmî yazıyorsan <b>Yours sincerely,</b> da olur. Adın ve bilgilerin e-postanın imzasıdır: <b>signature</b>."],
+  [("formal", "formıl", "resmî"), ("subject", "sabcekt", "konu (e-postanın konu satırı)"), ("Subject: English course", "sabcekt ingliş kors", "Konu: İngilizce kursu"), ("dear", "diır", "sevgili; resmî yazıda “sayın”"), ("Dear Mr Brown,", "diır mistır braun", "Sayın Bay Brown,"), ("Dear Sir or Madam,", "diır sör or medım", "Sayın yetkili,"), ("I am writing to ask about the course.", "ay em rayting tu esk ıbaut dı kors", "Kurs hakkında bilgi almak için yazıyorum."), ("Best regards,", "best rigardz", "Saygılarımla,"), ("Yours sincerely,", "yorz sinsiırli", "Saygılarımla, (çok resmî)"), ("signature", "signıçır", "imza")]),
+ mc(1, "<b>Dear Sir or Madam,</b> ne zaman yazılır?", ["Yazdığın kişinin adını bilmediğinde", "Bir arkadaşına yazarken", "E-postanın en sonunda", "Konu satırına"], "Dear Sir or Madam: Sayın yetkili. Adı bilinmeyen kişiye resmî yazının başında.", say="Dear Sir or Madam,"),
+ mc(1, "E-postanın konusu hangi satıra yazılır?", ["Subject", "Dear", "Regards", "Signature"], "Subject: konu. Signature: imza.", say="subject"),
+ mc(1, "Resmî bir e-postanın sonunda hangisi yazılır?", ["Best regards,", "Dear Sir,", "Take care,", "Hi Emma,"], "Best regards: saygılarımla. Take care samimi yazıda kullanılır; Dear ise başa yazılır.", say="Best regards,"),
+ fill(1, "Boşluğu doldur: <b>I am writing to ___ about the course.</b> (sormak)", ["ask"], "I am writing to + fiil: … için yazıyorum. Ask: sormak.", "I am writing to ask about the course."),
+ fill(1, "Boşluğu doldur: <b>___ Mrs Smith,</b> (Sayın)", ["Dear"], "Resmî e-posta Dear + ad ile başlar.", "Dear Mrs Smith,"),
+ build(1, "“Kurs hakkında bilgi almak için yazıyorum” cümlesini kur.", "I am writing to ask about the course.", ["write", "for"], "I am writing to + fiil. Resmî yazıda I'm yerine I am."),
+ au(1, "Thank you for your email.", ["Thank you for your email.", "Thank you for your answer.", "Thank you for your help.", "Thank you for your message."], "“E-postanız için teşekkür ederim” hangisi?", "Email: “iimeyl”."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("subject", "konu"), ("signature", "imza"), ("formal", "resmî"), ("regards", "saygılar")], "Resmî e-postanın dört kelimesi."),
+ typ(1, "Best regards.", "Resmî e-postanın sonundaki “Saygılarımla” kapanışını İngilizce yaz (iki kelime, Best ile başla).", "Best regards. Regards: r-e-g-a-r-d-s."),
+ # --- 2 · Ek, onay, rica
+ info(2, "Ek, onay ve rica", [
+   "<b>attach</b>: e-postaya dosya eklemek. Eklenen dosya: <b>attachment</b>. Kalıp: <b>Please find attached my CV.</b> Özgeçmişimi ekte bulabilirsiniz.",
+   "<b>confirm</b>: onaylamak; <b>confirmation</b>: onay. <b>Could you confirm my appointment?</b> <b>request</b>: rica, talep; rica etmek. <b>inform</b>: bilgilendirmek.",
+   "Resmî e-postanın son cümlesi: <b>I look forward to hearing from you.</b> Cevabınızı bekliyorum. <b>look forward to</b>'dan sonra fiil <b>-ing</b> alır: look forward to meeting you.",
+   "Gelen e-postaya cevap verirken önce teşekkür edilir: <b>Thank you for your email.</b>"],
+  [("attach", "ıteç", "eklemek (dosya)"), ("attachment", "ıteçmınt", "ek, ekli dosya"), ("Please find attached my CV.", "pliiz faynd ıteçt may sii vii", "Özgeçmişimi ekte bulabilirsiniz."), ("confirm", "kınförm", "onaylamak"), ("confirmation", "kanfırmeyşın", "onay"), ("Could you confirm my appointment?", "kud yu kınförm may ıpoyntmınt", "Randevumu onaylayabilir misiniz?"), ("request", "rikvest", "rica, talep"), ("inform", "inform", "bilgilendirmek"), ("I look forward to hearing from you.", "ay luk forvırd tu hiırıng fram yu", "Cevabınızı bekliyorum."), ("Thank you for your email.", "tenk yu for yur iimeyl", "E-postanız için teşekkür ederim.")]),
+ mc(2, "<b>Please find attached my CV</b> ne demek?", ["Özgeçmişimi ekte bulabilirsiniz", "Lütfen özgeçmişimi bulun", "Özgeçmişimi kaybettim", "Lütfen özgeçmişinizi gönderin"], "Attached: ekli. E-postaya dosya eklerken yazılan kalıp.", say="Please find attached my CV."),
+ mc(2, "Boşluğu doldur: <b>I look forward to ___ from you.</b>", ["hearing", "hear", "heard", "hears"], "Look forward to'dan sonra fiil -ing alır: hearing.", say="I look forward to hearing from you."),
+ fill(2, "Boşluğu doldur: <b>Could you ___ my appointment, please?</b> (onaylamak)", ["confirm"], "Confirm: onaylamak. Could you…?: …ebilir misiniz?", "Could you confirm my appointment, please?"),
+ fill(2, "Boşluğu doldur: <b>I look forward to ___ (meet) you.</b>", ["meeting"], "Look forward to + fiil-ing: meeting.", "I look forward to meeting you."),
+ mc(2, "<b>attachment</b> nedir?", ["E-postaya eklenen dosya", "E-postanın konusu", "E-postanın sonundaki imza", "E-posta adresi"], "Attach: eklemek. Attachment: ek, ekli dosya.", say="attachment"),
+ mc(2, "Bir dil okulundan bilgi istiyorsun. Hangisi doğru ilk cümle?", ["I am writing to request information about your courses.", "I am write to request information about your courses.", "I writing to request information about your courses.", "I am writing for request information about your courses."], "I am writing to + yalın fiil. Request information: bilgi rica etmek.", say="I am writing to request information about your courses."),
+ au(2, "We have received your request.", ["We have received your request.", "We have received your report.", "We haven't received your request.", "We have accepted your request."], "“Talebinizi aldık” hangisi?", "Request: “rikvest”. Report: rapor."),
+ build(2, "“Randevumu onaylayabilir misiniz?” sorusunu kur.", "Could you confirm my appointment?", ["confirmation", "to"], "Could you + yalın fiil. Confirm: onaylamak.", listen=True),
+ typ(2, "Please find attached my CV.", "“Özgeçmişimi ekte bulabilirsiniz” cümlesini İngilizce yaz (Please ile başla).", "Please find attached my CV. Attached: a-t-t-a-c-h-e-d.", ans=["Please find attached my CV", "Please find my CV attached"]),
+ # --- 3 · Samimi e-posta ve bağlaçlar
+ info(3, "Samimi e-posta ve bağlaçlar", [
+   "Arkadaşa yazılan samimi (<b>informal</b>) e-posta <b>Hi Emma,</b> ile başlar; sonunda <b>Take care,</b> (kendine iyi bak) ya da <b>See you soon,</b> yazılır. Kısaltmalar serbesttir: I'm, I'll.",
+   "Bağlaçlar: <b>and</b> ve · <b>but</b> ama · <b>or</b> ya da · <b>so</b> bu yüzden · <b>because</b> çünkü · <b>also</b> ayrıca (fiilden önce) · <b>too</b> de, da (cümle sonunda).",
+   "<b>however</b>: ancak, fakat. Resmî yazıda but yerine kullanılır; çoğu zaman yeni cümlenin başında gelir ve ardından virgül konur: <b>The course is good. However, it is expensive.</b>",
+   "Örnek verirken: <b>for example</b> (örneğin)."],
+  [("informal", "informıl", "samimi, resmî olmayan"), ("Hi Emma,", "hay emı", "Merhaba Emma,"), ("take care", "teyk keır", "kendine iyi bak"), ("Take care,", "teyk keır", "Kendine iyi bak,"), ("however", "hauevır", "ancak, fakat"), ("The course is good. However, it is expensive.", "dı kors iz gud. hauevır, it iz ikspensiv", "Kurs iyi. Ancak pahalı."), ("I also speak a little German.", "ay olsou spiik ı litıl cörmın", "Ayrıca biraz Almanca konuşuyorum."), ("I like many sports, for example tennis.", "ay layk meni sports, for igzempıl tenis", "Birçok sporu severim, örneğin tenisi.")]),
+ mc(3, "<b>Take care</b> ne demek?", ["Kendine iyi bak", "Dikkatli sür", "İyi şanslar", "Geçmiş olsun"], "Take care: kendine iyi bak. Samimi e-postanın sonunda yazılır.", say="Take care."),
+ mc(3, "Hangisi samimi (informal) bir e-postanın başıdır?", ["Hi Emma,", "Dear Sir or Madam,", "Dear Mrs Smith,", "Yours sincerely,"], "Arkadaşa Hi + ad yazılır. Öbürleri resmîdir.", say="Hi Emma,"),
+ mc(3, "Boşluğu doldur: <b>I was tired, ___ I went to bed early.</b>", ["so", "because", "but", "or"], "So: bu yüzden. Önce sebep, sonra sonuç.", say="I was tired, so I went to bed early."),
+ mc(3, "Boşluğu doldur: <b>I can't come today ___ I have an exam.</b>", ["because", "so", "or", "however"], "Because: çünkü. Sebebi söyler.", say="I can't come today because I have an exam."),
+ mc(3, "Boşluğu doldur: <b>The flat is big. ___, it is far from the city centre.</b>", ["However", "Because", "So", "Also"], "However: ancak. İki cümle birbirine ters düşüyor; cümle başında, ardından virgül.", say="The flat is big. However, it is far from the city centre."),
+ fill(3, "Boşluğu doldur: <b>Would you like tea ___ coffee?</b> (ya da)", ["or"], "Or: ya da, veya. Seçenek sunar.", "Would you like tea or coffee?"),
+ fill(3, "Boşluğu doldur: <b>I speak Turkish and English. I ___ speak a little German.</b> (ayrıca)", ["also"], "Also: ayrıca. Fiilden önce gelir: I also speak.", "I speak Turkish and English. I also speak a little German."),
+ build(3, "“Ayrıca biraz Almanca konuşuyorum” cümlesini kur.", "I also speak a little German.", ["too", "speaks"], "Also fiilden önce gelir. Too ise cümlenin sonuna gelir."),
+ au(3, "I'm sorry, but I can't come to your party.", ["I'm sorry, but I can't come to your party.", "I'm sorry, so I can't come to your party.", "I'm sorry, but I can come to your party.", "I'm sorry, but I can't come to your wedding."], "“Üzgünüm ama partine gelemiyorum” hangisi?", "But: ama. Can't: “kaant”, yapamam."),
+ typ(3, "Take care.", "Samimi bir e-postanın sonuna “Kendine iyi bak” yazacaksın. İngilizce yaz (iki kelime).", "Take care. Care: c-a-r-e."),
+ # --- 4 · Noktalama adları, adres ve şifre
+ info(4, "Adres ve şifre söylerken işaretler", [
+   "Adresini ya da şifreni telefonda söylerken işaretlerin adlarını bilmen gerekir: <b>@</b> at · adresteki <b>.</b> dot · cümle sonundaki <b>.</b> full stop · <b>,</b> comma · <b>-</b> dash · <b>_</b> underscore.",
+   "<b>tom_brown@mail.com</b> şöyle söylenir: “tom underscore brown at mail dot com”. <b>anna-smith@mail.com</b>: “anna dash smith at mail dot com”.",
+   "<b>capital letter</b>: büyük harf. Şifrede büyük harf varsa söylenir: “capital L”. Karşındaki kişi emin değilse sorar: <b>Is that a dash or an underscore?</b>"],
+  [("full stop", "ful stap", "nokta (cümle sonunda)"), ("comma", "kamı", "virgül (,)"), ("dash", "deş", "kısa çizgi (-)"), ("underscore", "andırskor", "alt çizgi (_)"), ("There is an underscore between Tom and Brown.", "deır iz ın andırskor bitviin tam end braun", "Tom ile Brown'ın arasında alt çizgi var: tom_brown@mail.com"), ("capital letter", "kepitıl letır", "büyük harf"), ("Use a capital letter and a full stop.", "yuuz ı kepitıl letır end ı ful stap", "Büyük harf ve nokta kullan."), ("Is that a dash or an underscore?", "iz det ı deş or ın andırskor", "O kısa çizgi mi, alt çizgi mi?")]),
+ match(4, "İşaretleri adlarıyla eşleştir.", [("comma", "virgül (,)"), ("full stop", "nokta (.)"), ("dash", "kısa çizgi (-)"), ("underscore", "alt çizgi (_)")], "Adres ve şifre söylerken bu adlar kullanılır."),
+ mc(4, "<b>tom_brown@mail.com</b> nasıl okunur?", ["tom underscore brown at mail dot com", "tom dash brown at mail dot com", "tom underscore brown dot mail at com", "tom comma brown at mail dot com"], "_ underscore, @ at, adresteki nokta dot."),
+ mc(4, "<b>anna-smith@mail.com</b> nasıl okunur?", ["anna dash smith at mail dot com", "anna underscore smith at mail dot com", "anna dash smith at mail full stop com", "anna comma smith at mail dot com"], "- dash. Adresteki nokta full stop değil, dot diye okunur."),
+ mc(4, "Cümlenin sonundaki nokta (.) İngilizcede ne diye adlandırılır?", ["full stop", "dot", "comma", "dash"], "Cümle sonunda full stop; e-posta ve internet adresinde dot.", say="full stop"),
+ mc(4, "<b>Use a capital letter</b> ne demek?", ["Büyük harf kullan", "Büyük bir mektup yaz", "Başkenti yaz", "Küçük harf kullan"], "Capital letter: büyük harf.", say="Use a capital letter."),
+ ktyp(4, "d95mail", "Dinle. Duyduğun e-posta adresini yaz.", "“lisa dot smith at mail dot com” diye okunan e-posta adresini yaz.", ["lisa.smith@mail.com", "lisa dot smith at mail dot com"], "lisa.smith@mail.com. Adresteki nokta dot, @ at diye okunur."),
+ fill(4, "Boşluğu doldur: <b>There is an ___ between Tom and Brown.</b> (alt çizgi)", ["underscore"], "Underscore: alt çizgi (_). Sesli harfle başladığı için an underscore.", "There is an underscore between Tom and Brown."),
+ au(4, "Is that a dash or an underscore?", ["Is that a dash or an underscore?", "Is that a dot or an underscore?", "Is that a dash or a comma?", "Is that a comma or a full stop?"], "“O kısa çizgi mi, alt çizgi mi?” hangisi?", "Dash: kısa çizgi (-). Underscore: alt çizgi (_)."),
+ build(4, "“E-posta adresin ne?” sorusunu kur.", "What is your email address?", ["password", "are"], "Email address: e-posta adresi.", listen=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Dear Sir or Madam,", "diır sör or medım", "Sayın yetkili,"), ("I am writing to ask about the course.", "ay em rayting tu esk ıbaut dı kors", "Kurs hakkında bilgi almak için yazıyorum."), ("Please find attached my CV.", "pliiz faynd ıteçt may sii vii", "Özgeçmişimi ekte bulabilirsiniz."), ("I look forward to hearing from you.", "ay luk forvırd tu hiırıng fram yu", "Cevabınızı bekliyorum.")]),
+ order(5, "Dil okuluna yapılan telefon konuşmasını sıraya diz.", ["Hello, English Language Centre. How can I help you?", "Hello. I sent you an email yesterday, but I haven't received a reply.", "I'm sorry. What is your email address?", "It's tom dot brown at mail dot com.", "Thank you. I have found your email. I'll reply today.", "Great. Thank you very much."], "Karşılama, sorun, adres sorusu ve cevabı, en sonda söz ve teşekkür.", say="@d95"),
+ read("r95", mc(5, "Ali neden yazıyor?", ["Akşam İngilizce kursunu sormak için", "Bir işe başvurmak için", "Randevusunu onaylatmak için", "Kursu iptal etmek için"], "I am writing to ask about your evening English course.")),
+ read("r95", tf(5, "Ali gündüz çalışıyor; bu yüzden yalnız akşamları gelebiliyor.", True, "I work during the day, so I can only come in the evening.")),
+ read("r95", fill(5, "Metne göre boşluğu doldur: <b>Please find ___ my CV.</b>", ["attached"], "Please find attached my CV: özgeçmişimi ekte bulabilirsiniz.", "Please find attached my CV.")),
+ lau(5, "@d95a", "Dinle. Anna nereden arıyor?", "Anna <b>This is Anna from the English school</b> dedi. Nereden arıyor?", ["İngilizce okulundan", "Bankadan", "Ali'nin iş yerinden", "Postaneden"], "From the English school: İngilizce okulundan.", ll=True),
+ lau(5, "@d95a", "Yeniden dinle. Sorun ne?", "Anna <b>I'm afraid there was no attachment</b> dedi. Sorun ne?", ["E-postada ek yokmuş", "E-posta hiç gelmemiş", "Özgeçmişte hata varmış", "Telefon numarası yanlışmış"], "There was no attachment: ek yoktu. Ali dosyayı eklemeyi unutmuş.", ll=True),
+ lau(5, "@d95a", "Son kez dinle. Ali ne yapacak?", "Ali <b>I'm so sorry! I'll send it again today</b> dedi. Ne yapacak?", ["Özgeçmişini bugün yeniden gönderecek", "Yarın okula gidecek", "Okulu sonra yeniden arayacak", "Yeni bir e-posta adresi açacak"], "I'll send it again today: bugün yeniden göndereceğim.", ll=True, tr=True),
+ mc(5, "Resmî bir e-postanın doğru sırası hangisi?", ["Dear Sir or Madam, → I am writing to… → I look forward to hearing from you. → Best regards,", "Best regards, → I am writing to… → Dear Sir or Madam, → I look forward to hearing from you.", "I am writing to… → Dear Sir or Madam, → Best regards, → I look forward to hearing from you.", "Dear Sir or Madam, → Best regards, → I am writing to… → I look forward to hearing from you."], "Selam, amaç, son cümle, kapanış. Artık resmî bir e-postanın iskeletini kurabiliyorsun."),
+]
+
+LESSON = lesson(95, "E-posta yazmak", "resmî ve samimi e-posta · bağlaçlar · however · adres ve şifrede işaretler",
+  ["Tekrar · Ders 1–94", "95.1 · Resmî e-posta", "95.2 · Ek, onay ve rica", "95.3 · Samimi e-posta ve bağlaçlar", "95.4 · Adres ve şifre söylerken işaretler", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–94'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d95": [("f", "Hello, English Language Centre. How can I help you?"), ("m", "Hello. I sent you an email yesterday, but I haven't received a reply."), ("f", "I'm sorry. What is your email address?"), ("m", "It's tom dot brown at mail dot com."), ("f", "Thank you. I have found your email. I'll reply today."), ("m", "Great. Thank you very much.")],
+ "d95a": [("f", "Hello, is that Ali Kaya?"), ("m", "Speaking."), ("f", "This is Anna from the English school. Thank you for your email."), ("m", "You're welcome. Did you get my CV?"), ("f", "No, I'm afraid there was no attachment. Could you send it again?"), ("m", "I'm so sorry! I'll send it again today."), ("f", "Thank you. Please write your phone number in the email, too."), ("m", "OK, I'll do that. Goodbye.")],
+ "d95mail": [("f", "My email is lisa dot smith at mail dot com.")],
+}

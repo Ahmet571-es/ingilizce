@@ -1,0 +1,104 @@
+from dsl import *
+
+WORDS = [
+ ("How was your flight?", "hau vaz yur flayt", "Uçuşun nasıldı?"), ("I'm going to look for a job.", "aym gouing tu luk for ı cab", "İş arayacağım."),
+ ("This phone is cheaper than that one.", "dis foun iz çiipır den det van", "Bu telefon şundan daha ucuz."), ("You must wear a seat belt.", "yu mast veır ı siit belt", "Emniyet kemeri takmalısın."),
+ ("I've just sent my CV.", "ayv cast sent may sii vii", "Özgeçmişimi az önce gönderdim."), ("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."),
+ ("If it doesn't work, I'll call the landlord.", "if it dazınt vörk, ayl kol dı lendlord", "Çalışmazsa ev sahibini ararım."), ("I enjoy travelling.", "ay incoy trevıling", "Seyahat etmeyi severim."),
+ ("I'm sorry to hear that.", "aym sari tu hiır det", "Bunu duyduğuma üzüldüm."), ("I look forward to hearing from you.", "ay luk forvırd tu hiırıng fram yu", "Cevabınızı bekliyorum."),
+ ("Since then, I have learned a lot.", "sins den, ay hev lörnd ı lat", "O zamandan beri çok şey öğrendim."),
+]
+
+READS = {
+ "r100a": ("My life in London", [
+   "I was born in Berlin, and I grew up in a small town near the city. Four years ago I moved to London because I found a job in a hotel. At first, it was difficult. I couldn't understand people, and I was working at night, so I was always tired.",
+   "Since then, my life has changed a lot. I have made many friends, and my English is much better. Nowadays I'm studying on an evening course, and I have already passed two exams.",
+   "Next year I'm going to apply to a university. I want to study history, and I believe I will achieve my dream. Anna"]),
+ "r100b": ("Subject: Problem in the kitchen", [
+   "Dear Mr Brown,",
+   "I am writing to inform you about a problem in my flat. Since Monday, the washing machine has not worked, and yesterday the tap in the kitchen started to leak. There is water on the floor.",
+   "I have tried to call you three times, but you haven't answered. Could you send a plumber as soon as possible? It's urgent. I am at home every day after five o'clock, except on Friday. Please find attached two photos of the kitchen.",
+   "I look forward to hearing from you.",
+   "Best regards,<br>Tom Smith"]),
+}
+
+QS = [
+ # --- 0 · Ünite 8
+ mc(0, "Boşluğu doldur: <b>I ___ my suitcase at the airport.</b>", ["lost", "losed", "lose", "have lose"], "Lose düzensizdir: lose → lost.", say="I lost my suitcase at the airport."),
+ fill(0, "Boşluğu doldur: <b>I ___ (grow) up in a small town.</b>", ["grew"], "Grow up → grew up: büyüdüm.", "I grew up in a small town."),
+ typ(0, "I miss my family.", "“Ailemi özlüyorum” cümlesini İngilizce yaz (dört kelime).", "I miss my family. Miss: özlemek."),
+ build(0, "“Yorgundum, bu yüzden evde kaldım” cümlesini kur.", "I was tired, so I stayed at home.", ["because", "stay"], "So: bu yüzden. Önce sebep, sonra sonuç."),
+ # --- 1 · Ünite 9
+ mc(1, "Arkadaşın seni yemeğe davet etti. Kabul ediyorsun. Ne dersin?", ["I'd love to.", "I'm afraid I can't.", "I love to.", "I'd like."], "I'd love to: çok isterim. I'm afraid I can't: kibarca ret.", say="I'd love to."),
+ mc(1, "Boşluğu doldur: <b>Take an umbrella. It ___ rain.</b>", ["might", "mights", "will to", "is"], "Might + yalın fiil: olasılık, yağabilir.", say="Take an umbrella. It might rain."),
+ fill(1, "Boşluğu doldur: <b>I ___ be late. I promise.</b> (will, olumsuz)", ["won't", "will not"], "Will'in olumsuzu won't: söz veriyorum, geç kalmayacağım.", "I won't be late. I promise."),
+ au(1, "Shall we meet at seven?", ["Shall we meet at seven?", "Shall we meet at eleven?", "Shall we eat at seven?", "Should we meet at seven?"], "“Yedide buluşalım mı?” hangisi?", "Shall we…?: …alım mı? diye öneri."),
+ # --- 2 · Ünite 10
+ mc(2, "Boşluğu doldur: <b>This phone is ___ than that one.</b>", ["cheaper", "cheap", "more cheap", "cheapest"], "Kısa sıfat + er + than: cheaper than.", say="This phone is cheaper than that one."),
+ fill(2, "Boşluğu doldur: <b>It's the ___ (bad) hotel in the city.</b>", ["worst"], "Bad → worse → the worst. Düzensizdir.", "It's the worst hotel in the city."),
+ mc(2, "Boşluğu doldur: <b>How ___ eggs do you need?</b>", ["many", "much", "a lot", "few"], "Eggs sayılabilir ve çoğul: How many…?", say="How many eggs do you need?"),
+ au(2, "I'd like to return this.", ["I'd like to return this.", "I'd like to try this.", "I'd like to buy this.", "I'd like to return these."], "Mağazada “Bunu iade etmek istiyorum” hangisi?", "Return: iade etmek."),
+ # --- 3 · Ünite 11
+ mc(3, "Boşluğu doldur: <b>You ___ smoke here. It's not allowed.</b>", ["mustn't", "don't have to", "should", "must"], "Yasak: mustn't. Don't have to ise “gerek yok” demektir.", say="You mustn't smoke here. It's not allowed."),
+ mc(3, "<b>You don't have to pay today</b> ne demek?", ["Bugün ödemek zorunda değilsin", "Bugün ödememelisin", "Bugün ödeyemezsin", "Bugün ödemek zorundasın"], "Don't have to: zorunda değilsin, gerek yok.", say="You don't have to pay today."),
+ typ(3, "Could you speak more slowly, please?", "“Daha yavaş konuşabilir misiniz, lütfen?” sorusunu İngilizce yaz (Could ile başla).", "Could you speak more slowly, please? Slowly: yavaşça."),
+ fill(3, "Boşluğu doldur: <b>She speaks English very ___.</b> (iyi, zarf)", ["well"], "Good sıfattır; zarfı well'dir: very well.", "She speaks English very well."),
+ # --- 4 · Ünite 12
+ mc(4, "<b>Have you ever worked in a restaurant?</b> Evet. Ne dersin?", ["Yes, I have.", "Yes, I did.", "Yes, I do.", "Yes, I worked."], "Have you…? sorusuna Yes, I have.", say="Yes, I have."),
+ fill(4, "Boşluğu doldur: <b>I've lived here ___ two years.</b>", ["for"], "Süre: for. Başlangıç anı: since.", "I've lived here for two years."),
+ fill(4, "Boşluğu doldur: <b>Have you ___ (write) your CV yet?</b>", ["written"], "Write → wrote → written.", "Have you written your CV yet?"),
+ build(4, "“Özgeçmişimi az önce gönderdim” cümlesini kur.", "I've just sent my CV.", ["yet", "send"], "Just: az önce; have ile 3. hâlin arasına gelir.", listen=True),
+ # --- 5 · Ünite 13
+ mc(5, "Boşluğu doldur: <b>I was walking when I ___.</b>", ["fell", "was falling", "fall", "have fallen"], "Süren iş was walking, araya giren kısa iş geçmiş zaman: fell.", say="I was walking when I fell."),
+ mc(5, "Bir kaza gördün. Telefonda ne dersin?", ["I need an ambulance.", "I need a ambulance.", "I needs an ambulance.", "I need ambulance an."], "Ambulance sesli harfle başlar: an ambulance.", say="I need an ambulance."),
+ fill(5, "Boşluğu doldur: <b>Is this bag ___? Yes, it's mine.</b> (seninki)", ["yours"], "Yours: seninki. Mine: benimki.", "Is this bag yours? Yes, it's mine."),
+ au(5, "I've had a cough for three days.", ["I've had a cough for three days.", "I've had a cold for three days.", "I've had a cough for two days.", "I had a cough three days ago."], "Doktorda “Üç gündür öksürüğüm var” hangisi?", "Have had … for three days: üç gündür."),
+ # --- 6 · Ünite 14
+ mc(6, "Boşluğu doldur: <b>If it doesn't work, I ___ the landlord.</b>", ["will call", "call", "called", "am call"], "Birinci koşul: if + geniş zaman, ana cümlede will.", say="If it doesn't work, I will call the landlord."),
+ mc(6, "Boşluğu doldur: <b>The woman ___ lives upstairs is a nurse.</b>", ["who", "which", "where", "what"], "İnsan için who: üst katta oturan kadın.", say="The woman who lives upstairs is a nurse."),
+ fill(6, "Boşluğu doldur: <b>Bills are ___ in the rent.</b> (dahil)", ["included"], "Edilgen çatı: are included, dahildir.", "Bills are included in the rent."),
+ typ(6, "The heating doesn't work.", "“Kalorifer çalışmıyor” cümlesini İngilizce yaz (The heating ile başla).", "The heating doesn't work. Doesn't: does not.", ans=["The heating doesn't work", "The heating does not work"]),
+ # --- 7 · Ünite 15
+ mc(7, "Boşluğu doldur: <b>Go ___ the bridge and turn left.</b>", ["across", "along", "into", "out of"], "Across: bir yandan öbür yana, köprünün karşısına.", say="Go across the bridge and turn left."),
+ mc(7, "Boşluğu doldur: <b>I enjoy ___.</b>", ["travelling", "to travel", "travel", "travelled"], "Enjoy'dan sonra fiil -ing alır.", say="I enjoy travelling."),
+ fill(7, "Boşluğu doldur: <b>The film was boring, so I was ___.</b> (sıkılmış)", ["bored"], "Boring: sıkıcı (film). Bored: sıkılmış (ben).", "The film was boring, so I was bored."),
+ au(7, "Is it a direct train?", ["Is it a direct train?", "Is it a late train?", "Is it the right train?", "Is it a direct flight?"], "“Aktarmasız tren mi?” hangisi?", "Direct: aktarmasız, doğrudan."),
+ # --- 8 · Ünite 16
+ mc(8, "<b>What is he like?</b> sorusunun cevabı hangisi?", ["He is very kind and funny.", "He likes football.", "He is tall and he has short hair.", "He is fine, thank you."], "What is he like?: nasıl biri (kişilik). Görünüşü What does he look like? ile sorulur.", say="He is very kind and funny."),
+ mc(8, "Arkadaşın <b>I don't like coffee.</b> diyor. Sen de sevmiyorsun. Ne dersin?", ["Me neither.", "Me too.", "I agree too.", "Me not."], "Olumsuz cümleye katılırken: Me neither.", say="Me neither."),
+ fill(8, "Boşluğu doldur: <b>Can you ask her to call me ___?</b> (geri)", ["back"], "Call back: geri aramak.", "Can you ask her to call me back?"),
+ au(8, "I'm sorry to hear that.", ["I'm sorry to hear that.", "I'm happy to hear that.", "I'm sorry to see that.", "I'm sorry about that."], "Kötü bir haber aldın. “Bunu duyduğuma üzüldüm” hangisi?", "Sorry to hear that: duyduğuma üzüldüm."),
+ # --- 9 · Ünite 17
+ mc(9, "Resmî bir e-postanın son cümlesi hangisi?", ["I look forward to hearing from you.", "Take care!", "Dear Sir or Madam,", "See you soon!"], "Look forward to hearing from you: cevabınızı bekliyorum.", say="I look forward to hearing from you."),
+ mc(9, "Bir makinenin üstünde <b>OUT OF ORDER</b> yazıyor. Ne yaparsın?", ["Kullanmam; bozuk", "Sıraya girerim", "Satın alırım", "Para öderim"], "Out of order: bozuk.", say="Out of order."),
+ fill(9, "Boşluğu doldur: <b>The course ___ (begin) in September.</b>", ["begins"], "Program için geniş zaman: the course begins.", "The course begins in September."),
+ typ(9, "I'd like to enrol on this course.", "“Bu kursa kaydolmak istiyorum” cümlesini İngilizce yaz (I'd like ile başla).", "I'd like to enrol on this course. Enrol: kaydolmak (Amerikalılar enroll yazar).", ans=["I'd like to enrol on this course", "I would like to enrol on this course", "I'd like to enroll on this course", "I would like to enroll on this course"]),
+ # --- 10 · Büyük final
+ rep(10, [("I came here two years ago.", "ay keym hiır tuu yiırz ıgou", "Buraya iki yıl önce geldim."), ("Since then, I have learned a lot.", "sins den, ay hev lörnd ı lat", "O zamandan beri çok şey öğrendim."), ("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vit may ruum", "Korkarım odamla ilgili bir sorun var."), ("Next year I'm going to apply to a university.", "nekst yiır aym gouing tu ıplay tu ı yuunivörsiti", "Gelecek yıl bir üniversiteye başvuracağım.")],
+  p="Büyük final: hayat hikâyeni anlatacak, bir sorunu çözecek ve planlarını anlatacaksın. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r100a", mc(10, "Anna Londra'ya neden taşındı?", ["Bir otelde iş bulduğu için", "Üniversitede okumak için", "Ailesi orada yaşadığı için", "Bir kursa başlamak için"], "I moved to London because I found a job in a hotel.")),
+ read("r100a", tf(10, "Anna ilk başta gündüz çalışıyordu.", False, "I was working at night: geceleri çalışıyordu.")),
+ read("r100a", mc(10, "Anna gelecek yıl ne yapacak?", ["Bir üniversiteye başvuracak", "Berlin'e dönecek", "Başka bir otelde çalışacak", "İlk sınavına girecek"], "Next year I'm going to apply to a university.")),
+ lau(10, "@d100a", "Dinle. Tom sınavdan sonra ne yapacak?", "Tom <b>I'm going to look for a job in a hotel</b> dedi. Sınavdan sonra ne yapacak?", ["Bir otelde iş arayacak", "Üniversiteye başvuracak", "Toronto'ya taşınacak", "Tatile gidecek"], "I'm going to look for a job: iş arayacağım.", ll=True),
+ lau(10, "@d100a", "Yeniden dinle. Kadının başvurusu için son tarih ne zaman?", "Kadın <b>It's at the end of March</b> dedi. Son tarih ne zaman?", ["Mart sonunda", "Mart başında", "Mayısta", "Cumartesi"], "At the end of March: mart sonunda.", ll=True),
+ lau(10, "@d100a", "Son kez dinle. Tom cumartesi için ne yapacak?", "Tom <b>OK. I'll book a table for Saturday</b> dedi. Ne yapacak?", ["Bir restoranda masa ayırtacak", "Sınava girecek", "Bir otelde çalışmaya başlayacak", "Arkadaşını havaalanından alacak"], "Book a table: masa ayırtmak. Sınavdan sonra kutlayacaklar.", ll=True, tr=True),
+ order(10, "Ev sahibiyle yapılan telefon konuşmasını sıraya diz.", ["Hello, Mrs Smith. This is Ali from the flat on the second floor.", "Hello, Ali. How can I help you?", "I'm afraid the heating doesn't work, and it's very cold.", "I'm sorry to hear that. I'll send someone to fix it tomorrow morning.", "Thank you. What time will they come?", "At nine. If they can't come, I'll call you."], "Tanıtma, soru, sorun, çözüm, saat sorusu, en sonda cevap.", say="@d100"),
+ read("r100b", mc(10, "Çamaşır makinesi ne zamandan beri çalışmıyor?", ["Pazartesiden beri", "Dünden beri", "Cumadan beri", "Üç haftadır"], "Since Monday, the washing machine has not worked.")),
+ read("r100b", mc(10, "Tom ev sahibinden ne istiyor?", ["Hemen bir tesisatçı göndermesini", "Kirayı düşürmesini", "Yeni bir çamaşır makinesi almasını", "Fotoğraf göndermesini"], "Could you send a plumber as soon as possible? It's urgent.")),
+ read("r100b", fill(10, "Metne göre boşluğu doldur: <b>I am at home every day after five o'clock, ___ on Friday.</b>", ["except"], "Except on Friday: cuma hariç.", "I am at home every day after five o'clock, except on Friday.")),
+ lau(10, "@d100b", "Dinle. Odadaki sorun ne?", "Adam <b>The air conditioning doesn't work, and the room is too hot</b> dedi. Sorun ne?", ["Klima çalışmıyor; oda çok sıcak", "Kalorifer çalışmıyor; oda çok soğuk", "Oda çok gürültülü", "Musluk akıtıyor"], "Air conditioning: klima. Too hot: çok sıcak.", ll=True),
+ lau(10, "@d100b", "Yeniden dinle. Banyoda ne eksik?", "Adam <b>Also, there are no towels in the bathroom</b> dedi. Ne eksik?", ["Havlu", "Sabun", "Lamba", "Ayna"], "There are no towels: hiç havlu yok.", ll=True),
+ lau(10, "@d100b", "Son kez dinle. Adam yarın hangi odada kalacak?", "Kadın <b>Room four hundred and five is free tomorrow</b> dedi. Hangi oda?", ["405", "504", "450", "Aynı odada kalacak"], "Four hundred and five: 405. Deniz manzaralı oda.", ll=True, tr=True),
+ mc(10, "Kibarca sorun bildiren ve çözüm isteyen hangisi?", ["I'm afraid the tap is leaking. Could you send someone to fix it, please?", "The tap leak. You must fix it now!", "I'm afraid the tap is leak. Can you sending someone?", "Afraid tap leaking. Send someone fix."], "I'm afraid…: kibarca sorun bildirme. Could you…, please?: kibar rica. A2'yi bitirdin: hayatını anlatabiliyor, sorun çözebiliyor, planlarını söyleyebiliyorsun. B1 için yanında konuşma pratiği de yap.", say="I'm afraid the tap is leaking. Could you send someone to fix it, please?"),
+]
+
+LESSON = lesson(100, "A2 final sınavı", "Ünite 8–17'nin karması · hayat hikâyeni anlat, bir sorunu çöz, planlarını anlat",
+  ["100.1 · Ünite 8: yolculuk, hayat hikâyesi", "100.2 · Ünite 9: planlar ve davetler", "100.3 · Ünite 10: karşılaştır ve seç", "100.4 · Ünite 11: kurallar ve resmî işler", "100.5 · Ünite 12: iş ve kariyer",
+   "100.6 · Ünite 13: sağlık ve acil durum", "100.7 · Ünite 14: ev, faturalar, komşular", "100.8 · Ünite 15: yolda", "100.9 · Ünite 16: sosyal hayat", "100.10 · Ünite 17: yazışma, eğitim, ilanlar", "Büyük final · Hayatın, bir sorun, planların"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; A2'nin on ünitesi bölüm bölüm soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde iki metin okuyacak, iki konuşma dinleyeceksin: bir hayat hikâyesi, bir sorun, planlar; hepsi İngilizce.", "Takıldığın yer olursa o ünitenin derslerine dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d100": [("m", "Hello, Mrs Smith. This is Ali from the flat on the second floor."), ("f", "Hello, Ali. How can I help you?"), ("m", "I'm afraid the heating doesn't work, and it's very cold."), ("f", "I'm sorry to hear that. I'll send someone to fix it tomorrow morning."), ("m", "Thank you. What time will they come?"), ("f", "At nine. If they can't come, I'll call you.")],
+ "d100a": [("f", "What are you going to do after the exam, Tom?"), ("m", "I'm going to look for a job in a hotel. And you?"), ("f", "I'm going to apply to a university in Toronto."), ("m", "Great! When is the deadline?"), ("f", "It's at the end of March. I might apply to two universities."), ("m", "Good idea. I'm sure you will be successful."), ("f", "Thanks. Let's celebrate after the exam!"), ("m", "OK. I'll book a table for Saturday.")],
+ "d100b": [("m", "Good evening. I'm afraid there's a problem with my room."), ("f", "I'm sorry to hear that. What's the problem?"), ("m", "The air conditioning doesn't work, and the room is too hot."), ("f", "I'll send someone to fix it right away."), ("m", "Thank you. Also, there are no towels in the bathroom."), ("f", "I'm sorry. We will bring some in ten minutes."), ("m", "And could I have a room with a sea view tomorrow?"), ("f", "Just a moment. Yes, room four hundred and five is free tomorrow.")],
+}
