@@ -1,0 +1,123 @@
+from dsl import *
+
+WORDS = [
+ ("thousand", "tauzınd", "bin"), ("million", "milyın", "milyon"), ("per cent", "pör sent", "yüzde"),
+ ("bill", "bil", "fatura (yeni anlam; kafede “hesap” demekti)"), ("electricity", "ilektrisıti", "elektrik"), ("gas", "ges", "doğalgaz, gaz"),
+ ("heating", "hiiting", "ısıtma, kalorifer"), ("internet", "intırnet", "internet"), ("meter", "miitır", "sayaç"),
+ ("included", "inkluudid", "dahil"), ("extra", "ekstrı", "ek, fazladan"), ("monthly", "mantli", "aylık"), ("total", "toutıl", "toplam"),
+ ("tax", "teks", "vergi"), ("deposit", "dipazit", "depozito"), ("landlord", "lendlord", "ev sahibi"), ("tenant", "tenınt", "kiracı"),
+ ("agency", "eycınsi", "emlak ofisi, ajans"), ("transfer", "trensför", "havale, aktarma"), ("amount", "ımaunt", "tutar, miktar"),
+ ("The rent is one thousand two hundred euros a month.", "dı rent iz van tauzınd tuu handrıd yuroz ı mant", "Kira ayda bin iki yüz avro."),
+ ("How much is the deposit?", "hau maç iz dı dipazit", "Depozito ne kadar?"), ("Are the bills included?", "ar dı bilz inkluudid", "Faturalar dahil mi?"),
+ ("It costs fifty euros per month.", "it kosts fifti yuroz pör mant", "Ayda elli avro tutuyor."),
+ ("You have to pay by bank transfer.", "yu hev tu pey bay benk trensför", "Banka havalesiyle ödemek zorundasın."),
+]
+
+READS = {
+ "r77": ("Flat near the university", [
+   "Hello Ali, here is the information about the flat near the university. It has two bedrooms and a big kitchen. The rent is €1,100 a month. Water and heating are included, but electricity and internet are extra. Electricity costs €60–70 a month.",
+   "The deposit is €2,200 and the agency fee is €500. You have to pay the rent by bank transfer before the fifth of every month. Please call me with your questions. Anna Brown, City Flats"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: How many…?, need to, sayılar · A2: past continuous, -er than, mine, had to)
+ mc(0, "<b>How many bedrooms are there?</b> ne demek?", ["Kaç yatak odası var?", "Yatak odası ne kadar?", "Yatak odası nerede?", "Kaç banyo var?"], "How many: kaç tane. Bedroom: yatak odası.", say="How many bedrooms are there?"),
+ typ(0, "I need to open an account.", "“Hesap açmam gerekiyor” cümlesini İngilizce yaz (I need ile başla).", "I need to open an account. Need to: -mem gerekiyor."),
+ au(0, "It's ninety-nine euros.", ["It's ninety-nine euros.", "It's nineteen euros.", "It's ninety-five euros.", "It's nine euros."], "“Doksan dokuz avro” hangisi?", "Ninety: doksan. Nineteen: on dokuz. -ty ile -teen'i karıştırma."),
+ mc(0, "<b>What were you doing at eight o'clock?</b> ne demek?", ["Saat sekizde ne yapıyordun?", "Saat sekizde ne yaptın?", "Saat sekizde ne yapacaksın?", "Saat sekizde ne yaparsın?"], "Was / were + -ing: geçmişte o anda süren iş.", say="What were you doing at eight o'clock?"),
+ fill(0, "Boşluğu doldur: <b>This flat is ___ (cheap) than that one.</b>", ["cheaper"], "Kısa sıfat + -er + than: cheaper than.", "This flat is cheaper than that one."),
+ mc(0, "Boşluğu doldur: <b>Whose keys are these? They're ___.</b> (benimki)", ["mine", "my", "me", "I"], "Mine: benimki. Arkasından isim gelmez.", say="Whose keys are these? They're mine."),
+ build(0, "“Bankada iki saat beklemek zorunda kaldım” cümlesini kur.", "I had to wait at the bank for two hours.", ["have", "waited"], "Had to: zorunda kaldım (geçmiş)."),
+ # --- 1 · Büyük sayılar: thousand, million
+ info(1, "Büyük sayılar: thousand, million", [
+   "<b>thousand</b> bin, <b>million</b> milyon. <b>1,200</b> = one thousand two hundred. <b>15,000</b> = fifteen thousand. <b>2,000,000</b> = two million.",
+   "Thousand ve million sayıdan sonra çoğul -s almaz: <b>two thousand</b> (two thousands değil), <b>three million</b>.",
+   "İngilizcede binler <b>virgülle</b> ayrılır: 1,200. Türkçede nokta koyarız: 1.200. İngilizler hundred'dan sonra çoğu zaman <b>and</b> der: two hundred <b>and</b> fifty. Duyunca şaşırma."],
+  [("thousand", "tauzınd", "bin"), ("million", "milyın", "milyon"), ("1,200", "van tauzınd tuu handrıd", "bin iki yüz", "one thousand two hundred"), ("15,000", "fiftiin tauzınd", "on beş bin", "fifteen thousand"),
+   ("2,000,000", "tuu milyın", "iki milyon", "two million"), ("250", "tuu handrıd ınd fifti", "iki yüz elli", "two hundred and fifty"),
+   ("The rent is one thousand two hundred euros a month.", "dı rent iz van tauzınd tuu handrıd yuroz ı mant", "Kira ayda bin iki yüz avro.")]),
+ mc(1, "<b>1,500</b> nasıl okunur?", ["one thousand five hundred", "one hundred fifty", "fifteen thousand", "one million five hundred"], "1,500: bin beş yüz. İngilizcede virgül binleri ayırır.", say="one thousand five hundred"),
+ mc(1, "<b>thirty thousand</b> hangi sayı?", ["30,000", "3,000", "300,000", "13,000"], "Thirty: otuz. Thousand: bin. Otuz bin.", say="thirty thousand"),
+ au(1, "It costs two thousand euros.", ["It costs two thousand euros.", "It costs two hundred euros.", "It costs twelve thousand euros.", "It costs two million euros."], "“İki bin avro tutuyor” hangisi?", "Thousand: bin. Hundred: yüz."),
+ mc(1, "Hangisi doğru?", ["three thousand euros", "three thousands euros", "three thousand of euros", "thousand three euros"], "Thousand sayıdan sonra çoğul -s almaz: three thousand.", say="three thousand euros"),
+ fill(1, "Boşluğu doldur: <b>The house costs two hundred ___ euros.</b> (bin)", ["thousand"], "Two hundred thousand: iki yüz bin.", "The house costs two hundred thousand euros."),
+ mc(1, "<b>two million</b> hangi sayı?", ["2,000,000", "2,000", "200,000", "20,000,000"], "Million: milyon. İki milyon: 2,000,000.", say="two million"),
+ match(1, "Sayıları rakamlarıyla eşleştir.", [("one thousand", "1,000"), ("ten thousand", "10,000"), ("one hundred thousand", "100,000"), ("one million", "1,000,000")], "Her adımda sıfırları say: bin üç sıfır, milyon altı sıfır."),
+ build(1, "“Ev iki yüz elli bin avro” cümlesini kur.", "The house is two hundred and fifty thousand euros.", ["thousands", "hundreds"], "Two hundred and fifty thousand: iki yüz elli bin. Thousand -s almaz."),
+ typ(1, "The rent is one thousand euros a month.", "“Kira ayda bin avro” cümlesini İngilizce yaz (sayıyı yazıyla ya da rakamla yazabilirsin).", "The rent is one thousand euros a month. A month: ayda.",
+     ans=["The rent is one thousand euros a month", "The rent is a thousand euros a month", "The rent is 1000 euros a month", "The rent is 1,000 euros a month"]),
+ # --- 2 · Fiyat: kuruşlu fiyat, per cent, It costs…, per month
+ info(2, "Kuruşlu fiyat, yüzde: 12.50 · per cent · It costs…", [
+   "Kuruşlu fiyat İngilizcede <b>noktayla</b> yazılır: <b>12.50</b> (Türkçede 12,50). Okunuşu: <b>twelve euros fifty</b> ya da kısaca twelve fifty.",
+   "Yüzde: <b>per cent</b>. 20% = <b>twenty per cent</b>. İşaret sayıdan sonra gelir; Türkçede önce yazarız: %20.",
+   "Fiyat söylerken: <b>It costs fifty euros per month.</b> Per month, a month ile aynı: ayda. <b>monthly</b> aylık, <b>total</b> toplam, <b>extra</b> ek, fazladan."],
+  [("12.50", "tvelv yuroz fifti", "12,50 avro", "twelve euros fifty"), ("per cent", "pör sent", "yüzde"), ("20%", "tventi pör sent", "yüzde yirmi", "twenty per cent"),
+   ("It costs fifty euros per month.", "it kosts fifti yuroz pör mant", "Ayda elli avro tutuyor."), ("monthly", "mantli", "aylık"), ("total", "toutıl", "toplam"), ("extra", "ekstrı", "ek, fazladan"),
+   ("The total is ninety-nine euros fifty.", "dı toutıl iz nayntinayn yuroz fifti", "Toplam 99,50 avro.")]),
+ mc(2, "<b>€8.50</b> nasıl okunur?", ["eight euros fifty", "eight hundred fifty euros", "eighty-five euros", "eight thousand fifty euros"], "Noktadan sonrası kuruştur: eight euros fifty, yani 8,50 avro.", say="eight euros fifty"),
+ mc(2, "<b>The tax is ten per cent.</b> ne demek?", ["Vergi yüzde on", "Vergi on avro", "Vergi ayda on avro", "Vergi on kat"], "Per cent: yüzde. 10% = ten per cent.", say="The tax is ten per cent."),
+ fill(2, "Boşluğu doldur: <b>It ___ (cost) forty euros per month.</b>", ["costs"], "It ile fiil -s alır: it costs.", "It costs forty euros per month."),
+ au(2, "The total is sixty-two euros fifty.", ["The total is sixty-two euros fifty.", "The total is seventy-two euros fifty.", "The total is sixty-two euros fifteen.", "The total is sixty euros fifty."], "“Toplam 62,50 avro” hangisi?", "Sixty-two: altmış iki. Fifty: elli kuruş."),
+ mc(2, "<b>monthly rent</b> ne demek?", ["Aylık kira", "Yıllık kira", "Toplam kira", "Ek kira"], "Monthly: aylık. Month + -ly.", say="monthly rent"),
+ mc(2, "Boşluğu doldur: <b>The rent is eight hundred euros, and the internet is thirty euros ___.</b> (fazladan)", ["extra", "total", "monthly", "per cent"], "Extra: ek, fazladan. İnternet kiraya ek olarak ödeniyor.", say="The rent is eight hundred euros, and the internet is thirty euros extra."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("per cent", "yüzde"), ("total", "toplam"), ("extra", "ek, fazladan"), ("monthly", "aylık")], "Dördü de faturada ve kira ilanında geçer."),
+ build(2, "“Toplam yüz yirmi avro” cümlesini kur.", "The total is one hundred and twenty euros.", ["totals", "thousand"], "Hundred'dan sonraki and İngiliz okunuşudur; Türkçeye çevrilmez.", listen=True),
+ typ(2, "It costs fifty euros per month.", "“Ayda elli avro tutuyor” cümlesini İngilizce yaz (It costs ile başla, per month ile bitir).", "It costs fifty euros per month. Costs: it ile -s.",
+     ans=["It costs fifty euros per month", "It costs 50 euros per month"]),
+ # --- 3 · Faturalar: bill, included, deposit, meter, tax
+ info(3, "Faturalar dahil mi? bill · included · deposit", [
+   "Kiralık ev bakarken ilk soru: <b>Are the bills included?</b> Faturalar dahil mi? <b>bill</b> kafede “hesap” demekti; evde <b>fatura</b> demek.",
+   "Faturalar: <b>electricity</b> elektrik, <b>gas</b> doğalgaz, <b>heating</b> ısıtma, <b>internet</b>. Elektrik ve doğalgaz <b>meter</b> (sayaç) ile ölçülür.",
+   "<b>deposit</b>: depozito; evden çıkarken geri alırsın. <b>tax</b>: vergi. Soru: <b>How much is the deposit?</b>"],
+  [("Are the bills included?", "ar dı bilz inkluudid", "Faturalar dahil mi?"), ("bill", "bil", "fatura"), ("electricity", "ilektrisıti", "elektrik"), ("gas", "ges", "doğalgaz, gaz"),
+   ("heating", "hiiting", "ısıtma, kalorifer"), ("internet", "intırnet", "internet"), ("meter", "miitır", "sayaç"), ("How much is the deposit?", "hau maç iz dı dipazit", "Depozito ne kadar?"),
+   ("tax", "teks", "vergi"), ("Water and heating are included.", "votır ınd hiiting ar inkluudid", "Su ve ısıtma dahil.")]),
+ mc(3, "<b>Are the bills included?</b> ne demek?", ["Faturalar dahil mi?", "Faturaları ödedin mi?", "Faturalar ne kadar?", "Faturalar nerede?"], "Bill: fatura. Included: dahil.", say="Are the bills included?"),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("electricity", "elektrik"), ("heating", "ısıtma"), ("deposit", "depozito"), ("tax", "vergi")], "Kira sözleşmesinin dört kelimesi."),
+ mc(3, "Evden çıkarken geri alacağın parayı soruyorsun: <b>How much is the ___?</b>", ["deposit", "tax", "meter", "heating"], "Deposit: depozito. Evden çıkınca geri verilir.", say="How much is the deposit?"),
+ fill(3, "Boşluğu doldur: <b>Water and electricity are ___ in the rent.</b> (dahil)", ["included"], "Included: dahil. Included in the rent: kiraya dahil.", "Water and electricity are included in the rent."),
+ au(3, "The gas bill is very high this month.", ["The gas bill is very high this month.", "The gas bill is very low this month.", "The phone bill is very high this month.", "The gas bill was very high last month."], "“Bu ay doğalgaz faturası çok yüksek” hangisi?", "Gas bill: doğalgaz faturası. High: yüksek."),
+ tf(3, "Ev sahibi <b>Heating is not included.</b> dedi. Isıtmanın parası kiraya dahil.", False, "Not included: dahil değil. Isıtmayı ayrıca ödeyeceksin.", say="Heating is not included."),
+ fill(3, "Boşluğu doldur: <b>Please check the gas ___ every month.</b> (sayaç)", ["meter"], "Meter: sayaç. Gas meter: doğalgaz sayacı.", "Please check the gas meter every month."),
+ build(3, "“Depozito iki bin avro” cümlesini kur.", "The deposit is two thousand euros.", ["thousands", "tax"], "Deposit: depozito. Thousand çoğul -s almaz."),
+ typ(3, "Are the bills included?", "“Faturalar dahil mi?” sorusunu İngilizce yaz (Are ile başla).", "Are the bills included? Bills: bill'in çoğulu."),
+ # --- 4 · Ev sahibi, kiracı, emlak ofisi, havale
+ info(4, "Ev sahibi, kiracı, havale", [
+   "<b>landlord</b>: ev sahibi. <b>tenant</b>: kiracı. <b>agency</b>: emlak ofisi; ev bulmana yardım eder, çoğu zaman bir ücret (fee) ister.",
+   "Kira çoğu zaman havaleyle ödenir: <b>You have to pay by bank transfer.</b> <b>transfer</b> burada isimdir; vurgu başta: “TRENS-för”.",
+   "<b>amount</b>: tutar, miktar. <b>What is the total amount?</b> Toplam tutar ne kadar?"],
+  [("landlord", "lendlord", "ev sahibi"), ("tenant", "tenınt", "kiracı"), ("agency", "eycınsi", "emlak ofisi, ajans"),
+   ("You have to pay by bank transfer.", "yu hev tu pey bay benk trensför", "Banka havalesiyle ödemek zorundasın."), ("bank transfer", "benk trensför", "banka havalesi"),
+   ("amount", "ımaunt", "tutar, miktar"), ("What is the total amount?", "vat iz dı toutıl ımaunt", "Toplam tutar ne kadar?")]),
+ mc(4, "<b>landlord</b> ile <b>tenant</b> sırasıyla ne demek?", ["ev sahibi · kiracı", "kiracı · ev sahibi", "emlakçı · ev sahibi", "komşu · kiracı"], "Landlord: ev sahibi. Tenant: kiracı."),
+ mc(4, "Kiralık ev bulmak istiyorsun. Nereye gidersin?", ["an agency", "a pharmacy", "a bakery", "a museum"], "Agency: emlak ofisi.", say="an agency"),
+ fill(4, "Boşluğu doldur: <b>You have to pay ___ bank transfer.</b>", ["by"], "By card, by bank transfer: kartla, havaleyle.", "You have to pay by bank transfer."),
+ au(4, "I pay the rent by bank transfer.", ["I pay the rent by bank transfer.", "I pay the rent in cash.", "I pay the rent by card.", "I paid the rent by bank transfer."], "“Kirayı banka havalesiyle öderim” hangisi?", "By bank transfer: banka havalesiyle. Transfer: “trensför”."),
+ mc(4, "<b>What is the total amount?</b> ne demek?", ["Toplam tutar ne kadar?", "Toplam kaç kişi?", "Aylık kira ne kadar?", "Ne kadar indirim var?"], "Total: toplam. Amount: tutar.", say="What is the total amount?"),
+ mc(4, "Emlak ofisinin ücretini soruyorsun. Hangisi doğru?", ["How much is the agency fee?", "How many is the agency fee?", "How much are the agency fee?", "How much is cost the agency fee?"], "Para için how much; fee tekil olduğu için is.", say="How much is the agency fee?"),
+ build(4, "“Ev sahibi kiracılara bir e-posta gönderdi” cümlesini kur.", "The landlord sent an email to the tenants.", ["send", "agency"], "Send → sent. Tenants: kiracılar.", listen=True),
+ fill(4, "Boşluğu doldur: <b>The ___ wants the rent by bank transfer.</b> (ev sahibi)", ["landlord"], "Landlord: ev sahibi.", "The landlord wants the rent by bank transfer."),
+ typ(4, "You have to pay by bank transfer.", "“Banka havalesiyle ödemek zorundasın” cümlesini İngilizce yaz (You have to ile başla).", "You have to pay by bank transfer. Have to: zorunda olmak."),
+ # --- 5 · Karma tekrar
+ rep(5, [("The rent is one thousand two hundred euros a month.", "dı rent iz van tauzınd tuu handrıd yuroz ı mant", "Kira ayda bin iki yüz avro."), ("How much is the deposit?", "hau maç iz dı dipazit", "Depozito ne kadar?"),
+         ("Are the bills included?", "ar dı bilz inkluudid", "Faturalar dahil mi?"), ("You have to pay by bank transfer.", "yu hev tu pey bay benk trensför", "Banka havalesiyle ödemek zorundasın.")]),
+ order(5, "Emlak ofisiyle telefon konuşmasını sıraya diz.", ["Hello. I'm calling about the flat near the station.", "Yes. The rent is nine hundred euros a month.", "Are the bills included?", "Water is included, but electricity and gas are extra.", "And how much is the deposit?", "It's one thousand eight hundred euros."],
+       "Önce neden aradığını söylersin; sonra kira, faturalar ve depozito sırayla sorulur.", say="@d77"),
+ read("r77", mc(5, "Kira ne kadar?", ["Ayda 1.100 avro", "Ayda 2.200 avro", "Ayda 500 avro", "Ayda 60–70 avro"], "The rent is €1,100 a month. 2.200 depozito, 500 ofis ücreti, 60–70 elektrik.")),
+ read("r77", mc(5, "Hangileri kiraya dahil?", ["Su ve ısıtma", "Elektrik ve internet", "Su ve elektrik", "Hepsi"], "Water and heating are included, but electricity and internet are extra.")),
+ read("r77", fill(5, "Metne göre boşluğu doldur: <b>You have to pay the rent by bank ___.</b>", ["transfer"], "By bank transfer: banka havalesiyle. Her ayın beşinden önce.", "You have to pay the rent by bank transfer.")),
+ lau(5, "@d77a", "Dinle. Lisa ev sahibini neden arıyor?", "Lisa <b>I have a question about the electricity bill</b> dedi. Neden arıyor?", ["Elektrik faturası için", "Depozitosunu geri almak için", "Kirayı ödemek için", "İnternet bağlatmak için"], "Electricity bill: elektrik faturası.", ll=True),
+ lau(5, "@d77a", "Yeniden dinle. Fatura ne kadar gelmiş?", "Lisa <b>The bill is two hundred and forty euros</b> dedi. Fatura ne kadar?", ["240 avro", "214 avro", "24 avro", "2.400 avro"], "Two hundred and forty: iki yüz kırk. And, İngilizlerin hundred'dan sonra söylediği kelimedir.", ll=True),
+ lau(5, "@d77a", "Son kez dinle. Isıtma kiraya dahil mi?", "Lisa <b>Is the heating included in the rent?</b> diye sordu; ev sahibi <b>Yes, it is. You only pay for electricity and internet.</b> dedi.", ["Evet; Lisa yalnız elektrik ve interneti ödüyor", "Hayır; ısıtmayı ayrıca ödüyor", "Evet; ama interneti de ev sahibi ödüyor", "Hayır; ısıtma yalnız kışın dahil"], "Yes, it is: evet, dahil. You only pay for electricity and internet.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["two thousands euros", "two thousand euros", "twelve euros fifty", "ten per cent"], "Thousand sayıdan sonra -s almaz: two thousand euros."),
+ mc(5, "Ev sahibine sorduğun sorulardan hangisi doğru?", ["How much is the deposit, and are the bills included?", "How many is the deposit, and is the bills included?", "How much the deposit is, and are the bills include?", "How much are the deposit, and the bills are included?"], "How much is…? · Are the bills included? Artık kira, depozito ve faturaları sorabiliyorsun.", say="How much is the deposit, and are the bills included?"),
+]
+
+LESSON = lesson(77, "Faturalar ve büyük sayılar", "thousand, million · 12.50 · per cent · It costs… · kira, depozito, faturalar",
+  ["Tekrar · Ders 1–76", "77.1 · Büyük sayılar", "77.2 · Kuruşlu fiyat, yüzde", "77.3 · Faturalar dahil mi?", "77.4 · Ev sahibi, kiracı, havale", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–76'nın") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d77": [("m", "Hello. I'm calling about the flat near the station."), ("f", "Yes. The rent is nine hundred euros a month."), ("m", "Are the bills included?"), ("f", "Water is included, but electricity and gas are extra."), ("m", "And how much is the deposit?"), ("f", "It's one thousand eight hundred euros.")],
+ "d77a": [("f", "Hello, Mr Brown. This is Lisa from flat six. I have a question about the electricity bill."), ("m", "Yes, of course. What's the problem?"), ("f", "The bill is two hundred and forty euros. That's very high."), ("m", "Have you checked the meter?"),
+          ("f", "Yes, I have. I think there is a mistake."), ("m", "OK. I'll check it tomorrow morning."), ("f", "Thank you. And is the heating included in the rent?"), ("m", "Yes, it is. You only pay for electricity and internet.")],
+}

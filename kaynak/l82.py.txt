@@ -1,0 +1,95 @@
+from dsl import *
+
+WORDS = [
+ ("The rent is one thousand two hundred euros a month.", "dı rent iz van tauzınd tuu handrıd yuroz ı mant", "Kira ayda bin iki yüz avro."), ("Are the bills included?", "ar dı bilz inkluudid", "Faturalar dahil mi?"),
+ ("The heating doesn't work.", "dı hiiting dazınt vörk", "Kalorifer çalışmıyor."), ("If it doesn't work, I'll call the landlord.", "if it dazınt vörk ayl kol dı lendlord", "Çalışmazsa ev sahibini ararım."),
+ ("Can you send someone to fix it?", "ken yu send samvan tu fiks it", "Tamir etmesi için birini gönderebilir misiniz?"), ("I'll call you when I arrive.", "ayl kol yu ven ay ırayv", "Varınca seni ararım."),
+ ("How long does it take?", "hau long daz it teyk", "Ne kadar sürer?"), ("The woman who lives upstairs is a nurse.", "dı vumın hu livz apsteırz iz ı nörs", "Üst katta oturan kadın hemşire."),
+ ("I'm sorry about the noise.", "aym sari ıbaut dı noyz", "Gürültü için özür dilerim."), ("Pets are not allowed.", "pets ar nat ılaud", "Evcil hayvan yasaktır."),
+]
+
+READS = {
+ "r82a": ("Two-bedroom flat in the city centre", [
+   "A quiet two-bedroom flat on the third floor of a building which was built in 2015. There is a lift, and the flat has a big balcony. There is some furniture: a sofa, a table and a wardrobe.",
+   "The rent is €950 a month. Heating and water are included; electricity and internet are not. A deposit of two months' rent is required. Pets are not allowed. You can move in on the first of March. Please call City Flats for more information."]),
+ "r82b": ("Notice: lift and laundry", [
+   "Hello, residents. The lift doesn't work at the moment. An electrician will come on Thursday morning. As soon as the lift works again, I'll put a notice next to the letterboxes. Until then, please use the stairs.",
+   "The laundry in the basement is also closed this week because two washing machines are broken. If you need a washing machine, there is a laundry opposite the post office. I'm sorry about this. Mrs Smith, owner"]),
+}
+
+QS = [
+ # --- 0 · Ders 77
+ mc(0, "<b>2,500</b> nasıl okunur?", ["two thousand five hundred", "two hundred fifty", "twenty-five thousand", "two million five hundred"], "Virgül binleri ayırır: iki bin beş yüz.", say="two thousand five hundred"),
+ au(0, "The rent is seven hundred and fifty euros a month.", ["The rent is seven hundred and fifty euros a month.", "The rent is seven hundred and fifteen euros a month.", "The rent is six hundred and fifty euros a month.", "The deposit is seven hundred and fifty euros."], "“Kira ayda 750 avro” hangisi?", "Seven hundred and fifty: yedi yüz elli. Fifty ile fifteen'i karıştırma."),
+ fill(0, "Boşluğu doldur: <b>Are the bills ___?</b> (dahil)", ["included"], "Included: dahil.", "Are the bills included?"),
+ match(0, "Kelimeleri Türkçeleriyle eşleştir.", [("deposit", "depozito"), ("landlord", "ev sahibi"), ("tenant", "kiracı"), ("meter", "sayaç")], "Ders 77'nin dört kelimesi."),
+ mc(0, "<b>The tax is twenty per cent.</b> ne demek?", ["Vergi yüzde yirmi", "Vergi yirmi avro", "Vergi ayda yirmi avro", "Vergi yüzde iki"], "Per cent: yüzde. 20% = twenty per cent.", say="The tax is twenty per cent."),
+ build(0, "“Banka havalesiyle ödemek zorundasın” cümlesini kur.", "You have to pay by bank transfer.", ["card", "transfers"], "By bank transfer: banka havalesiyle."),
+ typ(0, "How much is the deposit?", "“Depozito ne kadar?” sorusunu İngilizce yaz (How much ile başla).", "How much is the deposit? Deposit: depozito."),
+ # --- 1 · Ders 78
+ mc(1, "<b>The tap is leaking.</b> ne demek?", ["Musluk su kaçırıyor", "Musluk kapalı", "Lavabo dolu", "Musluktan hiç su gelmiyor"], "Leak: sızdırmak, su kaçırmak. Tap: musluk.", say="The tap is leaking."),
+ fill(1, "Boşluğu doldur: <b>If it ___ (rain), I'll take a taxi.</b>", ["rains"], "If'li bölümde geniş zaman: it rains.", "If it rains, I'll take a taxi."),
+ au(1, "If the light doesn't work, I'll call an electrician.", ["If the light doesn't work, I'll call an electrician.", "If the lift doesn't work, I'll call an electrician.", "If the light doesn't work, I'll call a plumber.", "If the light didn't work, I called an electrician."], "“Işık çalışmazsa elektrikçi çağırırım” hangisi?", "Light: ışık. Electrician: elektrikçi."),
+ mc(1, "Kaloriferi açmasını istiyorsun. Hangisi doğru?", ["Can you turn on the heating?", "Can you open the heating?", "Can you turn in the heating?", "Can you turning on the heating?"], "Isıtma, ışık, makine için turn on. Open denmez.", say="Can you turn on the heating?"),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("fridge", "buzdolabı"), ("oven", "fırın"), ("plumber", "tesisatçı"), ("urgent", "acil")], "Ders 78'in dört kelimesi."),
+ build(1, "“Tamir etmesi için birini gönderebilir misiniz? Acil.” cümlelerini kur.", "Can you send someone to fix it? It's urgent.", ["sends", "repairs"], "Send someone to fix it: tamir etmesi için birini göndermek."),
+ typ(1, "The washing machine is broken.", "“Çamaşır makinesi bozuk” cümlesini İngilizce yaz (The washing machine ile başla).", "The washing machine is broken. Broken: bozuk."),
+ # --- 2 · Ders 79
+ mc(2, "Boşluğu doldur: <b>I'll call you when I ___ home.</b>", ["get", "will get", "got", "getting"], "When'li bölümde geniş zaman: when I get home.", say="I'll call you when I get home."),
+ fill(2, "Boşluğu doldur: <b>Wait here ___ I come back.</b> (-e kadar)", ["until"], "Until: -e kadar.", "Wait here until I come back."),
+ au(2, "How long does the delivery take?", ["How long does the delivery take?", "How much does the delivery cost?", "How long did the delivery take?", "When does the delivery arrive?"], "“Teslimat ne kadar sürer?” hangisi?", "How long does it take: ne kadar sürer. How much does it cost: ne kadar tutar."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("sofa", "kanepe"), ("curtain", "perde"), ("pillow", "yastık"), ("wardrobe", "gardırop")], "Ders 79'un dört eşyası."),
+ mc(2, "Hangisi doğru?", ["We bought some new furniture.", "We bought some new furnitures.", "We bought a new furnitures.", "We bought many furniture."], "Furniture sayılamaz: -s almaz, a almaz.", say="We bought some new furniture."),
+ build(2, "“Tesisatçı gelir gelmez sana söylerim” cümlesini kur.", "As soon as the plumber comes, I'll tell you.", ["will", "came"], "As soon as'li bölümde geniş zaman: comes."),
+ typ(2, "It takes three days.", "“Üç gün sürer” cümlesini İngilizce yaz (It ile başla).", "It takes three days. It takes: sürer.", ans=["It takes three days", "It takes 3 days"]),
+ # --- 3 · Ders 80
+ mc(3, "<b>The man who lives next door is a doctor.</b> ne demek?", ["Yan dairede oturan adam doktor", "Doktor yan daireye taşındı", "Yan dairedeki doktoru tanıyor musun?", "Adam yan dairedeki doktora gitti"], "Who lives next door: yan dairede oturan.", say="The man who lives next door is a doctor."),
+ fill(3, "Boşluğu doldur: <b>This is the key ___ opens the front door.</b>", ["that", "which"], "Eşya için that ya da which.", "This is the key that opens the front door."),
+ mc(3, "Boşluğu doldur: <b>The woman ___ lives upstairs has a cat.</b>", ["who", "which", "what", "whose"], "İnsan için who.", say="The woman who lives upstairs has a cat."),
+ au(3, "My flatmate complained about the noise.", ["My flatmate complained about the noise.", "My neighbour complained about the noise.", "My flatmate apologised for the noise.", "My flatmate complains about the noise."], "“Ev arkadaşım gürültüden şikâyet etti” hangisi?", "Complained about: -den şikâyet etti. Apologised: özür diledi."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("upstairs", "üst katta"), ("opposite", "karşıda"), ("lift", "asansör"), ("letterbox", "posta kutusu")], "Ders 80'in dört kelimesi."),
+ build(3, "“Gürültü için özür dilerim. Dün bir parti verdik.” cümlelerini kur.", "I'm sorry about the noise. We had a party yesterday.", ["for", "has"], "Sorry about: … için özür dilerim. Had a party: parti verdik.", listen=True),
+ typ(3, "The man who lives downstairs is very friendly.", "“Alt katta oturan adam çok cana yakın” cümlesini İngilizce yaz (The man ile başla).", "The man who lives downstairs is very friendly.",
+     ans=["The man who lives downstairs is very friendly", "The man that lives downstairs is very friendly"]),
+ # --- 4 · Ders 81
+ mc(4, "<b>Pets are not allowed.</b> ne demek?", ["Evcil hayvan yasaktır", "Evcil hayvanlar dahildir", "Evcil hayvan istenir", "Evcil hayvanlar bahçede kalır"], "Not allowed: izin verilmez, yasak.", say="Pets are not allowed."),
+ fill(4, "Boşluğu doldur: <b>The rubbish is ___ (collect) on Fridays.</b>", ["collected"], "Is + 3. hâl: collected.", "The rubbish is collected on Fridays."),
+ au(4, "Breakfast is served from seven to ten.", ["Breakfast is served from seven to ten.", "Breakfast is served from seven to eleven.", "Dinner is served from seven to ten.", "Breakfast was served from seven to ten."], "“Kahvaltı yediden ona kadar verilir” hangisi?", "Is served: verilir, servis edilir."),
+ mc(4, "Boşluğu doldur: <b>This building ___ built fifty years ago.</b>", ["was", "is", "were", "did"], "Geçmiş, tekil: was built.", say="This building was built fifty years ago."),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("rubbish", "çöp"), ("basement", "bodrum katı"), ("notice", "duyuru"), ("resident", "sakin, oturan")], "Ders 81'in dört kelimesi."),
+ tf(4, "Duyuruda <b>English is spoken at the desk.</b> yazıyor. Danışmada İngilizce konuşabilirsin.", True, "Is spoken: konuşulur. Desk: danışma, masa.", say="English is spoken at the desk."),
+ typ(4, "A deposit is required.", "“Depozito istenir” cümlesini İngilizce yaz (A deposit ile başla).", "A deposit is required. Require: istemek, gerektirmek."),
+ # --- 5 · Büyük final
+ rep(5, [("Are the bills included?", "ar dı bilz inkluudid", "Faturalar dahil mi?"), ("I'll pay the deposit before I move in.", "ayl pey dı dipazit bifor ay muuv in", "Taşınmadan önce depozitoyu öderim."),
+         ("The heating doesn't work.", "dı hiiting dazınt vörk", "Kalorifer çalışmıyor."), ("Can you send someone to fix it?", "ken yu send samvan tu fiks it", "Tamir etmesi için birini gönderebilir misiniz?")],
+  p="Ev arıyorsun: önce bir kira ilanı okuyacak, emlak ofisini arayacak, taşındıktan sonra da arızaları bildireceksin. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r82a", mc(5, "Daire hakkında hangisi doğru?", ["Asansörlü bir binada, iki yatak odalı ve balkonlu", "Zemin katta ve bahçeli", "Üç yatak odalı; binada asansör yok", "Hiç mobilyası yok"], "Two-bedroom flat on the third floor… There is a lift… a big balcony… some furniture.")),
+ read("r82a", mc(5, "Depozito ne kadar?", ["İki aylık kira, yani 1.900 avro", "950 avro", "Depozito istenmiyor", "Üç aylık kira"], "A deposit of two months' rent is required: 2 × 950 = 1.900 avro.")),
+ read("r82a", tf(5, "Kedini bu daireye götürebilirsin.", False, "Pets are not allowed: evcil hayvan yasak.")),
+ lau(5, "@d82a", "Dinle. Ali emlak ofisini neden arıyor?", "Ali <b>I'm calling about the two-bedroom flat in the city centre</b> dedi. Neden arıyor?", ["İlandaki iki yatak odalı daire için", "Kirasını ödemek için", "Bir arızayı bildirmek için", "Depozitosunu geri almak için"], "I'm calling about…: … için arıyorum.", ll=True),
+ lau(5, "@d82a", "Yeniden dinle. Ali hangi faturaları ayrıca ödeyecek?", "Görevli <b>Heating and water are included. You pay for electricity and internet.</b> dedi.", ["Elektrik ve internet", "Isıtma ve su", "Hepsini", "Hiçbirini"], "Included: dahil. You pay for…: … için sen ödersin.", ll=True),
+ lau(5, "@d82a", "Son kez dinle. Ne zaman ve nasıl buluşacaklar?", "Görevli <b>I'll meet you there at five. Call me when you arrive.</b> dedi.", ["Yarın saat beşte dairede; Ali varınca arayacak", "Bugün saat beşte ofiste", "Yarın sabah dokuzda dairede", "Cuma günü; görevli Ali'yi arayacak"], "I'll meet you there at five: seninle orada beşte buluşurum. Call me when you arrive: varınca beni ara.", ll=True, tr=True),
+ order(5, "Taşındıktan sonra ev sahibiyle konuşmayı sıraya diz.", ["Hello, Mr Brown. This is Anna. I moved in last week.", "Hello, Anna. Is there a problem?", "Yes. The fridge doesn't work, and the tap in the bathroom is leaking.", "I'm sorry. I'll send a plumber tomorrow morning.", "And the fridge?", "If the plumber can't fix it, I'll buy a new one."],
+       "Kendini tanıtma, soru, iki arıza, tesisatçı sözü, buzdolabı sorusu, if'li cevap.", say="@d82"),
+ read("r82b", mc(5, "Elektrikçi ne zaman gelecek?", ["Perşembe sabahı", "Bu akşam", "Pazartesi sabahı", "Gelecek hafta"], "An electrician will come on Thursday morning.")),
+ read("r82b", mc(5, "Asansör yeniden çalışınca ne olacak?", ["Posta kutularının yanına bir duyuru asılacak", "Sakinlere e-posta gönderilecek", "Çamaşırhane açılacak", "Merdiven kapanacak"], "As soon as the lift works again, I'll put a notice next to the letterboxes.")),
+ read("r82b", fill(5, "Metne göre boşluğu doldur: <b>Until then, please use the ___.</b>", ["stairs"], "Stairs: merdiven. Asansör çalışana kadar merdiveni kullanın.", "Until then, please use the stairs.")),
+ lau(5, "@d82b", "Dinle. David'in sorunu ne?", "David <b>The heating doesn't work, and it's very cold in the flat</b> dedi. Sorunu ne?", ["Kalorifer çalışmıyor; ev çok soğuk", "Buzdolabı çalışmıyor", "Musluk su kaçırıyor", "Komşusu çok gürültü yapıyor"], "The heating doesn't work: kalorifer çalışmıyor.", ll=True),
+ lau(5, "@d82b", "Yeniden dinle. David düğmeyi denedi mi?", "David <b>I turned it off and on, but it still doesn't work</b> dedi.", ["Evet; kapatıp açmış ama hâlâ çalışmıyor", "Hayır; düğmeyi bulamamış", "Evet; şimdi çalışıyor", "Hayır; ev sahibi denemesini istememiş"], "Turned it off and on: kapatıp açtı. Still doesn't work: hâlâ çalışmıyor.", ll=True),
+ lau(5, "@d82b", "Son kez dinle. Ev sahibi, tesisatçı gelene kadar ne yapacak?", "Ev sahibi <b>Until the plumber comes, I'll bring you some blankets tonight</b> dedi.", ["Bu akşam battaniye getirecek", "Yeni bir kalorifer alacak", "David'i otele gönderecek", "Kirayı bu ay almayacak"], "Until the plumber comes: tesisatçı gelene kadar. Blankets: battaniyeler.", ll=True, tr=True),
+ mc(5, "Ev sahibine doğru yazılmış mesaj hangisi?", ["The heating doesn't work. If nobody comes today, I'll call a plumber. Please call me when you get this message.", "The heating don't work. If nobody will come today, I'll call a plumber. Please call me when you will get this message.", "The heating isn't work. If nobody comes today, I call will a plumber. Please call me when you getting this message.", "The heating doesn't works. If nobody come today, I'll calling a plumber. Please call me when you got this message."],
+    "Doesn't work · if + geniş zaman, I'll … · when + geniş zaman. Ünite 14'ü bitirdin: kira ilanını okuyabiliyor, ev sahibiyle konuşabiliyor, arızayı bildirebiliyor ve ev kurallarını anlayabiliyorsun.",
+    say="The heating doesn't work. If nobody comes today, I'll call a plumber. Please call me when you get this message."),
+]
+
+LESSON = lesson(82, "Ev sınavı", "Ders 77–81'in karması · kira ilanı, ev sahibiyle konuşma, arıza bildirme",
+  ["82.1 · Ders 77: sayılar, faturalar", "82.2 · Ders 78: arıza, if", "82.3 · Ders 79: when, until, teslimat", "82.4 · Ders 80: who, that, which", "82.5 · Ders 81: ev kuralları", "Büyük final · Ev bul, taşın, arızayı bildir"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 77–81 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bir kira ilanı ve bir duyuru okuyacak, emlak ofisiyle ve ev sahibiyle konuşacaksın; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d82": [("f", "Hello, Mr Brown. This is Anna. I moved in last week."), ("m", "Hello, Anna. Is there a problem?"), ("f", "Yes. The fridge doesn't work, and the tap in the bathroom is leaking."), ("m", "I'm sorry. I'll send a plumber tomorrow morning."), ("f", "And the fridge?"), ("m", "If the plumber can't fix it, I'll buy a new one.")],
+ "d82a": [("m", "Hello. I'm calling about the two-bedroom flat in the city centre."), ("f", "Yes. Would you like to see it?"), ("m", "Yes, please. But first, are the bills included?"), ("f", "Heating and water are included. You pay for electricity and internet."),
+          ("m", "And how much is the deposit?"), ("f", "It's two months' rent, so one thousand nine hundred euros."), ("m", "OK. Can I see the flat tomorrow?"), ("f", "Yes. I'll meet you there at five. Call me when you arrive.")],
+ "d82b": [("m", "Good evening, Mrs Smith. This is David from flat four."), ("f", "Hello, David. How can I help you?"), ("m", "The heating doesn't work, and it's very cold in the flat."), ("f", "Have you checked the switch in the kitchen?"),
+          ("m", "Yes, I have. I turned it off and on, but it still doesn't work."), ("f", "OK. I'll call the plumber. If he's free, he will come tomorrow."), ("m", "Thank you. I have a small child, so it's urgent."), ("f", "I understand. Until the plumber comes, I'll bring you some blankets tonight.")],
+}
