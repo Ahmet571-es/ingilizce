@@ -1,0 +1,106 @@
+from dsl import *
+
+WORDS = [
+ ("make", "meyk", "yapmak, hazırlamak"), ("made", "meyd", "yaptı, hazırladı"), ("gave", "geyv", "verdi"), ("told", "tould", "söyledi"), ("sent", "sent", "gönderdi"), ("paid", "peyd", "ödedi"),
+ ("spoke", "spouk", "konuştu"), ("write", "rayt", "yazmak"), ("wrote", "rout", "yazdı"), ("read", "red", "okudu (geçmişte “red” okunur)", "@d44_read"), ("knew", "nyuu", "biliyordu"), ("think", "tink", "düşünmek"), ("thought", "toot", "düşündü"),
+ ("how long", "hau long", "ne kadar süre"), ("hour", "auır", "saat (60 dakika)"), ("about", "ıbaut", "hakkında"),
+ ("question", "kvesçın", "soru"), ("answer", "ensır", "cevap; cevap vermek"), ("ask", "esk", "sormak"), ("talk", "tok", "konuşmak, sohbet etmek"), ("letter", "letır", "mektup"),
+ ("How long did you stay?", "hau long did yu stey", "Ne kadar kaldın?"), ("I stayed for two hours.", "ay steyd for tuu auırz", "İki saat kaldım."), ("Who called you?", "huu kold yu", "Seni kim aradı?"),
+]
+
+READS = {
+ "r44": ("A letter from Emma", [
+   "Hi Ali! How are you? I got your letter yesterday and I read it twice. Thank you! You asked about my trip to Paris. I went there with my sister and we stayed for five days.",
+   "We met many people and talked for hours. I thought about you, because you know the city. I wrote your name on a card and sent it to you. Did you get it?"]),
+}
+
+DIALOGS = {
+ "d44_read": [("f", "Read.")],
+ "d44_rr": [("f", "Read, read.")],
+ "d44": [("f", "Who called you this morning?"), ("m", "My sister did. She asked about my new flat."), ("f", "What did you say?"), ("m", "I told her it is small, but I like it."), ("f", "Great. Can I see it on Saturday?")],
+ "d44a": [("f", "Hi, David. Where were you yesterday?"), ("m", "I was in London. I met my friend Tom."), ("f", "How long did you stay?"), ("m", "Only for five hours. We had lunch and talked about his new job."), ("f", "Who paid for lunch?"), ("m", "Tom did. He paid by card.")],
+}
+
+# Geçmiş zamandaki read "red" okunur; ses motoru "riid" okuyor (README.txt, "Okunuş düzeltmesi").
+PHON = {
+ "@d44_read": [("ɹˈiːd", "ɹˈɛd")],
+ "@d44_rr": [(", ɹˈiːd", ", ɹˈɛd")],
+ "I read the letter yesterday.": [("ɹˈiːd", "ɹˈɛd")],
+ "She read my message last night.": [("ɹˈiːd", "ɹˈɛd")],
+}
+
+QS = [
+ # --- 0 · Tekrar (3 soru A1, 4 soru Ders 41–43)
+ mc(0, "<b>This jacket is too expensive</b> ne demek?", ["Bu ceket fazla pahalı", "Bu ceket de pahalı", "Bu ceket çok ucuz", "Şu ceket fazla büyük"], "Too + sıfat: gereğinden fazla. Too expensive: fazla pahalı.", say="This jacket is too expensive."),
+ build(0, "“Kız kardeşimin kocası doktor” cümlesini kur.", "My sister's husband is a doctor.", ["sister", "wife"], "Sahiplik 's ile: my sister's husband."),
+ au(0, "Take this medicine twice a day.", ["Take this medicine twice a day.", "Take this medicine twice a week.", "Take this medicine for two days.", "Take this message twice a day."], "“Bu ilacı günde iki kez alın” hangisi?", "Twice a day: günde iki kez."),
+ mc(0, "Boşluğu doldur: <b>I had a shower ___ breakfast.</b> (Kahvaltıdan önce.)", ["before", "after", "then", "when"], "Kahvaltıdan önce: before breakfast.", say="I had a shower before breakfast."),
+ fill(0, "Boşluğu doldur: <b>I ___ (wake) up at seven o'clock.</b>", ["woke"], "Wake up → woke up.", "I woke up at seven o'clock."),
+ mc(0, "<b>I was tired, so I went to bed early</b> ne demek?", ["Yorgundum, bu yüzden erken yattım", "Erken yattım ama yorgundum", "Yorgun olduğum için geç yattım", "Erken yattığım için yorgundum"], "So: bu yüzden. Went to bed early: erken yattım.", say="I was tired, so I went to bed early."),
+ typ(0, "First I had breakfast.", "“Önce kahvaltı yaptım” cümlesini İngilizce yaz (First ile başla, dört kelime).", "First I had breakfast. Breakfast yaparken have kullanılır."),
+ # --- 1 · made, gave, told, sent, paid
+ info(1, "Beş düzensiz fiil: made, gave, told, sent, paid", ["Yeni bir fiil: <b>make</b> yapmak, hazırlamak. Geçmişi <b>made</b>: <b>I made dinner.</b> Akşam yemeği yaptım.", "Bildiğin dört fiilin geçmişi de düzensiz: <b>give → gave</b> verdi, <b>tell → told</b> söyledi, <b>send → sent</b> gönderdi, <b>pay → paid</b> ödedi.", "<b>Paid</b> “peyd” diye okunur. Yazımına dikkat: payed değil, <b>paid</b>."],
+  [("make → made", "meyk → meyd", "yapmak → yaptı", "make, made"), ("give → gave", "giv → geyv", "vermek → verdi", "give, gave"), ("tell → told", "tel → tould", "söylemek → söyledi", "tell, told"), ("send → sent", "send → sent", "göndermek → gönderdi", "send, sent"), ("pay → paid", "pey → peyd", "ödemek → ödedi", "pay, paid"), ("I made dinner.", "ay meyd dinır", "Akşam yemeği yaptım."), ("She gave me her number.", "şi geyv mi hör nambır", "Bana numarasını verdi."), ("I paid the bill.", "ay peyd dı bil", "Hesabı ödedim.")]),
+ mc(1, "<b>make</b> ne demek?", ["Yapmak, hazırlamak", "Satın almak", "Vermek", "Buluşmak"], "Make: yapmak, hazırlamak. Make dinner: akşam yemeği yapmak.", say="make"),
+ mc(1, "<b>Give</b> fiilinin geçmişi hangisi?", ["gave", "gived", "gives", "giving"], "Give → gave. Okunuşu “geyv”.", say="gave"),
+ match(1, "Fiili geçmişiyle eşleştir.", [("make", "made"), ("tell", "told"), ("send", "sent"), ("pay", "paid")], "Dördü de düzensiz."),
+ fill(1, "Boşluğu doldur: <b>I ___ (send) you a message this morning.</b>", ["sent"], "Send → sent. Yalnız son harf değişir: d yerine t.", "I sent you a message this morning."),
+ mc(1, "<b>He told me his name</b> ne demek?", ["Bana adını söyledi", "Bana adını sordu", "Bana adını yazdı", "Adımı ona söyledim"], "Told: tell'in geçmişi, söyledi.", say="He told me his name."),
+ au(1, "I paid by card.", ["I paid by card.", "I pay by card.", "I paid in cash.", "He paid by card."], "“Kartla ödedim” hangisi?", "Paid: ödedim. By card: kartla."),
+ build(1, "“Bana anahtarı verdi” cümlesini kur.", "She gave me the key.", ["give", "told"], "Give → gave. Önce kime (me), sonra ne (the key)."),
+ fill(1, "Boşluğu doldur: <b>My mother ___ (make) soup for dinner.</b>", ["made"], "Make → made.", "My mother made soup for dinner."),
+ typ(1, "I made dinner.", "“Akşam yemeği yaptım” cümlesini İngilizce yaz (üç kelime).", "I made dinner. Dinner: çift n."),
+ # --- 2 · spoke, wrote, read, knew, thought
+ info(2, "Konuştum, yazdım, okudum: spoke, wrote, read, knew, thought", ["<b>speak → spoke</b> konuştu, <b>know → knew</b> biliyordu. İki yeni fiil: <b>write → wrote</b> yazmak → yazdı (baştaki w okunmaz) ve <b>think → thought</b> düşünmek → düşündü.", "<b>Read</b> fiilinin geçmişi de <b>read</b> yazılır ama “red” diye okunur: <b>I read every day.</b> (riid) <b>I read the letter yesterday.</b> (red)", "<b>About</b> “hakkında” demek: <b>I thought about it.</b> Bunu düşündüm. <b>Letter</b>: mektup."],
+  [("speak → spoke", "spiik → spouk", "konuşmak → konuştu", "speak, spoke"), ("write → wrote", "rayt → rout", "yazmak → yazdı", "write, wrote"), ("read → read", "riid → red", "okumak → okudu", "@d44_rr"), ("know → knew", "nou → nyuu", "bilmek → biliyordu", "know, knew"), ("think → thought", "tink → toot", "düşünmek → düşündü", "think, thought"), ("letter", "letır", "mektup"), ("about", "ıbaut", "hakkında"), ("I thought about it.", "ay toot ıbaut it", "Bunu düşündüm.")]),
+ mc(2, "<b>write</b> ne demek?", ["Yazmak", "Okumak", "Sağ", "Beklemek"], "Write: yazmak. Right (sağ) ile aynı okunur ama yazımı ve anlamı başka.", say="write"),
+ mc(2, "<b>Think</b> fiilinin geçmişi hangisi?", ["thought", "thinked", "thinks", "thinking"], "Think → thought. Okunuşu “toot”; ortadaki gh okunmaz.", say="thought"),
+ mc(2, "<b>I read the letter yesterday</b> cümlesinde <b>read</b> nasıl okunur?", ["red", "riid", "reyd", "rid"], "Geçmişte read “red” diye okunur; yazımı değişmez. Yesterday geçmiş olduğunu gösterir.", say="I read the letter yesterday."),
+ match(2, "Fiili geçmişiyle eşleştir.", [("speak", "spoke"), ("write", "wrote"), ("know", "knew"), ("think", "thought")], "Dördü de düzensiz."),
+ fill(2, "Boşluğu doldur: <b>She ___ (write) a letter to her mother.</b>", ["wrote"], "Write → wrote.", "She wrote a letter to her mother."),
+ au(2, "I spoke to the doctor.", ["I spoke to the doctor.", "I speak to the doctor.", "I spoke to the teacher.", "I saw the doctor."], "“Doktorla konuştum” hangisi?", "Spoke: speak'in geçmişi. Speak to: biriyle konuşmak."),
+ build(2, "“Adını biliyordum” cümlesini kur.", "I knew his name.", ["know", "thought"], "Know → knew. Okunuşu new ile aynı: “nyuu”."),
+ mc(2, "<b>I thought about my family</b> ne demek?", ["Ailemi düşündüm", "Ailemi özledim", "Ailemle konuştum", "Aileme yazdım"], "Think about: bir şeyi düşünmek. Geçmişi thought about.", say="I thought about my family."),
+ typ(2, "I wrote a letter.", "“Bir mektup yazdım” cümlesini İngilizce yaz (dört kelime).", "I wrote a letter. Wrote: w-r-o-t-e. Letter: çift t."),
+ # --- 3 · Geçmişte sorular · How long…?
+ info(3, "Geçmişte sorular: What did…? How long did…?", ["Soru kelimesi başa gelir, ardından <b>did</b> + kişi + yalın fiil: <b>Where did you go?</b> <b>When did you arrive?</b> <b>What did you say?</b> <b>Who did you meet?</b>", "<b>How long</b> “ne kadar süre” demek: <b>How long did you stay?</b> Cevapta süre <b>for</b> ile söylenir: <b>I stayed for two hours.</b> <b>Hour</b>: saat (60 dakika). Baştaki h okunmaz; bu yüzden an hour denir.", "<b>ask</b> sormak, <b>question</b> soru, <b>answer</b> cevap, cevap vermek, <b>talk</b> konuşmak, sohbet etmek: <b>He asked a question.</b> <b>We talked for an hour.</b>"],
+  [("How long did you stay?", "hau long did yu stey", "Ne kadar kaldın?"), ("I stayed for two hours.", "ay steyd for tuu auırz", "İki saat kaldım."), ("hour", "auır", "saat (60 dakika)"), ("ask", "esk", "sormak"), ("question", "kvesçın", "soru"), ("answer", "ensır", "cevap; cevap vermek"), ("talk", "tok", "konuşmak, sohbet etmek"), ("What did you say?", "vat did yu sey", "Ne dedin?")]),
+ mc(3, "<b>How long did you stay?</b> ne demek?", ["Ne kadar kaldın?", "Nerede kaldın?", "Ne zaman kaldın?", "Kaç kişi kaldınız?"], "How long: ne kadar süre.", say="How long did you stay?"),
+ mc(3, "<b>hour</b> ne demek?", ["Saat (60 dakika)", "Dakika", "Bizim", "Gün"], "Hour: saat. Our (bizim) ile aynı okunur: “auır”.", say="hour"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("ask", "sormak"), ("answer", "cevap"), ("question", "soru"), ("talk", "sohbet etmek")], "Ask a question: soru sormak. Answer a question: soruyu cevaplamak."),
+ mc(3, "Soruya çevir: <b>You went to the bank.</b> (Nereye?)", ["Where did you go?", "Where did you went?", "Where you went?", "Where do you went?"], "Soru kelimesi + did + kişi + yalın fiil.", say="Where did you go?"),
+ build(3, "“Ne zaman vardın?” cümlesini kur.", "When did you arrive?", ["arrived", "were"], "When did you arrive? Did'den sonra fiil yalın kalır."),
+ mc(3, "<b>How long did you wait?</b> diye sordular. İki saat bekledin. Ne dersin?", ["I waited for two hours.", "I waited two hours ago.", "I wait for two hours.", "I waited at two o'clock."], "Süre for ile söylenir: for two hours.", say="I waited for two hours."),
+ au(3, "Who did you meet at the airport?", ["Who did you meet at the airport?", "Who did you see at the airport?", "Why did you meet at the airport?", "Who did you meet at the station?"], "“Havaalanında kiminle buluştun?” hangisi?", "Who did you meet?: kiminle buluştun?"),
+ fill(3, "Boşluğu doldur: <b>Where did you ___ (went) yesterday?</b>", ["go"], "Did varsa fiil yalın hâline döner: went değil, go.", "Where did you go yesterday?"),
+ typ(3, "What did you say?", "“Ne dedin?” sorusunu İngilizce yaz (dört kelime).", "What did you say? Said değil, say; çünkü did var."),
+ # --- 4 · Özne sorusu: Who called you?
+ info(4, "Seni kim aradı? Who called you?", ["Bazen sorduğun şey, işi <b>yapan</b> kişidir: “Seni <b>kim</b> aradı?” O zaman <b>did</b> kullanılmaz. <b>Who</b> öznenin yerine geçer, fiil geçmiş hâlinde kalır: <b>Who called you?</b>", "Karşılaştır: <b>Who did you call?</b> Sen kimi aradın? (Arayan sensin.) <b>Who called you?</b> Seni kim aradı? (Arayanı soruyorsun.)", "Cevap kısa olabilir: <b>Who paid the bill? Emma did.</b> Hesabı kim ödedi? Emma ödedi."],
+  [("Who called you?", "huu kold yu", "Seni kim aradı?"), ("Who did you call?", "huu did yu kol", "Sen kimi aradın?"), ("Who paid the bill?", "huu peyd dı bil", "Hesabı kim ödedi?"), ("Emma did.", "Emma did", "Emma ödedi."), ("Who told you?", "huu tould yu", "Sana kim söyledi?"), ("Who wrote this letter?", "huu rout dis letır", "Bu mektubu kim yazdı?")]),
+ mc(4, "<b>Who called you?</b> ne demek?", ["Seni kim aradı?", "Sen kimi aradın?", "Seni ne zaman aradı?", "Kimi arıyorsun?"], "Did yok: işi yapanı soruyorsun. Seni kim aradı?", say="Who called you?"),
+ mc(4, "<b>Who did you call?</b> ne demek?", ["Sen kimi aradın?", "Seni kim aradı?", "Neden aradın?", "Kim aradı?"], "Did var: arayan sensin; kimi aradığın soruluyor.", say="Who did you call?"),
+ mc(4, "“Bu çorbayı kim yaptı?” nasıl sorulur?", ["Who made this soup?", "Who did make this soup?", "Who did this soup make?", "Who make this soup?"], "Yapanı soruyorsun: Who + geçmiş fiil. Did gelmez.", say="Who made this soup?"),
+ build(4, "“Sana bu kitabı kim verdi?” cümlesini kur.", "Who gave you this book?", ["did", "give"], "Vereni soruyorsun: Who gave…? Did gelmez."),
+ mc(4, "<b>Who paid the bill?</b> Tom ödedi. Kısa cevap hangisi?", ["Tom did.", "Tom was.", "Tom paid did.", "Did Tom."], "Kısa cevapta fiilin yerine did gelir: Tom did.", say="Tom did."),
+ au(4, "Who wrote this letter?", ["Who wrote this letter?", "Who wrote this message?", "Who sent this letter?", "Who did you write?"], "“Bu mektubu kim yazdı?” hangisi?", "Wrote: write'ın geçmişi. Letter: mektup."),
+ typ(4, "Who called you?", "“Seni kim aradı?” sorusunu İngilizce yaz (üç kelime).", "Who called you? Did yok, çünkü arayanı soruyorsun."),
+ lau(4, "@d44a", "Dinle. David dün neredeydi?", "David <b>I was in London</b> dedi. Dün neredeydi?", ["Londra'da", "Berlin'de", "Paris'te", "Evde"], "I was in London: Londra'daydım.", ll=True),
+ lau(4, "@d44a", "Yeniden dinle. David orada ne kadar kaldı?", "David <b>Only for five hours</b> dedi. Ne kadar kaldı?", ["Yalnızca beş saat", "Beş gün", "Dört saat", "Bir hafta"], "Only for five hours: yalnızca beş saat.", ll=True),
+ lau(4, "@d44a", "Son kez dinle. Öğle yemeğini kim ödedi?", "Kadın <b>Who paid for lunch?</b> diye sordu, David <b>Tom did</b> dedi. Kim ödedi?", ["Tom", "David", "İkisi birlikte", "David'in kız kardeşi"], "Who paid for lunch? Tom did: Tom ödedi.", ll=True, tr=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Who did you meet?", "huu did yu miit", "Kiminle buluştun?"), ("How long did you stay?", "hau long did yu stey", "Ne kadar kaldın?"), ("I stayed for two hours.", "ay steyd for tuu auırz", "İki saat kaldım."), ("What did you say?", "vat did yu sey", "Ne dedin?"), ("I thought about it.", "ay toot ıbaut it", "Bunu düşündüm.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Who called you this morning?", "My sister did. She asked about my new flat.", "What did you say?", "I told her it is small, but I like it.", "Great. Can I see it on Saturday?"], "Kim aradı, cevap; ne dedin, cevap; en sonda yeni bir istek.", say="@d44"),
+ read("r44", mc(5, "Emma Paris'te ne kadar kaldı?", ["Beş gün", "Beş saat", "İki gün", "Bir hafta"], "We stayed for five days: beş gün kaldık.")),
+ read("r44", tf(5, "Emma Paris'e yalnız gitti.", False, "I went there with my sister: kız kardeşimle gittim.")),
+ read("r44", mc(5, "Emma Ali'ye ne gönderdi?", ["Bir kart", "Bir mektup", "Bir e-posta", "Bir kitap"], "I wrote your name on a card and sent it to you.")),
+ read("r44", fill(5, "Metne göre boşluğu doldur: <b>Emma went to Paris with her ___.</b>", ["sister"], "I went there with my sister.", "Emma went to Paris with her sister.")),
+ build(5, "“Ne kadar bekledin?” cümlesini kur.", "How long did you wait?", ["waited", "much"], "How long did you wait? Süre sorulurken How long.", listen=True),
+ fill(5, "Boşluğu doldur: <b>Who ___ (send) you this email?</b>", ["sent"], "Göndereni soruyorsun; did yok, fiil geçmiş hâlinde: sent.", "Who sent you this email?"),
+ au(5, "She read my message last night.", ["She read my message last night.", "She sent my message last night.", "She wrote a message last night.", "She reads my messages at night."], "“Dün gece mesajımı okudu” hangisi?", "Geçmişte read “red” diye okunur. Last night geçmişi gösterir."),
+ mc(5, "Hangisi doğru?", ["Who told you? And what did he say?", "Who did tell you? And what did he said?", "Who told you? And what he said?", "Who did told you? And what did he say?"], "Yapanı sorarken did yok (Who told you?); ne dediğini sorarken did var (What did he say?).", say="Who told you? And what did he say?"),
+]
+
+LESSON = lesson(44, "Kim, ne zaman, nasıl?", "made, gave, told, wrote, thought… · What did…? How long did…? · Who called you?",
+  ["Tekrar · Ders 1–43", "44.1 · made, gave, told, sent, paid", "44.2 · spoke, wrote, read, knew, thought", "44.3 · Geçmişte sorular · How long…?", "44.4 · Who called you?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–43'ün") + ["Okuma parçası, sorularını çözerken sorunun üstündeki kutuda durur; cevabı metinde ara.", "Uzun dinlemede “Yavaş dinle” düğmesi kaydı ağır çalar. Yazarak boşluk doldurmada cevabı klavyeyle yazarsın."],
+  minutes=20, reads=READS)

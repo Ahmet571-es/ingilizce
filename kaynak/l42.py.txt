@@ -1,0 +1,98 @@
+from dsl import *
+
+WORDS = [
+ ("why", "vay", "neden"), ("because", "bikoz", "çünkü"), ("so", "sou", "bu yüzden"), ("or", "or", "ya da, veya"), ("also", "olsou", "ayrıca, de / da"), ("only", "ounli", "yalnızca, sadece"),
+ ("job", "cab", "iş (meslek, çalışılan yer)"), ("country", "kantri", "ülke"), ("city", "siti", "şehir"), ("life", "layf", "hayat"), ("language", "lengvic", "dil"), ("new", "nyuu", "yeni"),
+ ("learn", "lörn", "öğrenmek"), ("move", "muuv", "taşınmak"), ("stay", "stey", "kalmak"), ("miss", "mis", "özlemek"),
+ ("difficult", "difikılt", "zor"), ("easy", "iizi", "kolay"), ("different", "difrınt", "farklı"), ("abroad", "ıbrood", "yurt dışında, yurt dışına"), ("alone", "ıloun", "yalnız, tek başına"),
+ ("German", "cörmın", "Almanca; Alman"),
+ ("Why did you come here?", "vay did yu kam hiır", "Buraya neden geldin?"), ("Because I found a job.", "bikoz ay faund ı cab", "Çünkü iş buldum."), ("I miss my family.", "ay mis may femıli", "Ailemi özlüyorum."),
+]
+
+READS = {
+ "r42": ("Anna's new life", [
+   "I am from Germany, but I live in London now. I moved here last year because I found a job in a hospital.",
+   "London is very different from my small city in Germany. Life is expensive here, so I live in a small flat. I live alone. I miss my family and my friends, but I also like my new life. I am learning English every day."]),
+}
+
+DIALOGS = {
+ "d42": [("f", "Hello, David. Why did you move to Germany?"), ("m", "Because my wife found a job in Berlin."), ("f", "Do you speak German?"), ("m", "Only a little. It is a difficult language."), ("f", "Don't worry. You can learn it.")],
+ "d42a": [("f", "Why did you move to Canada, Ali?"), ("m", "Because I found a job in Toronto."), ("f", "Do you live alone?"), ("m", "Yes, I do. My family is in Türkiye, so I miss them."), ("f", "Is life in Canada difficult?"), ("m", "It is different. I only speak a little English, so I am taking a course.")],
+}
+
+QS = [
+ # --- 0 · Tekrar (3 soru A1, 4 soru Ders 41)
+ mc(0, "Boşluğu doldur: <b>She ___ in a bank every day.</b>", ["works", "work", "working", "is work"], "Every day: alışkanlık. She ile fiil -s alır: works.", say="She works in a bank every day."),
+ build(0, "“Hesap açmak istiyorum” cümlesini kur.", "I want to open an account.", ["wants", "at"], "want + to + fiil: I want to open an account."),
+ match(0, "Sıklık kelimelerini anlamlarıyla eşleştir.", [("always", "her zaman"), ("usually", "genellikle"), ("sometimes", "bazen"), ("never", "asla")], "Ders 28'in kelimeleri. Fiilden önce gelirler: I usually walk."),
+ mc(0, "Boşluğu doldur: <b>I ___ my suitcase at the airport, but a woman found it.</b>", ["lost", "lose", "losed", "found"], "Lose → lost: kaybettim. Sonra bir kadın bulmuş.", say="I lost my suitcase at the airport, but a woman found it."),
+ fill(0, "Boşluğu doldur: <b>The plane ___ (leave) at six o'clock.</b>", ["left"], "Leave → left. Uçağın kalkması da leave ile söylenir.", "The plane left at six o'clock."),
+ au(0, "There were many people on the plane.", ["There were many people on the plane.", "There are many people on the plane.", "There was a man on the plane.", "There were many people on the train."], "“Uçakta çok insan vardı” hangisi?", "There were: (birden fazla) vardı."),
+ typ(0, "How was your flight?", "“Uçuşun nasıldı?” sorusunu İngilizce yaz (dört kelime).", "How was your flight? Flight: f-l-i-g-h-t."),
+ # --- 1 · Why? Because…
+ info(1, "Neden? Çünkü…", ["<b>Why</b> “neden” demek. Geçmişte soru: <b>Why did you come here?</b> Buraya neden geldin?", "Cevap <b>because</b> (çünkü) ile başlar: <b>Because I found a job.</b> Çünkü iş buldum.", "İkisini tek cümlede de söyleyebilirsin: <b>I came here because I found a job.</b> Türkçede sebep başta söylenir; İngilizcede because ile sona gelir."],
+  [("why", "vay", "neden"), ("because", "bikoz", "çünkü"), ("job", "cab", "iş (meslek, çalışılan yer)"), ("new", "nyuu", "yeni"), ("learn", "lörn", "öğrenmek"), ("language", "lengvic", "dil"), ("Why did you come here?", "vay did yu kam hiır", "Buraya neden geldin?"), ("Because I found a job.", "bikoz ay faund ı cab", "Çünkü iş buldum.")]),
+ mc(1, "<b>why</b> ne demek?", ["Neden", "Ne zaman", "Nerede", "Kim"], "Why: neden. When: ne zaman. Where: nerede. Who: kim.", say="why"),
+ mc(1, "<b>Why did you come here?</b> ne demek?", ["Buraya neden geldin?", "Buraya ne zaman geldin?", "Buraya nasıl geldin?", "Buraya kiminle geldin?"], "Why did you…?: neden …-din?", say="Why did you come here?"),
+ mc(1, "<b>Why are you tired?</b> diye sordular. Dün gece uyumadın. Ne dersin?", ["Because I didn't sleep last night.", "Because I didn't slept last night.", "But I didn't sleep last night.", "Why I didn't sleep last night."], "Why sorusuna Because ile cevap verilir; didn't'tan sonra sleep yalın kalır.", say="Because I didn't sleep last night."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("job", "iş"), ("new", "yeni"), ("learn", "öğrenmek"), ("language", "dil")], "Work “çalışmak” ya da genel olarak iş; job ise sahip olduğun iş: I found a job."),
+ build(1, "“Buraya geldim çünkü iş buldum” cümlesini kur.", "I came here because I found a job.", ["why", "find"], "Önce sonuç, sonra because ile sebep."),
+ au(1, "I want to learn a new language.", ["I want to learn a new language.", "I want to learn a new lesson.", "I need to learn a new language.", "I want to speak a new language."], "“Yeni bir dil öğrenmek istiyorum” hangisi?", "Learn: öğrenmek. Language: dil."),
+ mc(1, "Boşluğu doldur: <b>I am learning English ___ I want to study in Canada.</b>", ["because", "why", "but", "with"], "Sebep söylüyorsun: because.", say="I am learning English because I want to study in Canada."),
+ typ(1, "Why did you come here?", "“Buraya neden geldin?” sorusunu İngilizce yaz (beş kelime).", "Why did you come here? Did'den sonra come yalın kalır."),
+ mc(1, "Hangisi doğru?", ["Why did you leave your job?", "Why you left your job?", "Why did you left your job?", "Why do you left your job?"], "Why + did + kişi + yalın fiil: Why did you leave…?", say="Why did you leave your job?"),
+ # --- 2 · so · stay, move, country, city
+ info(2, "Bu yüzden: so", ["<b>So</b> “bu yüzden” demek. Önce sebep, sonra sonuç söylenir: <b>I was tired, so I stayed at home.</b> Yorgundum, bu yüzden evde kaldım.", "<b>Because</b> ile sıra tersine döner: <b>I stayed at home because I was tired.</b> İki cümle aynı şeyi anlatır.", "İki fiil, iki yer: <b>stay</b> kalmak, <b>move</b> taşınmak, <b>country</b> ülke, <b>city</b> şehir."],
+  [("so", "sou", "bu yüzden"), ("stay", "stey", "kalmak"), ("move", "muuv", "taşınmak"), ("country", "kantri", "ülke"), ("city", "siti", "şehir"), ("I was tired, so I stayed at home.", "ay vaz tayırd, sou ay steyd et houm", "Yorgundum, bu yüzden evde kaldım."), ("I moved to a new city.", "ay muuvd tu ı nyuu siti", "Yeni bir şehre taşındım.")]),
+ mc(2, "<b>I moved to a new country</b> ne demek?", ["Yeni bir ülkeye taşındım", "Yeni bir şehre taşındım", "Yeni bir ülkede kaldım", "Yeni bir ülke gördüm"], "Move: taşınmak. Country: ülke.", say="I moved to a new country."),
+ mc(2, "Boşluğu doldur: <b>It was cold, ___ I took my coat.</b>", ["so", "because", "but", "why"], "Önce sebep (soğuktu), sonra sonuç (paltomu aldım): so.", say="It was cold, so I took my coat."),
+ mc(2, "Boşluğu doldur: <b>I took my coat ___ it was cold.</b>", ["because", "so", "why", "or"], "Önce sonuç, sonra sebep: because.", say="I took my coat because it was cold."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("stay", "kalmak"), ("move", "taşınmak"), ("country", "ülke"), ("city", "şehir")], "Germany bir country, Berlin bir city."),
+ build(2, "“Yorgundum, bu yüzden evde kaldım” cümlesini kur.", "I was tired, so I stayed at home.", ["because", "stay"], "Sebep, virgül, so, sonuç."),
+ au(2, "We stayed in a hotel for two nights.", ["We stayed in a hotel for two nights.", "We stayed in a hotel for two weeks.", "We stay in a hotel for two nights.", "We stayed in a house for two nights."], "“Bir otelde iki gece kaldık” hangisi?", "Stayed: kaldık. For two nights: iki gece boyunca."),
+ fill(2, "Boşluğu doldur: <b>She ___ (move) to Canada two years ago.</b>", ["moved"], "Move düzenlidir; sonunda e olduğu için yalnız -d eklenir: moved.", "She moved to Canada two years ago."),
+ fill(2, "Boşluğu doldur: <b>I was sick, ___ I didn't go to work.</b> (Bu yüzden.)", ["so"], "Sebep başta, sonuç sonda: so.", "I was sick, so I didn't go to work."),
+ typ(2, "I stayed at home.", "“Evde kaldım” cümlesini İngilizce yaz (dört kelime).", "I stayed at home. Stay düzenlidir: stayed."),
+ # --- 3 · or, also, only · easy, difficult, different
+ info(3, "Ya da, ayrıca, yalnızca: or, also, only", ["<b>Or</b> “ya da, veya” demek; seçenek sunar: <b>Tea or coffee?</b> Çay mı, kahve mi?", "<b>Also</b> “ayrıca, de / da” demek. Fiilden önce, am / is / are'dan sonra gelir: <b>I also speak German.</b> <b>She is also a nurse.</b>", "<b>Only</b> “yalnızca” demek: <b>I only have ten euros.</b> Üç sıfat: <b>easy</b> kolay, <b>difficult</b> zor, <b>different</b> farklı."],
+  [("or", "or", "ya da, veya"), ("also", "olsou", "ayrıca, de / da"), ("only", "ounli", "yalnızca, sadece"), ("easy", "iizi", "kolay"), ("difficult", "difikılt", "zor"), ("different", "difrınt", "farklı"), ("Tea or coffee?", "tii or kafi", "Çay mı, kahve mi?"), ("I also speak German.", "ay olsou spiik cörmın", "Almanca da konuşurum.")]),
+ mc(3, "<b>difficult</b> ne demek?", ["Zor", "Kolay", "Farklı", "Yeni"], "Difficult: zor. Tersi easy: kolay.", say="difficult"),
+ mc(3, "Garson soruyor: <b>Tea ___ coffee?</b>", ["or", "so", "because", "also"], "İki seçenekten birini soruyor: or.", say="Tea or coffee?"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("easy", "kolay"), ("difficult", "zor"), ("different", "farklı"), ("only", "yalnızca")], "Difficult ile different birbirine benzer; dikkat et."),
+ mc(3, "Boşluğu doldur: <b>I speak Turkish. I ___ speak English.</b> (Ayrıca.)", ["also", "only", "or", "so"], "Bir şey daha ekliyorsun: also. Fiilden önce durur.", say="I speak Turkish. I also speak English."),
+ build(3, "“Yalnızca on avrom var” cümlesini kur.", "I only have ten euros.", ["also", "many"], "Only fiilden önce: I only have…"),
+ au(3, "English is not a difficult language.", ["English is not a difficult language.", "English is not a different language.", "English is a difficult language.", "English is not an easy language."], "“İngilizce zor bir dil değil” hangisi?", "Difficult: zor. Different: farklı."),
+ mc(3, "<b>My new city is very different</b> ne demek?", ["Yeni şehrim çok farklı", "Yeni şehrim çok zor", "Yeni ülkem çok farklı", "Yeni şehrim çok kolay"], "City: şehir. Different: farklı.", say="My new city is very different."),
+ mc(3, "Boşluğu doldur: <b>Do you want to go by bus ___ by train?</b>", ["or", "so", "only", "because"], "İki seçenek: otobüsle mi, trenle mi? or.", say="Do you want to go by bus or by train?"),
+ typ(3, "Tea or coffee?", "“Çay mı, kahve mi?” sorusunu İngilizce yaz (üç kelime).", "Tea or coffee? Coffee: çift f, çift e."),
+ # --- 4 · life, abroad, alone, miss
+ info(4, "Yeni hayat: abroad, alone, miss", ["Yurt dışında en çok kullanacağın dört kelime: <b>life</b> hayat, <b>abroad</b> yurt dışında, <b>alone</b> yalnız, tek başına, <b>miss</b> özlemek.", "<b>Abroad</b> ve <b>alone</b> önlerine in, at, to almaz: <b>I live abroad.</b> Yurt dışında yaşıyorum. <b>I live alone.</b> Yalnız yaşıyorum.", "<b>I miss my family.</b> Ailemi özlüyorum. Özlem şu anda da sürdüğü için geniş zamanla söylenir."],
+  [("life", "layf", "hayat"), ("abroad", "ıbrood", "yurt dışında, yurt dışına"), ("alone", "ıloun", "yalnız, tek başına"), ("miss", "mis", "özlemek"), ("I miss my family.", "ay mis may femıli", "Ailemi özlüyorum."), ("I live abroad.", "ay liv ıbrood", "Yurt dışında yaşıyorum."), ("My life is different now.", "may layf iz difrınt nau", "Hayatım artık farklı.")]),
+ mc(4, "<b>I live abroad</b> ne demek?", ["Yurt dışında yaşıyorum", "Yalnız yaşıyorum", "Şehirde yaşıyorum", "Ailemle yaşıyorum"], "Abroad: yurt dışında.", say="I live abroad."),
+ mc(4, "<b>I miss my family</b> ne demek?", ["Ailemi özlüyorum", "Ailemle yaşıyorum", "Ailemi arıyorum", "Ailemi ziyaret ediyorum"], "Miss: özlemek.", say="I miss my family."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("life", "hayat"), ("abroad", "yurt dışında"), ("alone", "yalnız"), ("miss", "özlemek")], "Dördü de yeni hayatını anlatırken işine yarar."),
+ build(4, "“Annemi ve babamı özlüyorum” cümlesini kur.", "I miss my mother and my father.", ["lose", "alone"], "I miss my mother and my father."),
+ au(4, "She lives alone in a small flat.", ["She lives alone in a small flat.", "She lives abroad in a small flat.", "She lives alone in a small house.", "He lives alone in a small flat."], "“Küçük bir dairede yalnız yaşıyor” hangisi?", "Alone: yalnız. Abroad: yurt dışında."),
+ fill(4, "Boşluğu doldur: <b>I ___ (leave) my country two years ago.</b>", ["left"], "Leave → left. Ülkeden ayrılmak da leave ile söylenir.", "I left my country two years ago."),
+ mc(4, "Hangisi doğru?", ["I live abroad.", "I live in abroad.", "I live at abroad.", "I live to abroad."], "Abroad'ın önüne in, at, to gelmez.", say="I live abroad."),
+ typ(4, "I miss my family.", "“Ailemi özlüyorum” cümlesini İngilizce yaz (dört kelime).", "I miss my family. Miss: çift s."),
+ lau(4, "@d42a", "Dinle. Ali Kanada'ya neden taşındı?", "Ali <b>Because I found a job in Toronto</b> dedi. Neden taşındı?", ["Toronto'da iş bulduğu için", "Ailesi Toronto'da olduğu için", "Üniversitede okumak için", "Kanada'yı özlediği için"], "Because I found a job in Toronto: çünkü Toronto'da iş buldum.", ll=True),
+ lau(4, "@d42a", "Yeniden dinle. Ali kiminle yaşıyor?", "Kadın <b>Do you live alone?</b> diye sordu, Ali <b>Yes, I do</b> dedi. Kiminle yaşıyor?", ["Yalnız yaşıyor", "Ailesiyle", "Arkadaşıyla", "Kız kardeşiyle"], "Do you live alone? Yes, I do: yalnız yaşıyor.", ll=True),
+ lau(4, "@d42a", "Son kez dinle. Ali neden kursa gidiyor?", "Ali <b>I only speak a little English, so I am taking a course</b> dedi. Neden kursa gidiyor?", ["Yalnızca biraz İngilizce konuştuğu için", "İşi çok zor olduğu için", "Ailesi istediği için", "Kurs ucuz olduğu için"], "I only speak a little English, so…: yalnızca biraz İngilizce konuşuyorum, bu yüzden…", ll=True, tr=True),
+ # --- 5 · Karma tekrar
+ rep(5, [("Why did you come here?", "vay did yu kam hiır", "Buraya neden geldin?"), ("Because I found a job.", "bikoz ay faund ı cab", "Çünkü iş buldum."), ("I was tired, so I stayed at home.", "ay vaz tayırd, sou ay steyd et houm", "Yorgundum, bu yüzden evde kaldım."), ("I miss my family, but I like my new life.", "ay mis may femıli, bat ay layk may nyuu layf", "Ailemi özlüyorum ama yeni hayatımı seviyorum.")]),
+ order(5, "Konuşmayı sıraya diz.", ["Hello, David. Why did you move to Germany?", "Because my wife found a job in Berlin.", "Do you speak German?", "Only a little. It is a difficult language.", "Don't worry. You can learn it."], "Soru ve sebep, ikinci soru ve cevap, en sonda cesaret veren cümle.", say="@d42"),
+ read("r42", mc(5, "Anna Londra'ya neden taşındı?", ["Bir hastanede iş bulduğu için", "Üniversitede okumak için", "Ailesi orada yaşadığı için", "Londra ucuz olduğu için"], "I moved here last year because I found a job in a hospital.")),
+ read("r42", tf(5, "Anna ailesiyle birlikte yaşıyor.", False, "I live alone: yalnız yaşıyorum.")),
+ read("r42", mc(5, "Anna neden küçük bir dairede yaşıyor?", ["Londra'da hayat pahalı olduğu için", "Küçük evleri sevdiği için", "Yalnız yaşamak istemediği için", "Hastaneye yakın olduğu için"], "Life is expensive here, so I live in a small flat.")),
+ build(5, "“Hastaydım, bu yüzden evde kaldım” cümlesini kur.", "I was sick, so I stayed at home.", ["because", "why"], "Sebep, virgül, so, sonuç.", listen=True),
+ fill(5, "Boşluğu doldur: <b>We ___ (stay) in Ankara for three days.</b>", ["stayed"], "Stay düzenlidir: stayed.", "We stayed in Ankara for three days."),
+ fill(5, "Boşluğu doldur: <b>I ___ (find) a job in a hospital.</b>", ["found"], "Find → found.", "I found a job in a hospital."),
+ mc(5, "Boşluğu doldur: <b>I didn't have money, ___ I didn't buy the jacket.</b>", ["so", "because", "or", "only"], "Önce sebep (param yoktu), sonra sonuç: so.", say="I didn't have money, so I didn't buy the jacket."),
+ mc(5, "Neden geldiğini doğru anlatan hangisi?", ["I moved here because I found a job. I live alone, so I miss my family.", "I moved here so I found a job. I live alone, because I miss my family.", "I moved here because I find a job. I live in alone, so I miss my family.", "I move here because I found a job. I live alone, or I miss my family."], "Because sebebi, so sonucu gösterir.", say="I moved here because I found a job. I live alone, so I miss my family."),
+]
+
+LESSON = lesson(42, "Neden? Çünkü…", "Why? Because… · so · or, also, only · yeni hayat: abroad, alone, miss",
+  ["Tekrar · Ders 1–41", "42.1 · Why? Because…", "42.2 · so · stay, move", "42.3 · or, also, only", "42.4 · abroad, alone, miss", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–41'in") + ["Okuma parçası, sorularını çözerken sorunun üstündeki kutuda durur; cevabı metinde ara.", "Uzun dinlemede “Yavaş dinle” düğmesi kaydı ağır çalar. Yazarak boşluk doldurmada cevabı klavyeyle yazarsın."],
+  minutes=20, reads=READS)

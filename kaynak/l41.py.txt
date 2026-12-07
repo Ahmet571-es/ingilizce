@@ -1,0 +1,98 @@
+from dsl import *
+
+WORDS = [
+ ("flight", "flayt", "uçuş"), ("plane", "pleyn", "uçak"), ("trip", "trip", "yolculuk, gezi"), ("suitcase", "suutkeys", "bavul"),
+ ("long", "long", "uzun"), ("great", "greyt", "harika"), ("bad", "bed", "kötü"), ("very", "veri", "çok"), ("really", "riıli", "gerçekten"),
+ ("early", "örli", "erken"), ("late", "leyt", "geç"),
+ ("fly", "flay", "uçmak"), ("flew", "fluu", "uçtu"), ("leave", "liiv", "ayrılmak, çıkmak"), ("left", "left", "ayrıldı, çıktı (leave'in geçmişi)"), ("met", "met", "buluştu, tanıştı"),
+ ("lose", "luuz", "kaybetmek"), ("lost", "lost", "kaybetti"), ("find", "faynd", "bulmak"), ("found", "faund", "buldu"),
+ ("sleep", "sliip", "uyumak"), ("slept", "slept", "uyudu"), ("felt", "felt", "hissetti"),
+ ("How was your flight?", "hau vaz yor flayt", "Uçuşun nasıldı?"), ("There were many people at the airport.", "deır vör meni piipıl et di erport", "Havaalanında çok insan vardı."),
+]
+
+READS = {
+ "r41": ("A message from Ali", [
+   "Hi Emma! I arrived in London yesterday. My flight left Istanbul early in the morning, but the plane was late. The flight was very long and I didn't sleep.",
+   "At the airport there were many people. I lost my suitcase, but a man found it. I was really tired, but I felt happy. Tom met me at the airport. See you!"]),
+}
+
+DIALOGS = {
+ "d41": [("f", "Hello, Ali! Welcome to London. How was your flight?"), ("m", "It was very long, and the plane left late."), ("f", "Did you sleep on the plane?"), ("m", "No, I didn't. I am really tired."), ("f", "Don't worry. My flat is near here.")],
+ "d41a": [("f", "Good afternoon. Can I help you?"), ("m", "Yes, please. I flew from Istanbul today, and I lost my suitcase."), ("f", "I'm sorry. Is it a big suitcase?"), ("m", "No, it isn't. It is small and black."), ("f", "One moment, please. We found a small black suitcase ten minutes ago."), ("m", "Great! Thank you very much.")],
+}
+
+QS = [
+ # --- 0 · Tekrar (A1)
+ mc(0, "Boşluğu doldur: <b>We ___ at the airport yesterday.</b>", ["were", "was", "did", "are"], "We ile were gelir: We were… Dün olduğu için are olmaz.", say="We were at the airport yesterday."),
+ au(0, "I took the train to the airport.", ["I took the train to the airport.", "I take the train to the airport.", "I took the taxi to the airport.", "I took the train to the station."], "“Havaalanına trenle gittim” hangisi?", "Took: take'in geçmişi. Train: tren."),
+ mc(0, "Olumsuz yap: <b>She went to work.</b>", ["She didn't go to work.", "She didn't went to work.", "She doesn't went to work.", "She wasn't go to work."], "didn't + yalın fiil: didn't go.", say="She didn't go to work."),
+ build(0, "“Dün gece neredeydin?” cümlesini kur.", "Where were you last night?", ["was", "did"], "You ile were gelir. Fiil yoksa did kullanılmaz."),
+ match(0, "Fiili geçmişiyle eşleştir.", [("go", "went"), ("see", "saw"), ("buy", "bought"), ("arrive", "arrived")], "İlk üçü düzensiz, sonuncusu düzenli (-ed)."),
+ mc(0, "<b>Did you buy a ticket?</b> Evet. Ne dersin?", ["Yes, I did.", "Yes, I was.", "Yes, I do.", "Yes, I bought."], "Did ile sorulan soruya did ile cevap verilir.", say="Yes, I did."),
+ typ(0, "The weather was cold.", "“Hava soğuktu” cümlesini İngilizce yaz (dört kelime).", "The weather was cold. Weather: önce e, sonra a."),
+ # --- 1 · Uçuş nasıldı? very, really
+ info(1, "Uçuşun nasıldı?", ["Yeni bir ülkeye indiğinde ilk duyacağın soru: <b>How was your flight?</b> Uçuşun nasıldı? Cevap <b>It was…</b> ile başlar: <b>It was long.</b> Uzundu. <b>It was great.</b> Harikaydı.", "Sıfatı güçlendirmek için önüne <b>very</b> (çok) ya da <b>really</b> (gerçekten) koy: <b>very long</b> çok uzun, <b>really bad</b> gerçekten kötü.", "<b>Flight</b> yalnız uçuştur; <b>trip</b> yolculuğun tamamı. Flight “flayt” diye okunur; ortadaki gh okunmaz."],
+  [("flight", "flayt", "uçuş"), ("plane", "pleyn", "uçak"), ("trip", "trip", "yolculuk, gezi"), ("long", "long", "uzun"), ("great", "greyt", "harika"), ("bad", "bed", "kötü"), ("very", "veri", "çok"), ("really", "riıli", "gerçekten"), ("How was your flight?", "hau vaz yor flayt", "Uçuşun nasıldı?")]),
+ mc(1, "<b>flight</b> ne demek?", ["Uçuş", "Uçak", "Bavul", "Bilet"], "Flight: uçuş. Uçak ise plane.", say="flight"),
+ mc(1, "<b>How was your flight?</b> ne demek?", ["Uçuşun nasıldı?", "Uçağın nerede?", "Uçuşun ne zaman?", "Uçakta mıydın?"], "How was…?: nasıldı? Ders 37'deki How was your day? ile aynı kalıp.", say="How was your flight?"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("plane", "uçak"), ("trip", "yolculuk"), ("long", "uzun"), ("bad", "kötü")], "Yolculuğu anlatırken ilk gereken kelimeler."),
+ mc(1, "Boşluğu doldur: <b>The flight was ___ long.</b> (Çok uzundu.)", ["very", "much", "many", "good"], "Sıfatın önüne very gelir: very long. Much ve many isimlerle kullanılır.", say="The flight was very long."),
+ au(1, "The trip was great.", ["The trip was great.", "The trip was bad.", "The trip was long.", "The ticket was great."], "“Yolculuk harikaydı” hangisi?", "Great: harika. Okunuşu “greyt”."),
+ build(1, "“Gerçekten yorgunum” cümlesini kur.", "I am really tired.", ["is", "much"], "Really sıfatın hemen önüne gelir: really tired."),
+ mc(1, "<b>How was your trip?</b> diye sordular. Yolculuk çok iyiydi. Ne dersin?", ["It was really good.", "It is really good.", "It was really bad.", "I was really good."], "Geçmiş için was; yolculuk için it: It was really good.", say="It was really good."),
+ typ(1, "It was very long.", "“Çok uzundu” cümlesini İngilizce yaz (It ile başla, dört kelime).", "It was very long. Very: tek r ile."),
+ mc(1, "Hangisi doğru?", ["The plane was very big.", "The plane was big very.", "The plane very was big.", "The very plane was big."], "Very, güçlendirdiği sıfatın hemen önünde durur: very big.", say="The plane was very big."),
+ # --- 2 · flew, left, met · early, late
+ info(2, "Düzensiz fiiller: flew, left, met", ["Ders 39'da on düzensiz fiil öğrendin (went, saw, bought…). Yolculuğu anlatmak için üç tane daha: <b>fly → flew</b> uçtu, <b>leave → left</b> ayrıldı, yola çıktı, <b>meet → met</b> buluştu, tanıştı, karşıladı.", "<b>Left</b> kelimesini “sol” anlamıyla biliyorsun; aynı yazılır, aynı okunur. Hangisi olduğu cümleden anlaşılır: <b>Turn left.</b> Sola dön. <b>I left home.</b> Evden çıktım.", "Ne zaman? <b>early</b> erken, <b>late</b> geç: <b>I left home early.</b> <b>The plane was late.</b> Uçak gecikti."],
+  [("fly → flew", "flay → fluu", "uçmak → uçtu", "fly, flew"), ("leave → left", "liiv → left", "ayrılmak → ayrıldı", "leave, left"), ("meet → met", "miit → met", "buluşmak → buluştu", "meet, met"), ("early", "örli", "erken"), ("late", "leyt", "geç"), ("I flew to London.", "ay fluu tu Landın", "Londra'ya uçtum."), ("I left home early.", "ay left houm örli", "Evden erken çıktım."), ("The plane was late.", "dı pleyn vaz leyt", "Uçak gecikti.")]),
+ mc(2, "<b>Fly</b> fiilinin geçmişi hangisi?", ["flew", "flied", "flyed", "flies"], "Fly düzensizdir: flew. Okunuşu “fluu”.", say="flew"),
+ mc(2, "<b>I left the hotel at six o'clock</b> ne demek?", ["Otelden saat altıda ayrıldım", "Otele saat altıda vardım", "Otel saat altıda açıldı", "Otelde altı gün kaldım"], "Left burada leave'in geçmişi: ayrıldım, çıktım.", say="I left the hotel at six o'clock."),
+ fill(2, "Boşluğu doldur: <b>We ___ (fly) to Berlin last week.</b>", ["flew"], "Fly → flew. “Flied” diye bir biçim yok.", "We flew to Berlin last week."),
+ au(2, "I met Emma at the airport.", ["I met Emma at the airport.", "I meet Emma at the airport.", "I met Emma at the station.", "I saw Emma at the airport."], "“Emma ile havaalanında buluştum” hangisi?", "Met: meet'in geçmişi. Meet “miit”, met “met” diye okunur."),
+ build(2, "“Uçak erken kalktı” cümlesini kur.", "The plane left early.", ["late", "leave"], "Uçak, tren ve otobüsün kalkması da leave ile söylenir: The plane left early."),
+ mc(2, "Olumsuz yap: <b>She left early.</b>", ["She didn't leave early.", "She didn't left early.", "She doesn't left early.", "She wasn't leave early."], "didn't'tan sonra fiil yalın hâline döner: leave.", say="She didn't leave early."),
+ match(2, "Fiili geçmişiyle eşleştir.", [("fly", "flew"), ("leave", "left"), ("meet", "met"), ("take", "took")], "Dördü de düzensiz. Took'u Ders 39'dan hatırlıyorsun."),
+ typ(2, "The plane was late.", "“Uçak gecikti” cümlesini İngilizce yaz (The ile başla, dört kelime).", "The plane was late. Late: geç. Plane: p-l-a-n-e."),
+ mc(2, "Soruya çevir: <b>You met Tom.</b>", ["Did you meet Tom?", "Did you met Tom?", "Do you met Tom?", "Were you meet Tom?"], "Did başa gelir, fiil yalın kalır: meet.", say="Did you meet Tom?"),
+ # --- 3 · lost, found, slept, felt
+ info(3, "Kaybettim, buldum: lost, found, slept, felt", ["Dört düzensiz fiil daha: <b>lose → lost</b> kaybetti, <b>find → found</b> buldu, <b>sleep → slept</b> uyudu, <b>feel → felt</b> hissetti.", "Havaalanının en kötü cümlesi: <b>I lost my suitcase.</b> Bavulumu kaybettim. En güzeli: <b>I found it!</b> Buldum!", "<b>Feel</b> fiilini doktorda öğrendin (I feel sick). Geçmişi <b>felt</b>: <b>I felt tired.</b> Kendimi yorgun hissettim."],
+  [("lose → lost", "luuz → lost", "kaybetmek → kaybetti", "lose, lost"), ("find → found", "faynd → faund", "bulmak → buldu", "find, found"), ("sleep → slept", "sliip → slept", "uyumak → uyudu", "sleep, slept"), ("feel → felt", "fiil → felt", "hissetmek → hissetti", "feel, felt"), ("suitcase", "suutkeys", "bavul"), ("I lost my suitcase.", "ay lost may suutkeys", "Bavulumu kaybettim."), ("I slept on the plane.", "ay slept an dı pleyn", "Uçakta uyudum."), ("I felt really tired.", "ay felt riıli tayırd", "Kendimi gerçekten yorgun hissettim.")]),
+ mc(3, "<b>suitcase</b> ne demek?", ["Bavul", "Ceket", "Bilet", "Uçak"], "Suitcase: bavul. Okunuşu “suutkeys”.", say="suitcase"),
+ mc(3, "<b>Lose</b> fiilinin geçmişi hangisi?", ["lost", "losed", "loses", "losing"], "Lose → lost.", say="lost"),
+ fill(3, "Boşluğu doldur: <b>I ___ (find) my passport in my bag.</b>", ["found"], "Find → found. Okunuşu “faund”.", "I found my passport in my bag."),
+ mc(3, "<b>I slept on the plane</b> ne demek?", ["Uçakta uyudum", "Uçakta uyuyamadım", "Uçağı kaçırdım", "Uçakta yemek yedim"], "Slept: sleep'in geçmişi, uyudu.", say="I slept on the plane."),
+ au(3, "She lost her suitcase.", ["She lost her suitcase.", "She lost her ticket.", "She found her suitcase.", "He lost his suitcase."], "“Bavulunu kaybetti” hangisi?", "Lost: kaybetti. Found ise buldu."),
+ build(3, "“Kendimi çok yorgun hissettim” cümlesini kur.", "I felt very tired.", ["feel", "sleep"], "Feel → felt. I felt very tired."),
+ match(3, "Fiili geçmişiyle eşleştir.", [("lose", "lost"), ("find", "found"), ("sleep", "slept"), ("feel", "felt")], "Dördü de düzensiz; üçü t ile bitiyor."),
+ fill(3, "Boşluğu doldur: <b>He ___ (sleep) at the airport last night.</b>", ["slept"], "Sleep → slept. “Sleeped” denmez.", "He slept at the airport last night."),
+ typ(3, "I lost my suitcase.", "“Bavulumu kaybettim” cümlesini İngilizce yaz (dört kelime).", "I lost my suitcase. Suitcase: s-u-i-t-c-a-s-e, tek kelime."),
+ # --- 4 · There was · There were
+ info(4, "Vardı: There was · There were", ["Ders 11'de <b>There is</b> ve <b>There are</b> ile “var” demeyi öğrendin. Geçmişte is yerine <b>was</b>, are yerine <b>were</b> gelir: <b>There was</b> (tek şey vardı), <b>There were</b> (birden fazla şey vardı).", "Olumsuz: <b>There wasn't</b>, <b>There weren't</b>. Soru: <b>Was there…?</b> <b>Were there…?</b>", "Kısa cevap da aynı kelimelerle: <b>Yes, there was.</b> <b>No, there weren't.</b>"],
+  [("There was a problem.", "deır vaz ı prablım", "Bir sorun vardı."), ("There were many people at the airport.", "deır vör meni piipıl et di erport", "Havaalanında çok insan vardı."), ("There wasn't a taxi.", "deır vazınt ı teksi", "Taksi yoktu."), ("There weren't any buses.", "deır vörnt eni basız", "Hiç otobüs yoktu."), ("Was there a restaurant?", "vaz deır ı restırant", "Restoran var mıydı?"), ("Yes, there was.", "yes, deır vaz", "Evet, vardı.")]),
+ mc(4, "Boşluğu doldur: <b>There ___ a problem with my ticket.</b>", ["was", "were", "did", "are"], "Tek bir şey: There was.", say="There was a problem with my ticket."),
+ mc(4, "Boşluğu doldur: <b>There ___ many people on the plane.</b>", ["were", "was", "did", "is"], "Birden fazla: There were.", say="There were many people on the plane."),
+ mc(4, "<b>There wasn't a bus</b> ne demek?", ["Otobüs yoktu", "Otobüs vardı", "Otobüs yok", "Otobüste değildi"], "There wasn't: yoktu.", say="There wasn't a bus."),
+ build(4, "“Havaalanında çok insan vardı” cümlesini kur.", "There were many people at the airport.", ["was", "much"], "People çoğuldur: There were many people."),
+ au(4, "Was there a bank at the airport?", ["Was there a bank at the airport?", "Is there a bank at the airport?", "Was there a bank at the station?", "There was a bank at the airport."], "“Havaalanında banka var mıydı?” hangisi?", "Soruda was başa geçer: Was there…?"),
+ mc(4, "<b>Were there any taxis?</b> Hayır, yoktu. Ne dersin?", ["No, there weren't.", "No, there wasn't.", "No, they weren't.", "No, there aren't."], "Were there…? sorusuna weren't ile cevap verilir.", say="No, there weren't."),
+ fill(4, "Boşluğu doldur: <b>There ___ (was / were) two bags under the table.</b>", ["were"], "Two bags: birden fazla. There were.", "There were two bags under the table."),
+ typ(4, "There was a problem.", "“Bir sorun vardı” cümlesini İngilizce yaz (dört kelime).", "There was a problem. There: t-h-e-r-e."),
+ # --- 5 · Karma tekrar
+ rep(5, [("How was your flight?", "hau vaz yor flayt", "Uçuşun nasıldı?"), ("It was very long, and the plane was late.", "it vaz veri long, end dı pleyn vaz leyt", "Çok uzundu ve uçak gecikti."), ("I lost my suitcase, but I found it.", "ay lost may suutkeys, bat ay faund it", "Bavulumu kaybettim ama buldum."), ("There were many people at the airport.", "deır vör meni piipıl et di erport", "Havaalanında çok insan vardı.")]),
+ order(5, "Havaalanındaki karşılaşmayı sıraya diz.", ["Hello, Ali! Welcome to London. How was your flight?", "It was very long, and the plane left late.", "Did you sleep on the plane?", "No, I didn't. I am really tired.", "Don't worry. My flat is near here."], "Karşılama ve soru, cevap, ikinci soru, cevap, en sonda rahatlatan cümle.", say="@d41"),
+ read("r41", mc(5, "Ali'nin uçağı İstanbul'dan ne zaman kalktı?", ["Sabah erken", "Öğleden sonra", "Gece geç saatte", "Akşam"], "My flight left Istanbul early in the morning: sabah erken.")),
+ read("r41", tf(5, "Ali uçakta uyudu.", False, "I didn't sleep: uyumadım.")),
+ read("r41", mc(5, "Ali'nin bavulunu kim buldu?", ["Bir adam", "Tom", "Emma", "Bir kadın"], "A man found it: bir adam buldu.")),
+ read("r41", fill(5, "Metne göre boşluğu doldur: <b>Tom ___ Ali at the airport.</b>", ["met"], "Tom met me at the airport: Tom beni havaalanında karşıladı.", "Tom met Ali at the airport.")),
+ lau(5, "@d41a", "Dinle. Adam nereden uçtu?", "Adam <b>I flew from Istanbul today</b> dedi. Nereden uçtu?", ["İstanbul'dan", "Ankara'dan", "Londra'dan", "Berlin'den"], "I flew from Istanbul: İstanbul'dan uçtum.", ll=True),
+ lau(5, "@d41a", "Yeniden dinle. Bavul nasıl bir bavul?", "Adam <b>It is small and black</b> dedi. Bavul nasıl?", ["Küçük ve siyah", "Büyük ve siyah", "Küçük ve beyaz", "Büyük ve mavi"], "Small and black: küçük ve siyah.", ll=True),
+ lau(5, "@d41a", "Son kez dinle. Bavul ne zaman bulundu?", "Görevli <b>We found a small black suitcase ten minutes ago</b> dedi. Bavul ne zaman bulundu?", ["On dakika önce", "On gün önce", "Dün", "İki dakika önce"], "Ten minutes ago: on dakika önce.", ll=True, tr=True),
+ build(5, "“Arkadaşımla havaalanında buluştum” cümlesini kur.", "I met my friend at the airport.", ["meet", "found"], "Meet → met. I met my friend at the airport.", listen=True),
+ fill(5, "Boşluğu doldur: <b>I ___ (feel) sick on the plane.</b>", ["felt"], "Feel → felt.", "I felt sick on the plane."),
+ mc(5, "Yolculuğunu doğru anlatan hangisi?", ["I flew to Berlin last week. The flight was long, but the trip was great.", "I fly to Berlin last week. The flight is long, but the trip was great.", "I flied to Berlin last week. The flight was very long, but the trip great.", "I didn't flew to Berlin last week. The flight were long, but the trip was great."], "Üç parça: flew (düzensiz), was long, was great.", say="I flew to Berlin last week. The flight was long, but the trip was great."),
+]
+
+LESSON = lesson(41, "Yolculuk nasıldı?", "How was your flight? · flew, left, lost, found… · There was, There were",
+  ["Tekrar · Ders 1–40", "41.1 · Uçuş nasıldı? · very, really", "41.2 · flew, left, met · early, late", "41.3 · lost, found, slept, felt", "41.4 · There was · There were", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–40'ın") + ["Okuma parçası, sorularını çözerken sorunun üstündeki kutuda durur; cevabı metinde ara.", "Uzun dinlemede “Yavaş dinle” düğmesi kaydı ağır çalar. Yazarak boşluk doldurmada cevabı klavyeyle yazarsın."],
+  minutes=20, reads=READS)
