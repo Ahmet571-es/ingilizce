@@ -1,0 +1,112 @@
+from dsl import *
+
+WORDS = [
+ ("education", "edyukeyşın", "eğitim"), ("history", "histıri", "tarih (ders)"), ("science", "sayıns", "fen, bilim"), ("maths", "mets", "matematik"),
+ ("class", "kles", "sınıf; ders saati"), ("homework", "houmvörk", "ev ödevi"), ("grade", "greyd", "not (sınav notu)"), ("term", "törm", "dönem"),
+ ("lecture", "lekçır", "(üniversitede) ders, konferans"), ("professor", "prıfesır", "profesör"), ("tuition fee", "tuuişın fii", "okul ücreti, harç"),
+ ("scholarship", "skalırşip", "burs"), ("requirement", "rikvayırmınt", "şart, koşul"), ("beginner", "biginır", "başlangıç düzeyindeki öğrenci"),
+ ("advanced", "ıdvenst", "ileri düzey"), ("international", "intırneşınıl", "uluslararası"), ("dormitory", "dormıtori", "öğrenci yurdu"), ("enrol", "inroul", "kaydolmak (kursa, okula)"),
+ ("begin → began → begun", "bigin → bigen → bigan", "başlamak → başladı → başlamış", "begin, began, begun"), ("teach → taught", "tiiç → toot", "öğretmek → öğretti", "teach, taught"),
+ ("I'm going to apply to a university.", "aym gouing tu ıplay tu ı yuunivörsiti", "Bir üniversiteye başvuracağım."),
+ ("What are the requirements?", "vat ar dı rikvayırmınts", "Şartlar neler?"), ("When is the deadline?", "ven iz dı dedlayn", "Son tarih ne zaman?"),
+ ("I have to pass an English exam.", "ay hef tu pes ın ingliş igzem", "Bir İngilizce sınavını geçmem gerekiyor."),
+ ("I'd like to enrol on this course.", "ayd layk tu inroul an dis kors", "Bu kursa kaydolmak istiyorum."),
+ ("The course begins in September.", "dı kors biginz in septembır", "Kurs eylülde başlıyor."),
+ ("How much is the tuition fee?", "hau maç iz dı tuuişın fii", "Okul ücreti ne kadar?"),
+]
+
+READS = {
+ "r96": ("English courses for international students", [
+   "Do you want to study at a university in Amsterdam? Our English courses can help you. We have classes for beginners and for advanced students. The new term begins on the fifth of September and finishes in December.",
+   "Classes are from Monday to Friday, from nine to one. There is a lot of homework, so you should plan your time. The tuition fee is two thousand euros, but some students can get a scholarship. A room in our dormitory costs four hundred euros a month. The deadline for applications is the first of August."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: in + ay, -ies, şimdiki zaman · A2: edilgen çatı, enjoy + -ing, Good luck, however)
+ mc(0, "Boşluğu doldur: <b>The course starts ___ September.</b>", ["in", "on", "at", "to"], "Aylardan önce in gelir: in September.", say="The course starts in September."),
+ mc(0, "Boşluğu doldur: <b>She ___ at the university.</b>", ["studies", "study", "studys", "studying"], "He, she ile fiil -s alır; y ile biten study → studies.", say="She studies at the university."),
+ typ(0, "I'm studying English at the moment.", "“Şu anda İngilizce çalışıyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm studying English at the moment. Şimdiki zaman: am + fiil-ing.", ans=["I'm studying English at the moment", "I am studying English at the moment"]),
+ mc(0, "<b>English is spoken here</b> ne demek?", ["Burada İngilizce konuşulur", "Burada İngilizce öğretilir", "Burada İngilizce konuşmayın", "Burada İngilizce öğrendim"], "is + 3. hâl: edilgen çatı. Spoken: konuşulur.", say="English is spoken here."),
+ mc(0, "Boşluğu doldur: <b>I enjoy ___ new languages.</b>", ["learning", "learn", "to learn", "learned"], "Enjoy'dan sonra fiil -ing alır.", say="I enjoy learning new languages."),
+ fill(0, "Boşluğu doldur: <b>Good ___ with your exam!</b> (şans)", ["luck"], "Good luck: iyi şanslar.", "Good luck with your exam!"),
+ fill(0, "Boşluğu doldur: <b>The course is good. ___, it is expensive.</b> (ancak)", ["However"], "However: ancak. Cümle başında gelir, ardından virgül.", "The course is good. However, it is expensive."),
+ # --- 1 · Okul dersleri ve öğretmek
+ info(1, "Okul dersleri, ödev ve not", [
+   "<b>education</b>: eğitim. Okul dersleri: <b>history</b> tarih · <b>science</b> fen, bilim · <b>maths</b> matematik · <b>English</b> İngilizce.",
+   "<b>class</b>: sınıf; ders saati: <b>Our class starts at nine.</b> <b>homework</b>: ev ödevi. Sayılamaz: <b>a lot of homework</b> denir, homeworks denmez. <b>grade</b>: not. <b>term</b>: dönem.",
+   "<b>teach</b>: öğretmek, ders vermek. Düzensizdir: <b>teach → taught → taught</b>. <b>She teaches history.</b> · <b>My father taught me maths.</b>"],
+  [("education", "edyukeyşın", "eğitim"), ("history", "histıri", "tarih (ders)"), ("science", "sayıns", "fen, bilim"), ("maths", "mets", "matematik"), ("class", "kles", "sınıf; ders saati"), ("homework", "houmvörk", "ev ödevi"), ("We have a lot of homework.", "vi hev ı lat ıv houmvörk", "Çok ödevimiz var."), ("grade", "greyd", "not"), ("term", "törm", "dönem"), ("teach → taught", "tiiç → toot", "öğretmek → öğretti", "teach, taught"), ("She teaches history.", "şi tiiçız histıri", "Tarih öğretmenidir."), ("My father taught me maths.", "may fadır toot mi mets", "Babam bana matematik öğretti.")]),
+ match(1, "Dersleri Türkçeleriyle eşleştir.", [("history", "tarih"), ("science", "fen, bilim"), ("maths", "matematik"), ("homework", "ev ödevi")], "Okulun dört kelimesi."),
+ mc(1, "<b>What grade did you get?</b> ne demek?", ["Kaç not aldın?", "Kaçıncı sınıftasın?", "Hangi dersi aldın?", "Ödevini yaptın mı?"], "Grade: not. Get a grade: not almak.", say="What grade did you get?"),
+ mc(1, "Hangisi doğru?", ["We have a lot of homework.", "We have a lot of homeworks.", "We have many homework.", "We has a lot of homework."], "Homework sayılamaz; çoğul -s almaz: a lot of homework.", say="We have a lot of homework."),
+ fill(1, "Boşluğu doldur: <b>Mr Brown ___ (teach) us history last year.</b>", ["taught"], "Last year: geçmiş zaman. Teach düzensizdir: taught.", "Mr Brown taught us history last year."),
+ fill(1, "Boşluğu doldur: <b>She ___ (teach) science at a school in Berlin.</b> (her gün yaptığı iş)", ["teaches"], "Geniş zaman, she: teach → teaches (ch ile biten fiil -es alır).", "She teaches science at a school in Berlin."),
+ mc(1, "<b>term</b> ne demek?", ["dönem", "sınav", "not", "ödev"], "Term: okulda dönem. The first term: birinci dönem.", say="term"),
+ au(1, "The first term finishes in December.", ["The first term finishes in December.", "The first term starts in December.", "The first exam finishes in December.", "The first term finishes in November."], "“Birinci dönem aralıkta bitiyor” hangisi?", "Term: dönem. Finishes: bitiyor."),
+ build(1, "“Babam bana matematik öğretti” cümlesini kur.", "My father taught me maths.", ["teached", "teach"], "Teach → taught. “Teached” diye bir biçim yoktur."),
+ typ(1, "We have a lot of homework.", "“Çok ödevimiz var” cümlesini İngilizce yaz (We ile başla).", "We have a lot of homework. Homework çoğul -s almaz."),
+ # --- 2 · Üniversiteye başvuru, zorunluluk ve tavsiye
+ info(2, "Üniversiteye başvuru: şartlar ve zorunluluk", [
+   "Üniversite kelimeleri: <b>lecture</b> ders, konferans · <b>professor</b> profesör · <b>international</b> uluslararası · <b>dormitory</b> öğrenci yurdu.",
+   "Para: <b>tuition fee</b> okul ücreti, harç · <b>scholarship</b> burs. Şart: <b>requirement</b>. Sorular: <b>What are the requirements?</b> · <b>How much is the tuition fee?</b> · <b>When is the deadline?</b>",
+   "Zorunluluk ve tavsiye (Ders 59–61): <b>have to</b>, <b>must</b> zorunda olmak · <b>don't have to</b> gerek yok · <b>should</b> -meli, tavsiye. <b>I have to pass an English exam.</b> · <b>You should apply for a scholarship.</b>"],
+  [("lecture", "lekçır", "(üniversitede) ders, konferans"), ("professor", "prıfesır", "profesör"), ("international", "intırneşınıl", "uluslararası"), ("There are many international students.", "deır ar meni intırneşınıl styuudınts", "Birçok uluslararası öğrenci var."), ("dormitory", "dormıtori", "öğrenci yurdu"), ("tuition fee", "tuuişın fii", "okul ücreti, harç"), ("How much is the tuition fee?", "hau maç iz dı tuuişın fii", "Okul ücreti ne kadar?"), ("scholarship", "skalırşip", "burs"), ("requirement", "rikvayırmınt", "şart, koşul"), ("What are the requirements?", "vat ar dı rikvayırmınts", "Şartlar neler?"), ("I have to pass an English exam.", "ay hef tu pes ın ingliş igzem", "Bir İngilizce sınavını geçmem gerekiyor."), ("You should apply for a scholarship.", "yu şud ıplay for ı skalırşip", "Burs için başvurmalısın.")]),
+ mc(2, "<b>scholarship</b> ne demek?", ["burs", "okul ücreti", "öğrenci yurdu", "ders programı"], "Scholarship: burs. Okul ücreti tuition fee'dir.", say="scholarship"),
+ mc(2, "Üniversiteye başvuracaksın. Şartları nasıl sorarsın?", ["What are the requirements?", "What is the requirements?", "What are the requirement?", "Where are the requirements?"], "Requirements çoğul: What are…?", say="What are the requirements?"),
+ mc(2, "Boşluğu doldur: <b>All students ___ pass an English exam.</b> (zorunlu)", ["have to", "has to", "don't have to", "should to"], "Students çoğul: have to. Should'dan sonra to gelmez.", say="All students have to pass an English exam."),
+ mc(2, "<b>You don't have to live in the dormitory</b> ne demek?", ["Yurtta kalmak zorunda değilsin", "Yurtta kalmamalısın", "Yurtta kalamazsın", "Yurtta kalmak zorundasın"], "Don't have to: zorunda değilsin, gerek yok. Yasak değildir.", say="You don't have to live in the dormitory."),
+ fill(2, "Boşluğu doldur: <b>You ___ apply early. It's a good idea.</b> (tavsiye)", ["should"], "Should: tavsiye. Should + yalın fiil.", "You should apply early. It's a good idea."),
+ fill(2, "Boşluğu doldur: <b>How much is the tuition ___?</b> (ücret)", ["fee"], "Tuition fee: okul ücreti, harç.", "How much is the tuition fee?"),
+ au(2, "Our professor gives two lectures a week.", ["Our professor gives two lectures a week.", "Our professor gives three lectures a week.", "Our teacher gives two lessons a week.", "Our professor gives two lectures a day."], "“Profesörümüz haftada iki ders veriyor” hangisi?", "Lecture: “lekçır”, üniversitede ders."),
+ build(2, "“Son tarih ne zaman?” sorusunu kur.", "When is the deadline?", ["How", "date"], "Deadline: son tarih.", listen=True),
+ typ(2, "What are the requirements?", "“Şartlar neler?” sorusunu İngilizce yaz (What ile başla).", "What are the requirements? Requirements çoğuldur."),
+ # --- 3 · Kursa kaydolmak, begin
+ info(3, "Kursa kaydolmak · begin → began → begun", [
+   "<b>enrol</b>: kursa ya da okula kaydolmak. Kalıp: <b>I'd like to enrol on this course.</b> Bu kursa kaydolmak istiyorum.",
+   "Düzey: <b>beginner</b> başlangıç düzeyindeki öğrenci · <b>advanced</b> ileri düzey. <b>a course for beginners</b> · <b>an advanced course</b>.",
+   "<b>begin</b>: başlamak; start ile aynı anlamdadır. Düzensizdir: <b>begin → began → begun</b>. <b>The course begins in September.</b> · <b>The lesson began at nine.</b> · <b>The term has already begun.</b>"],
+  [("enrol", "inroul", "kaydolmak"), ("I'd like to enrol on this course.", "ayd layk tu inroul an dis kors", "Bu kursa kaydolmak istiyorum."), ("beginner", "biginır", "başlangıç düzeyindeki öğrenci"), ("advanced", "ıdvenst", "ileri düzey"), ("Is this course for beginners?", "iz dis kors for biginırz", "Bu kurs başlangıç düzeyi için mi?"), ("begin → began → begun", "bigin → bigen → bigan", "başlamak → başladı → başlamış", "begin, began, begun"), ("The course begins in September.", "dı kors biginz in septembır", "Kurs eylülde başlıyor."), ("The lesson began at nine.", "dı lesın bigen et nayn", "Ders dokuzda başladı."), ("The term has already begun.", "dı törm hez olredi bigan", "Dönem çoktan başladı.")]),
+ mc(3, "<b>I'd like to enrol on this course</b> ne demek?", ["Bu kursa kaydolmak istiyorum", "Bu kursu bitirmek istiyorum", "Bu kursu iptal etmek istiyorum", "Bu kursta ders vermek istiyorum"], "Enrol: kaydolmak.", say="I'd like to enrol on this course."),
+ mc(3, "Hiç İngilizce bilmiyorsun. Hangi kurs sana göre?", ["a course for beginners", "an advanced course", "a course for teachers", "a lecture for professors"], "Beginner: yeni başlayan. Advanced: ileri düzey.", say="a course for beginners"),
+ match(3, "Fiilleri Türkçeleriyle eşleştir.", [("begin", "başlamak"), ("began", "başladı"), ("teach", "öğretmek"), ("taught", "öğretti")], "İki düzensiz fiil: begin → began, teach → taught."),
+ fill(3, "Boşluğu doldur: <b>Yesterday the lesson ___ (begin) at nine.</b>", ["began"], "Yesterday: geçmiş zaman. Begin → began.", "Yesterday the lesson began at nine."),
+ fill(3, "Boşluğu doldur: <b>The term has already ___ (begin).</b>", ["begun"], "Has + 3. hâl. Begin → began → begun.", "The term has already begun."),
+ mc(3, "Boşluğu doldur: <b>The course ___ in September.</b>", ["begins", "begin", "begun", "beginning"], "Program ve tarife için geniş zaman: the course begins.", say="The course begins in September."),
+ au(3, "Is this course for beginners?", ["Is this course for beginners?", "Is this course for advanced students?", "Is this class for beginners?", "Is the course for teachers?"], "“Bu kurs başlangıç düzeyi için mi?” hangisi?", "Beginners: “biginırz”."),
+ build(3, "“Bu kursa kaydolmak istiyorum” cümlesini kur.", "I'd like to enrol on this course.", ["for", "begin"], "I'd like to + yalın fiil. Enrol on a course: bir kursa kaydolmak."),
+ typ(3, "The course begins in September.", "“Kurs eylülde başlıyor” cümlesini İngilizce yaz (The ile başla).", "The course begins in September. Begins: b-e-g-i-n-s."),
+ # --- 4 · Gelecek: going to, will, şimdiki zaman
+ info(4, "Geleceği anlatmanın üç yolu", [
+   "<b>going to</b>: önceden verilmiş karar, plan. <b>I'm going to apply to a university.</b>",
+   "<b>will</b>: o anda verilen karar, söz, yardım teklifi ve tahmin. <b>I'll help you with your homework.</b> · <b>I think the exam will be easy.</b>",
+   "<b>Şimdiki zaman</b>: günü, saati belli, ayarlanmış buluşma ve randevu. <b>I'm meeting my professor on Friday.</b>",
+   "Tarife ve programlarda geniş zaman da kullanılır: <b>The course begins in September.</b>"],
+  [("I'm going to apply to a university.", "aym gouing tu ıplay tu ı yuunivörsiti", "Bir üniversiteye başvuracağım."), ("Next year I'm going to study history.", "nekst yiır aym gouing tu stadi histıri", "Gelecek yıl tarih okuyacağım."), ("I'll help you with your homework.", "ayl help yu vit yur houmvörk", "Ödevine yardım ederim."), ("I think the exam will be easy.", "ay tink di igzem vil bi iizi", "Bence sınav kolay olacak."), ("I'm meeting my professor on Friday.", "aym miiting may prıfesır an fraydey", "Cuma günü profesörümle görüşüyorum.")]),
+ mc(4, "Kararını önceden verdin, planın hazır. Hangisi?", ["I'm going to apply to a university next year.", "I applied to a university next year.", "I'm apply to a university next year.", "I going to apply to a university next year."], "Önceden verilmiş karar: am going to + yalın fiil.", say="I'm going to apply to a university next year."),
+ mc(4, "Arkadaşın ödevini anlamadı. O anda yardım teklif ediyorsun. Ne dersin?", ["I'll help you.", "I'm going to helping you.", "I helped you tomorrow.", "I help you yesterday."], "O anda verilen karar ve teklif: will. I'll help you.", say="I'll help you."),
+ mc(4, "Boşluğu doldur: <b>I ___ my professor at ten tomorrow. It's in my calendar.</b>", ["am meeting", "meet", "met", "meeting"], "Saati belli, ayarlanmış buluşma: şimdiki zaman, am meeting.", say="I am meeting my professor at ten tomorrow. It's in my calendar."),
+ fill(4, "Boşluğu doldur: <b>Next year I'm going ___ (study) science.</b>", ["to study"], "Going to + yalın fiil: going to study.", "Next year I'm going to study science."),
+ fill(4, "Boşluğu doldur: <b>I think the exam ___ (be) easy.</b>", ["will be"], "I think ile tahmin: will + yalın fiil, will be.", "I think the exam will be easy."),
+ mc(4, "<b>I'm going to apply for a scholarship</b> ne demek?", ["Burs için başvuracağım", "Burs için başvurdum", "Burs için başvurmalıyım", "Burs için başvurmak zorunda değilim"], "Am going to + fiil: …acağım (plan).", say="I'm going to apply for a scholarship."),
+ au(4, "Are you going to live in the dormitory?", ["Are you going to live in the dormitory?", "Are you going to stay in the dormitory?", "Do you live in the dormitory?", "Are you going to live near the university?"], "“Yurtta mı kalacaksın?” hangisi?", "Are you going to…?: …acak mısın?"),
+ build(4, "“Bir üniversiteye başvuracağım” cümlesini kur.", "I'm going to apply to a university.", ["will", "applying"], "Am going to + yalın fiil.", listen=True),
+ typ(4, "I'm meeting my professor on Friday.", "“Cuma günü profesörümle görüşüyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm meeting my professor on Friday. Ayarlanmış buluşma: şimdiki zaman.", ans=["I'm meeting my professor on Friday", "I am meeting my professor on Friday"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("I'm going to apply to a university.", "aym gouing tu ıplay tu ı yuunivörsiti", "Bir üniversiteye başvuracağım."), ("What are the requirements?", "vat ar dı rikvayırmınts", "Şartlar neler?"), ("I have to pass an English exam.", "ay hef tu pes ın ingliş igzem", "Bir İngilizce sınavını geçmem gerekiyor."), ("How much is the tuition fee?", "hau maç iz dı tuuişın fii", "Okul ücreti ne kadar?")]),
+ order(5, "Dil okulundaki konuşmayı sıraya diz.", ["Good morning. How can I help you?", "Hello. I'd like to enrol on an English course.", "Of course. Are you a beginner?", "No, I'm not. I'd like an advanced course.", "The advanced course begins on Monday. Please fill in this form.", "Thank you. I'll fill it in now."], "Karşılama, istek, düzey sorusu ve cevabı, kursun günü, en sonda form.", say="@d96"),
+ read("r96", mc(5, "Yeni dönem ne zaman başlıyor?", ["5 Eylül'de", "1 Ağustos'ta", "Aralıkta", "Pazartesi"], "The new term begins on the fifth of September.")),
+ read("r96", tf(5, "Yurtta bir oda ayda dört yüz euro.", True, "A room in our dormitory costs four hundred euros a month.")),
+ read("r96", fill(5, "Metne göre boşluğu doldur: <b>The deadline for applications is the first of ___.</b>", ["August"], "The deadline for applications is the first of August: başvurular için son tarih 1 Ağustos.", "The deadline for applications is the first of August.")),
+ lau(5, "@d96a", "Dinle. Tom hangi alanda okumak istiyor?", "Tom <b>I want to study science</b> dedi. Hangi alanda okumak istiyor?", ["Fen bilimleri", "Tarih", "Matematik", "İngilizce"], "Science: fen, bilim.", ll=True),
+ lau(5, "@d96a", "Yeniden dinle. Üniversitenin şartları neler?", "Tom <b>I have to pass a German exam, and I need a high school diploma</b> dedi. Şartlar neler?", ["Almanca sınavını geçmek ve lise diploması", "İngilizce sınavı ve iş deneyimi", "Yalnız lise diploması", "Almanca sınavı ve burs"], "I have to pass a German exam: Almanca sınavını geçmem gerekiyor. High school diploma: lise diploması.", ll=True),
+ lau(5, "@d96a", "Son kez dinle. Tom okul ücreti için ne yapacak?", "Tom <b>It's not cheap, so I'm going to apply for a scholarship</b> dedi. Ne yapacak?", ["Burs için başvuracak", "Bir işte çalışacak", "Yurtta kalmayacak", "Başka bir üniversite arayacak"], "I'm going to apply for a scholarship: burs için başvuracağım.", ll=True, tr=True),
+ mc(5, "Planını doğru anlatan hangisi?", ["Next year I'm going to apply to a university. I have to pass an English exam, so I'm studying every day.", "Next year I going to apply to a university. I have pass an English exam, so I'm study every day.", "Next year I'm going apply to a university. I must to pass an English exam, so I studying every day.", "Next year I'm going to applying to a university. I has to pass an English exam, so I'm studying every day."], "Going to + yalın fiil, have to + yalın fiil, am + fiil-ing. Okul ve üniversite işlerini İngilizce konuşabiliyorsun.", say="Next year I'm going to apply to a university. I have to pass an English exam, so I'm studying every day."),
+]
+
+LESSON = lesson(96, "Okul ve kurs", "okul dersleri · üniversiteye başvuru · kursa kaydolmak · begin, teach · geleceğin üç yolu",
+  ["Tekrar · Ders 1–95", "96.1 · Okul dersleri, ödev ve not", "96.2 · Üniversiteye başvuru", "96.3 · Kursa kaydolmak · begin", "96.4 · Geleceği anlatmanın üç yolu", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–95'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d96": [("f", "Good morning. How can I help you?"), ("m", "Hello. I'd like to enrol on an English course."), ("f", "Of course. Are you a beginner?"), ("m", "No, I'm not. I'd like an advanced course."), ("f", "The advanced course begins on Monday. Please fill in this form."), ("m", "Thank you. I'll fill it in now.")],
+ "d96a": [("f", "Hi Tom. What are you going to do after the course?"), ("m", "I'm going to apply to a university in Berlin. I want to study science."), ("f", "Great! What are the requirements?"), ("m", "I have to pass a German exam, and I need a high school diploma."), ("f", "Is the tuition fee expensive?"), ("m", "It's not cheap, so I'm going to apply for a scholarship."), ("f", "Good luck! I'm sure you will get it."), ("m", "Thanks. I'm meeting a professor there next month.")],
+}

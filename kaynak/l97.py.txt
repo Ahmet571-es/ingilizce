@@ -1,0 +1,120 @@
+from dsl import *
+
+WORDS = [
+ ("British", "british", "İngiliz"), ("American", "ımerikın", "Amerikalı, Amerikan"), ("the UK", "dı yu key", "Birleşik Krallık"), ("the USA", "dı yu es ey", "Amerika Birleşik Devletleri"),
+ ("apartment", "ıpartmınt", "daire (flat)"), ("elevator", "elıveytır", "asansör (lift)"), ("restroom", "restruum", "tuvalet (dışarıda)"), ("garbage", "garbic", "çöp (rubbish)"),
+ ("store", "stor", "mağaza, dükkân (shop)"), ("drugstore", "dragstor", "eczane, ilaç ve gündelik eşya satan dükkân"), ("subway", "sabvey", "metro (underground)"),
+ ("sidewalk", "saydvok", "kaldırım (pavement)"), ("truck", "trak", "kamyon (lorry)"), ("zip code", "zip koud", "posta kodu (postcode)"), ("petrol", "petrıl", "benzin (İngiliz İngilizcesi)"),
+ ("gas", "ges", "benzin (Amerika'da); gaz"), ("vacation", "veykeyşın", "tatil (holiday)"), ("cell phone", "sel foun", "cep telefonu (mobile)"), ("pants", "pents", "pantolon (trousers)"),
+ ("movie", "muuvi", "film (film)"), ("mail", "meyl", "posta, mektuplar"), ("soccer", "sakır", "futbol (football)"), ("résumé", "rezımey", "özgeçmiş (CV)"),
+ ("fries", "frayz", "patates kızartması"), ("chips", "çips", "İngiltere'de patates kızartması; Amerika'da paket cips"),
+ ("check", "çek", "hesap (Amerika'da restoran hesabı)"), ("line", "layn", "kuyruk (Amerika'da)"), ("fall", "fol", "sonbahar (Amerika'da)"),
+ ("have got", "hev gat", "sahip olmak (= have)"), ("ground floor", "graund flor", "zemin kat"),
+ ("I've got a question.", "ayv gat ı kvesçın", "Bir sorum var."), ("Have you got a pen?", "hev yu gat ı pen", "Kalemin var mı?"),
+ ("Where is the restroom?", "veır iz dı restruum", "Tuvalet nerede?"), ("Can I have the check, please?", "ken ay hev dı çek, pliiz", "Hesabı alabilir miyim, lütfen?"),
+ ("I live in an apartment on the second floor.", "ay liv in ın ıpartmınt an dı sekınd flor", "İkinci katta bir dairede oturuyorum."),
+]
+
+READS = {
+ "r97": ("Hi from New York!", [
+   "Hi Anna,",
+   "I've been in New York for a week, and I'm learning a new language: American English! Here my flat is an apartment, and the lift is an elevator. My apartment is on the fourth floor. In London, that is the third floor!",
+   "Yesterday I ordered chips in a restaurant. The waiter brought me a small packet, not hot chips. Here you have to say fries! After dinner I wanted the bill, so I asked for the check.",
+   "I've got a lot of new words now. Take care,<br>Emma"]),
+}
+PHON = {"trousers, pants": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")], "Excuse me, where is the restroom?": [("ɛkskjˈuːs", "ɛkskjˈuːz")],
+        "@d97": [("ɛkskjˈuːs", "ɛkskjˈuːz")], "@d97a": [("ɛkskjˈuːs", "ɛkskjˈuːz")]}
+
+QS = [
+ # --- 0 · Tekrar (A1: yer edatları, Can I try it on?, Do you have…? · A2: flew, bigger, return ticket, prefer … to)
+ mc(0, "“Kitap masanın altında” nasıl denir?", ["The book is under the table.", "The book is behind the table.", "The book is on the table.", "The book is between the table."], "Under: altında. Behind: arkasında. On: üstünde.", say="The book is under the table."),
+ au(0, "Can I try it on?", ["Can I try it on?", "Can I try this one?", "Can I buy it?", "Can I pay by card?"], "Mağazada “Deneyebilir miyim?” hangisi?", "Try on: üstünde denemek."),
+ mc(0, "<b>Do you have a pen?</b> Hayır, yok. Ne dersin?", ["No, I don't.", "No, I haven't.", "No, I'm not.", "No, I didn't."], "Do ile sorulan soruya do ile cevap verilir: No, I don't.", say="No, I don't."),
+ fill(0, "Boşluğu doldur: <b>We ___ (fly) to New York last summer.</b>", ["flew"], "Fly düzensizdir: fly → flew.", "We flew to New York last summer."),
+ mc(0, "Boşluğu doldur: <b>New York is ___ than Toronto.</b>", ["bigger", "big", "more big", "biggest"], "Kısa sıfat + er + than. Big → bigger (g ikilenir).", say="New York is bigger than Toronto."),
+ mc(0, "<b>A return ticket, please</b> ne demek?", ["Gidiş-dönüş bileti, lütfen", "Tek gidiş bileti, lütfen", "Bileti iade etmek istiyorum", "Biletimi kaybettim"], "Return ticket: gidiş-dönüş bileti.", say="A return ticket, please."),
+ fill(0, "Boşluğu doldur: <b>I prefer tea ___ coffee.</b>", ["to"], "Prefer A to B: A'yı B'ye tercih etmek.", "I prefer tea to coffee."),
+ # --- 1 · Evde ve şehirde: iki kelime
+ info(1, "Aynı şey, iki kelime: evde ve şehirde", [
+   "Bu uygulama İngiliz İngilizcesini (<b>British English</b>) öğretir. Amerika'da (<b>the USA</b>) bazı şeylerin adı başkadır: <b>American English</b>. İkisi de doğrudur; Amerikan kelimelerini duyunca tanıman yeter. Birleşik Krallık: <b>the UK</b>.",
+   "Evde: <b>flat</b> → <b>apartment</b> daire · <b>lift</b> → <b>elevator</b> asansör · <b>rubbish</b> → <b>garbage</b> çöp. Dışarıdaki tuvalete (restoran, mağaza) Amerika'da <b>restroom</b> denir.",
+   "Şehirde: <b>shop</b> → <b>store</b> · <b>pharmacy</b> → <b>drugstore</b> · <b>underground</b> → <b>subway</b> metro · <b>pavement</b> → <b>sidewalk</b> kaldırım · <b>lorry</b> → <b>truck</b> kamyon · <b>postcode</b> → <b>zip code</b> posta kodu.",
+   "Benzin: İngiltere'de <b>petrol</b>, Amerika'da <b>gas</b>. Gas'ın bildiğin anlamı doğal gazdı; Amerika'da arabanın benzini de gas'tır."],
+  [("British English", "british ingliş", "İngiliz İngilizcesi"), ("American English", "ımerikın ingliş", "Amerikan İngilizcesi"), ("the UK", "dı yu key", "Birleşik Krallık"), ("the USA", "dı yu es ey", "Amerika Birleşik Devletleri"),
+   ("flat → apartment", "flet → ıpartmınt", "daire", "flat, apartment"), ("lift → elevator", "lift → elıveytır", "asansör", "lift, elevator"), ("rubbish → garbage", "rabiş → garbic", "çöp", "rubbish, garbage"), ("toilet → restroom", "toylıt → restruum", "tuvalet", "toilet, restroom"),
+   ("shop → store", "şap → stor", "dükkân, mağaza", "shop, store"), ("pharmacy → drugstore", "farmısi → dragstor", "eczane", "pharmacy, drugstore"), ("underground → subway", "andırgraund → sabvey", "metro", "underground, subway"), ("pavement → sidewalk", "peyvmınt → saydvok", "kaldırım", "pavement, sidewalk"),
+   ("lorry → truck", "lari → trak", "kamyon", "lorry or truck"), ("postcode → zip code", "poustkoud → zip koud", "posta kodu", "postcode, zip code"), ("petrol → gas", "petrıl → ges", "benzin", "petrol, gas")]),
+ match(1, "İngiliz kelimesini Amerikan karşılığıyla eşleştir.", [("flat", "apartment"), ("lift", "elevator"), ("shop", "store"), ("underground", "subway")], "Soldakiler İngiliz, sağdakiler Amerikan İngilizcesi."),
+ mc(1, "Amerika'da bir restorandasın ve tuvaleti arıyorsun. Ne sorarsın?", ["Where is the restroom?", "Where is the bedroom?", "Where is the kitchen?", "Where is the reception?"], "Restroom: Amerika'da restoran, mağaza gibi yerlerdeki tuvalet.", say="Where is the restroom?"),
+ mc(1, "<b>garbage</b> ne demek?", ["çöp", "bahçe", "garaj", "benzin"], "Garbage: çöp. İngiliz İngilizcesinde rubbish.", say="garbage"),
+ mc(1, "Amerikalı arkadaşın <b>Let's take the subway</b> diyor. Neye binmek istiyor?", ["Metroya", "Otobüse", "Taksiye", "Kamyona"], "Subway: metro. İngiltere'de underground.", say="Let's take the subway."),
+ mc(1, "<b>The truck is on the sidewalk!</b> ne demek?", ["Kamyon kaldırımın üstünde!", "Kamyon yolun ortasında!", "Araba otoparkta!", "Kamyon köprünün üstünde!"], "Truck: kamyon (lorry). Sidewalk: kaldırım (pavement).", say="The truck is on the sidewalk!"),
+ fill(1, "Boşluğu doldur: <b>Excuse me, where is the ___?</b> (tuvalet, Amerika'da)", ["restroom"], "Restroom: Amerika'da dışarıdaki tuvalet.", "Excuse me, where is the restroom?"),
+ fill(1, "Boşluğu doldur: <b>In the USA, the postcode is called the zip ___.</b>", ["code"], "Zip code: Amerika'da posta kodu.", "In the USA, the postcode is called the zip code."),
+ au(1, "I need some gas for my car.", ["I need some gas for my car.", "I need some gas for my house.", "I need some oil for my car.", "I need some water for my car."], "Amerikalı biri “Arabam için biraz benzin lazım” diyor. Hangisi?", "Gas: Amerika'da benzin. İngiltere'de petrol."),
+ typ(1, "Where is the elevator?", "“Asansör nerede?” sorusunu Amerikan İngilizcesiyle yaz (Where ile başla).", "Where is the elevator? Elevator: e-l-e-v-a-t-o-r.", ans=["Where is the elevator", "Where's the elevator"]),
+ # --- 2 · Günlük hayatta: iki kelime, yeni anlamlar
+ info(2, "Günlük hayatta iki kelime, bildiğin kelimelere yeni anlamlar", [
+   "<b>holiday</b> → <b>vacation</b> tatil · <b>mobile</b> → <b>cell phone</b> cep telefonu · <b>trousers</b> → <b>pants</b> pantolon · <b>film</b> → <b>movie</b> · <b>football</b> → <b>soccer</b> · <b>CV</b> → <b>résumé</b> özgeçmiş.",
+   "<b>mail</b>: posta, gelen mektuplar: <b>Is there any mail for me?</b> Patates kızartması: İngiltere'de <b>chips</b>, Amerika'da <b>fries</b>. Dikkat: Amerika'da chips paket cipsidir.",
+   "Bildiğin üç kelime Amerika'da başka bir şey de demektir: <b>check</b> restoran hesabı (bill) · <b>line</b> kuyruk (queue) · <b>fall</b> sonbahar (autumn). <b>Can I have the check, please?</b>"],
+  [("holiday → vacation", "halıdey → veykeyşın", "tatil", "holiday, vacation"), ("mobile → cell phone", "moubayl → sel foun", "cep telefonu", "mobile, cell phone"), ("trousers → pants", "trauzırz → pents", "pantolon", "trousers, pants"), ("film → movie", "film → muuvi", "film", "film, movie"),
+   ("football → soccer", "futbol → sakır", "futbol", "football, soccer"), ("CV → résumé", "sii vii → rezımey", "özgeçmiş", "CV, résumé"), ("chips → fries", "çips → frayz", "patates kızartması", "chips, fries"), ("Is there any mail for me?", "iz deır eni meyl for mi", "Bana posta var mı?"),
+   ("bill → check", "bil → çek", "hesap", "bill, check"), ("queue → line", "kyuu → layn", "kuyruk", "Wait in the queue. Wait in the line."), ("autumn → fall", "otım → fol", "sonbahar", "autumn, fall"), ("Can I have the check, please?", "ken ay hev dı çek, pliiz", "Hesabı alabilir miyim, lütfen?")]),
+ match(2, "İngiliz kelimesini Amerikan karşılığıyla eşleştir.", [("holiday", "vacation"), ("film", "movie"), ("mobile", "cell phone"), ("trousers", "pants")], "Dört gündelik kelime, iki ayrı ad."),
+ mc(2, "Amerika'da bir restorandasın ve hesabı istiyorsun. Ne dersin?", ["Can I have the check, please?", "Can I have the chips, please?", "Can I have the line, please?", "Can I have the mail, please?"], "Check: Amerika'da restoran hesabı (bill).", say="Can I have the check, please?"),
+ mc(2, "Amerikalı biri <b>Is there a long line?</b> diye soruyor. Ne soruyor?", ["Uzun bir kuyruk var mı?", "Uzun bir yol var mı?", "Uzun bir tren var mı?", "Uzun bir mektup var mı?"], "Line: Amerika'da kuyruk (queue).", say="Is there a long line?"),
+ mc(2, "Amerika'da <b>fries</b> istersen ne gelir?", ["Patates kızartması", "Paket cips", "Balık", "Salata"], "Fries: patates kızartması. İngiltere'de buna chips denir.", say="fries"),
+ mc(2, "<b>We are going on vacation in the fall.</b> ne demek?", ["Sonbaharda tatile gidiyoruz", "Yazın tatile gidiyoruz", "Sonbaharda işe başlıyoruz", "Kışın tatile gidiyoruz"], "Vacation: tatil. Fall: Amerika'da sonbahar.", say="We are going on vacation in the fall."),
+ fill(2, "Boşluğu doldur: <b>In the USA, football is called ___.</b>", ["soccer"], "Soccer: Amerika'da futbol.", "In the USA, football is called soccer."),
+ fill(2, "Boşluğu doldur: <b>Please send your ___ to Mr Smith.</b> (CV, Amerika'da)", ["résumé", "resume"], "Résumé: Amerika'da özgeçmiş. Harf işaretleri olmadan resume diye de yazılır.", "Please send your résumé to Mr Smith."),
+ au(2, "Let's watch a movie tonight.", ["Let's watch a movie tonight.", "Let's watch a match tonight.", "Let's watch a movie tomorrow.", "Let's make a movie tonight."], "“Bu akşam film izleyelim” hangisi?", "Movie: Amerika'da film."),
+ build(2, "“Hesabı alabilir miyim, lütfen?” sorusunu kur (Amerikan İngilizcesi).", "Can I have the check, please?", ["chips", "give"], "Check: Amerika'da hesap. İngiltere'de Can I have the bill, please?", listen=True),
+ # --- 3 · have got
+ info(3, "have got = have", [
+   "İngiliz İngilizcesinde sahip olmayı anlatmak için <b>have got</b> da kullanılır; anlamı have ile aynıdır. <b>I've got a question.</b> = I have a question. Bir sorum var.",
+   "Soru: <b>Have you got a pen?</b> (= Do you have a pen?) Cevap: <b>Yes, I have.</b> · <b>No, I haven't.</b> Olumsuz: <b>I haven't got a car.</b>",
+   "He, she, it ile <b>has got</b>: <b>She's got two children.</b> Buradaki 's, has'tir. Amerika'da çoğu zaman Do you have…? denir."],
+  [("have got", "hev gat", "sahip olmak (= have)"), ("I've got a question.", "ayv gat ı kvesçın", "Bir sorum var."), ("Have you got a pen?", "hev yu gat ı pen", "Kalemin var mı?"), ("Yes, I have.", "yes, ay hev", "Evet, var."), ("No, I haven't.", "nou, ay hevınt", "Hayır, yok."), ("I haven't got a car.", "ay hevınt gat ı kar", "Arabam yok."), ("She's got two children.", "şiiz gat tuu çildrın", "İki çocuğu var.")]),
+ mc(3, "<b>I've got a question</b> ne demek?", ["Bir sorum var", "Bir soru sordum", "Bir soruyu cevapladım", "Soruyu anlamadım"], "I've got = I have: bende var.", say="I've got a question."),
+ mc(3, "<b>Have you got a pen?</b> Evet, var. Ne dersin?", ["Yes, I have.", "Yes, I do.", "Yes, I got.", "Yes, I am."], "Have you got…? sorusuna have ile cevap verilir.", say="Yes, I have."),
+ mc(3, "Hangisi <b>She has two children</b> ile aynı anlamdadır?", ["She's got two children.", "She's gone two children.", "She got two children yesterday.", "She has get two children."], "She's got = She has got = She has.", say="She's got two children."),
+ mc(3, "Boşluğu doldur: <b>___ you got a car?</b>", ["Have", "Do", "Are", "Has"], "Have got sorusu Have ile başlar: Have you got…?", say="Have you got a car?"),
+ fill(3, "Boşluğu doldur: <b>I haven't ___ a car.</b> (have got, olumsuz)", ["got"], "Olumsuz: haven't got.", "I haven't got a car."),
+ fill(3, "Boşluğu doldur: <b>He ___ got a new phone.</b>", ["has", "'s"], "He ile has got. Kısaltması He's got.", "He has got a new phone."),
+ au(3, "Have you got any questions?", ["Have you got any questions?", "Have you got any children?", "Do you have any questions?", "Have you got a question?"], "“Sorunuz var mı?” (have got ile) hangisi?", "Any questions: hiç soru. Have you got…?"),
+ build(3, "“Bir sorum var” cümlesini kur (have got ile).", "I've got a question.", ["have", "get"], "I've got = I have got = I have."),
+ typ(3, "Have you got a pen?", "“Kalemin var mı?” sorusunu have got ile İngilizce yaz.", "Have you got a pen? Have başa gelir."),
+ # --- 4 · Katlar
+ info(4, "Katlar: ground floor ve first floor", [
+   "İngiltere'de sokağa açılan kat <b>ground floor</b> (zemin kat); bir üstü <b>first floor</b>, onun üstü <b>second floor</b>.",
+   "Amerika'da sokağa açılan kat <b>first floor</b>; bir üstü <b>second floor</b>. Yani Londra'daki first floor, New York'taki second floor'dur.",
+   "Adres verirken ya da asansörde buna dikkat et: <b>I live in an apartment on the second floor.</b> diyen Amerikalı, sokak katının bir üstünde oturur."],
+  [("ground floor", "graund flor", "zemin kat"), ("The reception is on the ground floor.", "dı risepşın iz an dı graund flor", "Resepsiyon zemin katta."), ("first floor", "först flor", "İngiltere'de 1. kat; Amerika'da zemin kat"), ("second floor", "sekınd flor", "İngiltere'de 2. kat; Amerika'da 1. kat"), ("I live in an apartment on the second floor.", "ay liv in ın ıpartmınt an dı sekınd flor", "İkinci katta bir dairede oturuyorum."), ("The restroom is on the first floor.", "dı restruum iz an dı först flor", "Tuvalet birinci katta.")]),
+ mc(4, "Londra'da bir binaya girdin; sokağa açılan kattasın. Bu katın adı ne?", ["ground floor", "first floor", "second floor", "top floor"], "İngiltere'de sokak katı ground floor'dur.", say="ground floor"),
+ mc(4, "New York'ta sokağa açılan katın adı ne?", ["first floor", "ground floor", "second floor", "third floor"], "Amerika'da sokak katı first floor'dur.", say="first floor"),
+ mc(4, "Londra'daki <b>first floor</b>, New York'ta hangi kattır?", ["second floor", "first floor", "ground floor", "third floor"], "İngiltere'de ground floor'dan sonra first gelir; Amerika'da first floor'dan sonra second.", say="second floor"),
+ mc(4, "New York'ta biri <b>I live on the second floor</b> diyor. Nerede oturuyor?", ["Sokak katının bir üstünde", "Sokak katında", "Sokak katının iki üstünde", "Bodrum katta"], "Amerika'da first floor sokak katıdır; second floor onun bir üstüdür.", say="I live on the second floor."),
+ fill(4, "Boşluğu doldur: <b>The reception is on the ___ floor.</b> (zemin, İngiliz İngilizcesi)", ["ground"], "Ground floor: zemin kat.", "The reception is on the ground floor."),
+ au(4, "The restroom is on the first floor.", ["The restroom is on the first floor.", "The restroom is on the third floor.", "The bathroom is on the first floor.", "The restroom is on the ground floor."], "“Tuvalet birinci katta” hangisi?", "Restroom: Amerika'da tuvalet. First floor: birinci kat."),
+ build(4, "“İkinci katta bir dairede oturuyorum” cümlesini kur (Amerikan İngilizcesi).", "I live in an apartment on the second floor.", ["flat", "at"], "Apartment: Amerika'da daire. On the second floor: ikinci katta.", listen=True),
+ typ(4, "The reception is on the ground floor.", "“Resepsiyon zemin katta” cümlesini İngilizce yaz (The ile başla).", "The reception is on the ground floor. Ground: g-r-o-u-n-d."),
+ # --- 5 · Karma tekrar
+ rep(5, [("I've got a question.", "ayv gat ı kvesçın", "Bir sorum var."), ("Where is the restroom?", "veır iz dı restruum", "Tuvalet nerede?"), ("Can I have the check, please?", "ken ay hev dı çek, pliiz", "Hesabı alabilir miyim, lütfen?"), ("I live in an apartment on the second floor.", "ay liv in ın ıpartmınt an dı sekınd flor", "İkinci katta bir dairede oturuyorum.")]),
+ order(5, "New York'taki bir restoranda geçen konuşmayı sıraya diz.", ["Hi! Are you ready to order?", "Yes. I'd like the chicken with fries, please.", "Sure. Anything to drink?", "Water, please. Excuse me, where is the restroom?", "It's on the second floor. You can take the elevator.", "Thank you."], "Sipariş sorusu, yemek, içecek ve tuvalet sorusu, cevap, teşekkür.", say="@d97"),
+ read("r97", mc(5, "Emma'nın dairesi Londra'daki sayıma göre kaçıncı katta olurdu?", ["Üçüncü katta", "Dördüncü katta", "Zemin katta", "Beşinci katta"], "My apartment is on the fourth floor. In London, that is the third floor!")),
+ read("r97", mc(5, "Emma restoranda chips isteyince ne geldi?", ["Küçük bir paket", "Sıcak patates kızartması", "Balık", "Hesap"], "The waiter brought me a small packet, not hot chips. Amerika'da chips paket cipsidir.")),
+ read("r97", fill(5, "Metne göre boşluğu doldur: <b>After dinner I wanted the bill, so I asked for the ___.</b>", ["check"], "Check: Amerika'da hesap (bill).", "After dinner I wanted the bill, so I asked for the check.")),
+ lau(5, "@d97a", "Dinle. Çöp kutusu nerede?", "Kadın <b>There is a bin next to the elevator</b> dedi. Çöp kutusu nerede?", ["Asansörün yanında", "Resepsiyonun arkasında", "Banyoda", "Sokağın karşısında"], "Next to the elevator: asansörün yanında.", ll=True),
+ lau(5, "@d97a", "Yeniden dinle. Eczane saat kaça kadar açık?", "Kadın <b>There's a drugstore across the street. It's open until ten</b> dedi. Saat kaça kadar açık?", ["Ona kadar", "Dokuza kadar", "Gece yarısına kadar", "Bugün kapalı"], "Open until ten: saat ona kadar açık.", ll=True),
+ lau(5, "@d97a", "Son kez dinle. Adam müzeye nasıl gidecek?", "Kadın <b>Take the subway. The station is two minutes from here</b> dedi. Adam müzeye nasıl gidecek?", ["Metroyla", "Taksiyle", "Yürüyerek", "Otobüsle"], "Subway: Amerika'da metro.", ll=True, tr=True),
+ mc(5, "Amerikalı arkadaşın <b>Let's take the subway to the store and buy some fries.</b> diyor. İngiliz biri bunu nasıl söyler?", ["Let's take the underground to the shop and buy some chips.", "Let's take the lorry to the shop and buy some chips.", "Let's take the underground to the store and buy some fries.", "Let's take the train to the pharmacy and buy some chips."], "Subway → underground, store → shop, fries → chips. Artık iki İngilizceyi de tanıyorsun.", say="Let's take the underground to the shop and buy some chips."),
+]
+
+LESSON = lesson(97, "İngiliz mi, Amerikan mı?", "İngiliz ve Amerikan kelimeleri · yeni anlamlar · have got · katlar",
+  ["Tekrar · Ders 1–96", "97.1 · Evde ve şehirde: iki kelime", "97.2 · Günlük hayatta: iki kelime", "97.3 · have got", "97.4 · Katlar", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–96'nın") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d97": [("f", "Hi! Are you ready to order?"), ("m", "Yes. I'd like the chicken with fries, please."), ("f", "Sure. Anything to drink?"), ("m", "Water, please. Excuse me, where is the restroom?"), ("f", "It's on the second floor. You can take the elevator."), ("m", "Thank you.")],
+ "d97a": [("m", "Excuse me. Where can I put my rubbish?"), ("f", "You mean garbage? There is a bin next to the elevator."), ("m", "Thank you. Is there a pharmacy near here?"), ("f", "Yes, there's a drugstore across the street. It's open until ten."), ("m", "Great. And how can I get to the museum?"), ("f", "Take the subway. The station is two minutes from here.")],
+}
