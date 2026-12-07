@@ -1,0 +1,116 @@
+from dsl import *
+# Ses notları: (1) Tek başına "been" kaydı konuşma tanımadan geçmedi ("bin", "Ben" yazıldı); kelime kartı ve bilgi satırı "I have been" kaydını çalar.
+# (2) "see. saw. seen" üçlüsünde "seen", "scene" diye yazıldı; üçlünün ses metni bu yüzden "I see. I saw. I have seen."
+# (3) Uzun dinlemede "How is your first week?" cümlesi her seste "How was…" diye tanındı; cümle "How was your first week?" yapıldı.
+
+WORDS = [
+ ("been", "biin", "be fiilinin 3. hâli: bulunmuş, olmuş", "I have been"), ("gone", "gan", "go fiilinin 3. hâli: gitmiş"),
+ ("seen", "siin", "see fiilinin 3. hâli: görmüş"), ("done", "dan", "do fiilinin 3. hâli: yapmış"), ("eaten", "iitın", "eat fiilinin 3. hâli: yemiş"),
+ ("drunk", "drank", "drink fiilinin 3. hâli: içmiş"), ("taken", "teykın", "take fiilinin 3. hâli: almış"),
+ ("written", "ritın", "write fiilinin 3. hâli: yazmış"), ("spoken", "spoukın", "speak fiilinin 3. hâli: konuşmuş"), ("given", "givın", "give fiilinin 3. hâli: vermiş"),
+ ("flown", "floun", "fly fiilinin 3. hâli: uçmuş"), ("known", "noun", "know fiilinin 3. hâli: bilmiş, tanımış"), ("forgotten", "forgatın", "forget fiilinin 3. hâli: unutmuş"),
+ ("interview", "intırvyuu", "mülakat, iş görüşmesi"), ("boss", "bos", "patron, amir"), ("colleague", "kaliig", "iş arkadaşı"),
+ ("project", "procekt", "proje"), ("report", "riport", "rapor"), ("training", "treyning", "eğitim"),
+ ("Have you ever been to England?", "hev yu evır biin tu inglınd", "Hiç İngiltere'ye gittin mi?"),
+ ("I have never seen snow.", "ay hev nevır siin snou", "Hiç kar görmedim."),
+ ("She has gone to work.", "şi hez gan tu vörk", "İşe gitti (şu anda orada)."),
+ ("I haven't done it.", "ay hevınt dan it", "Onu yapmadım."),
+ ("Have you written your CV?", "hev yu ritın yur sii vii", "Özgeçmişini yazdın mı?"),
+]
+
+READS = {
+ "r66": ("An email from Emma", [
+   "Hi Anna! I have found a job in a big company in Toronto. This week I have met my new boss and my colleagues. I have done the training and I have written my first report.",
+   "I have never worked in an office, so it is difficult, but I like it. My boss has gone to Germany this week, so the office is quiet. I have not seen the city centre, because I am very busy. Have you ever been to Toronto? See you soon! Emma"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: saw, were, didn't go · A2: düzensiz geçmiş, won't, the cheapest, should)
+ mc(0, "Boşluğu doldur: <b>I ___ Emma at the station yesterday.</b> (Gördüm.)", ["saw", "see", "seed", "sees"], "See düzensizdir; geçmişi saw.", say="I saw Emma at the station yesterday."),
+ mc(0, "Boşluğu doldur: <b>We ___ at home last night.</b>", ["were", "was", "are", "did"], "We ile were gelir.", say="We were at home last night."),
+ build(0, "“Dün işe gitmedim” cümlesini kur.", "I didn't go to work yesterday.", ["went", "wasn't"], "didn't + yalın fiil: didn't go."),
+ match(0, "Fiili geçmişiyle eşleştir.", [("write", "wrote"), ("speak", "spoke"), ("give", "gave"), ("know", "knew")], "Dördü de düzensiz. Bu derste dördünün 3. hâlini de öğreneceksin."),
+ mc(0, "Boşluğu doldur: <b>Don't worry. I ___ be late.</b> (Geç kalmayacağım.)", ["won't", "don't", "wasn't", "not"], "Will'in olumsuzu won't: I won't be late.", say="Don't worry. I won't be late."),
+ au(0, "It's the cheapest shop near here.", ["It's the cheapest shop near here.", "It's the best shop near here.", "It's the cheapest hotel near here.", "It's a cheap shop near here."], "“Buraya yakın en ucuz dükkân” hangisi?", "The cheapest: en ucuz."),
+ typ(0, "You should see a doctor.", "“Bir doktora görünmelisin” cümlesini İngilizce yaz (beş kelime).", "You should see a doctor. Should: l yazılır ama okunmaz."),
+ # --- 1 · been ve gone
+ info(1, "Düzensiz 3. hâller: been ve gone", [
+   "Düzensiz fiillerin 3. hâli -ed almaz; ayrı bir kelimedir ve tek tek öğrenilir. Bu derste en çok kullanılan on üç tanesini öğreneceksin.",
+   "İlk ikisi: <b>go → went → gone</b> ve <b>be → was, were → been</b>. İkisi de bir yere gitmeyi anlatırken kullanılır ama anlamları farklıdır. Been “biin” diye okunur; hızlı konuşmada “bin” gibi duyulur.",
+   "<b>have been to</b>: gittim ve döndüm, yani deneyim. <b>I have been to London.</b> · <b>has gone to</b>: gitti, hâlâ orada. <b>She has gone to work.</b> İşe gitti; şu anda burada değil.",
+   "İki yeni kelime: <b>interview</b> mülakat, <b>boss</b> patron."],
+  [("go → went → gone", "gou → vent → gan", "gitmek → gitti → gitmiş", "go, went, gone"), ("been", "biin", "be fiilinin 3. hâli: bulunmuş", "I have been"), ("Have you ever been to England?", "hev yu evır biin tu inglınd", "Hiç İngiltere'ye gittin mi?"), ("I have been to London.", "ay hev biin tu landın", "Londra'ya gittim (ve döndüm)."), ("She has gone to work.", "şi hez gan tu vörk", "İşe gitti (şu anda orada)."), ("interview", "intırvyuu", "mülakat, iş görüşmesi"), ("boss", "bos", "patron, amir"), ("Tom has gone to an interview.", "tom hez gan tu en intırvyuu", "Tom mülakata gitti (şu anda orada).")]),
+ mc(1, "<b>Have you ever been to England?</b> ne demek?", ["Hiç İngiltere'ye gittin mi?", "Şu anda İngiltere'de misin?", "İngiltere'ye gidecek misin?", "İngiltere'den mi geldin?"], "Have you ever been to…?: hiç …'ye gittin mi?", say="Have you ever been to England?"),
+ mc(1, "Patronun şu anda ofiste yok; mülakata gitti, daha dönmedi. Ne dersin?", ["He has gone to an interview.", "He has been to an interview.", "He goes to an interview.", "He has went to an interview."], "Gitti ve hâlâ orada: has gone to.", say="He has gone to an interview."),
+ mc(1, "<b>I have been to Berlin</b> ne demek?", ["Berlin'e gittim ve döndüm", "Berlin'e gittim, hâlâ oradayım", "Berlin'e gidiyorum", "Berlin'de yaşıyorum"], "have been to: gittim ve döndüm; bu deneyimim var.", say="I have been to Berlin."),
+ fill(1, "Boşluğu doldur: <b>She has ___ (go) to the bank.</b> Gitti, hâlâ orada.", ["gone"], "Go → went → gone. Has'ten sonra 3. hâl: gone.", "She has gone to the bank."),
+ fill(1, "Boşluğu doldur: <b>I have never ___ (be) to Canada.</b>", ["been"], "Be fiilinin 3. hâli been. have never been to: hiç gitmedim.", "I have never been to Canada."),
+ build(1, "“Patronum Londra'ya gitti” cümlesini kur.", "My boss has gone to London.", ["have", "went"], "My boss yerine he ya da she diyebilirsin: has gone."),
+ au(1, "Have you ever been to Canada?", ["Have you ever been to Canada?", "Have you ever lived in Canada?", "Has he ever been to Canada?", "Have you ever been to England?"], "“Hiç Kanada'ya gittin mi?” hangisi?", "Been: “biin”."),
+ typ(1, "I have been to London.", "“Londra'ya gittim (ve döndüm)” cümlesini İngilizce yaz (have ile, beş kelime).", "I have been to London. Been: çift e.", ans=["I have been to London", "I've been to London"]),
+ mc(1, "Hangisi YANLIŞ?", ["I have went to Germany.", "I have been to Germany.", "He has gone to Germany.", "I went to Germany last year."], "have'den sonra 3. hâl gelir: been ya da gone. Went 2. hâldir; have ile kullanılmaz."),
+ # --- 2 · seen, done, eaten, drunk, taken
+ info(2, "Beş fiil daha: seen, done, eaten, drunk, taken", [
+   "Düzensiz fiilleri üçlü hâlinde öğren: yalın hâl, geçmiş hâl, 3. hâl. <b>see → saw → seen</b>, <b>do → did → done</b>, <b>eat → ate → eaten</b>, <b>drink → drank → drunk</b>, <b>take → took → taken</b>.",
+   "Kural değişmez: have ya da has + 3. hâl. <b>I have never seen snow.</b> · <b>I haven't done it.</b>",
+   "İşten iki yeni kelime: <b>training</b> eğitim, <b>report</b> rapor. <b>I have done the training.</b> Eğitimi aldım."],
+  [("see → saw → seen", "sii → soo → siin", "görmek → gördü → görmüş", "I see. I saw. I have seen."), ("do → did → done", "duu → did → dan", "yapmak → yaptı → yapmış", "do, did, done"), ("eat → ate → eaten", "iit → eyt → iitın", "yemek → yedi → yemiş", "eat, ate, eaten"), ("drink → drank → drunk", "drink → drenk → drank", "içmek → içti → içmiş", "drink, drank, drunk"), ("take → took → taken", "teyk → tuk → teykın", "almak → aldı → almış", "take, took, taken"), ("I have never seen snow.", "ay hev nevır siin snou", "Hiç kar görmedim."), ("I haven't done it.", "ay hevınt dan it", "Onu yapmadım."), ("training", "treyning", "eğitim"), ("report", "riport", "rapor"), ("Have you seen the report?", "hev yu siin dı riport", "Raporu gördün mü?")]),
+ mc(2, "<b>see</b> fiilinin 3. hâli hangisi?", ["seen", "saw", "seed", "sees"], "See → saw → seen. Saw 2. hâldir; have'den sonra seen gelir.", say="I see. I saw. I have seen."),
+ mc(2, "<b>I have never seen snow</b> ne demek?", ["Hiç kar görmedim", "Dün kar gördüm", "Kar görmek istemiyorum", "Burada hiç kar yağmaz"], "have never seen: hayatımda hiç görmedim.", say="I have never seen snow."),
+ fill(2, "Boşluğu doldur: <b>Have you ___ (eat) lunch?</b>", ["eaten"], "Eat → ate → eaten. Have'den sonra 3. hâl gelir.", "Have you eaten lunch?"),
+ fill(2, "Boşluğu doldur: <b>I haven't ___ (do) the training.</b>", ["done"], "Do → did → done.", "I haven't done the training."),
+ mc(2, "Boşluğu doldur: <b>He has ___ my pen.</b> (Aldı.)", ["taken", "took", "take", "taked"], "Take → took → taken. Has'ten sonra taken gelir.", say="He has taken my pen."),
+ build(2, "“Raporu gördün mü?” cümlesini kur.", "Have you seen the report?", ["saw", "has"], "Have you seen…?: … gördün mü?", listen=True),
+ au(2, "She has drunk the coffee.", ["She has drunk the coffee.", "She drank the coffee.", "She has drunk the tea.", "He has drunk the coffee."], "“Kahveyi içti” (has ile) hangisi?", "Has drunk: “hez drank”. Drank ise “drenk” diye okunur."),
+ match(2, "Fiili 3. hâliyle eşleştir.", [("see", "seen"), ("do", "done"), ("eat", "eaten"), ("take", "taken")], "Dördü de düzensiz."),
+ typ(2, "I haven't done it.", "“Onu yapmadım” cümlesini İngilizce yaz (haven't ile, dört kelime).", "I haven't done it. Done: d-o-n-e.", ans=["I haven't done it", "I have not done it"]),
+ # --- 3 · written, spoken, given, flown, known, forgotten
+ info(3, "Altı fiil daha: written, spoken, given, flown, known, forgotten", [
+   "<b>write → wrote → written</b>, <b>speak → spoke → spoken</b>, <b>give → gave → given</b>, <b>fly → flew → flown</b>, <b>know → knew → known</b>, <b>forget → forgot → forgotten</b>.",
+   "Çoğunun sonunda <b>-en</b> ya da <b>-n</b> var; kulağın buna alışsın: written, spoken, given, eaten, taken.",
+   "İki yeni kelime: <b>colleague</b> iş arkadaşı, <b>project</b> proje."],
+  [("write → wrote → written", "rayt → rout → ritın", "yazmak → yazdı → yazmış", "write, wrote, written"), ("speak → spoke → spoken", "spiik → spouk → spoukın", "konuşmak → konuştu → konuşmuş", "speak, spoke, spoken"), ("give → gave → given", "giv → geyv → givın", "vermek → verdi → vermiş", "give, gave, given"), ("fly → flew → flown", "flay → fluu → floun", "uçmak → uçtu → uçmuş", "fly, flew, flown"), ("know → knew → known", "nou → nyuu → noun", "bilmek → bildi → bilmiş", "know, knew, known"), ("forget → forgot → forgotten", "forget → forgat → forgatın", "unutmak → unuttu → unutmuş", "forget, forgot, forgotten"), ("Have you written your CV?", "hev yu ritın yur sii vii", "Özgeçmişini yazdın mı?"), ("I have spoken to my boss.", "ay hev spoukın tu may bos", "Patronumla konuştum."), ("colleague", "kaliig", "iş arkadaşı"), ("project", "procekt", "proje"), ("We have finished the project.", "vi hev finişt dı procekt", "Projeyi bitirdik.")]),
+ mc(3, "<b>write</b> fiilinin 3. hâli hangisi?", ["written", "wrote", "writed", "writing"], "Write → wrote → written. Çift t ile yazılır.", say="write, wrote, written"),
+ mc(3, "<b>Have you written your CV?</b> ne demek?", ["Özgeçmişini yazdın mı?", "Özgeçmişini yazacak mısın?", "Özgeçmişin var mı?", "Özgeçmişini gönderdin mi?"], "Have you written…?: … yazdın mı?", say="Have you written your CV?"),
+ fill(3, "Boşluğu doldur: <b>I have ___ (speak) to my colleague.</b>", ["spoken"], "Speak → spoke → spoken.", "I have spoken to my colleague."),
+ fill(3, "Boşluğu doldur: <b>She has ___ (give) me the report.</b>", ["given"], "Give → gave → given.", "She has given me the report."),
+ mc(3, "Boşluğu doldur: <b>I have ___ your name. Sorry!</b> (Unuttum.)", ["forgotten", "forgot", "forget", "forgetted"], "Forget → forgot → forgotten.", say="I have forgotten your name. Sorry!"),
+ build(3, "“İş arkadaşım Kanada'ya hiç uçmadı” cümlesini kur.", "My colleague has never flown to Canada.", ["flew", "have"], "Fly → flew → flown. Never, has ile flown'ın arasına gelir."),
+ au(3, "Have you spoken to the manager?", ["Have you spoken to the manager?", "Have you spoken to the doctor?", "Did you speak to the manager?", "Has he spoken to the manager?"], "“Müdürle konuştun mu?” (have ile) hangisi?", "Spoken: “spoukın”."),
+ match(3, "Fiili 3. hâliyle eşleştir.", [("fly", "flown"), ("know", "known"), ("write", "written"), ("give", "given")], "Dördünün de sonunda n sesi var."),
+ typ(3, "Have you written the report?", "“Raporu yazdın mı?” cümlesini İngilizce yaz (beş kelime).", "Have you written the report? Written: çift t."),
+ # --- 4 · 3. hâli 2. hâliyle aynı olanlar
+ info(4, "İyi haber: 3. hâli 2. hâliyle aynı olan fiiller", [
+   "Birçok düzensiz fiilin 3. hâli, zaten bildiğin 2. hâliyle aynıdır; yeni kelime ezberlemen gerekmez: <b>have → had → had</b>, <b>make → made → made</b>, <b>meet → met → met</b>, <b>buy → bought → bought</b>, <b>find → found → found</b>, <b>lose → lost → lost</b>, <b>send → sent → sent</b>, <b>pay → paid → paid</b>.",
+   "Aynı kurala uyan öbür fiiller: tell → told, say → said, think → thought, leave → left, sleep → slept, get → got.",
+   "<b>I have had two interviews.</b> cümlesinde iki have arka arkaya gelir: birincisi yardımcı fiil, ikincisi (had) asıl fiilin 3. hâlidir."],
+  [("make → made → made", "meyk → meyd → meyd", "yapmak → yaptı → yapmış", "make, made, made"), ("find → found → found", "faynd → faund → faund", "bulmak → buldu → bulmuş", "find, found, found"), ("lose → lost → lost", "luuz → lost → lost", "kaybetmek → kaybetti → kaybetmiş", "lose, lost, lost"), ("send → sent → sent", "send → sent → sent", "göndermek → gönderdi → göndermiş", "send, sent, sent"), ("I have lost my keys.", "ay hev lost may kiiz", "Anahtarlarımı kaybettim."), ("She has sent the report.", "şi hez sent dı riport", "Raporu gönderdi."), ("I have met my new colleagues.", "ay hev met may nyuu kaliigz", "Yeni iş arkadaşlarımla tanıştım."), ("I have had two interviews.", "ay hev hed tuu intırvyuuz", "İki mülakata girdim.")]),
+ mc(4, "<b>find</b> fiilinin 3. hâli hangisi?", ["found", "finded", "find", "founded"], "Find → found → found. 2. hâliyle aynı.", say="find, found, found"),
+ mc(4, "<b>I have lost my keys</b> ne demek?", ["Anahtarlarımı kaybettim", "Anahtarlarımı buldum", "Anahtarlarımı arıyorum", "Anahtarlarımı evde unuttum"], "Lose → lost → lost: kaybetmek.", say="I have lost my keys."),
+ fill(4, "Boşluğu doldur: <b>I have ___ (meet) the manager.</b>", ["met"], "Meet → met → met.", "I have met the manager."),
+ fill(4, "Boşluğu doldur: <b>She has ___ (buy) a new laptop.</b>", ["bought"], "Buy → bought → bought.", "She has bought a new laptop."),
+ mc(4, "Boşluğu doldur: <b>Have you ___ the fee?</b> (Ödedin mi?)", ["paid", "pay", "payed", "pays"], "Pay → paid → paid.", say="Have you paid the fee?"),
+ build(4, "“İki mülakata girdim” cümlesini kur.", "I have had two interviews.", ["has", "having"], "Have → had → had. Birinci have yardımcı fiil, had asıl fiilin 3. hâli."),
+ au(4, "He has left the office.", ["He has left the office.", "He left the office.", "He has left the hotel.", "She has left the office."], "“Ofisten çıktı” (has ile) hangisi?", "Leave → left → left."),
+ typ(4, "I have sent my CV.", "“Özgeçmişimi gönderdim” cümlesini İngilizce yaz (have ile, beş kelime).", "I have sent my CV. Send → sent → sent.", ans=["I have sent my CV", "I've sent my CV"]),
+ mc(4, "Hangisi doğru?", ["I have told my boss.", "I have telled my boss.", "I have tell my boss.", "I has told my boss."], "Tell → told → told.", say="I have told my boss."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Have you ever been to England?", "hev yu evır biin tu inglınd", "Hiç İngiltere'ye gittin mi?"), ("I have never seen snow.", "ay hev nevır siin snou", "Hiç kar görmedim."), ("She has gone to work.", "şi hez gan tu vörk", "İşe gitti (şu anda orada)."), ("Have you written your CV?", "hev yu ritın yur sii vii", "Özgeçmişini yazdın mı?")]),
+ order(5, "İki iş arkadaşının konuşmasını sıraya diz.", ["Good morning. Have you finished the report?", "Yes, I have. I have sent it to the boss.", "Good. Has he seen it?", "No, he hasn't. He has gone to London.", "OK. I'll call him tomorrow."], "Selam ve soru, cevap, ikinci soru, cevap, en sonda karar.", say="@d66"),
+ read("r66", mc(5, "Emma bu hafta neler yapmış?", ["Patronuyla tanışmış, eğitimi almış, ilk raporunu yazmış", "Patronuyla tanışmış ama eğitimi almamış", "Yalnız rapor yazmış", "Şehir merkezini gezmiş"], "I have met my new boss… I have done the training and I have written my first report.")),
+ read("r66", mc(5, "Emma'nın patronu şu anda nerede?", ["Almanya'da", "Ofiste", "Toronto şehir merkezinde", "İngiltere'de"], "My boss has gone to Germany: gitti, hâlâ orada.")),
+ read("r66", fill(5, "Metne göre boşluğu doldur: <b>Emma has ___ her first report.</b>", ["written"], "I have written my first report: ilk raporumu yazdım.", "Emma has written her first report.")),
+ lau(5, "@d66a", "Dinle. Ali eğitimi almış mı?", "Ali <b>Yes, I have. It was very useful</b> dedi. Eğitimi almış mı?", ["Evet, almış; çok yararlı bulmuş", "Hayır, yarın alacak", "Evet, ama zor bulmuş", "Hayır, çok meşgulmüş"], "Have you done the training? Yes, I have. Useful: yararlı.", ll=True),
+ lau(5, "@d66a", "Yeniden dinle. Ali ilk raporunu yazmış mı?", "Ali <b>No, I haven't. I have been very busy</b> dedi. İlk raporunu yazmış mı?", ["Hayır; çok meşgulmüş", "Evet; pazartesi göndermiş", "Evet; müdürü de görmüş", "Hayır; rapor yazmayı bilmiyor"], "No, I haven't: hayır, yazmadım. I have been very busy: çok meşguldüm.", ll=True),
+ lau(5, "@d66a", "Son kez dinle. Ali raporu ne zaman gönderecek?", "Ali <b>I'll send it in the morning</b> dedi; müdürü de <b>You can send it tomorrow</b> dedi. Raporu ne zaman gönderecek?", ["Yarın sabah", "Bugün öğleden sonra", "Pazartesi", "Gelecek hafta"], "Tomorrow, in the morning: yarın sabah.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("interview", "mülakat"), ("boss", "patron"), ("colleague", "iş arkadaşı"), ("training", "eğitim")], "Dördü de iş hayatının temel kelimeleri."),
+ mc(5, "Hangisi doğru?", ["I have been to England, but I have never seen London.", "I have went to England, but I have never saw London.", "I have be to England, but I have never see London.", "I has been to England, but I never have seen London."], "have + 3. hâl: been, seen. On üç düzensiz 3. hâli öğrendin.", say="I have been to England, but I have never seen London."),
+]
+
+LESSON = lesson(66, "Gördüm, gittim, yaptım", "düzensiz 3. hâller: been, gone, seen, done… · been to ve gone to · iş yeri",
+  ["Tekrar · Ders 1–65", "66.1 · been ve gone", "66.2 · seen, done, eaten, drunk, taken", "66.3 · written, spoken, given…", "66.4 · 2. hâliyle aynı olanlar", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–65'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d66": [("f", "Good morning. Have you finished the report?"), ("m", "Yes, I have. I have sent it to the boss."), ("f", "Good. Has he seen it?"), ("m", "No, he hasn't. He has gone to London."), ("f", "OK. I'll call him tomorrow.")],
+ "d66a": [("f", "Hello, Ali. How was your first week?"), ("m", "It was good, thank you. I have met the team."), ("f", "Have you done the training?"), ("m", "Yes, I have. It was very useful."), ("f", "Good. Have you written your first report?"), ("m", "No, I haven't. I have been very busy."), ("f", "No problem. You can send it tomorrow."), ("m", "Thank you. I'll send it in the morning.")],
+}

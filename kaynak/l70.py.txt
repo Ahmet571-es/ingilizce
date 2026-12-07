@@ -1,0 +1,87 @@
+from dsl import *
+
+WORDS = [
+ ("Have you ever worked in a restaurant?", "hev yu evır vörkt in ı restırant", "Hiç restoranda çalıştın mı?"), ("I have worked as a waiter.", "ay hev vörkt ez ı veytır", "Garson olarak çalıştım."),
+ ("Have you ever been to England?", "hev yu evır biin tu inglınd", "Hiç İngiltere'ye gittin mi?"), ("She has gone to work.", "şi hez gan tu vörk", "İşe gitti (şu anda orada)."),
+ ("I've just sent my CV.", "ayv cast sent may sii vii", "Özgeçmişimi az önce gönderdim."), ("I haven't heard from them yet.", "ay hevınt hörd fram dem yet", "Onlardan henüz haber almadım."),
+ ("How long have you lived here?", "hau long hev yu livd hiır", "Ne zamandır burada yaşıyorsun?"), ("I've worked here since January.", "ayv vörkt hiır sins cenyuıri", "Ocaktan beri burada çalışıyorum."),
+ ("Tell me about yourself.", "tel mi ıbaut yurself", "Bana kendinden bahset."), ("I'm good at working with people.", "aym gud et vörking vit piipıl", "İnsanlarla çalışmakta iyiyim."),
+]
+
+READS = {
+ "r70a": ("Shop assistant wanted", [
+   "We are a big clothes shop in the city centre and we have a vacancy for a part-time shop assistant. You will work on Saturdays and Sundays from ten to six, with a lunch break at one o'clock. The salary is twelve euros per hour.",
+   "We are looking for a friendly person. Experience with customers is important. The contract is temporary, with a trial period of one month. Interested? Send your CV to Mrs Smith before Friday."]),
+ "r70b": ("Ali's application", [
+   "Hello Mrs Smith, I have just seen your advert and I am very interested in the position of shop assistant. I have lived in Amsterdam since June. I worked in a supermarket in Ankara for two years, so I have experience with customers.",
+   "I am a reliable and organised person and I am good at working in a team. My English is fluent. I have a high school diploma. I can start next week. I have sent my CV with this email. Thank you, Ali Kaya"]),
+}
+
+QS = [
+ # --- 0 · Ders 65
+ mc(0, "Boşluğu doldur: <b>He ___ worked as a cleaner.</b>", ["has", "have", "is", "does"], "He ile has gelir; ardından 3. hâl.", say="He has worked as a cleaner."),
+ mc(0, "<b>Have you ever used a computer at work?</b> Hayır, hiç. Ne dersin?", ["No, I haven't.", "No, I don't.", "No, I didn't.", "No, I'm not."], "Have ile sorulan soruya have ile cevap verilir.", say="No, I haven't."),
+ fill(0, "Boşluğu doldur: <b>I've ___ worked in a factory.</b> (hiç, asla)", ["never"], "Never: hiç, asla. Have ile 3. hâlin arasına gelir.", "I've never worked in a factory."),
+ build(0, "“Satış görevlisi olarak çalıştım” cümlesini kur.", "I have worked as a shop assistant.", ["has", "like"], "as a shop assistant: satış görevlisi olarak."),
+ au(0, "She has a full-time job.", ["She has a full-time job.", "She has a part-time job.", "He has a full-time job.", "She has a full-time position."], "“Tam zamanlı bir işi var” hangisi?", "Full-time: tam zamanlı. Part-time: yarı zamanlı."),
+ match(0, "Kelimeleri Türkçeleriyle eşleştir.", [("experience", "deneyim"), ("skill", "beceri"), ("customer", "müşteri"), ("position", "pozisyon")], "Özgeçmişin dört temel kelimesi."),
+ mc(0, "Hangisi YANLIŞ?", ["She have lived abroad.", "She has lived abroad.", "They have lived abroad.", "She hasn't lived abroad."], "She ile has gelir: She has lived abroad."),
+ # --- 1 · Ders 66
+ mc(1, "Müdür şu anda ofiste değil; bankaya gitti, daha dönmedi. Hangisi doğru?", ["She has gone to the bank.", "She has been to the bank.", "She has went to the bank.", "She go to the bank."], "Gitti, hâlâ orada: has gone to.", say="She has gone to the bank."),
+ fill(1, "Boşluğu doldur: <b>Have you ___ (write) the report?</b>", ["written"], "Write → wrote → written.", "Have you written the report?"),
+ build(1, "“Hiç kar görmedim” cümlesini kur.", "I have never seen snow.", ["saw", "ever"], "See → saw → seen."),
+ au(1, "I have forgotten my password.", ["I have forgotten my password.", "I have forgotten my passport.", "I haven't forgotten my password.", "He has forgotten my password."], "“Şifremi unuttum” hangisi?", "Password: şifre. Passport: pasaport."),
+ match(1, "Fiili 3. hâliyle eşleştir.", [("go", "gone"), ("do", "done"), ("speak", "spoken"), ("take", "taken")], "Dördü de düzensiz."),
+ typ(1, "Have you ever been to England?", "“Hiç İngiltere'ye gittin mi?” cümlesini İngilizce yaz (Have ile başla).", "Have you ever been to England? Been: çift e."),
+ mc(1, "Hangisi YANLIŞ?", ["I have saw the manager.", "I have seen the manager.", "I have met the manager.", "I have spoken to the manager."], "have'den sonra 3. hâl gelir: seen. Saw 2. hâldir."),
+ # --- 2 · Ders 67
+ mc(2, "Boşluğu doldur: <b>I haven't signed the contract ___.</b>", ["yet", "just", "already", "still"], "Olumsuz cümlede yet; sona gelir.", say="I haven't signed the contract yet."),
+ mc(2, "<b>already</b> ile <b>just</b> sırasıyla ne demek?", ["çoktan · az önce", "az önce · çoktan", "henüz · hâlâ", "hâlâ · henüz"], "Already: çoktan. Just: az önce."),
+ fill(2, "Boşluğu doldur: <b>Have you ___ (hear) from the employer?</b>", ["heard"], "Hear → heard → heard.", "Have you heard from the employer?"),
+ build(2, "“Hâlâ cevap bekliyorum” cümlesini kur.", "I'm still waiting for a reply.", ["yet", "wait"], "Still: hâlâ. Am'den sonra gelir.", listen=True),
+ au(2, "They have accepted my application.", ["They have accepted my application.", "They have received my application.", "They haven't accepted my application.", "He has accepted my application."], "“Başvurumu kabul ettiler” hangisi?", "Accepted: kabul etti. Received: aldı."),
+ typ(2, "I've just sent my CV.", "“Özgeçmişimi az önce gönderdim” cümlesini İngilizce yaz (I've ile başla).", "I've just sent my CV. Just ortaya gelir.", ans=["I've just sent my CV", "I have just sent my CV"]),
+ # --- 3 · Ders 68
+ mc(3, "Boşluğu doldur: <b>I've worked in this department ___ two years.</b>", ["for", "since", "ago", "at"], "Two years bir süre: for.", say="I've worked in this department for two years."),
+ mc(3, "Boşluğu doldur: <b>She has had this job ___ September.</b>", ["since", "for", "ago", "in"], "September bir başlangıç anı: since.", say="She has had this job since September."),
+ fill(3, "Boşluğu doldur: <b>How long have you ___ (know) your boss?</b>", ["known"], "Know → knew → known.", "How long have you known your boss?"),
+ build(3, "“Neredeyse bir yıldır buradayım” cümlesini kur.", "I've been here for almost a year.", ["since", "already"], "Almost: neredeyse. For almost a year: neredeyse bir yıldır."),
+ au(3, "He works the night shift.", ["He works the night shift.", "He likes the night shift.", "She works the night shift.", "He works at night."], "“Gece vardiyasında çalışıyor” hangisi?", "Night shift: gece vardiyası."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("permanent", "kalıcı"), ("temporary", "geçici"), ("day off", "izin günü"), ("overtime", "fazla mesai")], "İş sözleşmesinin dört kelimesi."),
+ typ(3, "How long have you lived here?", "“Ne zamandır burada yaşıyorsun?” cümlesini İngilizce yaz (How long ile başla).", "How long have you lived here?"),
+ # --- 4 · Ders 69
+ mc(4, "Hangisi doğru?", ["I started this job last year.", "I have started this job last year.", "I have start this job last year.", "I starting this job last year."], "Last year belli bir zaman: geçmiş zaman kullanılır, have gelmez.", say="I started this job last year."),
+ mc(4, "Boşluğu doldur: <b>I'm interested ___ learning new things.</b>", ["in", "at", "on", "for"], "Kalıp: interested in.", say="I'm interested in learning new things."),
+ fill(4, "Boşluğu doldur: <b>She is good at ___ (work) in a team.</b>", ["working"], "at'ten sonra fiil -ing alır.", "She is good at working in a team."),
+ build(4, "“Bana kendinden bahset” cümlesini kur.", "Tell me about yourself.", ["you", "say"], "Tell me about yourself: mülakatın ilk cümlesi."),
+ au(4, "I'm organised and always on time.", ["I'm organised and always on time.", "I'm organised and never on time.", "I'm reliable and always on time.", "He's organised and always on time."], "“Düzenliyim ve her zaman zamanında gelirim” hangisi?", "Organised: “orgınayzd”. On time: zamanında."),
+ typ(4, "I'm a hard-working person.", "“Çalışkan biriyim” cümlesini İngilizce yaz (I'm ile başla).", "I'm a hard-working person. Aradaki kısa çizgiyi yazmasan da kabul edilir.", ans=["I'm a hard-working person", "I am a hard-working person", "I'm a hardworking person", "I am a hardworking person"]),
+ mc(4, "<b>When can you start?</b> Pazartesi başlayabilirsin. Ne dersin?", ["I can start on Monday.", "I started on Monday.", "I can starting on Monday.", "I have started on Monday."], "can + yalın fiil. On Monday: pazartesi günü.", say="I can start on Monday."),
+ # --- 5 · Büyük final
+ rep(5, [("I have worked as a receptionist for two years.", "ay hev vörkt ez ı risepşınist for tuu yiırz", "İki yıldır resepsiyon görevlisi olarak çalışıyorum."), ("I've just sent my application.", "ayv cast sent may eplikeyşın", "Başvurumu az önce gönderdim."), ("I'm good at working in a team.", "aym gud et vörking in ı tiim", "Ekip çalışmasında iyiyim."), ("I can start next week.", "ay ken start nekst viik", "Gelecek hafta başlayabilirim.")],
+  p="İş arıyorsun: önce ilanı okuyacak, sonra başvurup mülakata gireceksin. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r70a", mc(5, "İlandaki iş hangi günlerde?", ["Cumartesi ve pazar", "Pazartesiden cumaya", "Yalnız cumartesi", "Her gün"], "You will work on Saturdays and Sundays.")),
+ read("r70a", mc(5, "Sözleşme nasıl?", ["Geçici; bir ay deneme süreli", "Kalıcı; bir ay deneme süreli", "Geçici; deneme süresi yok", "Kalıcı; tam zamanlı"], "The contract is temporary, with a trial period of one month.")),
+ read("r70a", fill(5, "Metne göre boşluğu doldur: <b>Send your CV to Mrs Smith before ___.</b>", ["Friday"], "Before Friday: cumadan önce.", "Send your CV to Mrs Smith before Friday.")),
+ lau(5, "@d70a", "Dinle. Adam mağazayı neden arıyor?", "Adam <b>I have just seen your advert for a shop assistant</b> dedi. Neden arıyor?", ["Satış görevlisi ilanını görmüş", "Bir ürünü iade etmek istiyor", "Randevusunu iptal ediyor", "Mağazanın saatlerini soruyor"], "I have just seen your advert: ilanınızı az önce gördüm.", ll=True),
+ lau(5, "@d70a", "Yeniden dinle. Adamın deneyimi ne?", "Adam <b>I worked in a supermarket for two years</b> dedi. Deneyimi ne?", ["İki yıl süpermarkette çalışmış", "İki yıl otelde çalışmış", "Hiç deneyimi yok", "İki ay mağazada çalışmış"], "I worked in a supermarket for two years.", ll=True),
+ lau(5, "@d70a", "Son kez dinle. Adam özgeçmişini göndermiş mi?", "Adam <b>No, not yet. I'll send it today</b> dedi. Özgeçmişini göndermiş mi?", ["Henüz göndermemiş; bugün gönderecek", "Evet, dün göndermiş", "Henüz göndermemiş; gelecek hafta gönderecek", "Evet, az önce göndermiş"], "Not yet: henüz değil. I'll send it today: bugün göndereceğim.", ll=True, tr=True),
+ order(5, "Mülakattaki konuşmayı sıraya diz.", ["Good morning, Mr Kaya. Take a seat, please.", "Thank you. I'm very interested in this job.", "Have you ever worked with customers?", "Yes, I have. I've worked in a shop for two years.", "Good. When can you start?", "I can start next week."], "Karşılama, teşekkür, deneyim sorusu ve cevabı, en sonda başlama tarihi.", say="@d70"),
+ read("r70b", mc(5, "Ali ne zamandan beri Amsterdam'da yaşıyor?", ["Hazirandan beri", "İki yıldır", "Geçen haftadan beri", "Ocaktan beri"], "I have lived in Amsterdam since June.")),
+ read("r70b", mc(5, "Ali'nin müşteri deneyimi nereden geliyor?", ["Ankara'da iki yıl süpermarkette çalışmış", "Amsterdam'da iki yıl mağazada çalışmış", "Ankara'da garsonluk yapmış", "Müşteri deneyimi yok"], "I worked in a supermarket in Ankara for two years, so I have experience with customers.")),
+ read("r70b", tf(5, "Ali özgeçmişini bu e-postayla birlikte göndermiş.", True, "I have sent my CV with this email.")),
+ lau(5, "@d70b", "Dinle. Ali kendini nasıl anlatıyor?", "Ali <b>I'm a hard-working person and I'm good at working with people</b> dedi. Kendini nasıl anlatıyor?", ["Çalışkan; insanlarla çalışmakta iyi", "Düzenli; bilgisayar kullanmakta iyi", "Güler yüzlü; dillerde iyi", "Güvenilir; sorun çözmekte iyi"], "Hard-working: çalışkan. Good at working with people: insanlarla çalışmakta iyi.", ll=True),
+ lau(5, "@d70b", "Yeniden dinle. Ali pazar günleri çalışmış mı?", "Ali <b>Yes, I have. It's not a problem</b> dedi. Pazar günleri çalışmış mı?", ["Evet; sorun olmadığını söylüyor", "Hayır; çalışmak da istemiyor", "Evet; ama artık istemiyor", "Hayır; ama deneyebilir"], "Have you ever worked on Sundays? Yes, I have.", ll=True),
+ lau(5, "@d70b", "Son kez dinle. Mülakatın sonucu ne?", "Müdür <b>We would like to give you the job. Can you start on Saturday?</b> dedi; Ali <b>Yes, of course</b> dedi. Mülakatın sonucu ne?", ["İşi Ali'ye veriyorlar; cumartesi başlayacak", "Ali'yi gelecek hafta arayacaklar", "İşi Ali'ye vermiyorlar", "Ali işi kabul etmiyor"], "We would like to give you the job: işi size vermek istiyoruz.", ll=True, tr=True),
+ mc(5, "Deneyimini ve durumunu doğru anlatan hangisi?", ["I have worked as a waiter for three years. I've just applied for a new job and I'm still waiting for a reply.", "I have work as a waiter since three years. I've just apply for a new job and I'm yet waiting for a reply.", "I worked as a waiter for three years ago. I just have applied for a new job and I still waiting a reply.", "I has worked as a waiter for three years. I've applied just for a new job and I'm waiting still for a reply."], "have + 3. hâl, for + süre, just ortada, still am'den sonra. Ünite 12'yi bitirdin: iş deneyimini anlatabiliyor, başvuru yapabiliyor, mülakat sorularını cevaplayabiliyorsun.", say="I have worked as a waiter for three years. I've just applied for a new job and I'm still waiting for a reply."),
+]
+
+LESSON = lesson(70, "İş sınavı", "Ders 65–69'un karması · iş deneyimi, başvuru, mülakat",
+  ["70.1 · Ders 65: have, has + 3. hâl", "70.2 · Ders 66: düzensiz 3. hâller", "70.3 · Ders 67: just, already, yet, still", "70.4 · Ders 68: for, since", "70.5 · Ders 69: mülakat", "Büyük final · İş başvurusu ve mülakat"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 65–69 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bir iş ilanı okuyacak, başvuru yapacak ve mülakata gireceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d70": [("f", "Good morning, Mr Kaya. Take a seat, please."), ("m", "Thank you. I'm very interested in this job."), ("f", "Have you ever worked with customers?"), ("m", "Yes, I have. I've worked in a shop for two years."), ("f", "Good. When can you start?"), ("m", "I can start next week.")],
+ "d70a": [("m", "Hello. I have just seen your advert for a shop assistant. Do you still have the vacancy?"), ("f", "Yes, we do. Have you ever worked in a shop?"), ("m", "Yes, I have. I worked in a supermarket for two years."), ("f", "Good. Have you sent your CV yet?"), ("m", "No, not yet. I'll send it today."), ("f", "Great. We will call you next week.")],
+ "d70b": [("f", "Tell me about yourself, Ali."), ("m", "I'm a hard-working person and I'm good at working with people."), ("f", "How long have you lived in Amsterdam?"), ("m", "I've lived here since June."), ("f", "Have you ever worked on Sundays?"), ("m", "Yes, I have. It's not a problem."), ("f", "Good. We would like to give you the job. Can you start on Saturday?"), ("m", "Yes, of course. Thank you very much!")],
+}

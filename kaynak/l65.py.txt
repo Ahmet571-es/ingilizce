@@ -1,0 +1,110 @@
+from dsl import *
+# Ses notu: "I've visited…" kaydında "ve" ile "v" birleşiyor, konuşma tanıma "I visited" yazıyor; bu yüzden I've'den sonra v ile başlayan fiil kullanılmadı.
+
+WORDS = [
+ ("ever", "evır", "hiç, hayatında hiç (soruda)"), ("I've", "ayv", "I have'in kısası"), ("haven't", "hevınt", "have not'ın kısası"), ("hasn't", "hezınt", "has not'ın kısası"),
+ ("experience", "ikspiıriıns", "deneyim"), ("CV", "sii vii", "özgeçmiş"),
+ ("waiter", "veytır", "garson"), ("cleaner", "kliinır", "temizlik görevlisi"), ("shop assistant", "şap ısistınt", "satış görevlisi"), ("receptionist", "risepşınist", "resepsiyon görevlisi"),
+ ("part-time", "part taym", "yarı zamanlı"), ("full-time", "ful taym", "tam zamanlı"), ("as", "ez", "olarak (as a waiter: garson olarak)", "as a waiter"),
+ ("skill", "skil", "beceri"), ("computer", "kımpyuutır", "bilgisayar"), ("team", "tiim", "ekip"), ("customer", "kastımır", "müşteri"), ("position", "pızişın", "pozisyon, kadro"),
+ ("Have you ever worked in a restaurant?", "hev yu evır vörkt in ı restırant", "Hiç restoranda çalıştın mı?"),
+ ("Yes, I have.", "yes, ay hev", "Evet (çalıştım)."), ("No, I haven't.", "nou, ay hevınt", "Hayır (çalışmadım)."),
+ ("I have worked as a waiter.", "ay hev vörkt ez ı veytır", "Garson olarak çalıştım."),
+ ("I've never used a computer at work.", "ayv nevır yuuzd ı kımpyuutır et vörk", "İşte hiç bilgisayar kullanmadım."),
+ ("She has lived abroad.", "şi hez livd ıbrood", "Yurt dışında yaşadı."),
+]
+
+READS = {
+ "r65": ("About me", [
+   "My name is Tom Smith. I am twenty-eight years old and I live in London. I have worked as a waiter in a small restaurant and as a receptionist in a big hotel. I have also worked part-time as a shop assistant.",
+   "I like working with customers and I can work in a team. I have used a computer at work, but I have never worked in an office. I have never lived abroad. Now I am looking for a full-time position."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: has, didn't, -ed · A2: so, going to, cheaper than, don't have to)
+ mc(0, "Boşluğu doldur: <b>She ___ a reservation.</b>", ["has", "have", "is", "are"], "She ile has gelir. Bu derste have ve has'e yeni bir görev vereceğiz.", say="She has a reservation."),
+ mc(0, "Olumsuz yap: <b>I worked yesterday.</b>", ["I didn't work yesterday.", "I didn't worked yesterday.", "I don't worked yesterday.", "I wasn't work yesterday."], "didn't + yalın fiil: didn't work.", say="I didn't work yesterday."),
+ typ(0, "I lived in Ankara.", "“Ankara'da yaşadım” cümlesini İngilizce yaz (dört kelime).", "I lived in Ankara. Live → lived: sonuna yalnız d gelir."),
+ mc(0, "Boşluğu doldur: <b>I was tired, ___ I stayed at home.</b>", ["so", "because", "or", "than"], "So: bu yüzden. Yorgundum, bu yüzden evde kaldım.", say="I was tired, so I stayed at home."),
+ build(0, "“Bir iş arayacağım” cümlesini kur.", "I'm going to look for a job.", ["will", "looking"], "be going to + fiil: plan. Look for: aramak."),
+ au(0, "This phone is cheaper than that phone.", ["This phone is cheaper than that phone.", "This phone is cheaper than that laptop.", "That phone is cheaper than this phone.", "This phone is better than that phone."], "“Bu telefon şu telefondan daha ucuz” hangisi?", "Cheaper than: -den daha ucuz."),
+ mc(0, "<b>You don't have to pay today</b> ne demek?", ["Bugün ödemek zorunda değilsin", "Bugün ödememelisin", "Bugün ödemek zorundasın", "Bugün ödeyemezsin"], "Don't have to: zorunda değilsin. Yasak anlamı yoktur.", say="You don't have to pay today."),
+ # --- 1 · have / has + 3. hâl
+ info(1, "Deneyimini anlat: have / has + fiilin 3. hâli", [
+   "Hayatında bir şeyi yapmış olduğunu, yani deneyimini anlatırken <b>have</b> ya da <b>has</b>, ardından fiilin <b>3. hâli</b> gelir: <b>I have worked in a hotel.</b> Bir otelde çalıştım; bu deneyimim var.",
+   "Ne zaman olduğu söylenmez; önemli olan, bunu yapmış olmandır. Düzenli fiillerde 3. hâl, geçmiş hâlle aynıdır: <b>work → worked → worked</b>.",
+   "<b>I, you, we, they</b> ile <b>have</b>; <b>he, she, it</b> ile <b>has</b> gelir. Bu yapının adı present perfect'tir."],
+  [("work → worked → worked", "vörk → vörkt → vörkt", "çalışmak → çalıştı → çalışmış", "work, worked, worked"), ("I have worked in a hotel.", "ay hev vörkt in ı houtel", "Bir otelde çalıştım."), ("She has lived abroad.", "şi hez livd ıbrood", "Yurt dışında yaşadı."), ("We have visited London.", "vi hev vizitıd landın", "Londra'yı ziyaret ettik."), ("He has studied English.", "hi hez stadid ingliş", "İngilizce çalıştı.")]),
+ mc(1, "<b>I have worked in a hotel</b> ne demek?", ["Bir otelde çalıştım; bu deneyimim var", "Şu anda bir otelde çalışıyorum", "Bir otelde çalışacağım", "Bir otelde çalışmam gerek"], "have + worked: hayatında bunu yapmış olduğunu anlatır.", say="I have worked in a hotel."),
+ mc(1, "Boşluğu doldur: <b>She ___ lived abroad.</b>", ["has", "have", "is", "did"], "She ile has gelir: She has lived abroad.", say="She has lived abroad."),
+ mc(1, "<b>study</b> fiilinin 3. hâli hangisi?", ["studied", "studyed", "studies", "studying"], "Düzenli fiil: 3. hâli geçmiş hâliyle aynı. Study → studied; y gider, -ied gelir."),
+ fill(1, "Boşluğu doldur: <b>I have ___ (work) in a restaurant.</b>", ["worked"], "have'den sonra fiilin 3. hâli gelir: worked.", "I have worked in a restaurant."),
+ fill(1, "Boşluğu doldur: <b>He ___ (live) in Germany.</b> Bu deneyimi var.", ["has lived"], "He ile has; ardından 3. hâl: has lived.", "He has lived in Germany."),
+ build(1, "“Kız kardeşim İngiltere'de okudu” cümlesini kur.", "My sister has studied in England.", ["have", "study"], "My sister yerine she diyebilirsin: has. Ardından 3. hâl: studied."),
+ au(1, "He has worked in a bank.", ["He has worked in a bank.", "He works in a bank.", "He has walked to a bank.", "She has worked in a bank."], "“Bir bankada çalıştı; bu deneyimi var” hangisi?", "Has worked: “hez vörkt”."),
+ typ(1, "I have lived abroad.", "“Yurt dışında yaşadım” cümlesini İngilizce yaz (have ile, dört kelime).", "I have lived abroad. Abroad: a-b-r-o-a-d.", ans=["I have lived abroad", "I've lived abroad"]),
+ mc(1, "Hangisi doğru?", ["They have visited Türkiye.", "They has visited Türkiye.", "They have visit Türkiye.", "They are visited Türkiye."], "They ile have; ardından 3. hâl: visited.", say="They have visited Türkiye."),
+ # --- 2 · I've, he's · haven't, hasn't
+ info(2, "Kısa biçimler ve olumsuz: I've, he's · haven't, hasn't", [
+   "Konuşurken have ve has kısalır: <b>I have</b> → <b>I've</b>, <b>he has</b> → <b>he's</b>, <b>she has</b> → <b>she's</b>.",
+   "Dikkat: <b>he's</b> hem “he is” hem “he has” olabilir. Arkasından fiilin 3. hâli geliyorsa has'tir: <b>He's lived in Canada.</b>",
+   "Olumsuzda <b>not</b> eklenir ve kısalır: <b>have not</b> → <b>haven't</b>, <b>has not</b> → <b>hasn't</b>. Fiil yine 3. hâlde kalır: <b>I haven't worked in an office.</b>"],
+  [("I've worked in a shop.", "ayv vörkt in ı şap", "Bir dükkânda çalıştım."), ("He's lived in Canada.", "hiiz livd in kenıdı", "Kanada'da yaşadı."), ("I haven't worked in an office.", "ay hevınt vörkt in en afis", "Bir ofiste çalışmadım."), ("She hasn't finished the course.", "şi hezınt finişt dı kors", "Kursu bitirmedi.")]),
+ mc(2, "<b>I've</b> neyin kısasıdır?", ["I have", "I am", "I was", "I would"], "I've: I have. Okunuşu “ayv”.", say="I've"),
+ mc(2, "Olumsuz yap: <b>I have worked in a hotel.</b>", ["I haven't worked in a hotel.", "I don't have worked in a hotel.", "I haven't work in a hotel.", "I didn't have worked in a hotel."], "have'in olumsuzu haven't; fiil 3. hâlde kalır.", say="I haven't worked in a hotel."),
+ mc(2, "Boşluğu doldur: <b>She ___ finished the course.</b> (Bitirmedi.)", ["hasn't", "haven't", "doesn't", "isn't"], "She ile has; olumsuzu hasn't.", say="She hasn't finished the course."),
+ mc(2, "<b>He's worked in a bank</b> cümlesinde <b>He's</b> neyin kısasıdır?", ["He has", "He is", "He was", "His"], "Arkasından 3. hâl (worked) geldiği için He has.", say="He's worked in a bank."),
+ fill(2, "Kısa biçimiyle yaz: <b>___ (I have) studied in Berlin.</b>", ["I've"], "I have → I've. Kesme işaretini yazmasan da kabul edilir.", "I've studied in Berlin."),
+ fill(2, "Olumsuz yap: <b>We ___ (not, finish) the form.</b>", ["haven't finished", "have not finished"], "We ile have; olumsuzu haven't. Fiil 3. hâlde: finished.", "We haven't finished the form."),
+ build(2, "“Kursa başlamadı” cümlesini kur.", "He hasn't started the course.", ["haven't", "start"], "He ile hasn't; ardından 3. hâl: started."),
+ au(2, "I haven't called the bank.", ["I haven't called the bank.", "I have called the bank.", "I didn't call the bank.", "He hasn't called the bank."], "“Bankayı aramadım” hangisi?", "Haven't: “hevınt”. Sondaki t zor duyulur; dikkatli dinle."),
+ typ(2, "She hasn't arrived.", "“O (kadın) varmadı” cümlesini İngilizce yaz (hasn't ile, üç kelime).", "She hasn't arrived. Arrived: çift r.", ans=["She hasn't arrived", "She has not arrived"]),
+ # --- 3 · İşler ve iş yeri kelimeleri
+ info(3, "İşler ve iş yeri kelimeleri", [
+   "Dört meslek: <b>waiter</b> garson, <b>cleaner</b> temizlik görevlisi, <b>shop assistant</b> satış görevlisi, <b>receptionist</b> resepsiyon görevlisi.",
+   "Bir işi hangi görevle yaptığını <b>as</b> ile söylersin: <b>I have worked as a waiter.</b> Garson olarak çalıştım. Meslekten önce a ya da an unutulmaz.",
+   "<b>part-time</b> yarı zamanlı, <b>full-time</b> tam zamanlı demek. İkisi de işin önüne gelir: <b>a part-time job</b>."],
+  [("waiter", "veytır", "garson"), ("cleaner", "kliinır", "temizlik görevlisi"), ("shop assistant", "şap ısistınt", "satış görevlisi"), ("receptionist", "risepşınist", "resepsiyon görevlisi"), ("I have worked as a waiter.", "ay hev vörkt ez ı veytır", "Garson olarak çalıştım."), ("a part-time job", "ı part taym cab", "yarı zamanlı iş"), ("a full-time job", "ı ful taym cab", "tam zamanlı iş"), ("customer", "kastımır", "müşteri"), ("team", "tiim", "ekip"), ("computer", "kımpyuutır", "bilgisayar")]),
+ mc(3, "<b>receptionist</b> ne demek?", ["Resepsiyon görevlisi", "Garson", "Satış görevlisi", "Temizlik görevlisi"], "Receptionist: otelde ya da ofiste girişte karşılayan kişi.", say="receptionist"),
+ match(3, "Meslekleri Türkçeleriyle eşleştir.", [("waiter", "garson"), ("cleaner", "temizlik görevlisi"), ("shop assistant", "satış görevlisi"), ("receptionist", "resepsiyon görevlisi")], "Dördü de iş ilanlarında sık geçer."),
+ mc(3, "“Garson olarak çalıştım” nasıl denir?", ["I have worked as a waiter.", "I have worked a waiter.", "I have worked like waiter.", "I have worked as waiter."], "as + a + meslek: as a waiter.", say="I have worked as a waiter."),
+ mc(3, "<b>She has a part-time job</b> ne demek?", ["Yarı zamanlı bir işi var", "Tam zamanlı bir işi var", "Şu anda işi yok", "İki işi var"], "Part-time: yarı zamanlı. Full-time: tam zamanlı.", say="She has a part-time job."),
+ fill(3, "Boşluğu doldur: <b>He has worked ___ a cleaner in a hospital.</b>", ["as"], "Görev as ile söylenir: as a cleaner.", "He has worked as a cleaner in a hospital."),
+ build(3, "“Müşterilerle çalıştım” cümlesini kur.", "I have worked with customers.", ["has", "customer"], "With customers: müşterilerle."),
+ au(3, "She has worked in a team.", ["She has worked in a team.", "She has worked in a town.", "She has walked in a team.", "She works in a team."], "“Bir ekipte çalıştı” hangisi?", "Team: “tiim”. Ekip."),
+ typ(3, "I have used a computer.", "“Bilgisayar kullandım” cümlesini İngilizce yaz (have ile, beş kelime).", "I have used a computer. Use → used.", ans=["I have used a computer", "I've used a computer"]),
+ # --- 4 · Have you ever…? · never
+ info(4, "Hiç yaptın mı? Have you ever…? · never", [
+   "Soruda have ya da has başa geçer: <b>Have you worked…?</b> <b>Has she worked…?</b> Araya <b>ever</b> girince “hiç, hayatında hiç” anlamı gelir: <b>Have you ever worked in a restaurant?</b>",
+   "Kısa cevap: <b>Yes, I have.</b> / <b>No, I haven't.</b> “Hiç yapmadım” derken <b>never</b> kullanılır: <b>I've never used a computer at work.</b> Never zaten olumsuzdur; haven't ile birlikte kullanılmaz.",
+   "İş görüşmesinin kelimeleri: <b>experience</b> deneyim, <b>CV</b> özgeçmiş, <b>skill</b> beceri, <b>position</b> pozisyon."],
+  [("Have you ever worked in a restaurant?", "hev yu evır vörkt in ı restırant", "Hiç restoranda çalıştın mı?"), ("Yes, I have.", "yes, ay hev", "Evet (çalıştım)."), ("No, I haven't.", "nou, ay hevınt", "Hayır (çalışmadım)."), ("I've never used a computer at work.", "ayv nevır yuuzd ı kımpyuutır et vörk", "İşte hiç bilgisayar kullanmadım."), ("Has she ever lived abroad?", "hez şi evır livd ıbrood", "O hiç yurt dışında yaşadı mı?"), ("experience", "ikspiıriıns", "deneyim"), ("CV", "sii vii", "özgeçmiş"), ("skill", "skil", "beceri"), ("position", "pızişın", "pozisyon, kadro")]),
+ mc(4, "<b>Have you ever worked in a restaurant?</b> ne demek?", ["Hiç restoranda çalıştın mı?", "Restoranda çalışıyor musun?", "Restoranda çalışacak mısın?", "Dün restoranda çalıştın mı?"], "Have you ever…?: hayatında hiç … yaptın mı?", say="Have you ever worked in a restaurant?"),
+ mc(4, "Soruya çevir: <b>She has worked in a hotel.</b>", ["Has she worked in a hotel?", "Does she has worked in a hotel?", "Did she has worked in a hotel?", "Is she worked in a hotel?"], "has başa geçer; fiil 3. hâlde kalır.", say="Has she worked in a hotel?"),
+ mc(4, "<b>Have you ever visited London?</b> Evet. Ne dersin?", ["Yes, I have.", "Yes, I do.", "Yes, I did.", "Yes, I am."], "Have ile sorulan soruya have ile cevap verilir.", say="Yes, I have."),
+ mc(4, "<b>Has he ever lived abroad?</b> Hayır. Ne dersin?", ["No, he hasn't.", "No, he haven't.", "No, he doesn't.", "No, he isn't."], "He ile has; olumsuz kısa cevap: No, he hasn't.", say="No, he hasn't."),
+ mc(4, "Hangisi doğru?", ["I have never worked in an office.", "I haven't never worked in an office.", "I never have work in an office.", "I have worked never in an office."], "Never, have ile 3. hâlin arasına gelir ve tek başına olumsuz yapar.", say="I have never worked in an office."),
+ fill(4, "Boşluğu doldur: <b>Have you ___ studied abroad?</b> (hiç)", ["ever"], "Soruda “hiç”: ever. Öznenin arkasına gelir.", "Have you ever studied abroad?"),
+ build(4, "“Hiç ekipte çalıştın mı?” cümlesini kur.", "Have you ever worked in a team?", ["has", "never"], "Have you ever worked in a team?", listen=True),
+ mc(4, "İş ilanında <b>Experience: two years</b> yazıyor. Ne isteniyor?", ["İki yıl deneyim", "İki yıllık kurs", "İki yıl yurt dışında yaşamak", "İki dil bilmek"], "Experience: deneyim.", say="experience"),
+ typ(4, "Have you ever lived abroad?", "“Hiç yurt dışında yaşadın mı?” cümlesini İngilizce yaz (beş kelime).", "Have you ever lived abroad? Ever: e-v-e-r."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Have you ever worked in a restaurant?", "hev yu evır vörkt in ı restırant", "Hiç restoranda çalıştın mı?"), ("Yes, I have. I have worked as a waiter.", "yes, ay hev. ay hev vörkt ez ı veytır", "Evet. Garson olarak çalıştım."), ("I've never used a computer at work.", "ayv nevır yuuzd ı kımpyuutır et vörk", "İşte hiç bilgisayar kullanmadım."), ("She has lived abroad.", "şi hez livd ıbrood", "Yurt dışında yaşadı.")]),
+ order(5, "İş görüşmesindeki konuşmayı sıraya diz.", ["Good morning. Have you ever worked in a shop?", "Yes, I have. I have worked as a shop assistant.", "Good. Have you ever used a computer at work?", "No, I haven't. But I can learn.", "No problem. We can help you."], "Selam ve ilk soru, cevap, ikinci soru, cevap, en sonda işverenin sözü.", say="@d65"),
+ read("r65", mc(5, "Tom hangi işlerde çalışmış?", ["Garson, resepsiyon görevlisi ve satış görevlisi", "Garson, temizlik görevlisi ve öğretmen", "Yalnız garson", "Resepsiyon görevlisi ve mühendis"], "As a waiter, as a receptionist, as a shop assistant: üç iş sayıyor.")),
+ read("r65", tf(5, "Tom bir ofiste çalışmış.", False, "I have never worked in an office: hiç ofiste çalışmadım.")),
+ read("r65", fill(5, "Metne göre boşluğu doldur: <b>Now Tom is looking for a ___ position.</b>", ["full-time", "full time"], "Metnin son cümlesi: a full-time position, tam zamanlı bir pozisyon.", "Now Tom is looking for a full-time position.")),
+ lau(5, "@d65a", "Dinle. Bay Kaya daha önce nerede, hangi görevle çalışmış?", "Bay Kaya <b>I have worked as a receptionist in Ankara</b> dedi. Nerede, hangi görevle çalışmış?", ["Ankara'da, resepsiyon görevlisi olarak", "Ankara'da, garson olarak", "Londra'da, resepsiyon görevlisi olarak", "Hiç otelde çalışmamış"], "As a receptionist in Ankara: Ankara'da resepsiyon görevlisi olarak.", ll=True),
+ lau(5, "@d65a", "Yeniden dinle. Bay Kaya yurt dışından gelen müşterilerle çalışmış mı?", "Bay Kaya <b>Yes, I have. I speak English and Turkish</b> dedi. Yurt dışından gelen müşterilerle çalışmış mı?", ["Evet; İngilizce ve Türkçe konuşuyor", "Hayır; yalnız Türkçe konuşuyor", "Evet; ama İngilizce bilmiyor", "Hayır; hiç müşteriyle çalışmamış"], "Customers from abroad: yurt dışından gelen müşteriler. Yes, I have: evet, çalıştım.", ll=True),
+ lau(5, "@d65a", "Son kez dinle. Bay Kaya gece çalışmış mı?", "Bay Kaya <b>No, I haven't. But it is not a problem</b> dedi. Gece çalışmış mı?", ["Hayır, ama sorun olmadığını söylüyor", "Evet, iki yıl gece çalışmış", "Hayır, gece çalışmak da istemiyor", "Evet, her hafta sonu çalışmış"], "No, I haven't: hayır, çalışmadım. It is not a problem: sorun değil.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("experience", "deneyim"), ("skill", "beceri"), ("customer", "müşteri"), ("team", "ekip")], "Dördü de özgeçmişinde ve mülakatta işine yarar."),
+ mc(5, "Deneyimini doğru anlatan hangisi?", ["I have worked as a receptionist. I have never worked in a restaurant.", "I has worked as a receptionist. I have never work in a restaurant.", "I have work as a receptionist. I haven't never worked in a restaurant.", "I am worked as receptionist. I never have worked in a restaurant."], "have + 3. hâl; never tek başına olumsuz yapar. Artık deneyimini İngilizce anlatabiliyorsun.", say="I have worked as a receptionist. I have never worked in a restaurant."),
+]
+
+LESSON = lesson(65, "Hiç yaptın mı?", "present perfect: have, has + 3. hâl · Have you ever…? · never · iş deneyimi",
+  ["Tekrar · Ders 1–64", "65.1 · have, has + 3. hâl", "65.2 · I've, he's · haven't, hasn't", "65.3 · İşler ve iş yeri", "65.4 · Have you ever…? · never", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–64'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d65": [("f", "Good morning. Have you ever worked in a shop?"), ("m", "Yes, I have. I have worked as a shop assistant."), ("f", "Good. Have you ever used a computer at work?"), ("m", "No, I haven't. But I can learn."), ("f", "No problem. We can help you.")],
+ "d65a": [("f", "Good morning, Mr Kaya. Take a seat, please."), ("m", "Thank you."), ("f", "Have you ever worked in a hotel?"), ("m", "Yes, I have. I have worked as a receptionist in Ankara."), ("f", "Good. Have you ever worked with customers from abroad?"), ("m", "Yes, I have. I speak English and Turkish."), ("f", "Have you ever worked at night?"), ("m", "No, I haven't. But it is not a problem.")],
+}
