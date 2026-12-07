@@ -1,0 +1,97 @@
+from dsl import *
+
+WORDS = [
+ ("wake up", "veyk ap", "uyanmak"), ("woke up", "vouk ap", "uyandı"), ("get up", "get ap", "kalkmak (yataktan)"), ("go to bed", "gou tu bed", "yatmak"),
+ ("breakfast", "brekfıst", "kahvaltı"), ("lunch", "lanç", "öğle yemeği"), ("dinner", "dinır", "akşam yemeği"), ("shower", "şauır", "duş"),
+ ("then", "den", "sonra"), ("after that", "eftır det", "ondan sonra"), ("finally", "faynıli", "en sonunda"), ("later", "leytır", "daha sonra"),
+ ("before", "bifor", "önce"), ("after", "eftır", "sonra"),
+ ("clean", "kliin", "temizlemek"), ("wash", "voş", "yıkamak"), ("clothes", "klouz", "giysiler"), ("shopping", "şaping", "alışveriş"), ("put", "put", "koymak; koydu"),
+ ("First I had breakfast, then I went to the bank.", "först ay hed brekfıst, den ay vent tu dı benk", "Önce kahvaltı yaptım, sonra bankaya gittim."),
+ ("When I arrived, it was cold.", "ven ay ırayvd, it vaz kould", "Vardığımda hava soğuktu."),
+]
+
+READS = {
+ "r43": ("Ali's Saturday", [
+   "On Saturday I woke up late. First I had a shower, then I had breakfast. After breakfast I cleaned the flat and washed my clothes.",
+   "After that I went shopping and bought bread, cheese and fish. When I got home, I was really tired. I cooked dinner and watched TV. Finally I went to bed at eleven o'clock."]),
+}
+
+DIALOGS = {
+ "d43": [("f", "Hi, Tom. What did you do after work yesterday?"), ("m", "First I went shopping, then I cooked dinner."), ("f", "And after that?"), ("m", "I washed my clothes and watched TV."), ("f", "A busy evening! I only slept.")],
+ "d43a": [("f", "Hi, it's Emma. Sorry, I didn't call you this morning."), ("f", "I woke up very late, so I didn't have breakfast."), ("f", "I left home at nine and took a taxi to work."), ("f", "After work I went shopping, and I got home at eight."), ("f", "I am having dinner now. Call me later!")],
+}
+
+QS = [
+ # --- 0 · Tekrar (3 soru A1, 4 soru Ders 41–42)
+ mc(0, "<b>It's half past seven</b> ne demek?", ["Saat yedi buçuk", "Saat altı buçuk", "Saat yediyi çeyrek geçiyor", "Saat tam yedi"], "Half past seven: yediyi yarım geçiyor, yani yedi buçuk.", say="It's half past seven."),
+ build(0, "“Akşamları genellikle yemek yapar” cümlesini kur.", "She usually cooks in the evening.", ["cook", "at"], "Usually fiilden önce gelir; she ile fiil -s alır: cooks."),
+ mc(0, "Boşluğu doldur: <b>Can you help ___?</b> (Bana.)", ["me", "I", "my", "him"], "Fiilden sonra nesne zamiri gelir: help me.", say="Can you help me?"),
+ mc(0, "Boşluğu doldur: <b>I was sick, ___ I didn't go to work.</b>", ["so", "because", "or", "only"], "Önce sebep, sonra sonuç: so.", say="I was sick, so I didn't go to work."),
+ fill(0, "Boşluğu doldur: <b>She ___ (find) a job in Berlin.</b>", ["found"], "Find → found.", "She found a job in Berlin."),
+ au(0, "Why did you move to Canada?", ["Why did you move to Canada?", "When did you move to Canada?", "Why did you come to Canada?", "Why do you live in Canada?"], "“Kanada'ya neden taşındın?” hangisi?", "Why: neden. Move: taşınmak."),
+ typ(0, "I live alone.", "“Yalnız yaşıyorum” cümlesini İngilizce yaz (üç kelime).", "I live alone. Alone'un önüne in gelmez."),
+ # --- 1 · Sabahtan akşama
+ info(1, "Sabahtan akşama", ["Gününü anlatmak için üç ifade: <b>wake up</b> uyanmak, <b>get up</b> (yataktan) kalkmak, <b>go to bed</b> yatmak. Geçmişleri düzensiz: <b>woke up</b>, <b>got up</b>, <b>went to bed</b>.", "Üç öğün: <b>breakfast</b> kahvaltı, <b>lunch</b> öğle yemeği, <b>dinner</b> akşam yemeği. Üçü de <b>have</b> ile söylenir: <b>I had breakfast.</b> Kahvaltı yaptım.", "Duş da öyle: <b>I had a shower.</b> Duş aldım."],
+  [("wake up → woke up", "veyk ap → vouk ap", "uyanmak → uyandı", "wake up, woke up"), ("get up → got up", "get ap → gat ap", "kalkmak → kalktı", "get up, got up"), ("go to bed", "gou tu bed", "yatmak"), ("breakfast", "brekfıst", "kahvaltı"), ("lunch", "lanç", "öğle yemeği"), ("dinner", "dinır", "akşam yemeği"), ("shower", "şauır", "duş"), ("I woke up early.", "ay vouk ap örli", "Erken uyandım.")]),
+ mc(1, "<b>breakfast</b> ne demek?", ["Kahvaltı", "Öğle yemeği", "Akşam yemeği", "Duş"], "Breakfast: kahvaltı. Okunuşu “brekfıst”.", say="breakfast"),
+ mc(1, "<b>Wake up</b> fiilinin geçmişi hangisi?", ["woke up", "waked up", "wake uped", "wakes up"], "Wake up → woke up. Değişen wake'tir; up aynı kalır.", say="woke up"),
+ match(1, "İfadeleri anlamlarıyla eşleştir.", [("lunch", "öğle yemeği"), ("dinner", "akşam yemeği"), ("shower", "duş"), ("go to bed", "yatmak")], "Günün dört durağı."),
+ mc(1, "“Saat yedide kalktım” nasıl denir?", ["I got up at seven o'clock.", "I get up at seven o'clock yesterday.", "I getted up at seven o'clock.", "I got at seven o'clock up."], "Get up → got up. Up fiilin hemen ardından gelir.", say="I got up at seven o'clock."),
+ fill(1, "Boşluğu doldur: <b>I ___ (wake) up at six o'clock.</b>", ["woke"], "Wake → woke. Okunuşu “vouk”.", "I woke up at six o'clock."),
+ au(1, "I had a shower and went to work.", ["I had a shower and went to work.", "I had a shower and went to bed.", "I had breakfast and went to work.", "I have a shower and go to work."], "“Duş aldım ve işe gittim” hangisi?", "Had a shower: duş aldım."),
+ build(1, "“Dün gece geç yattım” cümlesini kur.", "I went to bed late last night.", ["go", "get"], "Go to bed → went to bed. Late: geç."),
+ mc(1, "<b>What did you have for breakfast?</b> diye sordular. Ne dersin?", ["I had bread and cheese.", "I have bread and cheese yesterday.", "I had a shower.", "I woke up early."], "Kahvaltıda ne yediğini soruyor. Have → had.", say="I had bread and cheese."),
+ typ(1, "I woke up early.", "“Erken uyandım” cümlesini İngilizce yaz (dört kelime).", "I woke up early. Woke: w-o-k-e."),
+ # --- 2 · first, then, after that, finally
+ info(2, "Sırayla anlat: first, then, after that, finally", ["Bir günü ya da bir işi sırayla anlatırken dört kelime yeter: <b>first</b> önce, <b>then</b> sonra, <b>after that</b> ondan sonra, <b>finally</b> en sonunda.", "<b>First I had breakfast, then I went to the bank.</b> Önce kahvaltı yaptım, sonra bankaya gittim.", "<b>Later</b> “daha sonra” demek; çoğunlukla cümlenin sonunda durur: <b>I called Emma later.</b> Ayrılırken de söylenir: <b>See you later!</b> Sonra görüşürüz!"],
+  [("first", "först", "önce, ilk olarak"), ("then", "den", "sonra"), ("after that", "eftır det", "ondan sonra"), ("finally", "faynıli", "en sonunda"), ("later", "leytır", "daha sonra"), ("First I had breakfast, then I went to the bank.", "först ay hed brekfıst, den ay vent tu dı benk", "Önce kahvaltı yaptım, sonra bankaya gittim."), ("See you later!", "sii yu leytır", "Sonra görüşürüz!")]),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("first", "önce"), ("then", "sonra"), ("finally", "en sonunda"), ("later", "daha sonra")], "Sıralama kelimeleri cümlenin başında durur; later çoğunlukla sonda."),
+ mc(2, "Boşluğu doldur: <b>First I had a shower, ___ I had breakfast.</b>", ["then", "or", "because", "why"], "İkinci iş then ile söylenir: önce duş, sonra kahvaltı.", say="First I had a shower, then I had breakfast."),
+ order(2, "Ali'nin sabahını sıraya diz.", ["First I woke up at seven o'clock.", "Then I had a shower.", "After that I had breakfast.", "Finally I left home at eight o'clock."], "First, then, after that, finally: sıralama kelimeleri yolu gösterir."),
+ au(2, "Then I went to the bank.", ["Then I went to the bank.", "Then I went to the bed.", "When I went to the bank.", "Then I go to the bank."], "“Sonra bankaya gittim” hangisi?", "Then: sonra. When ile karıştırma; when “ne zaman” demek."),
+ build(2, "“Ondan sonra öğle yemeği yedim” cümlesini kur.", "After that I had lunch.", ["then", "dinner"], "After that: ondan sonra. Lunch: öğle yemeği."),
+ mc(2, "<b>See you later!</b> ne demek?", ["Sonra görüşürüz!", "Geç kaldın!", "Seni sonra gördüm!", "Yarın görüşürüz!"], "Later: daha sonra. Ayrılırken söylenir.", say="See you later!"),
+ mc(2, "Boşluğu doldur: <b>We waited for forty minutes. ___ the bus came.</b>", ["Finally", "First", "Or", "Why"], "Uzun bir beklemenin sonunda olan şey: finally.", say="We waited for forty minutes. Finally the bus came."),
+ mc(2, "<b>I called my mother later</b> ne demek?", ["Annemi daha sonra aradım", "Annemi geç saatte aradım", "Annemi önce aradım", "Annem beni sonra aradı"], "Later: daha sonra. Late ise “geç” demek.", say="I called my mother later."),
+ typ(2, "Then I had breakfast.", "“Sonra kahvaltı yaptım” cümlesini İngilizce yaz (Then ile başla, dört kelime).", "Then I had breakfast. Breakfast: b-r-e-a-k-f-a-s-t."),
+ # --- 3 · before, after · ev işleri
+ info(3, "Önce ve sonra: before, after · ev işleri", ["<b>Before</b> önce, <b>after</b> sonra demek; ikisinin de ardından bir isim gelir: <b>before breakfast</b> kahvaltıdan önce, <b>after work</b> işten sonra.", "Türkçede “yemekten sonra” deriz; İngilizcede sıra terstir: <b>after dinner</b>.", "Ev işleri: <b>clean</b> temizlemek, <b>wash</b> yıkamak, <b>clothes</b> giysiler, <b>go shopping</b> alışverişe gitmek. <b>Put</b> koymak demek; geçmişi de <b>put</b>, hiç değişmez."],
+  [("before", "bifor", "önce"), ("after", "eftır", "sonra"), ("clean", "kliin", "temizlemek"), ("wash", "voş", "yıkamak"), ("clothes", "klouz", "giysiler"), ("shopping", "şaping", "alışveriş"), ("put → put", "put → put", "koymak → koydu", "put, put"), ("After lunch I cleaned the flat.", "eftır lanç ay kliind dı flet", "Öğle yemeğinden sonra daireyi temizledim.")]),
+ mc(3, "<b>before breakfast</b> ne demek?", ["Kahvaltıdan önce", "Kahvaltıdan sonra", "Kahvaltıda", "Kahvaltı için"], "Before: önce. After: sonra.", say="before breakfast"),
+ mc(3, "<b>clothes</b> ne demek?", ["Giysiler", "Ayakkabılar", "Alışveriş", "Duş"], "Clothes: giysiler. Hep çoğul kullanılır.", say="clothes"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("clean", "temizlemek"), ("wash", "yıkamak"), ("put", "koymak"), ("shopping", "alışveriş")], "Clean yer için, wash suyla yıkanan şeyler için."),
+ mc(3, "Boşluğu doldur: <b>I always have a shower ___ breakfast.</b> (Kahvaltıdan önce.)", ["before", "after", "then", "first"], "Kahvaltıdan önce: before breakfast.", say="I always have a shower before breakfast."),
+ build(3, "“İşten sonra alışverişe gittim” cümlesini kur.", "After work I went shopping.", ["before", "go"], "After work: işten sonra. Go shopping → went shopping."),
+ au(3, "I washed my clothes yesterday.", ["I washed my clothes yesterday.", "I watched my clothes yesterday.", "I washed my coat yesterday.", "I wash my clothes every day."], "“Dün giysilerimi yıkadım” hangisi?", "Washed: yıkadım. Watched ise izledim."),
+ fill(3, "Boşluğu doldur: <b>Yesterday I ___ (put) my passport in my bag.</b>", ["put"], "Put düzensizdir ama kolaydır: geçmişi de put. “Putted” denmez.", "Yesterday I put my passport in my bag."),
+ mc(3, "<b>Put</b> fiilinin geçmişi hangisi?", ["put", "putted", "puts", "putting"], "Put → put. Hiç değişmez.", say="put"),
+ typ(3, "After lunch I cleaned the flat.", "“Öğle yemeğinden sonra daireyi temizledim” cümlesini İngilizce yaz (After ile başla).", "After lunch I cleaned the flat. Clean düzenlidir: cleaned."),
+ # --- 4 · When I arrived, …
+ info(4, "Vardığımda: When I arrived, …", ["<b>When</b> kelimesini soru olarak biliyorsun (ne zaman?). Cümle başında “-diğinde, -ince” anlamına gelir: <b>When I arrived, it was cold.</b> Vardığımda hava soğuktu.", "İki yarım da geçmiş zamandadır. Sırayı değiştirebilirsin: <b>It was cold when I arrived.</b> When başta ise ortaya virgül konur.", "Bu bir soru değildir; bu yüzden did kullanılmaz: <b>When I woke up, I called Emma.</b>"],
+  [("When I arrived, it was cold.", "ven ay ırayvd, it vaz kould", "Vardığımda hava soğuktu."), ("When I woke up, it was eight o'clock.", "ven ay vouk ap, it vaz eyt ıklak", "Uyandığımda saat sekizdi."), ("When I got home, I had dinner.", "ven ay gat houm, ay hed dinır", "Eve varınca akşam yemeği yedim."), ("I called Emma when I arrived.", "ay kold Emma ven ay ırayvd", "Varınca Emma'yı aradım.")]),
+ mc(4, "<b>When I arrived, it was cold</b> ne demek?", ["Vardığımda hava soğuktu", "Ne zaman vardım, soğuk muydu?", "Varmadan önce hava soğuktu", "Hava soğuk olduğu için vardım"], "Cümle başındaki when: -diğinde.", say="When I arrived, it was cold."),
+ mc(4, "Boşluğu doldur: <b>___ I got home, I had a shower.</b>", ["When", "Then", "Why", "After that"], "Eve varınca: When I got home, …", say="When I got home, I had a shower."),
+ build(4, "“Uyandığımda saat dokuzdu” cümlesini kur.", "When I woke up, it was nine o'clock.", ["wake", "then"], "When + geçmiş cümle, virgül, geçmiş cümle."),
+ mc(4, "Hangisi doğru?", ["When I arrived, I called my mother.", "When I did arrive, I called my mother.", "When I arrive, I called my mother.", "When did I arrive, I called my mother."], "Soru değil; did yok. İki fiil de geçmişte: arrived, called.", say="When I arrived, I called my mother."),
+ au(4, "It was late when we got home.", ["It was late when we got home.", "It was late when we left home.", "It was early when we got home.", "It is late when we get home."], "“Eve vardığımızda geç olmuştu” hangisi?", "When ortada da durabilir; o zaman virgül konmaz."),
+ fill(4, "Boşluğu doldur: <b>When I ___ (leave) home, it was sunny.</b>", ["left"], "Leave → left. When'den sonra da geçmiş hâli gelir.", "When I left home, it was sunny."),
+ read("r43", mc(4, "Ali kahvaltıdan önce ne yaptı?", ["Duş aldı", "Daireyi temizledi", "Alışverişe gitti", "Televizyon izledi"], "First I had a shower, then I had breakfast.")),
+ read("r43", tf(4, "Ali alışverişe, daireyi temizlemeden önce gitti.", False, "Önce temizledi ve giysilerini yıkadı; After that I went shopping.")),
+ read("r43", mc(4, "Ali eve geldiğinde nasıldı?", ["Gerçekten yorgundu", "Hastaydı", "Çok mutluydu", "Meşguldü"], "When I got home, I was really tired.")),
+ read("r43", fill(4, "Metne göre boşluğu doldur: <b>Ali went to bed at ___ o'clock.</b>", ["eleven", "11"], "Finally I went to bed at eleven o'clock.", "Ali went to bed at eleven o'clock.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("I woke up early.", "ay vouk ap örli", "Erken uyandım."), ("First I had breakfast, then I went to the bank.", "först ay hed brekfıst, den ay vent tu dı benk", "Önce kahvaltı yaptım, sonra bankaya gittim."), ("After lunch I cleaned the flat.", "eftır lanç ay kliind dı flet", "Öğle yemeğinden sonra daireyi temizledim."), ("When I arrived, it was cold.", "ven ay ırayvd, it vaz kould", "Vardığımda hava soğuktu.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Tom. What did you do after work yesterday?", "First I went shopping, then I cooked dinner.", "And after that?", "I washed my clothes and watched TV.", "A busy evening! I only slept."], "Soru, ilk iki iş, “ya ondan sonra?”, son işler, en sonda karşı tarafın sözü.", say="@d43"),
+ lau(5, "@d43a", "Dinle. Emma sabah neden kahvaltı yapmadı?", "Emma <b>I woke up very late, so I didn't have breakfast</b> dedi. Neden kahvaltı yapmadı?", ["Çok geç uyandığı için", "Hasta olduğu için", "Evde ekmek olmadığı için", "Kahvaltıyı sevmediği için"], "I woke up very late, so…: çok geç uyandım, bu yüzden…", ll=True),
+ lau(5, "@d43a", "Yeniden dinle. Emma işe nasıl gitti?", "Emma <b>I left home at nine and took a taxi to work</b> dedi. İşe nasıl gitti?", ["Taksiyle", "Otobüsle", "Metroyla", "Yürüyerek"], "Took a taxi: taksiye bindim.", ll=True),
+ lau(5, "@d43a", "Son kez dinle. Emma eve saat kaçta geldi?", "Emma <b>I got home at eight</b> dedi. Eve saat kaçta geldi?", ["Sekizde", "Dokuzda", "Yedide", "On birde"], "I got home at eight: eve sekizde vardım. Dokuzda ise evden çıkmıştı.", ll=True, tr=True),
+ build(5, "“Saat on birde yattım” cümlesini kur.", "I went to bed at eleven o'clock.", ["go", "then"], "Go to bed → went to bed.", listen=True),
+ fill(5, "Boşluğu doldur: <b>She ___ (get) up at seven and had breakfast.</b>", ["got"], "Get → got. Ders 39'dan.", "She got up at seven and had breakfast."),
+ mc(5, "Boşluğu doldur: <b>I had lunch ___ the lesson.</b> (Dersten sonra.)", ["after", "before", "then", "later"], "Bir ismin önünde “-den sonra”: after the lesson.", say="I had lunch after the lesson."),
+ mc(5, "Dününü sırayla doğru anlatan hangisi?", ["First I had breakfast, then I went to work. After work I went shopping.", "First I have breakfast, then I go to work yesterday. After work I went shopping.", "First I had breakfast, when I went to work. After work I go shopping.", "Then I had breakfast, first I went to work. Work after I went shopping."], "First, then; işten sonra: after work. Fiillerin hepsi geçmişte.", say="First I had breakfast, then I went to work. After work I went shopping."),
+]
+
+LESSON = lesson(43, "Önce, sonra", "günün sırası: first, then, after that, finally · before, after · When I arrived, …",
+  ["Tekrar · Ders 1–42", "43.1 · Sabahtan akşama", "43.2 · first, then, finally", "43.3 · before, after · ev işleri", "43.4 · When I arrived, …", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–42'nin") + ["Okuma parçası, sorularını çözerken sorunun üstündeki kutuda durur; cevabı metinde ara.", "Uzun dinlemede “Yavaş dinle” düğmesi kaydı ağır çalar. Yazarak boşluk doldurmada cevabı klavyeyle yazarsın."],
+  minutes=20, reads=READS)

@@ -1,0 +1,100 @@
+from dsl import *
+
+WORDS = [
+ ("was born", "vaz born", "doğdu"), ("grow up", "grou ap", "büyümek"), ("grew up", "gruu ap", "büyüdü"),
+ ("child", "çayld", "çocuk"), ("boy", "boy", "oğlan, erkek çocuk"), ("girl", "görl", "kız"), ("town", "taun", "kasaba, küçük şehir"), ("village", "vilıc", "köy"),
+ ("graduate", "grecueyt", "mezun olmak"), ("high school", "hay skuul", "lise"), ("company", "kampıni", "şirket"), ("become", "bikam", "olmak (bir şey olmak)"), ("became", "bikeym", "oldu"),
+ ("get married", "get merid", "evlenmek"), ("married", "merid", "evli"), ("male", "meyl", "erkek (formlarda)"), ("female", "fiimeyl", "kadın (formlarda)"),
+ ("until", "antil", "-e kadar"), ("during", "dyuring", "sırasında, boyunca"), ("could", "kud", "-ebiliyordu, -ebildi"), ("couldn't", "kudınt", "-emiyordu, -emedi"),
+ ("Where were you born?", "ver vör yu born", "Nerede doğdun?"), ("I grew up in a small town.", "ay gruu ap in ı smol taun", "Küçük bir kasabada büyüdüm."), ("I worked there for three years.", "ay vörkt deır for trii yiırz", "Orada üç yıl çalıştım."),
+]
+
+READS = {
+ "r45": ("Anna's life", [
+   "I was born in a small village in Germany in 1990. I grew up there with my two brothers. I went to high school in a town near my village. When I was a child, I couldn't speak English.",
+   "I graduated from university in 2013 and became a nurse. I worked in a hospital in Berlin until 2019. Then I moved to London. I got married last year."]),
+}
+
+DIALOGS = {
+ "d45": [("f", "Good morning. Where were you born?"), ("m", "I was born in Ankara, in Türkiye."), ("f", "When did you move here?"), ("m", "Two years ago, because I found a job."), ("f", "Thank you. Sign here, please.")],
+ "d45a": [("m", "Tell me about your life, Lisa. Where were you born?"), ("f", "I was born in Canada, but I grew up in England."), ("m", "What did you study?"), ("f", "I studied English at university. I graduated in twenty twelve."), ("m", "And then?"), ("f", "I worked for a company for six years. Then I became a teacher.")],
+}
+
+# Tek başına "graduate" isim gibi ("grecuıt") okunuyor; fiil okunuşu ("grecueyt") için düzeltme.
+PHON = {"graduate": [("ɡɹˈædʒuːət", "ɡɹˈædʒuːˌeɪt")]}
+
+QS = [
+ # --- 0 · Tekrar (3 soru A1, 4 soru Ders 41–44)
+ mc(0, "Boşluğu doldur: <b>There ___ two bedrooms in my flat.</b>", ["are", "is", "have", "be"], "Birden fazla şey: There are.", say="There are two bedrooms in my flat."),
+ mc(0, "Boşluğu doldur: <b>My birthday is ___ May.</b>", ["in", "on", "at", "to"], "Ayların önüne in gelir: in May.", say="My birthday is in May."),
+ build(0, "“O (kadın) et yemez” cümlesini kur.", "She doesn't eat meat.", ["don't", "eats"], "She ile doesn't; ardından fiil yalın kalır: eat."),
+ fill(0, "Boşluğu doldur: <b>I ___ (write) an email to my teacher.</b>", ["wrote"], "Write → wrote.", "I wrote an email to my teacher."),
+ mc(0, "“Seni kim aradı?” nasıl sorulur?", ["Who called you?", "Who did you call?", "Who did call you?", "Who you called?"], "Arayanı soruyorsun: Who + geçmiş fiil. Did gelmez.", say="Who called you?"),
+ au(0, "How long did you stay in London?", ["How long did you stay in London?", "How long did you live in London?", "When did you stay in London?", "How long did you stay in Berlin?"], "“Londra'da ne kadar kaldın?” hangisi?", "How long: ne kadar süre."),
+ typ(0, "I thought about it.", "“Bunu düşündüm” cümlesini İngilizce yaz (dört kelime).", "I thought about it. Thought: t-h-o-u-g-h-t."),
+ # --- 1 · was born, grew up
+ info(1, "Doğdum, büyüdüm", ["Hayat hikâyesi iki cümleyle başlar: <b>I was born in Ankara.</b> Ankara'da doğdum. <b>I grew up in a small town.</b> Küçük bir kasabada büyüdüm.", "<b>Born</b> hep <b>was / were</b> ile kullanılır: I was born, they were born. Soru: <b>Where were you born?</b> Yıl <b>in</b> ile söylenir: <b>in 1995</b> (nineteen ninety-five).", "<b>grow up → grew up</b> büyümek → büyüdü. <b>Town</b> kasaba, küçük şehir; <b>village</b> köy. <b>Child</b> çocuk (çoğulu children), <b>boy</b> oğlan, <b>girl</b> kız."],
+  [("I was born in Ankara.", "ay vaz born in Ankara", "Ankara'da doğdum."), ("Where were you born?", "ver vör yu born", "Nerede doğdun?"), ("grow up → grew up", "grou ap → gruu ap", "büyümek → büyüdü", "grow up, grew up"), ("town", "taun", "kasaba, küçük şehir"), ("village", "vilıc", "köy"), ("child", "çayld", "çocuk"), ("boy", "boy", "oğlan, erkek çocuk"), ("girl", "görl", "kız")]),
+ mc(1, "<b>Where were you born?</b> ne demek?", ["Nerede doğdun?", "Nerede büyüdün?", "Ne zaman doğdun?", "Nerede yaşıyorsun?"], "Born: doğmuş. Where were you born?: nerede doğdun?", say="Where were you born?"),
+ mc(1, "Boşluğu doldur: <b>I ___ born in Türkiye.</b>", ["was", "am", "did", "were"], "Doğum geçmişte kaldı: I was born. “I am born” denmez.", say="I was born in Türkiye."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("town", "kasaba"), ("village", "köy"), ("child", "çocuk"), ("girl", "kız")], "Büyükten küçüğe: city, town, village."),
+ mc(1, "<b>Grow up</b> fiilinin geçmişi hangisi?", ["grew up", "growed up", "grows up", "grow uped"], "Grow up → grew up. Okunuşu “gruu ap”.", say="grew up"),
+ build(1, "“Küçük bir kasabada büyüdüm” cümlesini kur.", "I grew up in a small town.", ["grow", "was"], "Grow up → grew up. I grew up in a small town."),
+ au(1, "She was born in nineteen ninety-five.", ["She was born in nineteen ninety-five.", "She was born in nineteen ninety-nine.", "She was born in nineteen eighty-five.", "He was born in nineteen ninety-five."], "“1995'te doğdu” hangisi?", "Yıl ikiye bölünür: 19 | 95, nineteen ninety-five."),
+ fill(1, "Boşluğu doldur: <b>They ___ (grow) up in a village near Ankara.</b>", ["grew"], "Grow → grew.", "They grew up in a village near Ankara."),
+ mc(1, "<b>When were you born?</b> diye sordular. 1998'de doğdun. Ne dersin?", ["I was born in nineteen ninety-eight.", "I born in nineteen ninety-eight.", "I was born on nineteen ninety-eight.", "I am born in nineteen ninety-eight."], "was born + in + yıl.", say="I was born in nineteen ninety-eight."),
+ typ(1, "I was born in Ankara.", "“Ankara'da doğdum” cümlesini İngilizce yaz (beş kelime).", "I was born in Ankara. Born: b-o-r-n."),
+ # --- 2 · graduate, company, became, married
+ info(2, "Okul, iş, evlilik", ["<b>Graduate</b> mezun olmak; “-den mezun olmak” <b>graduate from</b> ile söylenir: <b>I graduated from high school in 2013.</b> <b>High school</b>: lise.", "<b>Company</b> şirket: <b>I worked for a company.</b> <b>become → became</b> olmak → oldu: <b>She became a nurse.</b> Hemşire oldu.", "<b>Get married</b> evlenmek, geçmişi <b>got married</b>. <b>Married</b> evli: <b>I am married.</b> Formlarda cinsiyet için <b>male</b> (erkek) ve <b>female</b> (kadın) yazar."],
+  [("graduate", "grecueyt", "mezun olmak"), ("high school", "hay skuul", "lise"), ("company", "kampıni", "şirket"), ("become → became", "bikam → bikeym", "olmak → oldu", "become, became"), ("get married", "get merid", "evlenmek"), ("married", "merid", "evli"), ("male", "meyl", "erkek (formlarda)"), ("female", "fiimeyl", "kadın (formlarda)")]),
+ mc(2, "<b>high school</b> ne demek?", ["Lise", "Üniversite", "Kurs", "Şirket"], "High school: lise.", say="high school"),
+ mc(2, "<b>I graduated from university in twenty eighteen</b> ne demek?", ["2018'de üniversiteden mezun oldum", "2018'de üniversiteye başladım", "2018'de liseden mezun oldum", "2018'de üniversitede çalıştım"], "Graduate from: -den mezun olmak. Twenty eighteen: 2018.", say="I graduated from university in twenty eighteen."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("graduate", "mezun olmak"), ("company", "şirket"), ("married", "evli"), ("become", "olmak")], "Hayat hikâyesinin dört durağı."),
+ mc(2, "Bir formda <b>Male / Female</b> yazıyor. Ne soruluyor?", ["Cinsiyet", "Medeni durum", "Meslek", "Doğum yeri"], "Male: erkek. Female: kadın. Formlarda cinsiyet böyle sorulur.", say="male, female"),
+ fill(2, "Boşluğu doldur: <b>My sister ___ (become) a teacher in twenty twenty.</b>", ["became"], "Become → became. Come → came ile aynı değişim.", "My sister became a teacher in twenty twenty."),
+ au(2, "We got married three years ago.", ["We got married three years ago.", "We got married two years ago.", "They got married three years ago.", "We are married for three years."], "“Üç yıl önce evlendik” hangisi?", "Get married → got married: evlendik."),
+ build(2, "“Büyük bir şirkette çalıştım” cümlesini kur.", "I worked for a big company.", ["works", "town"], "Bir şirkette çalışmak: work for a company."),
+ mc(2, "<b>Are you married?</b> Evet. Ne dersin?", ["Yes, I am.", "Yes, I do.", "Yes, I did.", "Yes, I married."], "Are ile sorulan soruya am ile cevap verilir.", say="Yes, I am."),
+ typ(2, "She became a nurse.", "“Hemşire oldu” cümlesini İngilizce yaz (She ile başla, dört kelime).", "She became a nurse. Became: b-e-c-a-m-e."),
+ # --- 3 · in, for, from … to, until, during
+ info(3, "Ne zaman, ne kadar süre?", ["Hayat hikâyesinde zamanı dört yolla söylersin. Yıl: <b>in 2019</b>. Süre: <b>for three years</b> üç yıl boyunca.", "Başı ve sonu: <b>from 2015 to 2019</b> 2015'ten 2019'a kadar. Yalnız sonu: <b>until 2020</b> 2020'ye kadar.", "<b>During</b> “sırasında, boyunca” demek; ardından bir isim gelir: <b>during the lesson</b> ders sırasında, <b>during the flight</b> uçuş boyunca. Sürenin kendisi ise for ile söylenir: for two hours."],
+  [("I worked there for three years.", "ay vörkt deır for trii yiırz", "Orada üç yıl çalıştım."), ("from 2015 to 2019", "fram tventi fiftiin tu tventi nayntiin", "2015'ten 2019'a kadar", "from twenty fifteen to twenty nineteen"), ("until", "antil", "-e kadar"), ("I lived there until 2020.", "ay livd deır antil tventi tventi", "2020'ye kadar orada yaşadım.", "I lived there until twenty twenty."), ("during", "dyuring", "sırasında, boyunca"), ("during the lesson", "dyuring dı lesın", "ders sırasında")]),
+ mc(3, "<b>I worked there for three years</b> ne demek?", ["Orada üç yıl çalıştım", "Üç yıl önce orada çalıştım", "Üç yıl sonra orada çalıştım", "Orada üç kez çalıştım"], "For three years: üç yıl boyunca. Three years ago olsaydı “üç yıl önce” olurdu.", say="I worked there for three years."),
+ mc(3, "<b>until</b> ne demek?", ["-e kadar", "sırasında", "önce", "sonra"], "Until: -e kadar. Until Monday: pazartesiye kadar.", say="until"),
+ mc(3, "Boşluğu doldur: <b>I studied in Ankara ___ twenty fifteen ___ twenty nineteen.</b>", ["from · to", "for · until", "in · on", "during · to"], "Başı ve sonu: from … to …", say="I studied in Ankara from twenty fifteen to twenty nineteen."),
+ match(3, "İfadeleri anlamlarıyla eşleştir.", [("for three years", "üç yıl boyunca"), ("until May", "mayısa kadar"), ("during the flight", "uçuş boyunca"), ("in May", "mayısta")], "For süreyi, until bitişi, during bir olayın içini, in ayı ve yılı gösterir."),
+ build(3, "“2020'ye kadar orada yaşadım” cümlesini kur.", "I lived there until twenty twenty.", ["during", "for"], "Until + bitiş zamanı: until twenty twenty."),
+ au(3, "I slept during the flight.", ["I slept during the flight.", "I slept before the flight.", "I slept after the flight.", "I sleep during the flight."], "“Uçuş boyunca uyudum” hangisi?", "During the flight: uçuş boyunca."),
+ mc(3, "Boşluğu doldur: <b>She lived in Germany ___ five years.</b>", ["for", "during", "until", "from"], "Süre (beş yıl) for ile söylenir. During'den sonra süre değil, olay gelir.", say="She lived in Germany for five years."),
+ fill(3, "Boşluğu doldur: <b>We waited ___ ten o'clock.</b> (Saat ona kadar.)", ["until"], "Bitiş zamanı: until ten o'clock.", "We waited until ten o'clock."),
+ typ(3, "I worked there for three years.", "“Orada üç yıl çalıştım” cümlesini İngilizce yaz (altı kelime).", "I worked there for three years. Süre for ile söylenir."),
+ # --- 4 · could, couldn't
+ info(4, "Yapabiliyordum: could · couldn't", ["<b>Can</b> şimdiki yeteneği anlatır; geçmişte <b>could</b> olur: <b>I can swim.</b> Yüzebilirim. <b>I could swim when I was five.</b> Beş yaşındayken yüzebiliyordum.", "Olumsuzu <b>couldn't</b>: <b>I couldn't speak English two years ago.</b> İki yıl önce İngilizce konuşamıyordum.", "Can gibi could da kişiye göre değişmez, ardından yalın fiil gelir. Okunuşu “kud”; ortadaki l okunmaz."],
+  [("could", "kud", "-ebiliyordu, -ebildi"), ("couldn't", "kudınt", "-emiyordu, -emedi"), ("I could swim when I was five.", "ay kud svim ven ay vaz fayv", "Beş yaşındayken yüzebiliyordum."), ("I couldn't speak English two years ago.", "ay kudınt spiik ingliş tuu yiırz ıgou", "İki yıl önce İngilizce konuşamıyordum."), ("Could you read when you were four?", "kud yu riid ven yu vör for", "Dört yaşındayken okuyabiliyor muydun?"), ("Yes, I could.", "yes, ay kud", "Evet, okuyabiliyordum.")]),
+ mc(4, "<b>I couldn't sleep last night</b> ne demek?", ["Dün gece uyuyamadım", "Dün gece uyumak istemedim", "Dün gece çok uyudum", "Bu gece uyuyamam"], "Couldn't: -emedim, -emiyordum.", say="I couldn't sleep last night."),
+ mc(4, "Boşluğu doldur: <b>Now I can speak English, but two years ago I ___.</b>", ["couldn't", "can't", "didn't can", "wasn't"], "Geçmişte yapamamak: couldn't.", say="Now I can speak English, but two years ago I couldn't."),
+ mc(4, "Hangisi doğru?", ["She could read when she was five.", "She could reads when she was five.", "She coulds read when she was five.", "She could to read when she was five."], "Could kişiye göre değişmez; ardından yalın fiil gelir, to gelmez.", say="She could read when she was five."),
+ build(4, "“Çocukken yüzemiyordum” cümlesini kur.", "I couldn't swim when I was a child.", ["can't", "didn't"], "When I was a child: çocukken."),
+ au(4, "I couldn't find my keys.", ["I couldn't find my keys.", "I could find my keys.", "I can't find my keys.", "I didn't lose my keys."], "“Anahtarlarımı bulamadım” hangisi?", "Couldn't “kudınt” diye okunur; sondaki t'ye dikkat et."),
+ mc(4, "<b>Could you speak English when you were a child?</b> Hayır. Ne dersin?", ["No, I couldn't.", "No, I can't.", "No, I didn't.", "No, I wasn't."], "Could ile sorulan soruya could ile cevap verilir.", say="No, I couldn't."),
+ fill(4, "Boşluğu doldur: <b>I ___ (can) walk when I was one.</b>", ["could"], "Geçmişte yetenek: can → could.", "I could walk when I was one."),
+ typ(4, "I couldn't speak English.", "“İngilizce konuşamıyordum” cümlesini İngilizce yaz (dört kelime).", "I couldn't speak English. Kesme işaretini yazmasan da kabul edilir.", ans=["I couldn't speak English", "I could not speak English"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("Where were you born?", "ver vör yu born", "Nerede doğdun?"), ("I was born in Ankara in 1995.", "ay vaz born in Ankara in nayntiin naynti fayv", "1995'te Ankara'da doğdum.", "I was born in Ankara in nineteen ninety-five."), ("I grew up in a small town.", "ay gruu ap in ı smol taun", "Küçük bir kasabada büyüdüm."), ("I couldn't speak English two years ago.", "ay kudınt spiik ingliş tuu yiırz ıgou", "İki yıl önce İngilizce konuşamıyordum.")]),
+ order(5, "Kayıt ofisindeki konuşmayı sıraya diz.", ["Good morning. Where were you born?", "I was born in Ankara, in Türkiye.", "When did you move here?", "Two years ago, because I found a job.", "Thank you. Sign here, please."], "Selam ve ilk soru, cevap, ikinci soru, cevap, en sonda imza.", say="@d45"),
+ read("r45", mc(5, "Anna nerede büyüdü?", ["Almanya'da küçük bir köyde", "Berlin'de", "Londra'da", "Köyüne yakın bir kasabada"], "I was born in a small village in Germany… I grew up there.")),
+ read("r45", tf(5, "Anna çocukken İngilizce konuşabiliyordu.", False, "When I was a child, I couldn't speak English.")),
+ read("r45", mc(5, "Anna Berlin'de ne zamana kadar çalıştı?", ["2019'a kadar", "2013'e kadar", "Geçen yıla kadar", "1990'a kadar"], "I worked in a hospital in Berlin until 2019.")),
+ read("r45", fill(5, "Metne göre boşluğu doldur: <b>Anna became a ___.</b>", ["nurse"], "I graduated from university in 2013 and became a nurse.", "Anna became a nurse.")),
+ lau(5, "@d45a", "Dinle. Lisa nerede büyüdü?", "Lisa <b>I was born in Canada, but I grew up in England</b> dedi. Nerede büyüdü?", ["İngiltere'de", "Kanada'da", "Almanya'da", "Türkiye'de"], "Kanada'da doğdu ama İngiltere'de büyüdü: I grew up in England.", ll=True),
+ lau(5, "@d45a", "Yeniden dinle. Lisa ne zaman mezun oldu?", "Lisa <b>I graduated in twenty twelve</b> dedi. Ne zaman mezun oldu?", ["2012'de", "2020'de", "2002'de", "2010'da"], "Twenty twelve: 2012.", ll=True),
+ lau(5, "@d45a", "Son kez dinle. Lisa şirkette kaç yıl çalıştı?", "Lisa <b>I worked for a company for six years</b> dedi. Kaç yıl çalıştı?", ["Altı yıl", "Yedi yıl", "On altı yıl", "Altı ay"], "For six years: altı yıl boyunca.", ll=True, tr=True),
+ build(5, "“Nerede doğdun?” cümlesini kur.", "Where were you born?", ["was", "did"], "You ile were gelir: Where were you born?", listen=True),
+ fill(5, "Boşluğu doldur: <b>He ___ (get) married in twenty sixteen.</b>", ["got"], "Get married → got married.", "He got married in twenty sixteen."),
+ mc(5, "Hayat hikâyeni doğru anlatan hangisi?", ["I was born in Ankara and I grew up there. I graduated in twenty seventeen.", "I born in Ankara and I grew up there. I graduated in twenty seventeen.", "I was born in Ankara and I growed up there. I graduate in twenty seventeen.", "I was born at Ankara and I grew up there. I graduated on twenty seventeen."], "was born, grew up, graduated; yıl in ile söylenir.", say="I was born in Ankara and I grew up there. I graduated in twenty seventeen."),
+]
+
+LESSON = lesson(45, "Hayat hikâyem", "was born, grew up · became, got married · for, until, during · could, couldn't",
+  ["Tekrar · Ders 1–44", "45.1 · was born, grew up", "45.2 · Okul, iş, evlilik", "45.3 · for, until, during", "45.4 · could, couldn't", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–44'ün") + ["Okuma parçası, sorularını çözerken sorunun üstündeki kutuda durur; cevabı metinde ara.", "Uzun dinlemede “Yavaş dinle” düğmesi kaydı ağır çalar. Yazarak boşluk doldurmada cevabı klavyeyle yazarsın."],
+  minutes=20, reads=READS)

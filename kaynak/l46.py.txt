@@ -1,0 +1,92 @@
+from dsl import *
+
+WORDS = [
+ ("How was your flight?", "hau vaz yor flayt", "Uçuşun nasıldı?"), ("I lost my suitcase.", "ay lost may suutkeys", "Bavulumu kaybettim."),
+ ("Why did you come here?", "vay did yu kam hiır", "Buraya neden geldin?"), ("Because I found a job.", "bikoz ay faund ı cab", "Çünkü iş buldum."),
+ ("First I had breakfast, then I went to the bank.", "först ay hed brekfıst, den ay vent tu dı benk", "Önce kahvaltı yaptım, sonra bankaya gittim."), ("When I arrived, it was cold.", "ven ay ırayvd, it vaz kould", "Vardığımda hava soğuktu."),
+ ("How long did you stay?", "hau long did yu stey", "Ne kadar kaldın?"), ("Who called you?", "huu kold yu", "Seni kim aradı?"),
+ ("Where were you born?", "ver vör yu born", "Nerede doğdun?"), ("I grew up in a small town.", "ay gruu ap in ı smol taun", "Küçük bir kasabada büyüdüm."),
+ ("I couldn't speak English two years ago.", "ay kudınt spiik ingliş tuu yiırz ıgou", "İki yıl önce İngilizce konuşamıyordum."),
+]
+
+READS = {
+ "r46a": ("Ali's first week", [
+   "Hi Emma! This is my first week in Toronto. The flight was long, but the trip was great. On Monday I woke up early, had breakfast and went to the bank. After that I went to my new company.",
+   "I met many people there. They were really nice. I couldn't understand some questions, so I asked again. I miss you all, but I am happy here."]),
+ "r46b": ("Lisa Brown", [
+   "Lisa Brown was born in New York in 1988. She grew up in a big family: three brothers and two sisters. She graduated from university in 2010 and worked for a company until 2016.",
+   "Then she moved to Paris, because she wanted to learn a new language. She lived alone during her first year there. Now she is married and has a daughter."]),
+}
+
+DIALOGS = {
+ "d46": [("f", "Good morning. Why did you come to Canada?"), ("m", "Because I found a job in Toronto."), ("f", "When did you arrive?"), ("m", "I arrived five days ago."), ("f", "Thank you. Welcome to Canada!")],
+ "d46a": [("f", "Welcome to Toronto, Ali! How was your trip?"), ("m", "It was long. I left home at five in the morning."), ("f", "Did you sleep on the plane?"), ("m", "No, I couldn't sleep. There was a child next to me."), ("f", "Do you have your bags?"), ("m", "Yes. I have a suitcase and a small bag.")],
+ "d46b": [("f", "Tell me about your life, Tom."), ("m", "I was born in a village in England in nineteen ninety."), ("f", "What did you do after high school?"), ("m", "I studied in London for four years. Then I became an engineer."), ("f", "Why did you move to Germany?"), ("m", "Because I got married. My wife is German.")],
+}
+
+QS = [
+ # --- 0 · Ders 41
+ mc(0, "<b>How was your trip?</b> diye sordular. Yolculuk harikaydı. Ne dersin?", ["It was great.", "It is great.", "It was bad.", "I was great."], "Geçmiş için was; yolculuk için it: It was great.", say="It was great."),
+ fill(0, "Boşluğu doldur: <b>I ___ (lose) my ticket at the station.</b>", ["lost"], "Lose → lost.", "I lost my ticket at the station."),
+ build(0, "“Uçakta çok insan vardı” cümlesini kur.", "There were many people on the plane.", ["was", "much"], "People çoğuldur: There were many people."),
+ au(0, "The plane left early.", ["The plane left early.", "The plane left late.", "The plane was early.", "The train left early."], "“Uçak erken kalktı” hangisi?", "Left: leave'in geçmişi. Early: erken."),
+ match(0, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("flew", "uçtu"), ("found", "buldu"), ("slept", "uyudu"), ("felt", "hissetti")], "Dördü de düzensiz: fly, find, sleep, feel."),
+ typ(0, "I was really tired.", "“Gerçekten yorgundum” cümlesini İngilizce yaz (dört kelime).", "I was really tired. Really: çift l."),
+ mc(0, "Hangisi YANLIŞ?", ["There was many people.", "There were many people.", "There was a problem.", "There weren't any taxis."], "People çoğuldur; was değil were gelir: There were many people."),
+ # --- 1 · Ders 42
+ mc(1, "Boşluğu doldur: <b>I moved to Berlin ___ my wife lives there.</b>", ["because", "so", "or", "why"], "Sebep söylüyorsun: because.", say="I moved to Berlin because my wife lives there."),
+ mc(1, "Boşluğu doldur: <b>The hotel was expensive, ___ we stayed with friends.</b>", ["so", "because", "or", "also"], "Önce sebep, sonra sonuç: so.", say="The hotel was expensive, so we stayed with friends."),
+ build(1, "“Yalnızca biraz İngilizce konuşuyorum” cümlesini kur.", "I only speak a little English.", ["also", "alone"], "Only fiilden önce: I only speak…"),
+ au(1, "Is life difficult in a new country?", ["Is life difficult in a new country?", "Is life different in a new country?", "Is life difficult in a new city?", "Is it difficult in a new country?"], "“Yeni bir ülkede hayat zor mu?” hangisi?", "Difficult: zor. Different: farklı."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("abroad", "yurt dışında"), ("alone", "yalnız"), ("easy", "kolay"), ("language", "dil")], "Ders 42'nin kelimeleri."),
+ typ(1, "Why did you move here?", "“Buraya neden taşındın?” sorusunu İngilizce yaz (beş kelime).", "Why did you move here? Did'den sonra move yalın kalır."),
+ mc(1, "Hangisi YANLIŞ?", ["I live in abroad.", "I live abroad.", "I live alone.", "I also live in London."], "Abroad'ın önüne in gelmez: I live abroad."),
+ # --- 2 · Ders 43
+ mc(2, "Boşluğu doldur: <b>I always wash my clothes ___ work.</b> (İşten sonra.)", ["after", "before", "then", "later"], "İşten sonra: after work.", say="I always wash my clothes after work."),
+ fill(2, "Boşluğu doldur: <b>Yesterday I ___ (wake) up at six o'clock.</b>", ["woke"], "Wake up → woke up.", "Yesterday I woke up at six o'clock."),
+ build(2, "“Vardığımda hava soğuktu” cümlesini kur.", "When I arrived, it was cold.", ["arrive", "then"], "When + geçmiş cümle, virgül, geçmiş cümle."),
+ au(2, "After dinner I went to bed.", ["After dinner I went to bed.", "Before dinner I went to bed.", "After dinner I went to work.", "After lunch I went to bed."], "“Akşam yemeğinden sonra yattım” hangisi?", "After dinner: akşam yemeğinden sonra."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("breakfast", "kahvaltı"), ("lunch", "öğle yemeği"), ("dinner", "akşam yemeği"), ("clothes", "giysiler")], "Üç öğün ve giysiler."),
+ typ(2, "I went to bed late.", "“Geç yattım” cümlesini İngilizce yaz (beş kelime).", "I went to bed late. Go to bed → went to bed."),
+ mc(2, "Hangisi YANLIŞ?", ["When did I arrive, it was cold.", "When I arrived, it was cold.", "It was cold when I arrived.", "After lunch I went shopping."], "Soru olmayan when cümlesinde did kullanılmaz: When I arrived, …"),
+ # --- 3 · Ders 44
+ mc(3, "“Ne kadar kaldın?” nasıl sorulur?", ["How long did you stay?", "How much did you stay?", "How long you stayed?", "How long did you stayed?"], "Süre: How long. Did'den sonra fiil yalın: stay.", say="How long did you stay?"),
+ fill(3, "Boşluğu doldur: <b>She ___ (pay) the bill and left.</b>", ["paid"], "Pay → paid. Payed diye yazılmaz.", "She paid the bill and left."),
+ build(3, "“Bu mektubu kim yazdı?” cümlesini kur.", "Who wrote this letter?", ["did", "write"], "Yazanı soruyorsun: Who wrote…? Did gelmez."),
+ au(3, "I thought about your question.", ["I thought about your question.", "I thought about your answer.", "I talked about your question.", "I think about your question."], "“Sorunu düşündüm” hangisi?", "Thought: think'in geçmişi. Question: soru."),
+ match(3, "Geçmiş hâlleri anlamlarıyla eşleştir.", [("made", "yaptı"), ("gave", "verdi"), ("told", "söyledi"), ("knew", "biliyordu")], "Dördü de düzensiz: make, give, tell, know."),
+ typ(3, "I stayed for two hours.", "“İki saat kaldım” cümlesini İngilizce yaz (beş kelime).", "I stayed for two hours. Süre for ile söylenir.", ans=["I stayed for two hours", "I stayed for 2 hours"]),
+ mc(3, "Hangisi YANLIŞ?", ["Who did call you?", "Who called you?", "Who did you call?", "What did you say?"], "Arayanı sorarken did gelmez: Who called you?"),
+ # --- 4 · Ders 45
+ mc(4, "<b>Where were you born?</b> diye sordular. İstanbul'da doğdun. Ne dersin?", ["I was born in Istanbul.", "I born in Istanbul.", "I am born in Istanbul.", "I was born at Istanbul."], "was born + in + yer.", say="I was born in Istanbul."),
+ fill(4, "Boşluğu doldur: <b>He ___ (become) a doctor in twenty fifteen.</b>", ["became"], "Become → became.", "He became a doctor in twenty fifteen."),
+ build(4, "“İki yıl önce İngilizce konuşamıyordum” cümlesini kur.", "I couldn't speak English two years ago.", ["can't", "during"], "Geçmişte yapamamak: couldn't + yalın fiil."),
+ au(4, "I lived there until twenty eighteen.", ["I lived there until twenty eighteen.", "I lived there until twenty eighty.", "I lived there in twenty eighteen.", "I live there until twenty eighteen."], "“2018'e kadar orada yaşadım” hangisi?", "Until: -e kadar. Eighteen: 18; eighty: 80."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("high school", "lise"), ("company", "şirket"), ("village", "köy"), ("married", "evli")], "Ders 45'in kelimeleri."),
+ typ(4, "I grew up in a small town.", "“Küçük bir kasabada büyüdüm” cümlesini İngilizce yaz (yedi kelime).", "I grew up in a small town. Grew: g-r-e-w."),
+ mc(4, "Hangisi YANLIŞ?", ["She could to swim.", "She could swim.", "She couldn't swim.", "Could she swim?"], "Could'dan sonra to gelmez: She could swim."),
+ # --- 5 · Büyük final
+ rep(5, [("How was your flight?", "hau vaz yor flayt", "Uçuşun nasıldı?"), ("It was long, but the trip was great.", "it vaz long, bat dı trip vaz greyt", "Uzundu ama yolculuk harikaydı."), ("I came here because I found a job.", "ay keym hiır bikoz ay faund ı cab", "Buraya geldim çünkü iş buldum."), ("I was born in Ankara and I grew up there.", "ay vaz born in Ankara end ay gruu ap deır", "Ankara'da doğdum ve orada büyüdüm."), ("I couldn't speak English two years ago.", "ay kudınt spiik ingliş tuu yiırz ıgou", "İki yıl önce İngilizce konuşamıyordum.")],
+  p="Yeni ülkendeki ilk haftan: yolculuğunu, neden geldiğini ve hayat hikâyeni anlatıyorsun. Önce beş kilit cümleyi dinle ve sesli tekrar et."),
+ lau(5, "@d46a", "Dinle. Ali evden saat kaçta çıktı?", "Ali <b>I left home at five in the morning</b> dedi. Evden saat kaçta çıktı?", ["Sabah beşte", "Akşam beşte", "Sabah dokuzda", "Gece on birde"], "At five in the morning: sabah beşte.", ll=True),
+ lau(5, "@d46a", "Yeniden dinle. Ali uçakta neden uyuyamadı?", "Ali <b>I couldn't sleep. There was a child next to me</b> dedi. Neden uyuyamadı?", ["Yanında bir çocuk vardı", "Uçak çok soğuktu", "Uçuş çok kısaydı", "Kendini hasta hissetti"], "There was a child next to me: yanımda bir çocuk vardı.", ll=True),
+ lau(5, "@d46a", "Son kez dinle. Ali'nin yanında neler var?", "Ali <b>I have a suitcase and a small bag</b> dedi. Yanında neler var?", ["Bir bavul ve küçük bir çanta", "İki bavul", "Yalnızca küçük bir çanta", "Bir bavul ve iki çanta"], "A suitcase and a small bag: bir bavul ve küçük bir çanta.", ll=True, tr=True),
+ read("r46a", mc(5, "Ali pazartesi günü önce nereye gitti?", ["Bankaya", "Yeni şirketine", "Havaalanına", "Kursa"], "Had breakfast and went to the bank. After that I went to my new company.")),
+ read("r46a", tf(5, "Ali'nin yolculuğu kötü geçti.", False, "The flight was long, but the trip was great: uçuş uzundu ama yolculuk harikaydı.")),
+ read("r46a", mc(5, "Ali bazı soruları anlamayınca ne yaptı?", ["Yeniden sordu", "Hiçbir şey söylemedi", "Emma'yı aradı", "Eve gitti"], "I couldn't understand some questions, so I asked again.")),
+ order(5, "Görevliyle konuşmayı sıraya diz.", ["Good morning. Why did you come to Canada?", "Because I found a job in Toronto.", "When did you arrive?", "I arrived five days ago.", "Thank you. Welcome to Canada!"], "Selam ve neden sorusu, cevap, ne zaman sorusu, cevap, en sonda karşılama.", say="@d46"),
+ lau(5, "@d46b", "Dinle. Tom nerede doğdu?", "Tom <b>I was born in a village in England</b> dedi. Nerede doğdu?", ["İngiltere'de bir köyde", "Londra'da", "Almanya'da bir köyde", "İngiltere'de büyük bir şehirde"], "In a village in England: İngiltere'de bir köyde.", ll=True),
+ lau(5, "@d46b", "Yeniden dinle. Tom Londra'da kaç yıl okudu?", "Tom <b>I studied in London for four years</b> dedi. Kaç yıl okudu?", ["Dört yıl", "Beş yıl", "On dört yıl", "İki yıl"], "For four years: dört yıl boyunca.", ll=True),
+ lau(5, "@d46b", "Son kez dinle. Tom Almanya'ya neden taşındı?", "Tom <b>Because I got married. My wife is German</b> dedi. Neden taşındı?", ["Evlendiği için", "İş bulduğu için", "Üniversitede okumak için", "Ailesi orada yaşadığı için"], "Because I got married: çünkü evlendim.", ll=True, tr=True),
+ read("r46b", mc(5, "Lisa şirkette ne zamana kadar çalıştı?", ["2016'ya kadar", "2010'a kadar", "1988'e kadar", "Geçen yıla kadar"], "Worked for a company until 2016.")),
+ read("r46b", mc(5, "Lisa Paris'e neden taşındı?", ["Yeni bir dil öğrenmek istediği için", "Orada iş bulduğu için", "Evlendiği için", "Ailesi orada yaşadığı için"], "Because she wanted to learn a new language.")),
+ read("r46b", tf(5, "Lisa Paris'teki ilk yılında ailesiyle yaşadı.", False, "She lived alone during her first year there: ilk yılında yalnız yaşadı.")),
+ build(5, "“Buraya neden geldin?” cümlesini kur.", "Why did you come here?", ["because", "came"], "Why + did + kişi + yalın fiil.", listen=True),
+ mc(5, "Yolculuğunu ve hayat hikâyeni doğru anlatan hangisi?", ["I was born in Türkiye. I flew here last week because I found a job.", "I born in Türkiye. I flew here last week because I found a job.", "I was born in Türkiye. I flied here last week so I found a job.", "I was born in Türkiye. I fly here last week because I find a job."], "was born, flew, because, found. Altı ders önce bu cümleyi kuramıyordun.", say="I was born in Türkiye. I flew here last week because I found a job."),
+]
+
+LESSON = lesson(46, "İlk hafta sınavı", "Ders 41–45'in karması · yolculuğun ve hayat hikâyen",
+  ["46.1 · Ders 41: yolculuk", "46.2 · Ders 42: neden, çünkü", "46.3 · Ders 43: önce, sonra", "46.4 · Ders 44: geçmişte sorular", "46.5 · Ders 45: hayat hikâyesi", "Büyük final · İlk hafta"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 41–45 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde iki okuma parçası ve iki uzun dinleme var; yolculuğunu ve hayat hikâyeni İngilizce anlatacaksın.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."],
+  minutes=20, reads=READS)
