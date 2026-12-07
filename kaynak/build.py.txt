@@ -275,6 +275,11 @@ if not missing:
         packs.setdefault(L, []).append((amap[k], base64.b64encode(open(os.path.join(site, "audio", k + ".mp3"), "rb").read()).decode()))
     for L, rows in packs.items():
         open("%s/p/%d.json" % (sp, L), "w").write("[\n" + ",\n".join(json.dumps(list(r), separators=(",", ":")) for r in sorted(rows)) + "\n]\n")
-    open(sp + "/index.html", "w", encoding="utf-8").write(page("null", True, json.dumps(pk, separators=(",", ":"))))
+    # Claude bağlantısının arama özeti (artifact sunucusunun istediği claude:search etiketi; yalnız bu sürümde, GitHub sayfası değişmez)
+    SEARCH = ("Sıfırdan B1'e İngilizce öğreten, Türkçe açıklamalı bir ders uygulaması: günde 15 dakikalık dersler telefonda dokunarak çözülür. "
+              "Çoktan seçmeli, dinleme, eşleştirme, cümle kurma, okuma ve yazarak boşluk doldurma soruları sesli kayıtlarla gelir; puan, seri, ünite rozetleri "
+              "ve seviye belirleme testi vardır. Lacivert ve altın renkli seviye amblemiyle bir mobil dil öğrenme uygulamasına benzer.")
+    open(sp + "/index.html", "w", encoding="utf-8").write(page("null", True, json.dumps(pk, separators=(",", ":"))).replace(
+        "<title>İngilizce B1</title>\n", "<title>İngilizce B1</title>\n<meta name=\"claude:search\" content=\"" + SEARCH + "\">\n", 1))
     shutil.copy(os.path.join(site, "icon-192.png"), sp + "/icon-192.png")
     print("Claude bağlantısı klasörü:", sp, "| paket:", len(packs), "| en büyük paket MB:", round(max(os.path.getsize("%s/p/%d.json" % (sp, L)) for L in packs) / 1e6, 2), "| toplam MB:", round(sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(sp) for f in fs) / 1e6, 2))
