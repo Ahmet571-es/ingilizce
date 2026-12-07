@@ -1,0 +1,109 @@
+from dsl import *
+# Ses notu: tek başına "shall" kaydı konuşma tanıma denetiminden geçmedi. Kelime kartında shall satırının hoparlörü "Shall we go?" kaydını çalar.
+
+WORDS = [
+ ("let's", "lets", "hadi …-elim"), ("shall", "şel", "-elim mi? (öneri sorusu)", "Shall we go?"), ("how about", "hau ıbaut", "…-e ne dersin?"), ("why don't we", "vay dount vi", "neden …-mıyoruz?"), ("OK", "oukey", "tamam"),
+ ("love", "lav", "çok sevmek"), ("sound", "saund", "kulağa … gelmek"), ("afraid", "ıfreyd", "korkmuş; I'm afraid: maalesef"), ("join", "coyn", "katılmak"),
+ ("café", "kefey", "kafe"), ("picnic", "piknik", "piknik"), ("park", "park", "park"), ("beach", "biiç", "plaj"), ("go for a walk", "gou for ı vok", "yürüyüşe çıkmak"),
+ ("fun", "fan", "eğlence"), ("enjoy", "incoy", "keyif almak"), ("together", "tugedır", "birlikte"), ("perfect", "pörfikt", "mükemmel"),
+ ("Let's go to the cinema.", "lets gou tu dı sinımı", "Hadi sinemaya gidelim."), ("Shall we meet at seven?", "şel vi miit et sevın", "Yedide buluşalım mı?"),
+ ("How about going to the park?", "hau ıbaut gouing tu dı park", "Parka gitmeye ne dersin?"), ("Why don't we have a picnic?", "vay dount vi hev ı piknik", "Neden piknik yapmıyoruz?"),
+ ("Would you like to join us?", "vud yu layk tu coyn as", "Bize katılmak ister misin?"), ("I'd love to.", "ayd lav tu", "Çok isterim."), ("I'm afraid I can't.", "aym ıfreyd ay kent", "Maalesef gelemem."),
+ ("That sounds good.", "dets saundz gud", "Kulağa hoş geliyor."), ("OK, see you then.", "oukey, sii yu den", "Tamam, o zaman görüşürüz."),
+]
+
+READS = {
+ "r50": ("A message from Emma", [
+   "Hi Tom! It's my birthday on Saturday and I'm having a party at my flat. Would you like to join us? Anna and David are coming too.",
+   "We are going to cook together and listen to music. The party starts at seven. You can bring your sister too. I think it will be fun. Call me soon!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru, Ünite 8: 4 soru)
+ mc(0, "Kafede <b>Would you like some tea?</b> diye sordular. İstiyorsun. Ne dersin?", ["Yes, please.", "Yes, I like.", "Yes, I'd.", "Yes, I do like."], "Would you like…? sorusuna kabul cevabı: Yes, please. Bu derste aynı kalıpla davet etmeyi öğreneceksin.", say="Yes, please."),
+ au(0, "I like listening to music.", ["I like listening to music.", "I'm listening to music.", "She likes listening to music.", "I like reading books."], "“Müzik dinlemeyi severim” hangisi?", "like + fiil-ing: bir şeyi yapmayı sevmek."),
+ mc(0, "“Yüzebilir misin?” nasıl denir?", ["Can you swim?", "Do you can swim?", "Are you swim?", "Can you swimming?"], "Can başa geçer, fiil yalın kalır: Can you swim?", say="Can you swim?"),
+ build(0, "“İki yıl önce İngilizce konuşamıyordum” cümlesini kur.", "I couldn't speak English two years ago.", ["can't", "spoke"], "Couldn't: can't'ın geçmişi. Ardından fiil yalın gelir."),
+ fill(0, "Boşluğu doldur: <b>She ___ (become) a doctor last year.</b>", ["became"], "become fiilinin geçmişi became.", "She became a doctor last year."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("town", "kasaba"), ("village", "köy"), ("company", "şirket"), ("high school", "lise")], "Ünite 8'in kelimeleri."),
+ typ(0, "I was born in Ankara.", "“Ankara'da doğdum” cümlesini İngilizce yaz (beş kelime).", "I was born in Ankara. Born: b-o-r-n."),
+ # --- 1 · Let's… · Shall we…?
+ info(1, "Öneri: Let's… · Shall we…?", ["Birlikte bir şey yapmayı önermenin en kısa yolu <b>Let's</b> + yalın fiil: <b>Let's go to the cinema.</b> Hadi sinemaya gidelim.",
+   "Soru biçiminde önermek için <b>Shall we</b> + yalın fiil: <b>Shall we meet at seven?</b> Yedide buluşalım mı? Shall “şel” diye okunur.",
+   "Gidilecek üç yer: <b>park</b> park, <b>café</b> kafe, <b>beach</b> plaj."],
+  [("let's", "lets", "hadi …-elim"), ("shall", "şel", "-elim mi?", "Shall we go?"), ("park", "park", "park"), ("café", "kefey", "kafe"), ("beach", "biiç", "plaj"),
+   ("Let's go to the cinema.", "lets gou tu dı sinımı", "Hadi sinemaya gidelim."), ("Shall we meet at seven?", "şel vi miit et sevın", "Yedide buluşalım mı?")]),
+ mc(1, "<b>Let's go to the cinema</b> ne demek?", ["Hadi sinemaya gidelim", "Sinemaya gidiyoruz", "Sinemaya gittik", "Sinemaya gider misin?"], "Let's + fiil: hadi …-elim.", say="Let's go to the cinema."),
+ mc(1, "Hangisi doğru?", ["Let's meet at the café.", "Let's meeting at the café.", "Let's to meet at the café.", "Let's we meet at the café."], "Let's'ten sonra yalın fiil gelir; to, -ing ya da we eklenmez.", say="Let's meet at the café."),
+ mc(1, "<b>Shall we meet at seven?</b> ne demek?", ["Yedide buluşalım mı?", "Yedide buluştuk mu?", "Yedide buluşuyoruz", "Yedide buluşur musun?"], "Shall we…?: …-elim mi?", say="Shall we meet at seven?"),
+ au(1, "Let's go to the beach.", ["Let's go to the beach.", "Let's go to the park.", "Let's go to the bank.", "We went to the beach."], "“Hadi plaja gidelim” hangisi?", "Beach: plaj. Okunuşu “biiç”."),
+ build(1, "“Parkta buluşalım mı?” cümlesini kur.", "Shall we meet in the park?", ["meeting", "do"], "Shall we + yalın fiil. In the park: parkta."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("park", "park"), ("café", "kafe"), ("beach", "plaj"), ("cinema", "sinema")], "Arkadaşlarla gidilecek dört yer."),
+ fill(1, "Boşluğu doldur: <b>Let's ___ (go) to the beach tomorrow.</b>", ["go"], "Let's'ten sonra fiil yalın kalır: go.", "Let's go to the beach tomorrow."),
+ mc(1, "Boşluğu doldur: <b>___ we go out tonight?</b>", ["Shall", "Let's", "Are", "Does"], "Soru biçimindeki öneri Shall we ile başlar.", say="Shall we go out tonight?"),
+ typ(1, "Let's meet at seven.", "“Yedide buluşalım” cümlesini İngilizce yaz (Let's ile başla).", "Let's meet at seven.", ans=["Let's meet at seven", "Let's meet at 7"]),
+ # --- 2 · How about…? · Why don't we…?
+ info(2, "İki öneri kalıbı daha", ["<b>How about</b> + fiil-ing: <b>How about going to the park?</b> Parka gitmeye ne dersin? About'tan sonra fiil -ing alır.",
+   "<b>Why don't we</b> + yalın fiil: <b>Why don't we have a picnic?</b> Neden piknik yapmıyoruz? Bu bir sitem değil, öneridir.",
+   "<b>go for a walk</b>: yürüyüşe çıkmak. <b>picnic</b>: piknik; “piknik yapmak” <b>have a picnic</b> diye söylenir."],
+  [("how about", "hau ıbaut", "…-e ne dersin?"), ("why don't we", "vay dount vi", "neden …-mıyoruz?"), ("picnic", "piknik", "piknik"), ("go for a walk", "gou for ı vok", "yürüyüşe çıkmak"),
+   ("How about going to the park?", "hau ıbaut gouing tu dı park", "Parka gitmeye ne dersin?"), ("Why don't we have a picnic?", "vay dount vi hev ı piknik", "Neden piknik yapmıyoruz?"), ("Let's go for a walk.", "lets gou for ı vok", "Hadi yürüyüşe çıkalım.")]),
+ mc(2, "<b>How about going to the park?</b> ne demek?", ["Parka gitmeye ne dersin?", "Parka nasıl gidilir?", "Park nasıldı?", "Parka ne zaman gidiyorsun?"], "How about + -ing: …-e ne dersin?", say="How about going to the park?"),
+ mc(2, "Boşluğu doldur: <b>How about ___ a film tonight?</b>", ["watching", "watch", "to watch", "watched"], "How about'tan sonra fiil -ing alır.", say="How about watching a film tonight?"),
+ mc(2, "Boşluğu doldur: <b>Why don't we ___ a picnic?</b>", ["have", "having", "to have", "has"], "Why don't we'den sonra fiil yalın kalır.", say="Why don't we have a picnic?"),
+ au(2, "Let's go for a walk.", ["Let's go for a walk.", "Let's go to work.", "Let's go for a picnic.", "Shall we go for a walk?"], "“Hadi yürüyüşe çıkalım” hangisi?", "Go for a walk: yürüyüşe çıkmak. Walk “vok”, work “vörk”."),
+ build(2, "“Neden Emma'yı davet etmiyoruz?” cümlesini kur.", "Why don't we invite Emma?", ["inviting", "doesn't"], "Why don't we + yalın fiil: invite."),
+ fill(2, "Boşluğu doldur: <b>How about ___ (meet) at the café?</b>", ["meeting"], "How about + fiil-ing: meeting.", "How about meeting at the café?"),
+ mc(2, "Hangisi bir <b>öneri</b>?", ["Why don't we go for a walk?", "Why did you go for a walk?", "I went for a walk.", "I don't go for a walk."], "Why don't we…?: neden …-mıyoruz? Birlikte yapmayı önerir.", say="Why don't we go for a walk?"),
+ match(2, "Dört öneri kalıbını Türkçeleriyle eşleştir.", [("Let's go.", "Hadi gidelim."), ("Shall we go?", "Gidelim mi?"), ("How about going?", "Gitmeye ne dersin?"), ("Why don't we go?", "Neden gitmiyoruz?")], "Dördü de aynı işi görür; yalnız How about'tan sonra -ing gelir."),
+ typ(2, "Why don't we have a picnic?", "“Neden piknik yapmıyoruz?” cümlesini İngilizce yaz (Why ile başla).", "Why don't we have a picnic? Picnic: iki c, k yok."),
+ # --- 3 · Would you like to…? · join, together, enjoy, fun
+ info(3, "Davet etmek: Would you like to…?", ["<b>Would you like</b> + isim kalıbını kafede öğrendin: Would you like some tea? Arkasına <b>to</b> + fiil gelince davet olur: <b>Would you like to join us?</b> Bize katılmak ister misin?",
+   "<b>join</b> katılmak, <b>together</b> birlikte: <b>Let's go together.</b> Birlikte gidelim.",
+   "<b>fun</b> eğlence: <b>It will be fun.</b> Eğlenceli olacak. <b>enjoy</b> keyif almak: <b>Enjoy your holiday!</b> Tatilin keyfini çıkar!"],
+  [("join", "coyn", "katılmak"), ("together", "tugedır", "birlikte"), ("fun", "fan", "eğlence"), ("enjoy", "incoy", "keyif almak"),
+   ("Would you like to join us?", "vud yu layk tu coyn as", "Bize katılmak ister misin?"), ("Let's go together.", "lets gou tugedır", "Birlikte gidelim."), ("It will be fun.", "it vil bi fan", "Eğlenceli olacak."), ("Enjoy your holiday!", "incoy yor halidey", "Tatilin keyfini çıkar!")]),
+ mc(3, "<b>Would you like to join us?</b> ne demek?", ["Bize katılmak ister misin?", "Bizi sever misin?", "Bize katıldın mı?", "Bizimle misin?"], "Would you like to + fiil: … ister misin? Join: katılmak.", say="Would you like to join us?"),
+ mc(3, "Arkadaşını cumartesi günkü partine davet et.", ["Would you like to come to my party on Saturday?", "Would you like come to my party on Saturday?", "Do you like to coming to my party on Saturday?", "Would you to come to my party on Saturday?"], "Would you like + to + yalın fiil.", say="Would you like to come to my party on Saturday?"),
+ mc(3, "<b>Together</b> ne demek?", ["Birlikte", "Yalnız", "Yarın", "Tekrar"], "Together: birlikte. Alone ise yalnız.", say="together"),
+ au(3, "Would you like to have dinner with me?", ["Would you like to have dinner with me?", "Would you like to have lunch with me?", "Would you like to have dinner with us?", "Do you have dinner with me?"], "“Benimle akşam yemeği yemek ister misin?” hangisi?", "Dinner: akşam yemeği. With me: benimle."),
+ build(3, "“Birlikte öğle yemeği yiyelim” cümlesini kur.", "Let's have lunch together.", ["having", "alone"], "Let's + have. Together cümlenin sonunda durur."),
+ fill(3, "Boşluğu doldur: <b>Would you like ___ (join) us?</b>", ["to join"], "Would you like'tan sonra to + yalın fiil: to join.", "Would you like to join us?"),
+ mc(3, "<b>It will be fun</b> ne demek?", ["Eğlenceli olacak", "Eğlenceliydi", "Pahalı olacak", "Zor olacak"], "Fun: eğlence. Will be: olacak.", say="It will be fun."),
+ mc(3, "Arkadaşın tatile gidiyor. Ona ne dersin?", ["Enjoy your holiday!", "Enjoy you holiday!", "Enjoying your holiday!", "You enjoy holiday!"], "Enjoy + your + isim: … keyfini çıkar.", say="Enjoy your holiday!"),
+ typ(3, "Would you like to join us?", "“Bize katılmak ister misin?” cümlesini İngilizce yaz (Would ile başla).", "Would you like to join us? Join: j-o-i-n."),
+ # --- 4 · Kabul ve ret
+ info(4, "Kabul etmek, kibarca reddetmek", ["Kabul: <b>I'd love to.</b> Çok isterim. <b>That sounds good.</b> Kulağa hoş geliyor. <b>Perfect!</b> Mükemmel! <b>OK, see you then.</b> Tamam, o zaman görüşürüz.",
+   "<b>love</b> çok sevmek, <b>sound</b> kulağa … gelmek. I'd love to cümlesinde to'dan sonrası söylenmez; “çok isterim” demek için yeter.",
+   "Kibar ret: <b>I'm afraid I can't.</b> Maalesef gelemem. <b>Afraid</b> aslında “korkmuş” demek; I'm afraid kötü bir haberi yumuşatır. Ardından sebebini söyle ya da başka bir zaman öner."],
+  [("OK", "oukey", "tamam"), ("love", "lav", "çok sevmek"), ("sound", "saund", "kulağa … gelmek"), ("afraid", "ıfreyd", "korkmuş"), ("perfect", "pörfikt", "mükemmel"),
+   ("I'd love to.", "ayd lav tu", "Çok isterim."), ("I'm afraid I can't.", "aym ıfreyd ay kent", "Maalesef gelemem."), ("That sounds good.", "dets saundz gud", "Kulağa hoş geliyor."), ("OK, see you then.", "oukey, sii yu den", "Tamam, o zaman görüşürüz.")]),
+ mc(4, "<b>Would you like to come to the concert?</b> diye sordular. Çok istiyorsun. Ne dersin?", ["I'd love to.", "I love.", "I'd love.", "I'm love to."], "I'd love to: çok isterim. Sondaki to atılmaz.", say="I'd love to."),
+ mc(4, "<b>I'm afraid I can't</b> ne demek?", ["Maalesef gelemem", "Korkmuyorum", "Gelmekten korkuyorum", "Elbette gelirim"], "I'm afraid burada “maalesef” demek; kibar bir rettir.", say="I'm afraid I can't."),
+ mc(4, "Arkadaşın <b>Let's have a picnic on Sunday</b> dedi. Fikri beğendin. Ne dersin?", ["That sounds good.", "That sound good.", "That is sounds good.", "That sounding good."], "That ile fiil -s alır: sounds.", say="That sounds good."),
+ au(4, "OK, see you then.", ["OK, see you then.", "OK, see you soon.", "OK, see you there.", "OK, see you tomorrow."], "“Tamam, o zaman görüşürüz” hangisi?", "Then: o zaman. There: orada."),
+ build(4, "“Maalesef bu akşam gelemem” cümlesini kur.", "I'm afraid I can't come tonight.", ["am", "to"], "I'm afraid + I can't + yalın fiil.", listen=True),
+ fill(4, "Boşluğu doldur: <b>That ___ (sound) great!</b>", ["sounds"], "That ile fiil -s alır: sounds.", "That sounds great!"),
+ match(4, "Cevapları Türkçeleriyle eşleştir.", [("I'd love to.", "Çok isterim."), ("I'm afraid I can't.", "Maalesef gelemem."), ("That sounds good.", "Kulağa hoş geliyor."), ("Perfect!", "Mükemmel!")], "Üçü kabul, biri kibar ret."),
+ read("r50", mc(4, "Parti ne zaman ve nerede?", ["Cumartesi, Emma'nın dairesinde", "Cumartesi, bir restoranda", "Pazar, Emma'nın dairesinde", "Cuma, Tom'un evinde"], "It's my birthday on Saturday and I'm having a party at my flat.")),
+ read("r50", tf(4, "Partide birlikte yemek yapacaklar.", True, "We are going to cook together: birlikte yemek yapacağız.")),
+ read("r50", mc(4, "Emma'ya göre Tom partiye kimi getirebilir?", ["Kız kardeşini", "Anna'yı", "David'i", "Annesini"], "You can bring your sister too: kız kardeşini de getirebilirsin.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Shall we meet at seven?", "şel vi miit et sevın", "Yedide buluşalım mı?"), ("How about going to the park?", "hau ıbaut gouing tu dı park", "Parka gitmeye ne dersin?"), ("I'd love to.", "ayd lav tu", "Çok isterim."), ("I'm afraid I can't.", "aym ıfreyd ay kent", "Maalesef gelemem.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Lisa. Would you like to come to the cinema tonight?", "I'd love to. What time does the film start?", "At nine. Shall we meet at half past eight?", "OK. Let's meet in front of the cinema.", "Perfect. See you then."], "Davet, kabul ve soru, saat önerisi, yer önerisi, vedalaşma.", say="@d50"),
+ lau(5, "@d50a", "Dinle. Emma bugün neden plaja gidemiyor?", "Emma <b>I'm afraid I can't. I'm working until five</b> dedi. Neden gidemiyor?", ["Beşe kadar çalışıyor", "Hava soğuk", "Hasta", "Misafiri var"], "I'm working until five: beşe kadar çalışıyorum.", ll=True),
+ lau(5, "@d50a", "Yeniden dinle. Yarın ne yapacaklar?", "Adam <b>Why don't we have a picnic in the park?</b> diye sordu, Emma <b>That sounds good</b> dedi. Yarın ne yapacaklar?", ["Parkta piknik yapacaklar", "Plaja gidecekler", "Sinemaya gidecekler", "Kafede çalışacaklar"], "Have a picnic in the park: parkta piknik yapmak.", ll=True),
+ lau(5, "@d50a", "Son kez dinle. Nerede ve ne zaman buluşacaklar?", "Adam <b>Let's meet at the café near the park at noon</b> dedi. Nerede ve ne zaman buluşacaklar?", ["Parkın yakınındaki kafede, öğlen on ikide", "Plajda, saat beşte", "Parkta, sabah dokuzda", "Kafede, gece yarısı"], "At the café near the park: parkın yakınındaki kafede. At noon: öğlen on ikide.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["How about go to the beach?", "How about going to the beach?", "Let's go to the beach.", "Why don't we go to the beach?"], "How about'tan sonra fiil -ing alır: How about going…?"),
+ fill(5, "Boşluğu doldur: <b>Why don't we ___ (go) for a walk?</b>", ["go"], "Why don't we'den sonra fiil yalın kalır: go.", "Why don't we go for a walk?"),
+ typ(5, "I'd love to.", "“Çok isterim” cümlesini İngilizce yaz (I'd ile başla, üç kelime).", "I'd love to. Sondaki to unutulmaz.", ans=["I'd love to", "I would love to"]),
+ mc(5, "Arkadaşını sinemaya davet et ve saat öner. Hangisi doğru?", ["Would you like to go to the cinema tonight? Shall we meet at eight?", "Would you like go to the cinema tonight? Shall we meeting at eight?", "Do you like to going to the cinema tonight? Shall we to meet at eight?", "Would you like to going to the cinema tonight? Shall meet we at eight?"], "Would you like to + yalın fiil; Shall we + yalın fiil.", say="Would you like to go to the cinema tonight? Shall we meet at eight?"),
+]
+
+LESSON = lesson(50, "Gelir misin?", "Let's · Shall we…? · How about…? · Why don't we…? · Would you like to…? · kabul ve ret",
+  ["Tekrar · A1 ve Ünite 8", "50.1 · Let's… · Shall we…?", "50.2 · How about…? · Why don't we…?", "50.3 · Would you like to…?", "50.4 · Kabul ve ret", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–46'nın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d50": [("m", "Hi, Lisa. Would you like to come to the cinema tonight?"), ("f", "I'd love to. What time does the film start?"), ("m", "At nine. Shall we meet at half past eight?"), ("f", "OK. Let's meet in front of the cinema."), ("m", "Perfect. See you then.")],
+ "d50a": [("m", "Hi, Emma. The weather is great today. Shall we go to the beach?"), ("f", "I'm afraid I can't. I'm working until five."), ("m", "How about tomorrow? Why don't we have a picnic in the park?"), ("f", "That sounds good. Shall I bring some sandwiches?"), ("m", "Yes, please. Let's meet at the café near the park at noon."), ("f", "Perfect. See you then.")],
+}

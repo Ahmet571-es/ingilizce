@@ -1,0 +1,109 @@
+from dsl import *
+
+WORDS = [
+ ("might", "mayt", "-ebilir (olasılık)"), ("may", "mey", "-ebilir (olasılık)"), ("maybe", "meybi", "belki"), ("probably", "prabıbli", "muhtemelen"),
+ ("rain", "reyn", "yağmur; yağmur yağmak"), ("snow", "snou", "kar; kar yağmak"), ("wind", "vind", "rüzgâr"), ("windy", "vindi", "rüzgârlı"), ("cloudy", "klaudi", "bulutlu"),
+ ("degree", "digrii", "derece"), ("above", "ıbav", "üstünde"), ("below", "bilou", "altında"), ("forecast", "forkest", "tahmin"), ("umbrella", "ambrelı", "şemsiye"),
+ ("warm", "vorm", "ılık"), ("dry", "dray", "kuru"), ("wet", "vet", "ıslak, yağışlı"),
+ ("season", "siizın", "mevsim"), ("spring", "spring", "ilkbahar"), ("summer", "samır", "yaz"), ("autumn", "ootım", "sonbahar"), ("winter", "vintır", "kış"),
+ ("What's the weather like?", "vats dı vedır layk", "Hava nasıl?"), ("It might rain tomorrow.", "it mayt reyn tımarou", "Yarın yağmur yağabilir."),
+ ("I think it will be cold tonight.", "ay tink it vil bi kould tunayt", "Sanırım bu gece hava soğuk olacak."), ("I don't think it will snow.", "ay dount tink it vil snou", "Kar yağacağını sanmıyorum."),
+ ("Maybe it will rain.", "meybi it vil reyn", "Belki yağmur yağar."), ("Take an umbrella.", "teyk en ambrelı", "Şemsiye al."), ("It's five degrees below zero.", "its fayv digriiz bilou ziırou", "Sıfırın altında beş derece."),
+]
+
+READS = {
+ "r51": ("The weather in London this week", [
+   "Monday and Tuesday will be warm and sunny, about twenty degrees. On Wednesday it will be cloudy, and it might rain in the evening.",
+   "Thursday will probably be wet and windy, so don't forget your umbrella. On Friday it will be dry but cold, only eight degrees. It may snow at the weekend, but we are not sure."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru, Ünite 8: 4 soru)
+ mc(0, "<b>How was the weather yesterday?</b> diye sordular. Dün hava güneşliydi. Ne dersin?", ["It was sunny.", "It is sunny.", "It were sunny.", "It did sunny."], "Dün için was: It was sunny.", say="It was sunny."),
+ au(0, "It was cold and rainy.", ["It was cold and rainy.", "It was hot and sunny.", "It was cold and sunny.", "It is cold and rainy."], "“Hava soğuk ve yağmurluydu” hangisi?", "Cold: soğuk. Rainy: yağmurlu."),
+ mc(0, "<b>This coat is too small</b> ne demek?", ["Bu palto fazla küçük", "Bu palto çok güzel", "Bu palto da küçük", "Bu palto küçük değil"], "Too + sıfat: gereğinden fazla.", say="This coat is too small."),
+ build(0, "“Uçuş gerçekten uzundu” cümlesini kur.", "The flight was really long.", ["were", "fly"], "Really: gerçekten. The flight tek bir şey: was."),
+ fill(0, "Boşluğu doldur: <b>There ___ (was / were) many people at the airport yesterday.</b>", ["were"], "Many people çoğul: There were.", "There were many people at the airport yesterday."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("late", "geç"), ("early", "erken"), ("difficult", "zor"), ("easy", "kolay")], "Ünite 8'in sıfatları. Bu derste havayı ve olasılıkları konuşacaksın."),
+ typ(0, "It was very cold.", "“Hava çok soğuktu” cümlesini İngilizce yaz (It ile başla, dört kelime).", "It was very cold."),
+ # --- 1 · Hava nasıl? rain, snow, wind
+ info(1, "Hava nasıl?", ["Havayı sormak için: <b>What's the weather like?</b> Hava nasıl? Buradaki like “sevmek” değil, “gibi” demek; soru bu hâliyle ezberlenir.",
+   "<b>rain</b> yağmur, <b>snow</b> kar, <b>wind</b> rüzgâr. Rain ve snow fiil olarak da kullanılır: <b>It's raining.</b> Yağmur yağıyor. <b>It's snowing.</b> Kar yağıyor.",
+   "Sıfatlar: <b>windy</b> rüzgârlı, <b>cloudy</b> bulutlu, <b>warm</b> ılık, <b>wet</b> ıslak, yağışlı, <b>dry</b> kuru. Sunny ve rainy'yi zaten biliyorsun."],
+  [("rain", "reyn", "yağmur; yağmur yağmak"), ("snow", "snou", "kar; kar yağmak"), ("wind", "vind", "rüzgâr"), ("windy", "vindi", "rüzgârlı"), ("cloudy", "klaudi", "bulutlu"), ("warm", "vorm", "ılık"), ("wet", "vet", "ıslak, yağışlı"), ("dry", "dray", "kuru"),
+   ("What's the weather like?", "vats dı vedır layk", "Hava nasıl?"), ("It's raining.", "its reyning", "Yağmur yağıyor."), ("It's cloudy and windy.", "its klaudi end vindi", "Hava bulutlu ve rüzgârlı.")]),
+ mc(1, "<b>What's the weather like?</b> ne demek?", ["Hava nasıl?", "Havayı sever misin?", "Hava ne zaman güzel?", "Bugün günlerden ne?"], "What's … like?: … nasıl? Like burada “sevmek” değildir.", say="What's the weather like?"),
+ mc(1, "Şu anda yağmur yağıyor. Ne dersin?", ["It's raining.", "It's rain.", "It raining.", "It's rains."], "Şu anda olan iş: is + -ing. It's raining.", say="It's raining."),
+ mc(1, "<b>Cloudy</b> ne demek?", ["Bulutlu", "Rüzgârlı", "Güneşli", "Yağmurlu"], "Cloudy: bulutlu. Windy: rüzgârlı.", say="cloudy"),
+ au(1, "It's cloudy and windy.", ["It's cloudy and windy.", "It's cold and windy.", "It's cloudy and rainy.", "It was cloudy and windy."], "“Hava bulutlu ve rüzgârlı” hangisi?", "Cloudy “klaudi”, windy “vindi”."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("rain", "yağmur"), ("snow", "kar"), ("wind", "rüzgâr"), ("warm", "ılık")], "Hava konuşurken en çok duyacağın kelimeler."),
+ build(1, "“Bugün hava ılık ve kuru” cümlesini kur.", "The weather is warm and dry today.", ["wet", "are"], "Warm: ılık. Dry: kuru."),
+ fill(1, "Boşluğu doldur: <b>Look! It is ___ (snow).</b>", ["snowing"], "is + fiil-ing: is snowing.", "Look! It is snowing."),
+ mc(1, "<b>Wet</b> kelimesinin zıddı hangisi?", ["dry", "warm", "windy", "cloudy"], "Wet: ıslak. Dry: kuru.", say="dry"),
+ typ(1, "It's raining.", "“Yağmur yağıyor” cümlesini İngilizce yaz (It's ile başla).", "It's raining. Rain: r-a-i-n.", ans=["It's raining", "It is raining"]),
+ # --- 2 · Mevsimler ve dereceler
+ info(2, "Mevsimler ve dereceler", ["Dört mevsim (<b>season</b>): <b>spring</b> ilkbahar, <b>summer</b> yaz, <b>autumn</b> sonbahar, <b>winter</b> kış. Aylar gibi in ile kullanılır: <b>in summer</b> yazın, <b>in winter</b> kışın.",
+   "Sıcaklık <b>degree</b> ile söylenir: <b>It's twenty degrees.</b> Yirmi derece. Birden fazlaysa degrees olur.",
+   "<b>above</b> üstünde, <b>below</b> altında: <b>It's five degrees below zero.</b> Sıfırın altında beş derece. <b>It's two degrees above zero.</b> Sıfırın üstünde iki derece."],
+  [("season", "siizın", "mevsim"), ("spring", "spring", "ilkbahar"), ("summer", "samır", "yaz"), ("autumn", "ootım", "sonbahar"), ("winter", "vintır", "kış"), ("degree", "digrii", "derece"), ("above", "ıbav", "üstünde"), ("below", "bilou", "altında"),
+   ("It's twenty degrees.", "its tventi digriiz", "Yirmi derece."), ("It's five degrees below zero.", "its fayv digriiz bilou ziırou", "Sıfırın altında beş derece."), ("It often snows in winter.", "it afın snouz in vintır", "Kışın sık sık kar yağar.")]),
+ mc(2, "<b>Autumn</b> hangi mevsim?", ["Sonbahar", "İlkbahar", "Yaz", "Kış"], "Autumn: sonbahar. Sondaki n okunmaz: “ootım”.", say="autumn"),
+ mc(2, "<b>It's five degrees below zero</b> ne demek?", ["Sıfırın altında beş derece", "Sıfırın üstünde beş derece", "Beş derece ve sıfır", "Hava sıfır derece"], "Below: altında. Above: üstünde.", say="It's five degrees below zero."),
+ mc(2, "Boşluğu doldur: <b>It is very hot ___ summer.</b>", ["in", "on", "at", "to"], "Mevsimden önce in gelir: in summer.", say="It is very hot in summer."),
+ au(2, "It's twelve degrees today.", ["It's twelve degrees today.", "It's twenty degrees today.", "It's two degrees today.", "It was twelve degrees today."], "“Bugün hava on iki derece” hangisi?", "Twelve: on iki. Twenty: yirmi."),
+ match(2, "Mevsimleri Türkçeleriyle eşleştir.", [("spring", "ilkbahar"), ("summer", "yaz"), ("autumn", "sonbahar"), ("winter", "kış")], "Dört mevsim."),
+ build(2, "“Kışın sık sık kar yağar” cümlesini kur.", "It often snows in winter.", ["snowing", "on"], "Alışkanlık, genel durum: It snows. Often fiilin önünde durur."),
+ fill(2, "Boşluğu doldur: <b>It's three degrees ___ zero.</b> (+3 °C)", ["above"], "Sıfırın üstünde: above zero.", "It's three degrees above zero."),
+ mc(2, "Türkiye'de <b>July</b> hangi mevsimdedir?", ["summer", "winter", "spring", "autumn"], "July: temmuz. Summer: yaz.", say="summer"),
+ typ(2, "It's cold in winter.", "“Kışın hava soğuktur” cümlesini İngilizce yaz (It's ile başla).", "It's cold in winter.", ans=["It's cold in winter", "It is cold in winter"]),
+ # --- 3 · might, may
+ info(3, "Olabilir: might, may", ["Emin olmadığın, “belki olur” dediğin şeyler için <b>might</b> kullanılır: <b>It might rain tomorrow.</b> Yarın yağmur yağabilir. will gibi her kişide aynıdır; ardından fiil yalın gelir.",
+   "<b>may</b> aynı anlama gelir, biraz daha resmîdir: <b>It may snow tonight.</b> Bu gece kar yağabilir. Ay adı May (mayıs) ile aynı okunur.",
+   "Olumsuzu <b>might not</b>: <b>I might not come.</b> Gelmeyebilirim. Yağmur ihtimali varsa: <b>Take an umbrella.</b> Şemsiye al."],
+  [("might", "mayt", "-ebilir (olasılık)"), ("may", "mey", "-ebilir (olasılık)"), ("umbrella", "ambrelı", "şemsiye"),
+   ("It might rain tomorrow.", "it mayt reyn tımarou", "Yarın yağmur yağabilir."), ("It may snow tonight.", "it mey snou tunayt", "Bu gece kar yağabilir."), ("I might not come.", "ay mayt nat kam", "Gelmeyebilirim."), ("Take an umbrella.", "teyk en ambrelı", "Şemsiye al.")]),
+ mc(3, "<b>It might rain tomorrow</b> ne demek?", ["Yarın yağmur yağabilir", "Yarın yağmur yağacak", "Yarın yağmur yağmayacak", "Dün yağmur yağdı"], "Might: olabilir, kesin değil.", say="It might rain tomorrow."),
+ mc(3, "Boşluğu doldur: <b>She might ___ late.</b>", ["be", "is", "to be", "being"], "might'tan sonra fiil yalın gelir: be.", say="She might be late."),
+ mc(3, "Hangisi <b>emin olmadığını</b> gösterir?", ["I might go to the concert.", "I'm going to the concert.", "I went to the concert.", "I will go to the concert. I promise."], "Might: belki giderim, belki gitmem.", say="I might go to the concert."),
+ au(3, "It may snow tonight.", ["It may snow tonight.", "It might rain tonight.", "It will snow tonight.", "It may snow tomorrow."], "“Bu gece kar yağabilir” hangisi?", "May “mey”, might “mayt”; ikisi de olasılık bildirir."),
+ build(3, "“Bu gece gelmeyebilirim” cümlesini kur.", "I might not come tonight.", ["don't", "to"], "Olumsuzu might not; ardından fiil yalın."),
+ mc(3, "<b>Umbrella</b> ne demek?", ["Şemsiye", "Palto", "Yağmur", "Rüzgâr"], "Umbrella: şemsiye. Sesli harfle başladığı için an umbrella.", say="umbrella"),
+ fill(3, "Boşluğu doldur: <b>It might ___ (snow) tonight.</b>", ["snow"], "might'tan sonra fiil yalın kalır: snow.", "It might snow tonight."),
+ mc(3, "Hava bulutlu, arkadaşın dışarı çıkıyor. Ne dersin?", ["Take an umbrella. It might rain.", "Take a umbrella. It might rains.", "Take an umbrella. It mights rain.", "Take umbrella. It might to rain."], "an umbrella; might + yalın fiil.", say="Take an umbrella. It might rain."),
+ typ(3, "It might rain.", "“Yağmur yağabilir” cümlesini İngilizce yaz (üç kelime).", "It might rain. Might: m-i-g-h-t; gh okunmaz."),
+ # --- 4 · maybe, probably, I think it will…
+ info(4, "Tahmin: maybe, probably, I think", ["<b>maybe</b> belki; cümlenin başında durur: <b>Maybe it will rain.</b> Belki yağmur yağar. <b>probably</b> muhtemelen; will'den hemen sonra gelir: <b>It will probably rain.</b>",
+   "Ders 48'deki kalıp: <b>I think it will be cold tonight.</b> Olumsuz tahminde olumsuzluk başa gider: <b>I don't think it will snow.</b> Kar yağacağını sanmıyorum. Eminsen: <b>I'm sure it will rain.</b>",
+   "<b>forecast</b> tahmin: <b>the weather forecast</b> hava tahmini."],
+  [("maybe", "meybi", "belki"), ("probably", "prabıbli", "muhtemelen"), ("forecast", "forkest", "tahmin"),
+   ("Maybe it will rain.", "meybi it vil reyn", "Belki yağmur yağar."), ("It will probably rain.", "it vil prabıbli reyn", "Muhtemelen yağmur yağacak."),
+   ("I think it will be cold tonight.", "ay tink it vil bi kould tunayt", "Sanırım bu gece hava soğuk olacak."), ("I don't think it will snow.", "ay dount tink it vil snou", "Kar yağacağını sanmıyorum."), ("the weather forecast", "dı vedır forkest", "hava tahmini")]),
+ mc(4, "<b>I don't think it will snow</b> ne demek?", ["Kar yağacağını sanmıyorum", "Kar yağacağını sanıyorum", "Kar yağmadı", "Kar yağmasını istemiyorum"], "I don't think + will: … olacağını sanmıyorum.", say="I don't think it will snow."),
+ mc(4, "Hangisi doğru?", ["It will probably rain.", "It probably will to rain.", "It will rain probably be.", "It wills probably rain."], "Probably, will'den hemen sonra gelir.", say="It will probably rain."),
+ mc(4, "<b>Maybe</b> ne demek?", ["Belki", "Muhtemelen", "Her zaman", "Asla"], "Maybe: belki. Probably: muhtemelen.", say="maybe"),
+ au(4, "I think it will be cold tonight.", ["I think it will be cold tonight.", "I think it will be cold tomorrow.", "I don't think it will be cold tonight.", "I think it will be hot tonight."], "“Sanırım bu gece hava soğuk olacak” hangisi?", "Tonight: bu gece. Cold: soğuk."),
+ build(4, "“Belki yarın yağmur yağar” cümlesini kur.", "Maybe it will rain tomorrow.", ["might", "rains"], "Maybe cümlenin başında; will + yalın fiil.", listen=True),
+ fill(4, "Boşluğu doldur: <b>I don't think it ___ rain today.</b>", ["will"], "I don't think + it will + yalın fiil.", "I don't think it will rain today."),
+ mc(4, "<b>The weather forecast</b> ne demek?", ["Hava tahmini", "Kötü hava", "Mevsim", "Sıcaklık"], "Forecast: tahmin. Weather forecast: hava tahmini.", say="the weather forecast"),
+ read("r51", mc(4, "Hangi günler ılık ve güneşli olacak?", ["Pazartesi ve salı", "Çarşamba ve perşembe", "Cuma ve cumartesi", "Yalnız pazartesi"], "Monday and Tuesday will be warm and sunny.")),
+ read("r51", tf(4, "Perşembe günü hava kuru olacak.", False, "Thursday will probably be wet and windy: muhtemelen yağışlı ve rüzgârlı. Kuru olan gün cuma.")),
+ read("r51", fill(4, "Metne göre boşluğu doldur: <b>On Friday it will be dry but ___.</b>", ["cold"], "On Friday it will be dry but cold, only eight degrees.", "On Friday it will be dry but cold.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("What's the weather like?", "vats dı vedır layk", "Hava nasıl?"), ("It might rain tomorrow.", "it mayt reyn tımarou", "Yarın yağmur yağabilir."), ("I don't think it will snow.", "ay dount tink it vil snou", "Kar yağacağını sanmıyorum."), ("It's five degrees below zero.", "its fayv digriiz bilou ziırou", "Sıfırın altında beş derece.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["What's the weather like today?", "It's cloudy and very windy.", "Do you think it will rain?", "It might. Take an umbrella.", "Good idea. I don't want to get wet."], "Soru, cevap, tahmin sorusu, tavsiye, kabul.", say="@d51"),
+ lau(5, "@d51a", "Hava tahminini dinle. Yarın sabah hava nasıl olacak?", "Anons <b>In the morning it will be cloudy and cold, only four degrees</b> dedi. Sabah hava nasıl olacak?", ["Bulutlu ve soğuk, dört derece", "Güneşli ve ılık, on dört derece", "Yağmurlu ve rüzgârlı", "Karlı, sıfırın altında dört derece"], "Cloudy and cold, only four degrees: bulutlu ve soğuk, yalnız dört derece.", ll=True),
+ lau(5, "@d51a", "Yeniden dinle. Öğleden sonra ne olacak?", "Anons <b>In the afternoon it will rain, so take an umbrella</b> dedi. Öğleden sonra ne olacak?", ["Yağmur yağacak", "Kar yağacak", "Güneş açacak", "Hava ılık olacak"], "It will rain: yağmur yağacak.", ll=True),
+ lau(5, "@d51a", "Son kez dinle. Gece ne olabilir?", "Anons <b>It might snow at night</b> dedi. Gece ne olabilir?", ["Kar yağabilir", "Yağmur yağabilir", "Hava ısınabilir", "Rüzgâr durabilir"], "It might snow: kar yağabilir.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["It might to rain tomorrow.", "It might rain tomorrow.", "It may rain tomorrow.", "Maybe it will rain tomorrow."], "might'tan sonra to gelmez: It might rain."),
+ match(5, "Sıfatları anlamlarıyla eşleştir.", [("windy", "rüzgârlı"), ("cloudy", "bulutlu"), ("wet", "ıslak"), ("dry", "kuru")], "Hava sıfatları."),
+ typ(5, "Take an umbrella.", "“Şemsiye al” cümlesini İngilizce yaz (üç kelime).", "Take an umbrella. Umbrella: çift l."),
+ mc(5, "Yarınki hava için tahminini doğru söyleyen hangisi?", ["I think it will be cold tomorrow. It might snow, so take a coat.", "I think it will cold tomorrow. It might snows, so take a coat.", "I think it be cold tomorrow. It mights snow, so take a coat.", "I think it will be cold tomorrow. It might to snow, so take coat."], "will be + sıfat; might + yalın fiil.", say="I think it will be cold tomorrow. It might snow, so take a coat."),
+]
+
+LESSON = lesson(51, "Belki yağar", "might, may · maybe, probably · I think it will… · hava ve mevsimler",
+  ["Tekrar · A1 ve Ünite 8", "51.1 · Hava nasıl?", "51.2 · Mevsimler ve dereceler", "51.3 · might, may", "51.4 · maybe, probably, I think", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–46'nın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d51": [("f", "What's the weather like today?"), ("m", "It's cloudy and very windy."), ("f", "Do you think it will rain?"), ("m", "It might. Take an umbrella."), ("f", "Good idea. I don't want to get wet.")],
+ "d51a": [("f", "Good evening. Here is the weather forecast for tomorrow."), ("f", "In the morning it will be cloudy and cold, only four degrees."), ("f", "In the afternoon it will rain, so take an umbrella."), ("f", "It might snow at night, and it will be very windy.")],
+}

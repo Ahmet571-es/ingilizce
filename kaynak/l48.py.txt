@@ -1,0 +1,111 @@
+from dsl import *
+
+WORDS = [
+ ("will", "vil", "-ecek, -acak (karar, söz, tahmin)"), ("won't", "vount", "will not'ın kısası"), ("I'll", "ayl", "I will'in kısası", "I will. I'll."),
+ ("promise", "pramis", "söz vermek"), ("forget → forgot", "forget → forgat", "unutmak → unuttu", "forget, forgot"), ("bring → brought", "bring → broot", "getirmek → getirdi", "bring, brought"),
+ ("carry", "keri", "taşımak"), ("hope", "houp", "ummak"), ("be back", "bi bek", "geri dönmek"),
+ ("book a table", "buk ı teybıl", "masa ayırtmak (book: ayırtmak)"), ("order", "ordır", "sipariş vermek; sipariş"), ("starter", "startır", "başlangıç yemeği"), ("main course", "meyn kors", "ana yemek"), ("dessert", "dizört", "tatlı"),
+ ("salad", "selıd", "salata"), ("beef", "biif", "dana eti"), ("pork", "pork", "domuz eti"), ("tip", "tip", "bahşiş"), ("delicious", "dilişıs", "çok lezzetli"), ("hungry", "hangri", "aç"), ("thirsty", "törsti", "susamış"),
+ ("I'll have the soup, please.", "ayl hev dı suup, pliiz", "Çorba alayım, lütfen."), ("Are you ready to order?", "ar yu redi tu ordır", "Sipariş vermeye hazır mısınız?"),
+ ("I'd like to book a table for two.", "ayd layk tu buk ı teybıl for tuu", "İki kişilik masa ayırtmak istiyorum."), ("I don't eat pork.", "ay dount iit pork", "Domuz eti yemem."),
+ ("I'll help you.", "ayl help yu", "Sana yardım edeceğim."), ("I won't be late.", "ay vount bi leyt", "Geç kalmayacağım."), ("I'll be back in ten minutes.", "ayl bi bek in ten minits", "On dakikaya dönerim."),
+ ("I think it will be cold tomorrow.", "ay tink it vil bi kould tımarou", "Sanırım yarın hava soğuk olacak."),
+]
+
+READS = {
+ "r48": ("Emma's birthday dinner", [
+   "Tomorrow is Emma's birthday. Tom booked a table for four at a small restaurant near the station. Emma doesn't eat pork or beef, so she will have the fish. Tom thinks he will order the chicken.",
+   "Last year Tom forgot his card and Emma paid the bill. This year he promised: “I won't forget it!”"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 4 soru, Ünite 8: 3 soru)
+ mc(0, "Kafedesin, bir çay istiyorsun. Ne dersin?", ["I'd like a tea, please.", "I like a tea, please.", "I'd a tea like, please.", "I'm like a tea, please."], "I'd like…: … istiyorum. Kibar istek kalıbı.", say="I'd like a tea, please."),
+ au(0, "I don't eat meat.", ["I don't eat meat.", "I don't eat fish.", "I don't need meat.", "He doesn't eat meat."], "“Et yemem” hangisi?", "Meat: et. Okunuşu “miit”."),
+ mc(0, "Kafede <b>Anything else?</b> diye sordular. Başka bir şey istemiyorsun. Ne dersin?", ["That's all, thank you.", "Yes, I do.", "Here you are.", "Nice to meet you."], "Anything else: başka bir şey? That's all: hepsi bu.", say="That's all, thank you."),
+ build(0, "“Önce öğle yemeği yedim, sonra işe gittim” cümlesini kur.", "First I had lunch, then I went to work.", ["after", "go"], "First…, then…: önce…, sonra…"),
+ fill(0, "Boşluğu doldur: <b>She ___ (pay) the bill yesterday.</b>", ["paid"], "pay fiilinin geçmişi paid; payed yazılmaz.", "She paid the bill yesterday."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("breakfast", "kahvaltı"), ("lunch", "öğle yemeği"), ("dinner", "akşam yemeği"), ("shower", "duş")], "Ünite 8'in kelimeleri. Bu derste restoranda sipariş vereceksin."),
+ typ(0, "Can I have the bill, please?", "“Hesabı alabilir miyim, lütfen?” cümlesini İngilizce yaz (Can ile başla).", "Can I have the bill, please? Bill: çift l."),
+ # --- 1 · Restoranda: I'll have…
+ info(1, "Restoranda: I'll have…", ["Restoranda ne yiyeceğine o anda karar verirsin. O anda verilen karar <b>will</b> ile söylenir; konuşurken kısalır: <b>I will</b> → <b>I'll</b> (“ayl”).",
+   "Sipariş kalıbı: <b>I'll have the soup, please.</b> Çorba alayım, lütfen. Sana sorulacak soru: <b>Are you ready to order?</b> Sipariş vermeye hazır mısınız?",
+   "Yemeğin sırası: <b>starter</b> başlangıç, <b>main course</b> ana yemek, <b>dessert</b> tatlı. Course'u “kurs” diye biliyordun; main course “ana yemek” demek. Yemediğin şeyi söyle: <b>I don't eat pork.</b>"],
+  [("I'll", "ayl", "I will'in kısası", "I will. I'll."), ("order", "ordır", "sipariş vermek"), ("starter", "startır", "başlangıç yemeği"), ("main course", "meyn kors", "ana yemek"), ("dessert", "dizört", "tatlı"),
+   ("salad", "selıd", "salata"), ("beef", "biif", "dana eti"), ("pork", "pork", "domuz eti"),
+   ("Are you ready to order?", "ar yu redi tu ordır", "Sipariş vermeye hazır mısınız?"), ("I'll have the soup, please.", "ayl hev dı suup, pliiz", "Çorba alayım, lütfen."), ("I don't eat pork.", "ay dount iit pork", "Domuz eti yemem.")]),
+ mc(1, "Restoranda <b>Are you ready to order?</b> diye sordular. Ne soruyorlar?", ["Sipariş vermeye hazır mısınız?", "Hesabı ister misiniz?", "Masa ayırttınız mı?", "Yemek nasıldı?"], "Ready: hazır. Order: sipariş vermek.", say="Are you ready to order?"),
+ mc(1, "Menüye baktın ve çorbaya karar verdin. Ne dersin?", ["I'll have the soup, please.", "I have the soup, please.", "I'm have the soup, please.", "I'll having the soup, please."], "O anda verilen karar: I'll + yalın fiil.", say="I'll have the soup, please."),
+ mc(1, "<b>Main course</b> ne demek?", ["Ana yemek", "Başlangıç yemeği", "Tatlı", "Hesap"], "Starter başlangıç, main course ana yemek, dessert tatlı.", say="main course"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("starter", "başlangıç yemeği"), ("main course", "ana yemek"), ("dessert", "tatlı"), ("salad", "salata")], "Menüde bu sırayla yazarlar."),
+ au(1, "I don't eat pork.", ["I don't eat pork.", "I don't eat beef.", "I don't eat fish.", "I didn't eat pork."], "“Domuz eti yemem” hangisi?", "Pork: domuz eti. Beef: dana eti."),
+ build(1, "“Salatalı tavuk alayım, lütfen” cümlesini kur.", "I'll have the chicken with salad, please.", ["having", "am"], "I'll have…: … alayım. With salad: salatalı."),
+ mc(1, "<b>Beef</b> ne demek?", ["Dana eti", "Domuz eti", "Tavuk", "Balık"], "Beef: dana eti. Okunuşu “biif”.", say="beef"),
+ fill(1, "Boşluğu doldur: <b>___ (I will, kısa biçim) have the fish, please.</b>", ["I'll", "I will"], "I will kısalınca I'll olur.", "I'll have the fish, please."),
+ typ(1, "I'll have the soup.", "“Çorba alayım” cümlesini İngilizce yaz (I'll ile başla).", "I'll have the soup. Kesme işaretini yazmasan da kabul edilir.", ans=["I'll have the soup", "I will have the soup"]),
+ # --- 2 · will, won't: söz ve yardım
+ info(2, "Söz vermek, yardım teklif etmek: will, won't", ["<b>will</b> her kişide aynıdır ve ardından fiil yalın gelir: <b>I'll help you.</b> Sana yardım edeceğim. <b>She will call you.</b> Seni arayacak.",
+   "Olumsuzu <b>will not</b>, kısaca <b>won't</b> (“vount”): <b>I won't be late.</b> Geç kalmayacağım. Buradaki <b>be</b>; am, is, are'ın yalın hâlidir. will'den sonra hep be gelir.",
+   "Söz verirken ve yardım teklif ederken will kullanılır: <b>I promise.</b> Söz veriyorum. <b>I'll carry your bag.</b> Çantanı ben taşırım. <b>I'll be back in ten minutes.</b> On dakikaya dönerim."],
+  [("will", "vil", "-ecek, -acak"), ("won't", "vount", "will not'ın kısası"), ("promise", "pramis", "söz vermek"), ("carry", "keri", "taşımak"), ("bring", "bring", "getirmek"), ("forget", "forget", "unutmak"), ("be back", "bi bek", "geri dönmek"),
+   ("I'll help you.", "ayl help yu", "Sana yardım edeceğim."), ("I won't be late.", "ay vount bi leyt", "Geç kalmayacağım."), ("I'll be back in ten minutes.", "ayl bi bek in ten minits", "On dakikaya dönerim.")]),
+ mc(2, "Arkadaşının çantası çok dolu ve ağır görünüyor. Yardım teklif et.", ["I'll carry your bag.", "I carry your bag.", "I'm carry your bag.", "I'll carrying your bag."], "Yardım teklifi: I'll + yalın fiil. Carry: taşımak.", say="I'll carry your bag."),
+ mc(2, "<b>I won't be late</b> ne demek?", ["Geç kalmayacağım", "Geç kaldım", "Geç kalacağım", "Geç kalmadım"], "Won't: will not. Be late: geç kalmak.", say="I won't be late."),
+ mc(2, "Boşluğu doldur: <b>She will ___ you tomorrow.</b>", ["call", "calls", "calling", "called"], "will'den sonra fiil yalın gelir; she olsa bile -s almaz.", say="She will call you tomorrow."),
+ au(2, "I'll be back in ten minutes.", ["I'll be back in ten minutes.", "I'll be back in two minutes.", "I was back in ten minutes.", "He will be back in ten minutes."], "“On dakikaya dönerim” hangisi?", "Be back: geri dönmek. In ten minutes: on dakika sonra."),
+ build(2, "“Söz veriyorum, unutmayacağım” cümlesini kur.", "I promise I won't forget.", ["don't", "forgot"], "I promise: söz veriyorum. Won't'tan sonra fiil yalın: forget."),
+ fill(2, "Boşluğu doldur: <b>Don't worry. I ___ (will + not) be late.</b>", ["won't", "will not"], "will not kısalınca won't olur.", "Don't worry. I won't be late."),
+ mc(2, "Hangisi doğru?", ["He will bring the menu.", "He wills bring the menu.", "He will brings the menu.", "He will to bring the menu."], "will hiç değişmez, ardından to gelmez, fiil yalın kalır.", say="He will bring the menu."),
+ match(2, "Fiilleri anlamlarıyla eşleştir.", [("promise", "söz vermek"), ("carry", "taşımak"), ("bring", "getirmek"), ("forget", "unutmak")], "Söz verirken ve yardım ederken işine yarayan fiiller."),
+ typ(2, "I'll help you.", "“Sana yardım edeceğim” cümlesini İngilizce yaz (I'll ile başla).", "I'll help you.", ans=["I'll help you", "I will help you"]),
+ # --- 3 · Will you…? · I think … will …
+ info(3, "Soru ve tahmin: Will you…? · I think … will …", ["Soruda <b>will</b> başa geçer: <b>Will you be at home tonight?</b> Bu gece evde olacak mısın? Kısa cevap: <b>Yes, I will.</b> / <b>No, I won't.</b>",
+   "Tahmin yürütürken başa <b>I think</b> gelir: <b>I think it will be cold tomorrow.</b> Sanırım yarın hava soğuk olacak.",
+   "<b>hope</b> ummak demek: <b>I hope you will come.</b> Umarım gelirsin. Fark: going to önceden yapılmış planı; will ise o anki kararı, sözü ve tahmini anlatır."],
+  [("hope", "houp", "ummak"), ("Will you be at home tonight?", "vil yu bi et houm tunayt", "Bu gece evde olacak mısın?"), ("Yes, I will.", "yes, ay vil", "Evet, olacağım."), ("No, I won't.", "nou, ay vount", "Hayır, olmayacağım."),
+   ("I think it will be cold tomorrow.", "ay tink it vil bi kould tımarou", "Sanırım yarın hava soğuk olacak."), ("I hope you will come.", "ay houp yu vil kam", "Umarım gelirsin.")]),
+ mc(3, "Soruya çevir: <b>You will be at home tonight.</b>", ["Will you be at home tonight?", "Do you will be at home tonight?", "Are you will be at home tonight?", "Will you are at home tonight?"], "will başa geçer; do ya da are eklenmez.", say="Will you be at home tonight?"),
+ mc(3, "<b>Will you come to the party?</b> Hayır. Ne dersin?", ["No, I won't.", "No, I don't.", "No, I'm not.", "No, I willn't."], "Will ile sorulan soruya will ile cevap verilir; olumsuzu won't.", say="No, I won't."),
+ mc(3, "<b>I think it will be cold tomorrow</b> ne demek?", ["Sanırım yarın hava soğuk olacak", "Dün hava soğuktu", "Yarın hava soğuk olmayacak", "Bugün hava soğuk"], "I think: sanırım. Will be: olacak.", say="I think it will be cold tomorrow."),
+ au(3, "I hope you will come.", ["I hope you will come.", "I hope you won't come.", "I think you will come.", "I hope he will come."], "“Umarım gelirsin” hangisi?", "Hope: ummak. Okunuşu “houp”."),
+ build(3, "“Sanırım otobüs geç kalacak” cümlesini kur.", "I think the bus will be late.", ["is", "going"], "I think + … will be late."),
+ mc(3, "Hangisi <b>o anda verilen</b> bir kararı anlatıyor?", ["I'm tired. I think I'll go to bed.", "I'm going to move abroad next year.", "I went to bed early.", "I go to bed at eleven every night."], "I'll go to bed: şimdi karar verdim. going to ise önceden yapılmış planı anlatır.", say="I'm tired. I think I'll go to bed."),
+ fill(3, "Boşluğu doldur: <b>I think she ___ like the film.</b> (Sanırım filmi beğenecek.)", ["will"], "Tahmin: I think + will + yalın fiil.", "I think she will like the film."),
+ mc(3, "Boşluğu doldur: <b>I ___ you will find a job soon.</b> (Umarım.)", ["hope", "promise", "forget", "carry"], "I hope: umarım.", say="I hope you will find a job soon."),
+ typ(3, "Will you help me?", "“Bana yardım edecek misin?” cümlesini İngilizce yaz (Will ile başla).", "Will you help me?"),
+ # --- 4 · Masa ayırtmak, hungry, thirsty, forgot, brought
+ info(4, "Masa ayırtmak ve yemekten sonra", ["<b>book</b> kelimesini “kitap” diye biliyorsun. Fiil olunca “ayırtmak” demek: <b>I'd like to book a table for two.</b> İki kişilik masa ayırtmak istiyorum.",
+   "Üç sıfat: <b>hungry</b> aç, <b>thirsty</b> susamış, <b>delicious</b> çok lezzetli. Hesaptan sonra bırakılan bahşiş: <b>tip</b>.",
+   "İki düzensiz geçmiş: <b>forget → forgot</b> unuttu, <b>bring → brought</b> getirdi. Brought “broot” diye okunur; bought (satın aldı) ile karıştırma, onda r yok."],
+  [("book a table", "buk ı teybıl", "masa ayırtmak"), ("hungry", "hangri", "aç"), ("thirsty", "törsti", "susamış"), ("delicious", "dilişıs", "çok lezzetli"), ("tip", "tip", "bahşiş"),
+   ("forget → forgot", "forget → forgat", "unutmak → unuttu", "forget, forgot"), ("bring → brought", "bring → broot", "getirmek → getirdi", "bring, brought"),
+   ("I'd like to book a table for two.", "ayd layk tu buk ı teybıl for tuu", "İki kişilik masa ayırtmak istiyorum."), ("The soup was delicious.", "dı suup vaz dilişıs", "Çorba çok lezzetliydi.")]),
+ mc(4, "<b>I'd like to book a table for two</b> ne demek?", ["İki kişilik masa ayırtmak istiyorum", "İki kitap almak istiyorum", "İki kişilik oda istiyorum", "Masada iki kitap var"], "Book burada fiil: ayırtmak. A table for two: iki kişilik masa.", say="I'd like to book a table for two."),
+ mc(4, "<b>I'm thirsty</b> diyen biri ne ister?", ["Su", "Ekmek", "Hesap", "Masa"], "Thirsty: susamış. Hungry ise aç demek.", say="I'm thirsty."),
+ mc(4, "<b>Tip</b> ne demek?", ["Bahşiş", "Hesap", "Tatlı", "Sipariş"], "Tip: bahşiş. Hesap ise bill.", say="tip"),
+ fill(4, "Boşluğu doldur: <b>I ___ (forget) my card at home yesterday.</b>", ["forgot"], "forget fiilinin geçmişi forgot.", "I forgot my card at home yesterday."),
+ fill(4, "Boşluğu doldur: <b>He ___ (bring) the menu and some water.</b>", ["brought"], "bring fiilinin geçmişi brought; ortasında r var.", "He brought the menu and some water."),
+ au(4, "The fish was delicious.", ["The fish was delicious.", "The fish was expensive.", "The beef was delicious.", "The fish wasn't delicious."], "“Balık çok lezzetliydi” hangisi?", "Delicious: çok lezzetli. Okunuşu “dilişıs”."),
+ build(4, "“İki kişilik masa ayırtmak istiyorum” cümlesini kur.", "I'd like to book a table for two.", ["books", "of"], "I'd like to + yalın fiil: book.", listen=True),
+ read("r48", mc(4, "Tom kaç kişilik masa ayırttı?", ["Dört kişilik", "İki kişilik", "Üç kişilik", "Beş kişilik"], "Tom booked a table for four: dört kişilik masa ayırttı.")),
+ read("r48", mc(4, "Emma neden balık yiyecek?", ["Domuz ve dana eti yemiyor", "Tavuğu sevmiyor", "Balık daha ucuz", "Tom öyle istedi"], "Emma doesn't eat pork or beef, so she will have the fish.")),
+ read("r48", tf(4, "Geçen yıl hesabı Tom ödedi.", False, "Tom forgot his card and Emma paid the bill: Tom kartını unuttu, hesabı Emma ödedi.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Are you ready to order?", "ar yu redi tu ordır", "Sipariş vermeye hazır mısınız?"), ("I'll have the soup, please.", "ayl hev dı suup, pliiz", "Çorba alayım, lütfen."), ("I won't be late.", "ay vount bi leyt", "Geç kalmayacağım."), ("I'll be back in ten minutes.", "ayl bi bek in ten minits", "On dakikaya dönerim.")]),
+ order(5, "Telefonla masa ayırtma konuşmasını sıraya diz.", ["Hello. I'd like to book a table for two, please.", "Of course. What time are you going to come?", "At eight o'clock tonight. My name is Tom Brown.", "Thank you. A table for two at eight.", "Great. We won't be late."], "İstek, saat sorusu, cevap ve ad, onay, vedalaşma.", say="@d48"),
+ lau(5, "@d48a", "Dinle. Adam çorbadan sonra ne yiyecek?", "Adam <b>I'll have the soup, and then the chicken with salad</b> dedi. Çorbadan sonra ne yiyecek?", ["Salatalı tavuk", "Balık", "Dana eti", "Yalnız salata"], "The chicken with salad: salatalı tavuk.", ll=True),
+ lau(5, "@d48a", "Yeniden dinle. Adam ne içecek?", "Adam <b>I'm very thirsty. I'll have some water</b> dedi. Ne içecek?", ["Su", "Kahve", "Çay", "Süt"], "I'll have some water: su alayım.", ll=True),
+ lau(5, "@d48a", "Son kez dinle. Adam tatlı için ne dedi?", "Adam <b>I'm not sure. I'll order it later</b> dedi. Tatlı için ne dedi?", ["Emin değil; sonra sipariş edecek", "Tatlı istemiyor", "Hemen tatlı istiyor", "Tatlıyı çok beğendi"], "I'm not sure: emin değilim. I'll order it later: sonra sipariş ederim.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["I won't to forget your birthday.", "I won't forget your birthday.", "I will call you tomorrow.", "Will you help me?"], "will ve won't'tan sonra to gelmez: I won't forget."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("hungry", "aç"), ("thirsty", "susamış"), ("delicious", "çok lezzetli"), ("tip", "bahşiş")], "Restoranda duyacağın dört kelime."),
+ typ(5, "I won't be late.", "“Geç kalmayacağım” cümlesini İngilizce yaz (dört kelime).", "I won't be late.", ans=["I won't be late", "I will not be late"]),
+ mc(5, "Restorandasın: önce çorba, sonra balık istiyorsun; domuz eti yemiyorsun. Hangisi doğru?", ["I'll have the soup, and then the fish. I don't eat pork.", "I have the soup, and then the fish. I not eat pork.", "I'll having the soup, and then the fish. I doesn't eat pork.", "I'll to have the soup, and then the fish. I don't eating pork."], "Sipariş: I'll have… Yemediğin şey: I don't eat…", say="I'll have the soup, and then the fish. I don't eat pork."),
+]
+
+LESSON = lesson(48, "Sipariş ve söz", "will, won't, I'll · restoranda sipariş · söz, yardım teklifi, tahmin",
+  ["Tekrar · A1 ve Ünite 8", "48.1 · Restoranda: I'll have…", "48.2 · will, won't: söz ve yardım", "48.3 · Will you…? · I think … will …", "48.4 · Masa ayırtmak, forgot, brought", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–46'nın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d48": [("m", "Hello. I'd like to book a table for two, please."), ("f", "Of course. What time are you going to come?"), ("m", "At eight o'clock tonight. My name is Tom Brown."), ("f", "Thank you. A table for two at eight."), ("m", "Great. We won't be late.")],
+ "d48a": [("f", "Good evening. Are you ready to order?"), ("m", "Yes, I am. I'll have the soup, and then the chicken with salad."), ("f", "Of course. Would you like some bread?"), ("m", "No, thank you. But I'm very thirsty. I'll have some water, please."), ("f", "And would you like a dessert?"), ("m", "I'm not sure. I'll order it later."), ("f", "No problem. I'll be back in a minute.")],
+}
