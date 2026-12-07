@@ -1,0 +1,122 @@
+# Ünite 9 · Planlar ve davetler (Ders 47–52). Paralel sohbette yazıldı (7 Aralık 2026), dal: unite-9.
+# Birleştirme sohbeti için notlar:
+#  1. tools/uitest.py kısa okuma parçalarında takılıyor: metin kutuya sığınca uygulama "Tamamını göster" düğmesini gizliyor (tasarım gereği),
+#     uitest ise düğmeye tıklamayı 30 saniye bekleyip hata veriyor. solve() içindeki satır şöyle olmalı:
+#         if page.locator('[data-act=rd]').count() and page.locator('[data-act=rd]').is_visible():
+#     Bu ünitenin ekran denemesi bu tek satırlık düzeltmeyle çalıştırıldı; main'deki uitest.py'ye dokunulmadı.
+#  2. Ünite 8 bu sohbette yoktu. Geçici derlemede Ders 41–46 için yalnız PLAN.md'deki Ünite 8 kelimelerini taşıyan yer tutucular kullanıldı.
+#     Tekrar bölümleri A1 (en az 3 soru) ve Ünite 8 (PLAN.md listesi) sorularından oluşur.
+#  3. Tek başına konuşma tanımadan geçmeyen iki kayıt: "shall" (Ders 50) ve "a.m." (Ders 49). Kelime kartlarında hoparlör
+#     "Shall we go?", "nine a.m.", "nine p.m." kayıtlarını çalar (Ders 22'deki o'clock gibi).
+#  4. Ders 51'deki "may" kartı yayındaki "May" (mayıs) kaydını kullanır; okunuşları aynıdır.
+#  5. keycheck.py iki satır gösterir (Ders 50 soru 8 ve 18): cevapları Türkçe karakter içermeyen Türkçe cümlelerdir, hata değildir.
+#  6. Özel adlar (PLAN.md, A2 ek kural 8): Tom, Anna, David, Lisa, Brown, London, Berlin. gen.py'ye yeni eş yazım eklemek gerekmedi.
+from dsl import *
+
+WORDS = [
+ ("going to", "gouing tu", "-ecek, -acak (niyet, plan)"), ("plan", "plen", "plan"), ("travel", "trevıl", "seyahat etmek"), ("save", "seyv", "biriktirmek"), ("apply", "ıplay", "başvurmak"),
+ ("tonight", "tunayt", "bu gece, bu akşam"), ("soon", "suun", "yakında"), ("next week", "nekst viik", "gelecek hafta"),
+ ("holiday", "halidey", "tatil"), ("party", "parti", "parti"), ("cinema", "sinımı", "sinema"), ("film", "film", "film"), ("relax", "rileks", "dinlenmek, rahatlamak"), ("invite", "invayt", "davet etmek"),
+ ("future", "fyuuçır", "gelecek"), ("idea", "aydiı", "fikir"), ("sure", "şur", "emin"),
+ ("What are you going to do tomorrow?", "vat ar yu gouing tu duu tımarou", "Yarın ne yapacaksın?"), ("I'm going to look for a job.", "aym gouing tu luk for ı cab", "İş arayacağım."),
+ ("I'm not going to stay at home.", "aym nat gouing tu stey et houm", "Evde kalmayacağım."), ("Are you going to come?", "ar yu gouing tu kam", "Gelecek misin?"), ("I'm going to save money.", "aym gouing tu seyv mani", "Para biriktireceğim."),
+]
+
+READS = {
+ "r47": ("A message from Ali", [
+   "Hi Emma! I found a new job in London, so I'm going to move there next month. First I'm going to look for a small flat near the office. I'm also going to save money, because London is very expensive.",
+   "My wife isn't going to come with me now. She is going to finish her course first. We are going to travel to Türkiye in August. See you soon!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru, Ünite 8: 4 soru)
+ mc(0, "Arkadaşın telefonda <b>Where are you?</b> diye sordu. Şu anda işe gidiyorsun. Ne dersin?", ["I'm going to work.", "I go to work.", "I'm go to work.", "I going to work."], "Şu anda olan iş: am + -ing. Bu derste going to'nun ikinci işini öğreneceksin.", say="I'm going to work."),
+ au(0, "She bought a ticket yesterday.", ["She bought a ticket yesterday.", "She buys a ticket every day.", "She bought a jacket yesterday.", "He bought a ticket yesterday."], "“Dün bir bilet aldı” (kadın için) hangisi?", "Bought: buy fiilinin geçmişi, “boot” diye okunur."),
+ mc(0, "Boşluğu doldur: <b>He needs ___ see a doctor.</b>", ["to", "for", "a", "is"], "need + to + fiil: He needs to see a doctor.", say="He needs to see a doctor."),
+ build(0, "“Yorgundum, bu yüzden evde kaldım” cümlesini kur.", "I was tired, so I stayed at home.", ["because", "stay"], "So: bu yüzden. Önce sebep, sonra sonuç gelir."),
+ fill(0, "Boşluğu doldur: <b>I ___ (find) a job last month.</b>", ["found"], "find fiilinin geçmişi found.", "I found a job last month."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("flight", "uçuş"), ("job", "iş"), ("abroad", "yurt dışında"), ("early", "erken")], "Ünite 8'in kelimeleri. Bu ünitede planlarını anlatacak, davet edecek, sipariş vereceksin."),
+ typ(0, "I miss my family.", "“Ailemi özlüyorum” cümlesini İngilizce yaz (dört kelime).", "I miss my family. Miss: çift s."),
+ # --- 1 · I'm going to…
+ info(1, "Yapacağım: be going to", ["Önceden karar verdiğin, yapmaya niyetlendiğin işi <b>going to</b> ile söylersin. Kalıp: <b>am / is / are + going to + fiil</b>. Fiil hep yalın kalır.",
+   "<b>I'm going to look for a job.</b> İş arayacağım. <b>She is going to travel.</b> Seyahat edecek. Kişiye göre yalnız am, is, are değişir; going to hiç değişmez.",
+   "Karıştırma: <b>I'm going to the bank.</b> Bankaya gidiyorum (şu anda). <b>I'm going to open an account.</b> Hesap açacağım (plan). going to'dan sonra fiil geliyorsa gelecek anlatılır."],
+  [("going to", "gouing tu", "-ecek, -acak"), ("plan", "plen", "plan"), ("travel", "trevıl", "seyahat etmek"), ("save", "seyv", "biriktirmek"), ("apply", "ıplay", "başvurmak"),
+   ("I'm going to look for a job.", "aym gouing tu luk for ı cab", "İş arayacağım."), ("She is going to travel.", "şi iz gouing tu trevıl", "Seyahat edecek."), ("We are going to save money.", "vi ar gouing tu seyv mani", "Para biriktireceğiz.")]),
+ mc(1, "<b>I'm going to look for a job</b> ne demek?", ["İş arayacağım", "İş arıyorum", "İş aradım", "İş bulamadım"], "going to + fiil: gelecekte yapmaya niyetlendiğin iş. Look for: aramak.", say="I'm going to look for a job."),
+ mc(1, "Boşluğu doldur: <b>She ___ going to travel tomorrow.</b>", ["is", "are", "am", "does"], "She ile is gelir: She is going to travel.", say="She is going to travel tomorrow."),
+ mc(1, "<b>Save money</b> ne demek?", ["Para biriktirmek", "Para göndermek", "Para ödemek", "Para istemek"], "Save: biriktirmek. Send money ise para göndermek.", say="save money"),
+ build(1, "“Vizeye başvuracağım” cümlesini kur.", "I'm going to apply for a visa.", ["applying", "at"], "Apply for: bir şeye başvurmak. going to'dan sonra fiil yalın: apply."),
+ au(1, "We are going to save money.", ["We are going to save money.", "We are going to send money.", "We are saving money.", "They are going to save money."], "“Para biriktireceğiz” hangisi?", "Save “seyv”, send “send” diye okunur."),
+ mc(1, "Hangisi doğru?", ["He is going to apply for a job.", "He is going to applies for a job.", "He going to apply for a job.", "He is go to apply for a job."], "is + going to + yalın fiil. Fiil -s almaz, is atlanmaz.", say="He is going to apply for a job."),
+ fill(1, "Boşluğu doldur: <b>They ___ (am / is / are) going to buy a house.</b>", ["are"], "They ile are gelir: They are going to buy a house.", "They are going to buy a house."),
+ mc(1, "Hangi cümle bir <b>planı</b> anlatıyor?", ["I'm going to open an account.", "I'm going to the bank now.", "I went to the bank.", "I go to the bank every week."], "going to + fiil (open): plan. “Going to the bank” ise şu anda bankaya gidiyorum demek.", say="I'm going to open an account."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("plan", "plan"), ("travel", "seyahat etmek"), ("save", "biriktirmek"), ("apply", "başvurmak")], "Plan anlatırken en çok kullanacağın dört kelime."),
+ typ(1, "I'm going to travel.", "“Seyahat edeceğim” cümlesini İngilizce yaz (I'm ile başla).", "I'm going to travel. Travel: tek l ile biter.", ans=["I'm going to travel", "I am going to travel"]),
+ # --- 2 · tomorrow, tonight, soon, next week
+ info(2, "Ne zaman? Gelecek zaman ifadeleri", ["Planı söylerken çoğu zaman bir zaman ifadesi eklersin: <b>tomorrow</b> yarın, <b>tonight</b> bu gece, <b>soon</b> yakında, <b>this weekend</b> bu hafta sonu.",
+   "<b>Next</b> burada “gelecek” demek: <b>next week</b> gelecek hafta, <b>next month</b> gelecek ay, <b>next year</b> gelecek yıl. Önüne in, on ya da at gelmez.",
+   "Zaman ifadesi genellikle cümlenin sonunda durur: <b>We are going to travel next month.</b>"],
+  [("tonight", "tunayt", "bu gece, bu akşam"), ("soon", "suun", "yakında"), ("next week", "nekst viik", "gelecek hafta"), ("next month", "nekst mant", "gelecek ay"), ("next year", "nekst yiır", "gelecek yıl"), ("this weekend", "dis viikend", "bu hafta sonu"),
+   ("We are going to travel next month.", "vi ar gouing tu trevıl nekst mant", "Gelecek ay seyahat edeceğiz.")]),
+ mc(2, "<b>Tonight</b> ne demek?", ["Bu gece", "Dün gece", "Yarın", "Her gece"], "Tonight: bu gece, bu akşam. Dün gece ise last night.", say="tonight"),
+ mc(2, "<b>Next week</b> ne demek?", ["Gelecek hafta", "Geçen hafta", "Bu hafta", "Her hafta"], "Next week: gelecek hafta. Last week: geçen hafta.", say="next week"),
+ au(2, "I'm going to call you soon.", ["I'm going to call you soon.", "I'm going to call you tonight.", "I'm going to call him soon.", "I called you yesterday."], "“Seni yakında arayacağım” hangisi?", "Soon: yakında. Okunuşu “suun”."),
+ mc(2, "Hangisi doğru?", ["The course is going to start next week.", "The course is going to start in next week.", "The course is going to start on next week.", "The course is going to start at next week."], "next'in önüne in, on, at gelmez: next week.", say="The course is going to start next week."),
+ build(2, "“Bu hafta sonu annemle babamı ziyaret edeceğim” cümlesini kur.", "I'm going to visit my parents this weekend.", ["next", "visited"], "This weekend: bu hafta sonu. Parents: anne ve baba."),
+ match(2, "Zaman ifadelerini anlamlarıyla eşleştir.", [("tomorrow", "yarın"), ("tonight", "bu gece"), ("soon", "yakında"), ("next year", "gelecek yıl")], "Dördü de geleceği gösterir."),
+ fill(2, "Boşluğu doldur: <b>He ___ (am / is / are) going to start a new job next week.</b>", ["is"], "He ile is gelir: He is going to start…", "He is going to start a new job next week."),
+ mc(2, "“Gelecek yıl yurt dışına taşınacağız” nasıl denir?", ["We are going to move abroad next year.", "We are going to move abroad last year.", "We moved abroad next year.", "We are move abroad next year."], "are going to + move. Next year: gelecek yıl.", say="We are going to move abroad next year."),
+ typ(2, "See you soon.", "“Yakında görüşürüz” cümlesini İngilizce yaz (üç kelime).", "See you soon. Soon: çift o."),
+ # --- 3 · I'm not going to…
+ info(3, "Yapmayacağım: not going to", ["Olumsuz için <b>am / is / are</b>'dan sonra <b>not</b> gelir: <b>I'm not going to stay at home.</b> Evde kalmayacağım.",
+   "Kısa biçimler A1'deki gibidir: <b>He isn't going to come.</b> Gelmeyecek. <b>We aren't going to travel.</b> Seyahat etmeyeceğiz.",
+   "Bu bölümün kelimeleri boş zamanla ilgili: <b>invite</b> davet etmek, <b>party</b> parti, <b>cinema</b> sinema, <b>film</b> film, <b>relax</b> dinlenmek, <b>holiday</b> tatil. <b>On holiday</b>: tatilde."],
+  [("invite", "invayt", "davet etmek"), ("party", "parti", "parti"), ("cinema", "sinımı", "sinema"), ("film", "film", "film"), ("relax", "rileks", "dinlenmek"), ("holiday", "halidey", "tatil"),
+   ("I'm not going to stay at home.", "aym nat gouing tu stey et houm", "Evde kalmayacağım."), ("He isn't going to come to the party.", "hi izınt gouing tu kam tu dı parti", "Partiye gelmeyecek.")]),
+ mc(3, "Olumsuz yap: <b>I'm going to stay at home.</b>", ["I'm not going to stay at home.", "I don't going to stay at home.", "I'm going not to stay at home.", "I'm not go to stay at home."], "not, am'den hemen sonra gelir: I'm not going to…", say="I'm not going to stay at home."),
+ mc(3, "<b>He isn't going to come to the party</b> ne demek?", ["Partiye gelmeyecek", "Partiye gelmedi", "Partiye geliyor", "Partiye gelecek"], "isn't going to: -meyecek. Party: parti.", say="He isn't going to come to the party."),
+ mc(3, "<b>Invite</b> ne demek?", ["Davet etmek", "Ziyaret etmek", "Beklemek", "Dinlenmek"], "Invite: davet etmek. Visit ise ziyaret etmek.", say="invite"),
+ au(3, "We aren't going to travel this year.", ["We aren't going to travel this year.", "We are going to travel this year.", "We aren't going to travel next year.", "They aren't going to travel this year."], "“Bu yıl seyahat etmeyeceğiz” hangisi?", "Aren't “arnt” diye okunur; are ile karıştırma."),
+ build(3, "“Bu gece çalışmayacağım” cümlesini kur.", "I'm not going to work tonight.", ["don't", "working"], "I'm not going to + yalın fiil: work."),
+ fill(3, "Boşluğu doldur: <b>She ___ (is + not) going to invite him.</b>", ["isn't", "is not"], "She ile is; olumsuzu isn't (is not).", "She isn't going to invite him."),
+ mc(3, "Boşluğu doldur: <b>We are on holiday. We ___ going to work.</b>", ["aren't", "isn't", "don't", "am not"], "We ile aren't gelir. On holiday: tatilde.", say="We are on holiday. We aren't going to work."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("party", "parti"), ("cinema", "sinema"), ("holiday", "tatil"), ("relax", "dinlenmek")], "Boş zaman kelimeleri."),
+ typ(3, "I'm not going to come.", "“Gelmeyeceğim” cümlesini İngilizce yaz (I'm ile başla).", "I'm not going to come.", ans=["I'm not going to come", "I am not going to come"]),
+ # --- 4 · Are you going to…? What are you going to do?
+ info(4, "Gelecek misin? Ne yapacaksın?", ["Soruda <b>am / is / are</b> başa geçer: <b>Are you going to come?</b> Gelecek misin? Kısa cevap: <b>Yes, I am.</b> / <b>No, I'm not.</b>",
+   "Soru kelimesi en başa gelir: <b>What are you going to do tomorrow?</b> Yarın ne yapacaksın? <b>Where are you going to stay?</b> Nerede kalacaksın?",
+   "Üç yeni kelime: <b>future</b> gelecek, <b>idea</b> fikir, <b>sure</b> emin. <b>Good idea!</b> İyi fikir! <b>I'm not sure.</b> Emin değilim."],
+  [("future", "fyuuçır", "gelecek"), ("idea", "aydiı", "fikir"), ("sure", "şur", "emin"),
+   ("What are you going to do tomorrow?", "vat ar yu gouing tu duu tımarou", "Yarın ne yapacaksın?"), ("Are you going to come?", "ar yu gouing tu kam", "Gelecek misin?"),
+   ("Good idea!", "gud aydiı", "İyi fikir!"), ("I'm not sure.", "aym nat şur", "Emin değilim.")]),
+ mc(4, "Soruya çevir: <b>You are going to come.</b>", ["Are you going to come?", "Do you going to come?", "Are you go to come?", "You going to come are?"], "are başa geçer: Are you going to come?", say="Are you going to come?"),
+ mc(4, "<b>Are you going to apply for the job?</b> Evet. Ne dersin?", ["Yes, I am.", "Yes, I do.", "Yes, I going.", "Yes, I'm."], "Are ile sorulan soruya am ile cevap verilir. Olumlu kısa cevap kısaltılmaz: Yes, I am.", say="Yes, I am."),
+ build(4, "“Yarın ne yapacaksın?” cümlesini kur.", "What are you going to do tomorrow?", ["did", "doing"], "What are you going to do tomorrow? Sondaki do burada “yapmak” demek.", listen=True),
+ au(4, "Where are you going to stay?", ["Where are you going to stay?", "Where did you stay?", "When are you going to stay?", "Where are you staying now?"], "“Nerede kalacaksın?” hangisi?", "Where: nerede. going to stay: kalacaksın."),
+ mc(4, "Arkadaşın <b>I'm going to learn a new language</b> dedi. Fikri beğendin. Ne dersin?", ["Good idea!", "No problem.", "You're welcome.", "Here you are."], "Good idea: iyi fikir.", say="Good idea!"),
+ mc(4, "<b>I'm not sure</b> ne demek?", ["Emin değilim", "Hazır değilim", "Mutlu değilim", "Meşgul değilim"], "Sure: emin. Okunuşu “şur”.", say="I'm not sure."),
+ fill(4, "Boşluğu doldur: <b>What ___ (am / is / are) she going to do in the future?</b>", ["is"], "She ile is gelir; soruda is öznenin önüne geçer. In the future: gelecekte.", "What is she going to do in the future?"),
+ read("r47", mc(4, "Ali neden Londra'ya taşınacak?", ["Yeni bir iş buldu", "Kursa başlayacak", "Eşi orada yaşıyor", "Tatile gidecek"], "I found a new job in London, so I'm going to move there: Londra'da yeni bir iş buldum, bu yüzden oraya taşınacağım.")),
+ read("r47", tf(4, "Ali'nin eşi onunla birlikte şimdi Londra'ya gelecek.", False, "My wife isn't going to come with me now: eşim şimdi benimle gelmeyecek. Önce kursunu bitirecek.")),
+ read("r47", fill(4, "Metne göre boşluğu doldur: <b>Ali and his wife are going to travel to Türkiye in ___.</b>", ["August"], "We are going to travel to Türkiye in August: ağustosta.", "Ali and his wife are going to travel to Türkiye in August.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("What are you going to do tomorrow?", "vat ar yu gouing tu duu tımarou", "Yarın ne yapacaksın?"), ("I'm going to look for a job.", "aym gouing tu luk for ı cab", "İş arayacağım."), ("I'm not going to stay at home.", "aym nat gouing tu stey et houm", "Evde kalmayacağım."), ("Are you going to come?", "ar yu gouing tu kam", "Gelecek misin?")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Tom. What are you going to do tonight?", "I'm going to watch a film at the cinema.", "Good idea. Are you going to invite Anna?", "Yes, I am. I'm going to call her now.", "Great. See you tomorrow."], "Soru, plan, ikinci soru, cevap, vedalaşma.", say="@d47"),
+ lau(5, "@d47a", "Dinle. Lisa cumartesi günü ne yapacak?", "Lisa <b>I'm going to visit my parents on Saturday</b> dedi. Cumartesi ne yapacak?", ["Annesiyle babasını ziyaret edecek", "Evde kalıp dinlenecek", "Sinemaya gidecek", "Çalışacak"], "I'm going to visit my parents: annemle babamı ziyaret edeceğim.", ll=True),
+ lau(5, "@d47a", "Yeniden dinle. Adam hafta sonu ne yapacak?", "Adam <b>I'm going to stay at home and relax</b> dedi. Hafta sonu ne yapacak?", ["Evde kalıp dinlenecek", "Seyahat edecek", "İş arayacak", "Partiye gidecek"], "Stay at home and relax: evde kalıp dinlenmek.", ll=True),
+ lau(5, "@d47a", "Son kez dinle. Tom saat kaçta gelecek?", "Adam <b>Tom is going to come at eight</b> dedi. Tom saat kaçta gelecek?", ["Sekizde", "Altıda", "Yedide", "Dokuzda"], "At eight: sekizde.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["She is going to visits her sister.", "She is going to visit her sister.", "She isn't going to visit her sister.", "Is she going to visit her sister?"], "going to'dan sonra fiil yalın kalır: visit. She olsa bile -s almaz."),
+ fill(5, "Boşluğu doldur: <b>I'm going ___ (save) money for a holiday.</b>", ["to save"], "going'den sonra to + yalın fiil: to save.", "I'm going to save money for a holiday."),
+ match(5, "Cümleleri Türkçeleriyle eşleştir.", [("I'm going to travel.", "Seyahat edeceğim."), ("I'm not going to travel.", "Seyahat etmeyeceğim."), ("Are you going to travel?", "Seyahat edecek misin?"), ("I travel every year.", "Her yıl seyahat ederim.")], "Olumlu, olumsuz, soru; bir de alışkanlık."),
+ typ(5, "Are you going to come?", "“Gelecek misin?” cümlesini İngilizce yaz (beş kelime).", "Are you going to come?"),
+ mc(5, "Planlarını doğru anlatan hangisi?", ["Next month I'm going to move to London. I'm going to look for a job.", "Next month I going to move to London. I going to look for a job.", "Next month I'm going to moving to London. I'm going to looking for a job.", "In next month I'm go to move to London. I'm go to look for a job."], "am + going to + yalın fiil. Bu kalıpla bütün planlarını anlatabilirsin.", say="Next month I'm going to move to London. I'm going to look for a job."),
+]
+
+LESSON = lesson(47, "Ne yapacaksın?", "be going to: olumlu, olumsuz, soru · tomorrow, tonight, soon, next week",
+  ["Tekrar · A1 ve Ünite 8", "47.1 · I'm going to…", "47.2 · tomorrow, tonight, next week", "47.3 · I'm not going to…", "47.4 · Are you going to…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–46'nın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d47": [("f", "Hi, Tom. What are you going to do tonight?"), ("m", "I'm going to watch a film at the cinema."), ("f", "Good idea. Are you going to invite Anna?"), ("m", "Yes, I am. I'm going to call her now."), ("f", "Great. See you tomorrow.")],
+ "d47a": [("m", "Hi, Lisa. What are you going to do this weekend?"), ("f", "I'm going to visit my parents on Saturday. And you?"), ("m", "I'm going to stay at home and relax. I'm very tired."), ("f", "Are you going to watch a film?"), ("m", "Yes, I am. Tom is going to come at eight."), ("f", "Good idea. I'm going to call you on Sunday.")],
+}

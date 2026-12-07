@@ -1,0 +1,115 @@
+from dsl import *
+# Ses notu: tek başına "a.m." kaydı konuşma tanıma denetiminden geçmedi ("ASEM" duyuldu). Kelime kartlarında a.m. ve p.m. satırlarının
+# hoparlörü bu yüzden "nine a.m." ve "nine p.m." kayıtlarını çalar (Ders 22'deki o'clock gibi).
+
+WORDS = [
+ ("meeting", "miiting", "buluşma, toplantı"), ("concert", "kansırt", "konser"), ("match", "meç", "maç"), ("theatre", "tiıtır", "tiyatro"), ("museum", "myuziım", "müze"), ("guest", "gest", "misafir"),
+ ("go out", "gou aut", "dışarı çıkmak"), ("pick up", "pik ap", "(birini bir yerden) almak"), ("noon", "nuun", "öğle vakti, saat 12.00"), ("midnight", "midnayt", "gece yarısı"),
+ ("a.m.", "ey em", "öğleden önce (gece yarısından öğlene kadar)", "nine a.m."), ("p.m.", "pi em", "öğleden sonra (öğleden gece yarısına kadar)", "nine p.m."),
+ ("calendar", "kelındır", "takvim"), ("cancel", "kensıl", "iptal etmek"), ("change", "çeync", "değiştirmek"), ("another", "ınadır", "başka bir"), ("instead", "insted", "onun yerine"), ("free", "frii", "boş, müsait (ayrıca: ücretsiz)"),
+ ("What are you doing on Saturday?", "vat ar yu duuing an setırdey", "Cumartesi ne yapıyorsun?"), ("I'm meeting a friend at six.", "aym miiting ı frend et siks", "Saat altıda bir arkadaşımla buluşuyorum."),
+ ("Are you free tomorrow evening?", "ar yu frii tımarou iivning", "Yarın akşam boş musun?"), ("Can we change the time?", "ken vi çeync dı taym", "Saati değiştirebilir miyiz?"), ("I need to cancel our meeting.", "ay niid tu kensıl auır miiting", "Buluşmamızı iptal etmem gerek."),
+]
+
+READS = {
+ "r49": ("Emma's calendar", [
+   "Monday: English course at 6 p.m.",
+   "Tuesday: dinner with Tom at the new restaurant, 8 p.m.",
+   "Thursday: doctor's appointment at 9.30 a.m.",
+   "Friday: concert with Lisa. She is picking me up at seven.",
+   "Saturday: guests! My parents are arriving at noon and staying until Sunday evening.",
+   "Sunday: museum with my parents in the morning. Then relax!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru, Ünite 8: 4 soru)
+ mc(0, "Boşluğu doldur: <b>She ___ studying at the moment.</b>", ["is", "are", "does", "do"], "Şu anda olan iş: is + -ing. Bu derste aynı kalıbın ikinci işini öğreneceksin.", say="She is studying at the moment."),
+ au(0, "It's half past seven.", ["It's half past seven.", "It's half past eleven.", "It's quarter past seven.", "It's seven o'clock."], "“Saat yedi buçuk” hangisi?", "Half past seven: yediyi yarım geçiyor."),
+ mc(0, "Boşluğu doldur: <b>The lesson is ___ Friday.</b>", ["on", "in", "at", "to"], "Günden önce on gelir: on Friday.", say="The lesson is on Friday."),
+ build(0, "“Kahvaltıdan önce duş aldım” cümlesini kur.", "I had a shower before breakfast.", ["after", "have"], "Before: önce. Have a shower: duş almak; geçmişi had."),
+ fill(0, "Boşluğu doldur: <b>I ___ (wake) up early yesterday.</b>", ["woke"], "wake up fiilinin geçmişi woke up.", "I woke up early yesterday."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("then", "sonra"), ("before", "önce"), ("later", "daha sonra"), ("finally", "sonunda")], "Ünite 8'in sıralama kelimeleri."),
+ typ(0, "I got up early.", "“Erken kalktım” cümlesini İngilizce yaz (dört kelime).", "I got up early. Get up: kalkmak; geçmişi got up."),
+ # --- 1 · I'm meeting Emma on Saturday
+ info(1, "Kesinleşmiş plan: I'm meeting…", ["Saati, yeri ya da kişisi belli olan, ayarlanmış planlar <b>şimdiki zamanla</b> söylenir: <b>am / is / are + fiil-ing</b>. Ders 35'te bu kalıp “şu anda” demekti; yanında gelecek zaman ifadesi olunca planı anlatır.",
+   "<b>I'm meeting a friend at six.</b> Saat altıda bir arkadaşımla buluşuyorum. <b>We are going to a concert on Friday.</b> Cuma günü konsere gidiyoruz.",
+   "Plan sorusu: <b>What are you doing on Saturday?</b> Cumartesi ne yapıyorsun? <b>Meeting</b> isim olarak “buluşma, toplantı” demek."],
+  [("meeting", "miiting", "buluşma, toplantı"), ("concert", "kansırt", "konser"), ("match", "meç", "maç"), ("theatre", "tiıtır", "tiyatro"), ("museum", "myuziım", "müze"),
+   ("What are you doing on Saturday?", "vat ar yu duuing an setırdey", "Cumartesi ne yapıyorsun?"), ("I'm meeting a friend at six.", "aym miiting ı frend et siks", "Saat altıda bir arkadaşımla buluşuyorum."), ("We are going to a concert on Friday.", "vi ar gouing tu ı kansırt an fraydey", "Cuma günü konsere gidiyoruz.")]),
+ mc(1, "<b>I'm meeting a friend at six</b> ne demek?", ["Saat altıda bir arkadaşımla buluşuyorum", "Saat altıda bir arkadaşımla buluştum", "Her gün altıda arkadaşımla buluşurum", "Altı arkadaşımla buluşuyorum"], "am meeting + saat: ayarlanmış plan. At six: saat altıda.", say="I'm meeting a friend at six."),
+ mc(1, "<b>What are you doing on Saturday?</b> diye sordular. Planın: Emma ile müzeye gitmek. Ne dersin?", ["I'm going to the museum with Emma.", "I go to the museum with Emma.", "I went to the museum with Emma.", "I'm go to the museum with Emma."], "Soru şimdiki zamanla soruldu, cevap da öyle: I'm going…", say="I'm going to the museum with Emma."),
+ mc(1, "<b>Theatre</b> ne demek?", ["Tiyatro", "Sinema", "Müze", "Konser"], "Theatre: tiyatro. Okunuşu “tiıtır”.", say="theatre"),
+ au(1, "We are going to a concert on Friday.", ["We are going to a concert on Friday.", "We are going to a concert on Monday.", "We are going to the cinema on Friday.", "We went to a concert on Friday."], "“Cuma günü konsere gidiyoruz” hangisi?", "Concert: konser. On Friday: cuma günü."),
+ build(1, "“Yarın maçı izliyoruz” cümlesini kur.", "We are watching the match tomorrow.", ["watch", "yesterday"], "are + watching; tomorrow geleceği gösterir."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("concert", "konser"), ("match", "maç"), ("theatre", "tiyatro"), ("museum", "müze")], "Hafta sonu planlarının dört kelimesi."),
+ fill(1, "Boşluğu doldur: <b>She is ___ (meet) Tom at seven tonight.</b>", ["meeting"], "is + fiil-ing: is meeting.", "She is meeting Tom at seven tonight."),
+ mc(1, "Hangi cümle <b>gelecekteki bir planı</b> anlatıyor?", ["I'm meeting Anna tomorrow evening.", "I'm meeting Anna now.", "I met Anna yesterday.", "I meet Anna every week."], "Şimdiki zaman + gelecek zaman ifadesi (tomorrow evening): plan.", say="I'm meeting Anna tomorrow evening."),
+ typ(1, "I'm meeting a friend.", "“Bir arkadaşımla buluşuyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm meeting a friend. Meet'in sonuna -ing eklenir.", ans=["I'm meeting a friend", "I am meeting a friend"]),
+ # --- 2 · going to mu, -ing mi? · guest, go out, pick up
+ info(2, "Niyet mi, ayarlanmış plan mı?", ["<b>going to</b>: niyetin var, karar verdin; ama saati, yeri belli olmayabilir. <b>I'm going to look for a new flat.</b> Yeni bir daire arayacağım.",
+   "<b>am / is / are + -ing</b>: iş ayarlandı; bilet alındı, saat kararlaştırıldı. <b>I'm starting my new job on Monday.</b> Pazartesi yeni işime başlıyorum. İkisi çoğu zaman birbirinin yerine kullanılabilir; yanlış olmaz.",
+   "Üç yeni ifade: <b>guest</b> misafir, <b>go out</b> dışarı çıkmak, <b>pick up</b> birini bir yerden almak. Zamir araya girer: <b>I'll pick you up at seven.</b> Seni yedide alırım."],
+  [("guest", "gest", "misafir"), ("go out", "gou aut", "dışarı çıkmak"), ("pick up", "pik ap", "(birini bir yerden) almak"),
+   ("I'm going to look for a new flat.", "aym gouing tu luk for ı nyuu flet", "Yeni bir daire arayacağım."), ("I'm starting my new job on Monday.", "aym starting may nyuu cab an mandey", "Pazartesi yeni işime başlıyorum."),
+   ("We are going out tonight.", "vi ar gouing aut tunayt", "Bu akşam dışarı çıkıyoruz."), ("I'll pick you up at seven.", "ayl pik yu ap et sevın", "Seni yedide alırım.")]),
+ mc(2, "<b>We are going out tonight</b> ne demek?", ["Bu akşam dışarı çıkıyoruz", "Bu akşam evdeyiz", "Dün akşam dışarı çıktık", "Bu akşam eve gidiyoruz"], "Go out: dışarı çıkmak. Tonight: bu akşam.", say="We are going out tonight."),
+ mc(2, "<b>Guest</b> ne demek?", ["Misafir", "Arkadaş", "Komşu", "Öğrenci"], "Guest: misafir. Okunuşu “gest”; u okunmaz.", say="guest"),
+ mc(2, "Arkadaşın yarın havaalanına geliyor; onu oradan sen alacaksın. Ne dersin?", ["I'll pick you up at the airport.", "I'll pick up you at the airport.", "I'll pick you at the airport.", "I'll up pick you at the airport."], "Pick up: almak. Zamir (you) araya girer: pick you up.", say="I'll pick you up at the airport."),
+ au(2, "My guests are coming on Saturday.", ["My guests are coming on Saturday.", "My guests are coming on Sunday.", "My guest is coming on Saturday.", "My guests came on Saturday."], "“Misafirlerim cumartesi günü geliyor” hangisi?", "Guests: misafirler. Are coming: geliyorlar (plan)."),
+ build(2, "“Pazartesi yeni işime başlıyorum” cümlesini kur.", "I'm starting my new job on Monday.", ["start", "in"], "I'm starting…: gün belli, iş ayarlanmış."),
+ mc(2, "Bilet alınmış, saat belli. Bunu anlatan cümle hangisi?", ["We are flying to Berlin at ten tomorrow.", "We flew to Berlin last year.", "We fly to Berlin every month.", "We like flying."], "Gün ve saat belli: şimdiki zamanla söylenen kesin plan.", say="We are flying to Berlin at ten tomorrow."),
+ fill(2, "Boşluğu doldur: <b>We are ___ (go) out tonight.</b>", ["going"], "are + going: We are going out.", "We are going out tonight."),
+ match(2, "Cümleleri Türkçeleriyle eşleştir.", [("I'm going to cook.", "Yemek yapacağım."), ("I'm cooking now.", "Şu anda yemek yapıyorum."), ("I'm cooking for guests on Sunday.", "Pazar günü misafirlere yemek yapıyorum."), ("I cook every day.", "Her gün yemek yaparım.")], "Niyet, şu an, ayarlanmış plan, alışkanlık."),
+ typ(2, "I'll pick you up at seven.", "“Seni yedide alırım” cümlesini İngilizce yaz (I'll ile başla).", "I'll pick you up at seven.", ans=["I'll pick you up at seven", "I will pick you up at seven", "I'll pick you up at 7", "I will pick you up at 7"]),
+ # --- 3 · at, on, in · noon, midnight, a.m., p.m.
+ info(3, "Zaman edatları: at, on, in", ["<b>at</b> + saat ve günün belli anı: <b>at six</b>, <b>at noon</b> öğlen on ikide, <b>at midnight</b> gece yarısı, <b>at night</b>, <b>at the weekend</b>.",
+   "<b>on</b> + gün ve tarih: <b>on Saturday</b>, <b>on the fifth of May</b>. <b>in</b> + ay, yıl, günün bölümü: <b>in May</b>, <b>in 2027</b>, <b>in the morning</b>.",
+   "<b>this</b>, <b>next</b>, <b>last</b> ve <b>tomorrow</b> varsa edat gelmez: <b>this evening</b>, <b>next Friday</b>, <b>last night</b>, <b>tomorrow morning</b>.",
+   "Saatten sonra <b>a.m.</b> öğleden önceyi, <b>p.m.</b> öğleden sonrayı gösterir: 9 a.m. sabah dokuz, 9 p.m. akşam dokuz. <b>Calendar</b>: takvim."],
+  [("noon", "nuun", "öğle vakti, saat 12.00"), ("midnight", "midnayt", "gece yarısı"), ("a.m.", "ey em", "öğleden önce", "nine a.m."), ("p.m.", "pi em", "öğleden sonra", "nine p.m."), ("calendar", "kelındır", "takvim"),
+   ("at noon", "et nuun", "öğlen on ikide"), ("The museum opens at nine a.m.", "dı myuziım oupınz et nayn ey em", "Müze sabah dokuzda açılır."), ("The concert starts at eight p.m.", "dı kansırt starts et eyt pi em", "Konser akşam sekizde başlar.")]),
+ mc(3, "Boşluğu doldur: <b>The match starts ___ noon.</b>", ["at", "on", "in", "to"], "Saat ve günün belli anı: at. At noon: öğlen on ikide.", say="The match starts at noon."),
+ mc(3, "Boşluğu doldur: <b>I'm meeting Lisa ___ Saturday.</b>", ["on", "in", "at", "of"], "Günden önce on gelir: on Saturday.", say="I'm meeting Lisa on Saturday."),
+ mc(3, "<b>9 p.m.</b> ne demek?", ["Akşam dokuz", "Sabah dokuz", "Öğlen on iki", "Gece yarısı"], "p.m.: öğleden sonra. a.m.: öğleden önce.", say="nine p.m."),
+ mc(3, "Hangisi doğru?", ["See you next Friday.", "See you on next Friday.", "See you in next Friday.", "See you at next Friday."], "next varsa edat gelmez: next Friday.", say="See you next Friday."),
+ au(3, "The museum opens at ten a.m.", ["The museum opens at ten a.m.", "The museum opens at ten p.m.", "The museum closes at ten a.m.", "The museum opens at two a.m."], "“Müze sabah onda açılır” hangisi?", "a.m. “ey em”: öğleden önce. p.m. “pi em”: öğleden sonra."),
+ match(3, "İfadeleri anlamlarıyla eşleştir.", [("noon", "öğlen on iki"), ("midnight", "gece yarısı"), ("a.m.", "öğleden önce"), ("p.m.", "öğleden sonra")], "Saat söylerken kullanılan dört ifade."),
+ fill(3, "Boşluğu doldur: <b>My birthday is ___ May.</b>", ["in"], "Aydan önce in gelir: in May.", "My birthday is in May."),
+ fill(3, "Boşluğu doldur: <b>The guests are arriving ___ the fifth of June.</b>", ["on"], "Tarihten önce on gelir: on the fifth of June.", "The guests are arriving on the fifth of June."),
+ mc(3, "<b>Calendar</b> ne demek?", ["Takvim", "Saat", "Randevu", "Bilet"], "Calendar: takvim. Planlarını takvime yazarsın.", say="calendar"),
+ # --- 4 · Değiştir, iptal et
+ info(4, "Planı değiştirmek, iptal etmek", ["Birinin müsait olup olmadığını sor: <b>Are you free tomorrow evening?</b> Yarın akşam boş musun? Free “ücretsiz” de demektir; burada “boş, müsait”.",
+   "<b>change</b> değiştirmek, <b>cancel</b> iptal etmek: <b>Can we change the time?</b> Saati değiştirebilir miyiz? <b>I need to cancel our meeting.</b> Buluşmamızı iptal etmem gerek.",
+   "<b>another</b> başka bir: <b>another day</b> başka bir gün. <b>instead</b> onun yerine; cümlenin sonunda durur: <b>Can we meet on Sunday instead?</b>"],
+  [("cancel", "kensıl", "iptal etmek"), ("change", "çeync", "değiştirmek"), ("another", "ınadır", "başka bir"), ("instead", "insted", "onun yerine"),
+   ("Are you free tomorrow evening?", "ar yu frii tımarou iivning", "Yarın akşam boş musun?"), ("Can we change the time?", "ken vi çeync dı taym", "Saati değiştirebilir miyiz?"),
+   ("I need to cancel our meeting.", "ay niid tu kensıl auır miiting", "Buluşmamızı iptal etmem gerek."), ("Can we meet on Sunday instead?", "ken vi miit an sandey insted", "Onun yerine pazar günü buluşabilir miyiz?")]),
+ mc(4, "<b>Are you free tomorrow evening?</b> ne demek?", ["Yarın akşam boş musun?", "Yarın akşam ücretsiz mi?", "Yarın akşam evde misin?", "Yarın akşam çalışıyor musun?"], "Free burada “boş, müsait” demek.", say="Are you free tomorrow evening?"),
+ mc(4, "<b>Cancel</b> ne demek?", ["İptal etmek", "Değiştirmek", "Ayırtmak", "Davet etmek"], "Cancel: iptal etmek. Change: değiştirmek.", say="cancel"),
+ mc(4, "Cumartesi buluşamıyorsun; pazar gününü öner.", ["Can we meet on Sunday instead?", "Can we instead meet Sunday on?", "We can meet in Sunday instead?", "Can we meeting on Sunday instead?"], "Instead cümlenin sonunda durur: … on Sunday instead?", say="Can we meet on Sunday instead?"),
+ au(4, "Can we change the time?", ["Can we change the time?", "Can we change the day?", "Can we cancel the meeting?", "Can I change the time?"], "“Saati değiştirebilir miyiz?” hangisi?", "Change “çeync”: değiştirmek."),
+ build(4, "“Buluşmamızı iptal etmem gerek” cümlesini kur.", "I need to cancel our meeting.", ["change", "needs"], "need to + cancel. Our meeting: buluşmamız.", listen=True),
+ mc(4, "<b>Another day</b> ne demek?", ["Başka bir gün", "Her gün", "Aynı gün", "Geçen gün"], "Another: başka bir.", say="another day"),
+ typ(4, "Are you free tomorrow?", "“Yarın boş musun?” cümlesini İngilizce yaz (dört kelime).", "Are you free tomorrow? Tomorrow: tek m, çift r."),
+ read("r49", mc(4, "Emma salı akşamı ne yapıyor?", ["Tom'la yeni restoranda yemek yiyor", "İngilizce kursuna gidiyor", "Lisa ile konsere gidiyor", "Doktora gidiyor"], "Tuesday: dinner with Tom at the new restaurant.")),
+ read("r49", tf(4, "Emma'nın doktor randevusu perşembe günü öğleden sonra.", False, "9.30 a.m.: sabah dokuz buçuk. a.m. öğleden önceyi gösterir.")),
+ read("r49", fill(4, "Metne göre boşluğu doldur: <b>Emma's parents are arriving on ___.</b>", ["Saturday"], "Saturday: guests! My parents are arriving at noon.", "Emma's parents are arriving on Saturday.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("What are you doing on Saturday?", "vat ar yu duuing an setırdey", "Cumartesi ne yapıyorsun?"), ("I'm meeting a friend at six.", "aym miiting ı frend et siks", "Saat altıda bir arkadaşımla buluşuyorum."), ("Are you free tomorrow evening?", "ar yu frii tımarou iivning", "Yarın akşam boş musun?"), ("Can we change the time?", "ken vi çeync dı taym", "Saati değiştirebilir miyiz?")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Anna. Are you free tomorrow evening?", "Sorry, I'm not. I'm working until nine.", "And on Saturday? What are you doing on Saturday?", "I'm free on Saturday. Why?", "I have two tickets for the concert. Come with me!"], "Soru, ret ve sebep, ikinci soru, cevap, davet.", say="@d49"),
+ lau(5, "@d49a", "Dinle. Tom cuma akşamı ne yapıyor?", "Tom <b>I'm meeting a friend at seven. We are going to the theatre</b> dedi. Cuma akşamı ne yapıyor?", ["Bir arkadaşıyla tiyatroya gidiyor", "Konsere gidiyor", "Evde kalıyor", "Çalışıyor"], "We are going to the theatre: tiyatroya gidiyoruz.", ll=True),
+ lau(5, "@d49a", "Yeniden dinle. Konser saat kaçta başlıyor?", "Kadın <b>At eight p.m.</b> dedi. Konser saat kaçta başlıyor?", ["Akşam sekizde", "Akşam yedide", "Yedi buçukta", "Sabah sekizde"], "At eight p.m.: akşam sekizde.", ll=True),
+ lau(5, "@d49a", "Son kez dinle. Kadın Tom'u saat kaçta alacak?", "Kadın <b>I can pick you up at half past seven</b> dedi. Tom'u saat kaçta alacak?", ["Yedi buçukta", "Yedide", "Sekizde", "Sekiz buçukta"], "Half past seven: yedi buçuk.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["I'm meeting him in Monday.", "I'm meeting him on Monday.", "I'm meeting him at noon.", "I'm meeting him next week."], "Günden önce on gelir: on Monday."),
+ fill(5, "Boşluğu doldur: <b>I'm ___ (pick) up my sister at the station at five.</b>", ["picking"], "am + picking up: alacağım, alıyorum (plan).", "I'm picking up my sister at the station at five."),
+ typ(5, "Can we change the time?", "“Saati değiştirebilir miyiz?” cümlesini İngilizce yaz (Can ile başla).", "Can we change the time?"),
+ mc(5, "Hafta sonu planını doğru anlatan hangisi?", ["On Saturday I'm going to a concert. My friend is picking me up at seven p.m.", "In Saturday I go to a concert. My friend picking me up on seven p.m.", "At Saturday I'm going to a concert. My friend is pick me up in seven p.m.", "On Saturday I'm go to a concert. My friend is picking up me at seven p.m."], "on + gün, at + saat; am / is + fiil-ing.", say="On Saturday I'm going to a concert. My friend is picking me up at seven p.m."),
+]
+
+LESSON = lesson(49, "Cumartesi ne yapıyorsun?", "şimdiki zamanla kesin plan · going to ile farkı · at, on, in · değiştir, iptal et",
+  ["Tekrar · A1 ve Ünite 8", "49.1 · I'm meeting Emma on Saturday", "49.2 · Niyet mi, ayarlanmış plan mı?", "49.3 · at, on, in · a.m., p.m.", "49.4 · Değiştir, iptal et", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–46'nın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d49": [("m", "Hi, Anna. Are you free tomorrow evening?"), ("f", "Sorry, I'm not. I'm working until nine."), ("m", "And on Saturday? What are you doing on Saturday?"), ("f", "I'm free on Saturday. Why?"), ("m", "I have two tickets for the concert. Come with me!")],
+ "d49a": [("f", "Hi, Tom. Are you free on Friday evening?"), ("m", "Sorry, I'm not. I'm meeting a friend at seven. We are going to the theatre."), ("f", "And on Saturday? I have two tickets for a concert."), ("m", "What time does it start?"), ("f", "At eight p.m. I can pick you up at half past seven."), ("m", "Great. I'm free on Saturday. See you at half past seven.")],
+}

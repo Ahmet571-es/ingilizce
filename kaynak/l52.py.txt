@@ -1,0 +1,92 @@
+from dsl import *
+
+WORDS = [
+ ("What are you going to do this weekend?", "vat ar yu gouing tu duu dis viikend", "Bu hafta sonu ne yapacaksın?"), ("I'm going to visit my parents.", "aym gouing tu vizit may perınts", "Annemle babamı ziyaret edeceğim."),
+ ("I'll have the chicken, please.", "ayl hev dı çikın, pliiz", "Tavuk alayım, lütfen."), ("I won't be late.", "ay vount bi leyt", "Geç kalmayacağım."),
+ ("I'm meeting a friend at six.", "aym miiting ı frend et siks", "Saat altıda bir arkadaşımla buluşuyorum."), ("Can we change the time?", "ken vi çeync dı taym", "Saati değiştirebilir miyiz?"),
+ ("Would you like to join us?", "vud yu layk tu coyn as", "Bize katılmak ister misin?"), ("I'd love to.", "ayd lav tu", "Çok isterim."),
+ ("It might rain tomorrow.", "it mayt reyn tımarou", "Yarın yağmur yağabilir."), ("Take an umbrella.", "teyk en ambrelı", "Şemsiye al."),
+]
+
+READS = {
+ "r52a": ("A message from Lisa", [
+   "Hi Anna! What are you doing this weekend? Tom and I are going to the beach on Saturday. We are leaving at nine a.m. and we will be back in the evening.",
+   "The forecast says it will be sunny and warm, about twenty-five degrees. Would you like to join us? We can pick you up at your flat. Bring some water!"]),
+ "r52b": ("The Park Café", [
+   "Welcome to the Park Café! We are open every day from noon until midnight. Today's starter is chicken soup. For the main course you can have fish with salad or beef with bread.",
+   "Dessert is free with every main course today. On Saturday evenings we have music, so please book a table. Sorry, we can't take cards. Please pay in cash."]),
+}
+
+QS = [
+ # --- 0 · Ders 47
+ mc(0, "<b>What are you going to do this weekend?</b> diye sordular. Planın: dinlenmek. Ne dersin?", ["I'm going to relax.", "I relax.", "I'm going to relaxing.", "I going relax."], "Plan: am + going to + yalın fiil.", say="I'm going to relax."),
+ fill(0, "Boşluğu doldur: <b>We ___ (are + not) going to travel this year.</b>", ["aren't", "are not"], "We ile are; olumsuzu aren't (are not).", "We aren't going to travel this year."),
+ build(0, "“Gelecek ay vizeye başvuracak” (erkek için) cümlesini kur.", "He is going to apply for a visa next month.", ["applies", "last"], "is going to + apply. Next month: gelecek ay."),
+ au(0, "Are you going to invite Emma?", ["Are you going to invite Emma?", "Are you going to visit Emma?", "Is he going to invite Emma?", "Did you invite Emma?"], "“Emma'yı davet edecek misin?” hangisi?", "Invite: davet etmek. Visit: ziyaret etmek."),
+ match(0, "İfadeleri anlamlarıyla eşleştir.", [("tonight", "bu gece"), ("soon", "yakında"), ("next week", "gelecek hafta"), ("holiday", "tatil")], "Ders 47'nin kelimeleri."),
+ typ(0, "I'm going to save money.", "“Para biriktireceğim” cümlesini İngilizce yaz (I'm ile başla).", "I'm going to save money.", ans=["I'm going to save money", "I am going to save money"]),
+ mc(0, "Hangisi YANLIŞ?", ["They are going to buys a house.", "They are going to buy a house.", "They aren't going to buy a house.", "Are they going to buy a house?"], "going to'dan sonra fiil yalın kalır: buy."),
+ # --- 1 · Ders 48
+ mc(1, "Restoranda balığa karar verdin. Ne dersin?", ["I'll have the fish, please.", "I having the fish, please.", "I'll has the fish, please.", "I'm have the fish, please."], "O anda verilen karar: I'll have…", say="I'll have the fish, please."),
+ fill(1, "Boşluğu doldur: <b>She ___ (bring) dessert to the party last night.</b>", ["brought"], "bring fiilinin geçmişi brought.", "She brought dessert to the party last night."),
+ build(1, "“Söz veriyorum, geç kalmayacağım” cümlesini kur.", "I promise I won't be late.", ["don't", "am"], "I promise: söz veriyorum. Won't be late: geç kalmayacağım."),
+ au(1, "I'd like to book a table for four.", ["I'd like to book a table for four.", "I'd like to book a table for two.", "I'd like to book a room for four.", "I'd like a table for four."], "“Dört kişilik masa ayırtmak istiyorum” hangisi?", "Book a table: masa ayırtmak. For four: dört kişilik."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("starter", "başlangıç yemeği"), ("dessert", "tatlı"), ("hungry", "aç"), ("thirsty", "susamış")], "Ders 48'in kelimeleri."),
+ typ(1, "Are you ready to order?", "“Sipariş vermeye hazır mısınız?” cümlesini İngilizce yaz (Are ile başla).", "Are you ready to order?"),
+ mc(1, "Hangisi YANLIŞ?", ["I think it wills be cold tomorrow.", "I think it will be cold tomorrow.", "I hope you will come.", "Will you help me?"], "will hiç değişmez; -s almaz."),
+ # --- 2 · Ders 49
+ mc(2, "<b>Are you free on Friday evening?</b> diye sordular. Değilsin: saat yedide Anna ile buluşuyorsun. Ne dersin?", ["Sorry, I'm meeting Anna at seven.", "Sorry, I meet Anna at seven yesterday.", "Sorry, I'm meet Anna at seven.", "Sorry, I meeting Anna on seven."], "Ayarlanmış plan: am + meeting; saatten önce at.", say="Sorry, I'm meeting Anna at seven."),
+ fill(2, "Boşluğu doldur: <b>The concert starts ___ eight p.m.</b>", ["at"], "Saatten önce at gelir.", "The concert starts at eight p.m."),
+ build(2, "“Onun yerine pazar günü buluşabilir miyiz?” cümlesini kur.", "Can we meet on Sunday instead?", ["in", "meeting"], "on Sunday; instead cümlenin sonunda."),
+ au(2, "I need to change the time.", ["I need to change the time.", "I need to cancel the meeting.", "I need to change the day.", "I want to change the time."], "“Saati değiştirmem gerek” hangisi?", "Change: değiştirmek. Cancel: iptal etmek."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("guest", "misafir"), ("cancel", "iptal etmek"), ("noon", "öğlen on iki"), ("midnight", "gece yarısı")], "Ders 49'un kelimeleri."),
+ typ(2, "What are you doing on Saturday?", "“Cumartesi ne yapıyorsun?” cümlesini İngilizce yaz (What ile başla).", "What are you doing on Saturday? Saturday: S-a-t-u-r-d-a-y."),
+ mc(2, "Hangisi YANLIŞ?", ["I'll pick up you at the station.", "I'll pick you up at the station.", "The match starts at noon.", "We are going out tonight."], "Zamir araya girer: pick you up."),
+ # --- 3 · Ders 50
+ mc(3, "Arkadaşın <b>Would you like to join us?</b> diye sordu. Gelemiyorsun. Kibarca ne dersin?", ["I'm afraid I can't.", "No, I don't.", "I'm not afraid.", "I'd love to."], "I'm afraid I can't: maalesef gelemem.", say="I'm afraid I can't."),
+ fill(3, "Boşluğu doldur: <b>How about ___ (have) lunch together?</b>", ["having"], "How about'tan sonra fiil -ing alır: having.", "How about having lunch together?"),
+ build(3, "“Neden yürüyüşe çıkmıyoruz?” cümlesini kur.", "Why don't we go for a walk?", ["going", "doesn't"], "Why don't we + yalın fiil."),
+ au(3, "Shall we meet at the café?", ["Shall we meet at the café?", "Shall we meet at the park?", "Shall we eat at the café?", "Let's meet at the café."], "“Kafede buluşalım mı?” hangisi?", "Shall we…?: …-elim mi? Meet: buluşmak."),
+ match(3, "Cümleleri Türkçeleriyle eşleştir.", [("Let's go.", "Hadi gidelim."), ("I'd love to.", "Çok isterim."), ("That sounds good.", "Kulağa hoş geliyor."), ("See you then.", "O zaman görüşürüz.")], "Ders 50'nin kalıpları."),
+ typ(3, "Let's have a picnic.", "“Hadi piknik yapalım” cümlesini İngilizce yaz (Let's ile başla).", "Let's have a picnic."),
+ mc(3, "Hangisi YANLIŞ?", ["Let's to go to the beach.", "Let's go to the beach.", "Shall we go to the beach?", "Would you like to go to the beach?"], "Let's'ten sonra to gelmez: Let's go."),
+ # --- 4 · Ders 51
+ mc(4, "Hava bulutlu; yağmur yağabilir ama emin değilsin. Ne dersin?", ["It might rain.", "It rains every day.", "It rained yesterday.", "It will rain. I'm sure."], "Emin değilsen might kullanılır.", say="It might rain."),
+ fill(4, "Boşluğu doldur: <b>It's ten degrees ___ zero.</b> (−10 °C)", ["below"], "Sıfırın altında: below zero.", "It's ten degrees below zero."),
+ build(4, "“Kar yağacağını sanmıyorum” cümlesini kur.", "I don't think it will snow.", ["might", "snows"], "Olumsuzluk başa gider: I don't think it will…"),
+ au(4, "It will probably be windy tomorrow.", ["It will probably be windy tomorrow.", "It will probably be cloudy tomorrow.", "It will probably be windy tonight.", "It might be windy tomorrow."], "“Yarın muhtemelen rüzgârlı olacak” hangisi?", "Probably: muhtemelen. Windy: rüzgârlı."),
+ match(4, "Kelimeleri anlamlarıyla eşleştir.", [("spring", "ilkbahar"), ("autumn", "sonbahar"), ("umbrella", "şemsiye"), ("forecast", "tahmin")], "Ders 51'in kelimeleri."),
+ typ(4, "What's the weather like?", "“Hava nasıl?” cümlesini İngilizce yaz (What's ile başla).", "What's the weather like?", ans=["What's the weather like", "What is the weather like"]),
+ mc(4, "Hangisi YANLIŞ?", ["It may rains tonight.", "It may rain tonight.", "It might be cold tonight.", "Maybe it will snow tonight."], "may ve might'tan sonra fiil yalın kalır: rain."),
+ # --- 5 · Büyük final
+ rep(5, [("What are you going to do this weekend?", "vat ar yu gouing tu duu dis viikend", "Bu hafta sonu ne yapacaksın?"), ("Would you like to join us?", "vud yu layk tu coyn as", "Bize katılmak ister misin?"), ("I'd like to book a table for two.", "ayd layk tu buk ı teybıl for tuu", "İki kişilik masa ayırtmak istiyorum."), ("I'll have the chicken, please.", "ayl hev dı çikın, pliiz", "Tavuk alayım, lütfen.")],
+  p="Hafta sonu geliyor: plan yapıyor, arkadaşını davet ediyor, restoranda sipariş veriyorsun. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r52a", mc(5, "Lisa ve Tom cumartesi günü nereye gidiyor?", ["Plaja", "Parka", "Müzeye", "Sinemaya"], "Tom and I are going to the beach on Saturday.")),
+ read("r52a", tf(5, "Hava tahminine göre cumartesi günü yağmur yağacak.", False, "The forecast says it will be sunny and warm: güneşli ve ılık olacak.")),
+ read("r52a", fill(5, "Metne göre boşluğu doldur: <b>They are leaving at nine a.m. and they will be back in the ___.</b>", ["evening"], "We will be back in the evening: akşam döneceğiz.", "They are leaving at nine a.m. and they will be back in the evening.")),
+ lau(5, "@d52a", "Dinle. Adam cumartesi akşamı neden restorana gidiyor?", "Adam <b>It's my birthday. I'm going to have dinner at a restaurant with some friends</b> dedi. Neden restorana gidiyor?", ["Doğum günü", "Yeni bir iş buldu", "Misafiri var", "Tatile gidiyor"], "It's my birthday: doğum günüm.", ll=True),
+ lau(5, "@d52a", "Yeniden dinle. Masa saat kaç için ayırtıldı?", "Adam <b>I booked a table for eight o'clock</b> dedi. Masa saat kaç için ayırtıldı?", ["Sekiz", "Yedi", "Yedi buçuk", "Dokuz"], "For eight o'clock: saat sekiz için. Yedi buçukta ise Emma'yı alacak.", ll=True),
+ lau(5, "@d52a", "Son kez dinle. Emma davete ne dedi?", "Emma <b>I'd love to</b> dedi. Davete ne dedi?", ["Kabul etti; çok istiyor", "Reddetti; çalışıyor", "Emin değil; sonra arayacak", "Günü değiştirmek istedi"], "I'd love to: çok isterim.", ll=True, tr=True),
+ order(5, "Davet konuşmasını sıraya diz.", ["Hi, David. What are you doing tomorrow evening?", "I'm not sure. I might stay at home. Why?", "Anna and I are going to a concert. Would you like to come?", "That sounds great. What time does it start?", "At eight. Let's meet at seven in front of the theatre."], "Plan sorusu, cevap, davet, kabul ve soru, buluşma saati.", say="@d52"),
+ read("r52b", mc(5, "Kafe hangi saatler arasında açık?", ["Öğlen on ikiden gece yarısına kadar", "Sabah dokuzdan gece yarısına kadar", "Öğlen on ikiden akşam altıya kadar", "Yalnız akşamları"], "From noon until midnight: öğlen on ikiden gece yarısına kadar.")),
+ read("r52b", mc(5, "Bugün ana yemek alana ne ücretsiz?", ["Tatlı", "Çorba", "Ekmek", "Salata"], "Dessert is free with every main course today. Free burada “ücretsiz” demek.")),
+ read("r52b", tf(5, "Bu kafede kartla ödeyebilirsin.", False, "Sorry, we can't take cards. Please pay in cash: kart alamıyoruz, lütfen nakit ödeyin.")),
+ lau(5, "@d52b", "Dinle. Adam kaç kişilik masa ayırtmış?", "Adam <b>Yes, a table for two</b> dedi. Kaç kişilik masa ayırtmış?", ["İki kişilik", "Üç kişilik", "Dört kişilik", "Tek kişilik"], "A table for two: iki kişilik masa.", ll=True),
+ lau(5, "@d52b", "Yeniden dinle. Adamın eşi ne yiyecek?", "Adam <b>I'll have the beef, and my wife will have the fish with salad</b> dedi. Eşi ne yiyecek?", ["Salatalı balık", "Dana eti", "Tavuk", "Çorba"], "My wife will have the fish with salad: eşim salatalı balık alacak.", ll=True),
+ lau(5, "@d52b", "Son kez dinle. Adam neden ekmek istiyor?", "Adam <b>We are very hungry, so please bring some bread</b> dedi. Neden ekmek istiyor?", ["Çok açlar", "Çok susadılar", "Ekmek ücretsiz", "Tatlı istemiyorlar"], "We are very hungry: çok açız.", ll=True, tr=True),
+ build(5, "“Cumartesi sinemaya gidelim mi?” cümlesini kur.", "Shall we go to the cinema on Saturday?", ["going", "in"], "Shall we + yalın fiil; günden önce on.", listen=True),
+ typ(5, "I'll have the chicken, please.", "“Tavuk alayım, lütfen” cümlesini İngilizce yaz (I'll ile başla).", "I'll have the chicken, please.", ans=["I'll have the chicken, please", "I will have the chicken, please"]),
+ mc(5, "Hava tahmini <b>It will probably rain on Sunday</b> diyor. Pazar günkü piknik için ne önerirsin?", ["Let's have the picnic on Saturday instead.", "Let's having the picnic on Saturday instead.", "Let's to have the picnic on Saturday instead.", "Let's have the picnic at Saturday instead."], "Let's + yalın fiil; on Saturday; instead sonda.", say="Let's have the picnic on Saturday instead."),
+ mc(5, "Hafta sonu planını doğru anlatan hangisi?", ["On Saturday I'm meeting Emma. We are going to have dinner together. It might rain, so I'll take an umbrella.", "In Saturday I meeting Emma. We going to have dinner together. It might rains, so I take an umbrella.", "On Saturday I'm meet Emma. We are going to having dinner together. It mights rain, so I'll taking an umbrella.", "At Saturday I'm meeting Emma. We are go to have dinner together. It might to rain, so I'll take a umbrella."], "Plan yaptın, davet ettin, havayı tahmin ettin. Altı ders önce bu cümlelerin hiçbirini kuramıyordun.", say="On Saturday I'm meeting Emma. We are going to have dinner together. It might rain, so I'll take an umbrella."),
+]
+
+LESSON = lesson(52, "Planlar sınavı", "Ders 47–51'in karması · hafta sonu planı, davet, restoranda sipariş",
+  ["52.1 · Ders 47: going to", "52.2 · Ders 48: will, sipariş", "52.3 · Ders 49: kesin plan, at, on, in", "52.4 · Ders 50: davet ve öneri", "52.5 · Ders 51: might, hava", "Büyük final · Planlar ve davetler"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 47–51 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde hafta sonu planı yapacak, arkadaşını davet edecek ve restoranda sipariş vereceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."],
+  minutes=20, reads=READS)
+DIALOGS = {
+ "d52": [("f", "Hi, David. What are you doing tomorrow evening?"), ("m", "I'm not sure. I might stay at home. Why?"), ("f", "Anna and I are going to a concert. Would you like to come?"), ("m", "That sounds great. What time does it start?"), ("f", "At eight. Let's meet at seven in front of the theatre.")],
+ "d52a": [("m", "Hi, Emma. Are you free on Saturday evening?"), ("f", "Yes, I am. Why?"), ("m", "It's my birthday. I'm going to have dinner at a restaurant with some friends. Would you like to join us?"), ("f", "I'd love to. What time?"), ("m", "I booked a table for eight o'clock. Shall I pick you up at half past seven?"), ("f", "Perfect. See you on Saturday.")],
+ "d52b": [("f", "Good evening. Do you have a reservation?"), ("m", "Yes, a table for two. My name is Brown."), ("f", "Here is your table. Are you ready to order?"), ("m", "Yes. I'll have the beef, and my wife will have the fish with salad."), ("f", "Would you like a starter?"), ("m", "No, thank you. But we are very hungry, so please bring some bread."), ("f", "Of course. I'll be back in five minutes.")],
+}
