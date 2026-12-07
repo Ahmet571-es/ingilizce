@@ -1,0 +1,111 @@
+from dsl import *
+
+WORDS = [
+ ("since", "sins", "-den beri"), ("almost", "olmoust", "neredeyse"),
+ ("factory", "fektıri", "fabrika"), ("department", "dipartmınt", "bölüm, departman"), ("staff", "stef", "personel"),
+ ("shift", "şift", "vardiya"), ("night shift", "nayt şift", "gece vardiyası"),
+ ("break", "breyk", "mola"), ("lunch break", "lanç breyk", "öğle molası"), ("day off", "dey of", "izin günü"), ("overtime", "ouvırtaym", "fazla mesai"),
+ ("per hour", "pör auır", "saat başına"), ("duty", "duuti", "görev"), ("safety", "seyfti", "iş güvenliği"), ("responsible", "rispansıbıl", "sorumlu"),
+ ("permanent", "pörmınınt", "kalıcı, sürekli"), ("temporary", "tempıreri", "geçici"), ("trial period", "trayıl piıriıd", "deneme süresi"),
+ ("How long have you lived here?", "hau long hev yu livd hiır", "Ne zamandır burada yaşıyorsun?"),
+ ("I've lived here for two years.", "ayv livd hiır for tuu yiırz", "İki yıldır burada yaşıyorum."),
+ ("I've worked here since January.", "ayv vörkt hiır sins cenyuıri", "Ocaktan beri burada çalışıyorum."),
+ ("I've known him for a long time.", "ayv noun him for ı long taym", "Onu uzun zamandır tanıyorum."),
+ ("How long have you had this job?", "hau long hev yu hed dis cab", "Ne zamandır bu iştesin?"),
+ ("I've been here for almost a year.", "ayv biin hiır for olmoust ı yiır", "Neredeyse bir yıldır buradayım."),
+]
+
+READS = {
+ "r68": ("David's job", [
+   "David works in a factory in Berlin. He has worked there since March, so he has been there for almost a year. First he had a temporary contract with a trial period of three months. Now he has a permanent contract.",
+   "He works the night shift from Monday to Friday and he has a break at midnight. The salary is fourteen euros per hour, and he gets more money for overtime. He is responsible for safety in his department. He has known his boss for a long time."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: on + tarih, ago, geniş zaman · A2: geçmiş zaman + for, might, a lot of, mustn't)
+ mc(0, "Boşluğu doldur: <b>The course starts ___ the first of June.</b>", ["on", "in", "at", "to"], "Tam tarihten önce on gelir.", say="The course starts on the first of June."),
+ mc(0, "<b>I arrived two days ago</b> ne demek?", ["İki gün önce vardım", "İki gündür buradayım", "İki gün sonra varacağım", "İki gün kaldım"], "Ago: önce. Two days ago: iki gün önce.", say="I arrived two days ago."),
+ typ(0, "I live in a small flat.", "“Küçük bir dairede yaşıyorum” cümlesini İngilizce yaz (altı kelime).", "I live in a small flat. Flat: daire."),
+ mc(0, "<b>I worked there for three years</b> ne demek?", ["Orada üç yıl çalıştım; artık çalışmıyorum", "Üç yıldır orada çalışıyorum", "Üç yıl sonra orada çalışacağım", "Üç yıl önce oraya gittim"], "Geçmiş zaman + for: bitmiş bir süre. Bu derste bitmemiş süreyi öğreneceksin.", say="I worked there for three years."),
+ mc(0, "<b>It might rain tomorrow</b> ne demek?", ["Yarın yağmur yağabilir", "Yarın kesin yağmur yağacak", "Yarın yağmur yağmayacak", "Dün yağmur yağdı"], "Might: olabilir, belki.", say="It might rain tomorrow."),
+ build(0, "“Çok meyve yerim” cümlesini kur.", "I eat a lot of fruit.", ["few", "eats"], "A lot of: çok."),
+ au(0, "You mustn't park here.", ["You mustn't park here.", "You must park here.", "You mustn't smoke here.", "You don't have to park here."], "“Buraya park etmemelisin, yasak” hangisi?", "Mustn't: yasak. Ortadaki t okunmaz: “masınt”."),
+ # --- 1 · How long have you…? · for
+ info(1, "Ne zamandır? How long have you…? · for", [
+   "Geçmişte başlayıp <b>hâlâ süren</b> bir durumu da have ya da has + 3. hâl ile anlatırsın. Türkçede “-dır, -dir” ile söylediğimiz şey budur: <b>I've lived here for two years.</b> İki yıldır burada yaşıyorum.",
+   "Türkçeye aldanma: biz “yaşıyorum” deriz ama İngilizcede burada I live denmez, <b>I have lived</b> denir. Soru: <b>How long have you lived here?</b> Ne zamandır burada yaşıyorsun?",
+   "<b>for</b> + süre: for two years, for six months, for a long time. İki iş yeri kelimesi: <b>factory</b> fabrika, <b>department</b> bölüm."],
+  [("How long have you lived here?", "hau long hev yu livd hiır", "Ne zamandır burada yaşıyorsun?"), ("I've lived here for two years.", "ayv livd hiır for tuu yiırz", "İki yıldır burada yaşıyorum."), ("for six months", "for siks mants", "altı aydır"), ("for a long time", "for ı long taym", "uzun zamandır"), ("factory", "fektıri", "fabrika"), ("department", "dipartmınt", "bölüm, departman"), ("She has worked in this factory for five years.", "şi hez vörkt in dis fektıri for fayv yiırz", "Beş yıldır bu fabrikada çalışıyor.")]),
+ mc(1, "<b>I've lived here for two years</b> ne demek?", ["İki yıldır burada yaşıyorum", "İki yıl önce burada yaşadım", "İki yıl burada yaşayacağım", "İki yıl sonra buraya geldim"], "have lived + for: geçmişte başladı, hâlâ sürüyor.", say="I've lived here for two years."),
+ mc(1, "“Ne zamandır burada çalışıyorsun?” nasıl sorulur?", ["How long have you worked here?", "How long do you work here?", "How much have you worked here?", "When have you worked here?"], "How long + have you + 3. hâl.", say="How long have you worked here?"),
+ mc(1, "Altı aydır burada yaşıyorsun, hâlâ buradasın. Hangisi doğru?", ["I have lived here for six months.", "I live here for six months.", "I am living here for six months.", "I lived here for six months ago."], "Süren durum + süre: have lived … for.", say="I have lived here for six months."),
+ fill(1, "Boşluğu doldur: <b>She ___ (work) in this department for three years.</b> Hâlâ çalışıyor.", ["has worked"], "She ile has; ardından 3. hâl: has worked.", "She has worked in this department for three years."),
+ fill(1, "Boşluğu doldur: <b>How long ___ you studied English?</b>", ["have"], "How long have you…?: ne zamandır…?", "How long have you studied English?"),
+ build(1, "“Beş yıldır bu fabrikada çalışıyorum” cümlesini kur.", "I have worked in this factory for five years.", ["work", "ago"], "have worked … for five years: beş yıldır."),
+ au(1, "How long have you lived in Canada?", ["How long have you lived in Canada?", "How long did you live in Canada?", "How long have you lived in Ankara?", "How long has he lived in Canada?"], "“Ne zamandır Kanada'da yaşıyorsun?” hangisi?", "Have you lived: hâlâ orada yaşıyor. Did you live olsaydı artık yaşamıyor demekti."),
+ typ(1, "I've lived here for two years.", "“İki yıldır burada yaşıyorum” cümlesini İngilizce yaz (I've ile başla).", "I've lived here for two years.", ans=["I've lived here for two years", "I have lived here for two years", "I've lived here for 2 years", "I have lived here for 2 years"]),
+ # --- 2 · since · for mu, since mi?
+ info(2, "-den beri: since · for mu, since mi?", [
+   "<b>since</b> “-den beri” demek; durumun <b>başladığı anı</b> söyler: since January, since Monday, since 2020, since nine o'clock.",
+   "<b>for</b> süreyi, yani ne kadar olduğunu verir; <b>since</b> başlangıcı, yani ne zamandan beri olduğunu verir. Bugün perşembeyse <b>for three days</b> ile <b>since Monday</b> aynı şeyi anlatır.",
+   "İş yerinden üç kelime: <b>shift</b> vardiya, <b>night shift</b> gece vardiyası, <b>staff</b> personel."],
+  [("since", "sins", "-den beri"), ("I've worked here since January.", "ayv vörkt hiır sins cenyuıri", "Ocaktan beri burada çalışıyorum."), ("since Monday", "sins mandey", "pazartesiden beri"), ("since 2020", "sins tventi tventi", "2020'den beri", "since twenty twenty"), ("shift", "şift", "vardiya"), ("night shift", "nayt şift", "gece vardiyası"), ("staff", "stef", "personel"), ("He has worked the night shift since May.", "hi hez vörkt dı nayt şift sins mey", "Mayıstan beri gece vardiyasında çalışıyor.")]),
+ mc(2, "<b>I've worked here since January</b> ne demek?", ["Ocaktan beri burada çalışıyorum", "Ocakta burada çalıştım", "Ocağa kadar burada çalışacağım", "Bir aydır burada çalışıyorum"], "Since January: ocaktan beri.", say="I've worked here since January."),
+ mc(2, "Boşluğu doldur: <b>I have lived here ___ March.</b>", ["since", "for", "ago", "in"], "March bir başlangıç anı: since March.", say="I have lived here since March."),
+ mc(2, "Boşluğu doldur: <b>She has worked the night shift ___ three weeks.</b>", ["for", "since", "ago", "at"], "Three weeks bir süre: for three weeks.", say="She has worked the night shift for three weeks."),
+ mc(2, "Hangisi <b>since</b> ile kullanılır?", ["Monday", "two days", "a long time", "six months"], "Since başlangıç anı ister: since Monday. Öbürleri süre olduğu için for alır."),
+ fill(2, "Boşluğu doldur: <b>We have been here ___ nine o'clock.</b>", ["since"], "Nine o'clock bir başlangıç anı: since.", "We have been here since nine o'clock."),
+ fill(2, "Boşluğu doldur: <b>He has worked in this shop ___ ten years.</b>", ["for"], "Ten years bir süre: for.", "He has worked in this shop for ten years."),
+ build(2, "“Pazartesiden beri gece vardiyasında çalışıyorum” cümlesini kur.", "I have worked the night shift since Monday.", ["for", "works"], "since Monday: pazartesiden beri.", listen=True),
+ au(2, "I've worked here since May.", ["I've worked here since May.", "I've worked here since March.", "I worked here in May.", "I've walked here since May."], "“Mayıstan beri burada çalışıyorum” hangisi?", "Since May: mayıstan beri."),
+ typ(2, "I've worked here since January.", "“Ocaktan beri burada çalışıyorum” cümlesini İngilizce yaz (I've ile başla).", "I've worked here since January. Since: s-i-n-c-e.", ans=["I've worked here since January", "I have worked here since January"]),
+ # --- 3 · known, been, had · almost · sözleşme türleri
+ info(3, "Tanıyorum, buradayım, sahibim: known, been, had", [
+   "Bazı fiiller hareket değil durum anlatır: <b>know</b> tanımak, <b>be</b> olmak, <b>have</b> sahip olmak. Süren durumlarda onların da 3. hâli kullanılır: <b>I've known him for a long time.</b> · <b>I've been here for almost a year.</b> · <b>How long have you had this job?</b>",
+   "<b>almost</b>: neredeyse. almost a year: neredeyse bir yıl.",
+   "Sözleşme türleri: <b>permanent</b> kalıcı, <b>temporary</b> geçici. <b>trial period</b>: deneme süresi."],
+  [("I've known him for a long time.", "ayv noun him for ı long taym", "Onu uzun zamandır tanıyorum."), ("I've been here for almost a year.", "ayv biin hiır for olmoust ı yiır", "Neredeyse bir yıldır buradayım."), ("How long have you had this job?", "hau long hev yu hed dis cab", "Ne zamandır bu iştesin?"), ("almost", "olmoust", "neredeyse"), ("permanent", "pörmınınt", "kalıcı, sürekli"), ("temporary", "tempıreri", "geçici"), ("trial period", "trayıl piıriıd", "deneme süresi"), ("I've had a permanent contract since March.", "ayv hed ı pörmınınt kantrekt sins març", "Marttan beri kalıcı sözleşmem var.")]),
+ mc(3, "<b>I've known him for a long time</b> ne demek?", ["Onu uzun zamandır tanıyorum", "Onu uzun zaman önce gördüm", "Onu uzun süre bekledim", "Onu çok özledim"], "have known + for: uzun zamandır tanıyorum.", say="I've known him for a long time."),
+ mc(3, "“Ne zamandır bu iştesin?” nasıl sorulur?", ["How long have you had this job?", "How long do you have this job?", "How long are you having this job?", "When have you this job?"], "Have → had → had. How long have you had…?", say="How long have you had this job?"),
+ fill(3, "Boşluğu doldur: <b>I have ___ (know) my boss for five years.</b>", ["known"], "Know → knew → known.", "I have known my boss for five years."),
+ fill(3, "Boşluğu doldur: <b>She has ___ (be) in Canada since June.</b>", ["been"], "Be fiilinin 3. hâli been. has been in Canada: Kanada'da bulunuyor.", "She has been in Canada since June."),
+ mc(3, "<b>a temporary job</b> ne demek?", ["Geçici bir iş", "Kalıcı bir iş", "Yarı zamanlı bir iş", "Yeni bir iş"], "Temporary: geçici. Permanent: kalıcı.", say="a temporary job"),
+ mc(3, "Boşluğu doldur: <b>I've been here for ___ a year.</b> (neredeyse)", ["almost", "already", "always", "also"], "Almost: neredeyse.", say="I've been here for almost a year."),
+ build(3, "“Deneme sürem üç ay” cümlesini kur.", "My trial period is three months.", ["permanent", "month"], "Trial period: deneme süresi."),
+ au(3, "I've had this job for two months.", ["I've had this job for two months.", "I've had this job for two weeks.", "I had this job two months ago.", "I've had this phone for two months."], "“İki aydır bu işteyim” hangisi?", "I've had: “ayv hed”."),
+ typ(3, "How long have you had this job?", "“Ne zamandır bu iştesin?” cümlesini İngilizce yaz (How long ile başla).", "How long have you had this job? İki fiil yan yana: have … had."),
+ # --- 4 · İş yerinde: mola, izin, mesai, görev
+ info(4, "İş yerinde: mola, izin, mesai, görev", [
+   "Çalışma düzeninin kelimeleri: <b>break</b> mola, <b>lunch break</b> öğle molası, <b>day off</b> izin günü, <b>overtime</b> fazla mesai.",
+   "Ücret çoğu zaman saat başına söylenir: <b>per hour</b>. <b>twelve euros per hour</b>: saati 12 avro.",
+   "<b>duty</b> görev, <b>safety</b> iş güvenliği. <b>be responsible for</b>: bir şeyden sorumlu olmak. <b>I'm responsible for safety.</b>"],
+  [("break", "breyk", "mola"), ("lunch break", "lanç breyk", "öğle molası"), ("day off", "dey of", "izin günü"), ("overtime", "ouvırtaym", "fazla mesai"), ("twelve euros per hour", "tvelv yuroz pör auır", "saati 12 avro"), ("duty", "duuti", "görev"), ("safety", "seyfti", "iş güvenliği"), ("I'm responsible for safety.", "aym rispansıbıl for seyfti", "İş güvenliğinden ben sorumluyum."), ("I haven't had a day off since Monday.", "ay hevınt hed ı dey of sins mandey", "Pazartesiden beri izin yapmadım.")]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("break", "mola"), ("day off", "izin günü"), ("overtime", "fazla mesai"), ("shift", "vardiya")], "Dördü de iş sözleşmesinde geçer."),
+ mc(4, "<b>The salary is twelve euros per hour</b> ne demek?", ["Ücret saati 12 avro", "Ücret günde 12 avro", "Ücret ayda 12 avro", "Mola 12 dakika"], "Per hour: saat başına.", say="The salary is twelve euros per hour."),
+ mc(4, "<b>I'm responsible for the night shift</b> ne demek?", ["Gece vardiyasından ben sorumluyum", "Gece vardiyasında çalışmak istemiyorum", "Gece vardiyasına geç kaldım", "Gece vardiyası bana uygun değil"], "be responsible for: -den sorumlu olmak.", say="I'm responsible for the night shift."),
+ mc(4, "Boşluğu doldur: <b>We have a ___ break at twelve o'clock.</b>", ["lunch", "safety", "duty", "trial"], "Lunch break: öğle molası.", say="We have a lunch break at twelve o'clock."),
+ fill(4, "Boşluğu doldur: <b>I haven't had a day ___ since Monday.</b>", ["off"], "Day off: izin günü.", "I haven't had a day off since Monday."),
+ build(4, "“Bu hafta fazla mesai yaptım” cümlesini kur.", "I have worked overtime this week.", ["shift", "works"], "work overtime: fazla mesai yapmak."),
+ au(4, "My duty is to help the customers.", ["My duty is to help the customers.", "My duty is to call the customers.", "My job is to help the customers.", "My duty is to help the staff."], "“Görevim müşterilere yardım etmek” hangisi?", "Duty: “duuti”. Görev."),
+ typ(4, "I need a break.", "“Bir molaya ihtiyacım var” cümlesini İngilizce yaz (dört kelime).", "I need a break. Break: b-r-e-a-k."),
+ mc(4, "<b>safety training</b> ne demek?", ["İş güvenliği eğitimi", "Dil kursu", "Deneme süresi", "Gece vardiyası"], "Safety: güvenlik. Training: eğitim.", say="safety training"),
+ # --- 5 · Karma tekrar
+ rep(5, [("How long have you lived here?", "hau long hev yu livd hiır", "Ne zamandır burada yaşıyorsun?"), ("I've lived here for two years.", "ayv livd hiır for tuu yiırz", "İki yıldır burada yaşıyorum."), ("I've worked here since January.", "ayv vörkt hiır sins cenyuıri", "Ocaktan beri burada çalışıyorum."), ("I've been here for almost a year.", "ayv biin hiır for olmoust ı yiır", "Neredeyse bir yıldır buradayım.")]),
+ order(5, "İş yerindeki tanışmayı sıraya diz.", ["Hello. I'm new here. My name is Tom.", "Welcome, Tom. I'm Lisa. How long have you been here?", "Since Monday. And you?", "I've worked in this department for six years.", "That's a long time!"], "Tanışma, karşılama ve soru, cevap ve karşı soru, cevap, en sonda tepki.", say="@d68"),
+ read("r68", mc(5, "David ne zamandır fabrikada çalışıyor?", ["Marttan beri, neredeyse bir yıldır", "Üç aydır", "Pazartesiden beri", "Uzun yıllardır"], "He has worked there since March… for almost a year.")),
+ read("r68", mc(5, "David'in şimdiki sözleşmesi nasıl?", ["Kalıcı", "Geçici", "Deneme süresinde", "Sözleşmesi yok"], "Now he has a permanent contract. Geçici sözleşme ve deneme süresi geçmişte kaldı.")),
+ read("r68", fill(5, "Metne göre boşluğu doldur: <b>The salary is fourteen euros per ___.</b>", ["hour"], "Fourteen euros per hour: saati 14 avro.", "The salary is fourteen euros per hour.")),
+ lau(5, "@d68a", "Dinle. Ali ne zamandır Amsterdam'da yaşıyor?", "Ali <b>I've lived here for almost two years</b> dedi. Ne zamandır Amsterdam'da yaşıyor?", ["Neredeyse iki yıldır", "İki aydır", "Hazirandan beri", "Eylülden beri"], "For almost two years: neredeyse iki yıldır.", ll=True),
+ lau(5, "@d68a", "Yeniden dinle. Ali fabrikada ne zamandan beri çalışıyor?", "Ali <b>Since June</b> dedi. Fabrikada ne zamandan beri çalışıyor?", ["Hazirandan beri", "Eylülden beri", "Neredeyse iki yıldır", "İki haftadır"], "Since June: hazirandan beri. Eylül, gece vardiyasına başladığı ay.", ll=True),
+ lau(5, "@d68a", "Son kez dinle. Ali neden şikâyet ediyor?", "Ali <b>I haven't had a day off for two weeks</b> dedi. Neden şikâyet ediyor?", ["İki haftadır izin yapmamış", "Maaşı çok düşük", "Gece vardiyasını hiç sevmiyor", "Sözleşmesi hâlâ geçici"], "I haven't had a day off for two weeks: iki haftadır izin yapmadım.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["I've worked here since three years.", "I've worked here for three years.", "I've worked here since Monday.", "I've worked here since March."], "Three years bir süredir: for three years. Since başlangıç anı ister."),
+ mc(5, "Kendi durumunu doğru anlatan hangisi?", ["I've lived here for a year and I've worked in a factory since May.", "I live here for a year and I work in a factory since May.", "I've lived here since a year and I've worked in a factory for May.", "I've live here for a year and I've work in a factory since May."], "for + süre, since + başlangıç; fiil 3. hâlde. Artık “ne zamandır” sorusuna cevap verebiliyorsun.", say="I've lived here for a year and I've worked in a factory since May."),
+]
+
+LESSON = lesson(68, "Ne zamandır?", "for, since · How long have you…? · iş yeri: vardiya, mola, izin, sözleşme",
+  ["Tekrar · Ders 1–67", "68.1 · How long…? · for", "68.2 · since · for mu, since mi?", "68.3 · known, been, had · sözleşme", "68.4 · İş yerinde", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–67'nin") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d68": [("m", "Hello. I'm new here. My name is Tom."), ("f", "Welcome, Tom. I'm Lisa. How long have you been here?"), ("m", "Since Monday. And you?"), ("f", "I've worked in this department for six years."), ("m", "That's a long time!")],
+ "d68a": [("f", "How long have you lived in Amsterdam, Ali?"), ("m", "I've lived here for almost two years."), ("f", "And how long have you worked in this factory?"), ("m", "Since June. First I had a temporary contract."), ("f", "Do you work the night shift?"), ("m", "Yes, I do. I've worked the night shift since September."), ("f", "Do you like it?"), ("m", "It's OK. But I haven't had a day off for two weeks!")],
+}

@@ -1,0 +1,112 @@
+from dsl import *
+
+WORDS = [
+ ("good at", "gud et", "bir şeyde iyi, becerikli"), ("interested in", "intrıstıd in", "bir şeyle ilgili, ilgi duyan"),
+ ("solve", "solv", "çözmek"), ("improve", "impruuv", "geliştirmek"),
+ ("person", "pörsın", "kişi"), ("hard-working", "hard vörking", "çalışkan"), ("friendly", "frendli", "güler yüzlü"), ("organised", "orgınayzd", "düzenli, planlı"), ("reliable", "rilayıbıl", "güvenilir"),
+ ("on time", "an taym", "zamanında"), ("strong", "strong", "güçlü"),
+ ("yourself", "yurself", "kendin, kendini"), ("qualification", "kvolifikeyşın", "yeterlilik (eğitim, belge)"), ("diploma", "diploumı", "diploma"),
+ ("level", "levıl", "düzey"), ("basic", "beysik", "temel"), ("fluent", "fluuınt", "akıcı"), ("goal", "goul", "hedef"),
+ ("Tell me about yourself.", "tel mi ıbaut yurself", "Bana kendinden bahset."),
+ ("I'm good at working with people.", "aym gud et vörking vit piipıl", "İnsanlarla çalışmakta iyiyim."),
+ ("I'm interested in this job.", "aym intrıstıd in dis cab", "Bu işle ilgileniyorum."),
+ ("I worked in a hotel in 2022.", "ay vörkt in ı houtel in tventi tventi tuu", "2022'de bir otelde çalıştım.", "I worked in a hotel in twenty twenty-two."),
+ ("I have worked with customers for three years.", "ay hev vörkt vit kastımırz for trii yiırz", "Üç yıldır müşterilerle çalışıyorum."),
+ ("When can you start?", "ven ken yu start", "Ne zaman başlayabilirsin?"),
+ ("I'm a hard-working person.", "aym ı hard vörking pörsın", "Çalışkan biriyim."),
+]
+
+READS = {
+ "r69": ("Receptionist wanted", [
+   "We are looking for a friendly and reliable person for our hotel in Amsterdam. The position is full-time and permanent. Your duties: help the guests, answer the phone and solve problems. You must be organised and always on time.",
+   "We need a person with two years of experience and a diploma. Your English must be fluent. A second language is useful. The salary is fifteen euros per hour. Are you interested? Send your CV to Mr Brown before the first of May."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: like + -ing, came, can · A2: couldn't, I'd love to, enough, more slowly)
+ mc(0, "Boşluğu doldur: <b>She likes ___ football.</b>", ["playing", "play", "plays", "played"], "Like'tan sonra fiil -ing alır: likes playing.", say="She likes playing football."),
+ mc(0, "Boşluğu doldur: <b>I ___ to Canada two years ago.</b>", ["came", "come", "comes", "coming"], "Two years ago geçmişi gösterir; come'ın geçmişi came.", say="I came to Canada two years ago."),
+ typ(0, "I can speak English.", "“İngilizce konuşabilirim” cümlesini İngilizce yaz (dört kelime).", "I can speak English. Can'den sonra fiil yalın gelir."),
+ mc(0, "<b>I couldn't speak English two years ago</b> ne demek?", ["İki yıl önce İngilizce konuşamıyordum", "İki yıldır İngilizce konuşamıyorum", "İki yıl sonra İngilizce konuşamayacağım", "İki yıl önce İngilizce konuşmak istemedim"], "Couldn't: can't'in geçmişi; yapamıyordum.", say="I couldn't speak English two years ago."),
+ mc(0, "<b>Would you like to join us?</b> Kabul ediyorsun. Ne dersin?", ["I'd love to.", "I'm afraid I can't.", "Yes, I like.", "I'd love."], "I'd love to: çok isterim. I'm afraid I can't ise kibarca reddetmektir.", say="I'd love to."),
+ build(0, "“Bu oda yeterince büyük değil” cümlesini kur.", "This room is not big enough.", ["too", "bigger"], "sıfat + enough: yeterince. Enough sıfattan sonra gelir."),
+ au(0, "Could you speak more slowly, please?", ["Could you speak more slowly, please?", "Could you speak more quietly, please?", "Could you speak more clearly, please?", "Can you speak slowly, please?"], "“Daha yavaş konuşabilir misiniz, lütfen?” hangisi?", "More slowly: daha yavaş."),
+ # --- 1 · Present perfect mı, geçmiş zaman mı?
+ info(1, "Present perfect mı, geçmiş zaman mı?", [
+   "İki zamanı ayıran şey <b>zaman bilgisidir</b>. Ne zaman olduğunu söylüyorsan geçmiş zaman kullanılır: yesterday, last year, in 2022, two years ago. <b>I worked in a hotel in 2022.</b>",
+   "Zaman söylemiyorsan, yani deneyimini anlatıyorsan ya da durum hâlâ sürüyorsa present perfect kullanılır: <b>I have worked in a hotel.</b> · <b>I have worked with customers for three years.</b>",
+   "Geçmişteki bir işin zamanını <b>When…?</b> ile sorarken de geçmiş zaman kullanılır; present perfect kullanılmaz: <b>When did you arrive?</b> · <b>I arrived in March.</b>"],
+  [("I worked in a hotel in 2022.", "ay vörkt in ı houtel in tventi tventi tuu", "2022'de bir otelde çalıştım.", "I worked in a hotel in twenty twenty-two."), ("I have worked in a hotel.", "ay hev vörkt in ı houtel", "Bir otelde çalıştım; bu deneyimim var."), ("I have worked with customers for three years.", "ay hev vörkt vit kastımırz for trii yiırz", "Üç yıldır müşterilerle çalışıyorum."), ("I finished the course last year.", "ay finişt dı kors lest yiır", "Kursu geçen yıl bitirdim."), ("When did you arrive?", "ven did yu ırayv", "Ne zaman geldin?"), ("I arrived in March.", "ay ırayvd in març", "Martta geldim.")]),
+ mc(1, "<b>I worked in a hotel in 2022</b> cümlesinde neden <b>have</b> yok?", ["Çünkü zaman belli: 2022", "Çünkü cümle olumsuz", "Çünkü özne I", "Çünkü iş hâlâ sürüyor"], "Zaman söyleniyorsa geçmiş zaman kullanılır; have gelmez.", say="I worked in a hotel in twenty twenty-two."),
+ mc(1, "Boşluğu doldur: <b>She ___ to Germany two years ago.</b>", ["moved", "has moved", "have moved", "moves"], "Two years ago belli bir zaman: geçmiş zaman, moved.", say="She moved to Germany two years ago."),
+ mc(1, "Boşluğu doldur: <b>I ___ here since March.</b> Hâlâ çalışıyorum.", ["have worked", "worked", "work", "am work"], "Since ile süren durum: have worked.", say="I have worked here since March."),
+ fill(1, "Boşluğu doldur: <b>I ___ (finish) the course yesterday.</b>", ["finished"], "Yesterday belli bir zaman: geçmiş zaman, finished. Have gelmez.", "I finished the course yesterday."),
+ fill(1, "Boşluğu doldur: <b>I ___ (not, see) the contract yet.</b>", ["haven't seen", "have not seen"], "Yet ile present perfect: haven't seen.", "I haven't seen the contract yet."),
+ mc(1, "Mülakatta <b>When did you start your last job?</b> diye sordular. Hangisi doğru cevap?", ["I started in May.", "I have started in May.", "I start in May.", "I have start in May."], "When did…? geçmişteki zamanı sorar; cevap da geçmiş zamandadır, have gelmez.", say="I started in May."),
+ build(1, "“Geçen yıl bir fabrikada çalıştım” cümlesini kur.", "I worked in a factory last year.", ["have", "works"], "Last year belli bir zaman: worked. Have kullanılmaz."),
+ au(1, "I have never worked in a factory.", ["I have never worked in a factory.", "I have never walked to a factory.", "I worked in a factory last year.", "He has never worked in a factory."], "“Hiç fabrikada çalışmadım” hangisi?", "Zaman söylenmiyor, deneyim anlatılıyor: have never worked."),
+ mc(1, "Hangi ifadeyle present perfect kullanılır?", ["since Monday", "yesterday", "last week", "two days ago"], "Since ile süren durum anlatılır: have + 3. hâl. Öbür üçü belli bir geçmiş zamandır."),
+ # --- 2 · good at · interested in
+ info(2, "Neyde iyisin? good at · interested in", [
+   "<b>be good at</b>: bir şeyde iyi olmak. <b>be interested in</b>: bir şeyle ilgilenmek. İkisinden sonra isim ya da <b>fiil + -ing</b> gelir: <b>I'm good at working with people.</b> · <b>I'm interested in this job.</b>",
+   "Küçük kelimeler değişmez: good <b>at</b>, interested <b>in</b>.",
+   "İki yeni fiil: <b>solve</b> çözmek, <b>improve</b> geliştirmek."],
+  [("I'm good at working with people.", "aym gud et vörking vit piipıl", "İnsanlarla çalışmakta iyiyim."), ("I'm interested in this job.", "aym intrıstıd in dis cab", "Bu işle ilgileniyorum."), ("solve", "solv", "çözmek"), ("I'm good at solving problems.", "aym gud et solving prablımz", "Sorun çözmekte iyiyim."), ("improve", "impruuv", "geliştirmek"), ("I'm interested in improving my English.", "aym intrıstıd in impruuving may ingliş", "İngilizcemi geliştirmekle ilgileniyorum."), ("She is good at languages.", "şi iz gud et lengvicız", "Dillerde iyidir.")]),
+ mc(2, "<b>I'm good at working with people</b> ne demek?", ["İnsanlarla çalışmakta iyiyim", "İnsanlarla çalışmayı sevmem", "İyi insanlarla çalışıyorum", "İnsanlarla çalışmak istiyorum"], "be good at + -ing: bir şeyi iyi yapmak.", say="I'm good at working with people."),
+ mc(2, "Boşluğu doldur: <b>I'm interested ___ this position.</b>", ["in", "at", "on", "for"], "Kalıp: interested in.", say="I'm interested in this position."),
+ mc(2, "Boşluğu doldur: <b>She is good ___ solving problems.</b>", ["at", "in", "on", "with"], "Kalıp: good at.", say="She is good at solving problems."),
+ fill(2, "Boşluğu doldur: <b>I'm good at ___ (use) computers.</b>", ["using"], "at'ten sonra fiil -ing alır: use → using; sondaki e düşer.", "I'm good at using computers."),
+ fill(2, "Boşluğu doldur: <b>He is interested in ___ (learn) new things.</b>", ["learning"], "in'den sonra fiil -ing alır: learning.", "He is interested in learning new things."),
+ mc(2, "Hangisi doğru?", ["I'm good at cooking.", "I'm good at cook.", "I'm good in cooking.", "I good at cooking."], "am + good at + fiil-ing.", say="I'm good at cooking."),
+ build(2, "“İngilizcemi geliştirmek istiyorum” cümlesini kur.", "I want to improve my English.", ["improving", "wants"], "want to + yalın fiil: want to improve."),
+ au(2, "I'm interested in working abroad.", ["I'm interested in working abroad.", "I'm interested in studying abroad.", "I'm interested in working at night.", "I'm good at working abroad."], "“Yurt dışında çalışmakla ilgileniyorum” hangisi?", "Interested in: “intrıstıd in”."),
+ typ(2, "I'm interested in this job.", "“Bu işle ilgileniyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm interested in this job. Interested: i-n-t-e-r-e-s-t-e-d.", ans=["I'm interested in this job", "I am interested in this job"]),
+ # --- 3 · Nasıl birisin?
+ info(3, "Nasıl birisin? Kendini anlatan sıfatlar", [
+   "Mülakatta kendini birkaç sıfatla anlatırsın: <b>hard-working</b> çalışkan, <b>friendly</b> güler yüzlü, <b>organised</b> düzenli ve planlı, <b>reliable</b> güvenilir.",
+   "<b>person</b>: kişi. <b>I'm a hard-working person.</b> Çalışkan biriyim. Person kelimesinin çoğulu, bildiğin people'dır.",
+   "<b>on time</b>: zamanında. <b>strong</b>: güçlü; iyi olduğun yanı söylerken de kullanılır: <b>I have strong computer skills.</b>"],
+  [("hard-working", "hard vörking", "çalışkan"), ("friendly", "frendli", "güler yüzlü"), ("organised", "orgınayzd", "düzenli, planlı"), ("reliable", "rilayıbıl", "güvenilir"), ("person", "pörsın", "kişi"), ("I'm a hard-working person.", "aym ı hard vörking pörsın", "Çalışkan biriyim."), ("on time", "an taym", "zamanında"), ("I'm always on time.", "aym olveyz an taym", "Her zaman zamanında gelirim."), ("strong", "strong", "güçlü"), ("I have strong computer skills.", "ay hev strong kımpyuutır skilz", "Bilgisayar becerilerim güçlüdür.")]),
+ match(3, "Sıfatları Türkçeleriyle eşleştir.", [("hard-working", "çalışkan"), ("friendly", "güler yüzlü"), ("organised", "düzenli, planlı"), ("reliable", "güvenilir")], "İş ilanlarında en çok aranan dört özellik."),
+ mc(3, "<b>I'm always on time</b> ne demek?", ["Her zaman zamanında gelirim", "Her zaman vaktim var", "Her zaman geç kalırım", "Hiç zamanım yok"], "On time: zamanında.", say="I'm always on time."),
+ mc(3, "İş arkadaşın işini hep yapar, söz verdiğinde tutar. O nasıl biridir?", ["reliable", "noisy", "temporary", "hungry"], "Reliable: güvenilir.", say="reliable"),
+ mc(3, "“Çalışkan biriyim” nasıl denir?", ["I'm a hard-working person.", "I'm hard-working person.", "I'm a person hard-working.", "I have a hard-working person."], "a + sıfat + person: a hard-working person.", say="I'm a hard-working person."),
+ fill(3, "Boşluğu doldur: <b>She is a very friendly ___.</b> (kişi)", ["person"], "Person: kişi.", "She is a very friendly person."),
+ build(3, "“O çok düzenli ve güvenilirdir” cümlesini kur.", "She is very organised and reliable.", ["person", "are"], "Organised: düzenli, planlı. Reliable: güvenilir."),
+ au(3, "My colleagues are friendly and hard-working.", ["My colleagues are friendly and hard-working.", "My colleagues are friendly and reliable.", "My colleague is friendly and hard-working.", "My customers are friendly and hard-working."], "“İş arkadaşlarım güler yüzlü ve çalışkan” hangisi?", "Hard-working: “hard vörking”."),
+ typ(3, "I'm always on time.", "“Her zaman zamanında gelirim” cümlesini İngilizce yaz (I'm ile başla, dört kelime).", "I'm always on time. Always, am'den sonra gelir.", ans=["I'm always on time", "I am always on time"]),
+ # --- 4 · Mülakat soruları
+ info(4, "Mülakat soruları ve belgeler", [
+   "Mülakatın ilk cümlesi çoğu zaman şudur: <b>Tell me about yourself.</b> Bana kendinden bahset. <b>yourself</b>: kendin.",
+   "Belgelerin: <b>qualification</b> yeterlilik, yani aldığın eğitim ve belgeler; <b>diploma</b> diploma. Dil düzeyin: <b>level</b> düzey, <b>basic</b> temel, <b>fluent</b> akıcı.",
+   "<b>goal</b>: hedef. Son soru genellikle şudur: <b>When can you start?</b> Ne zaman başlayabilirsin?"],
+  [("Tell me about yourself.", "tel mi ıbaut yurself", "Bana kendinden bahset."), ("qualification", "kvolifikeyşın", "yeterlilik (eğitim, belge)"), ("diploma", "diploumı", "diploma"), ("I have a diploma.", "ay hev ı diploumı", "Diplomam var."), ("level", "levıl", "düzey"), ("basic", "beysik", "temel"), ("fluent", "fluuınt", "akıcı"), ("I'm fluent in Turkish.", "aym fluuınt in törkiş", "Türkçeyi akıcı konuşurum."), ("goal", "goul", "hedef"), ("My goal is to improve my English.", "may goul iz tu impruuv may ingliş", "Hedefim İngilizcemi geliştirmek."), ("When can you start?", "ven ken yu start", "Ne zaman başlayabilirsin?")]),
+ mc(4, "<b>Tell me about yourself</b> ne demek?", ["Bana kendinden söz et", "Bana işinden söz et", "Kendine iyi bak", "Bana adını söyle"], "Yourself: kendin. About yourself: kendin hakkında.", say="Tell me about yourself."),
+ mc(4, "<b>What are your qualifications?</b> diye sordular. Hangisi uygun cevap?", ["I have a diploma from a university in Ankara.", "I'm always on time.", "I can start on Monday.", "I'm interested in this job."], "Qualifications: aldığın eğitim ve belgeler. Diploma buna cevaptır.", say="I have a diploma from a university in Ankara."),
+ mc(4, "<b>My English is basic, but my Turkish is fluent</b> ne demek?", ["İngilizcem temel düzeyde ama Türkçem akıcı", "İngilizcem akıcı ama Türkçem temel düzeyde", "İngilizce de Türkçe de bilmiyorum", "İngilizcem Türkçemden iyi"], "Basic: temel. Fluent: akıcı.", say="My English is basic, but my Turkish is fluent."),
+ mc(4, "<b>When can you start?</b> Gelecek hafta başlayabilirsin. Ne dersin?", ["I can start next week.", "I started last week.", "I have started next week.", "I can starting next week."], "can + yalın fiil: can start. Next week: gelecek hafta.", say="I can start next week."),
+ fill(4, "Boşluğu doldur: <b>Tell me about ___.</b> (kendin)", ["yourself"], "Yourself: kendin. Tek kelime yazılır.", "Tell me about yourself."),
+ fill(4, "Boşluğu doldur: <b>What is your English ___?</b> (düzey)", ["level"], "Level: düzey.", "What is your English level?"),
+ build(4, "“Hedefim İngilizcemi geliştirmek” cümlesini kur.", "My goal is to improve my English.", ["level", "improving"], "My goal is to + fiil: hedefim …mek.", listen=True),
+ au(4, "I have a diploma and three years of experience.", ["I have a diploma and three years of experience.", "I have a diploma and two years of experience.", "I have a diploma, but I have no experience.", "He has a diploma and three years of experience."], "“Diplomam ve üç yıllık deneyimim var” hangisi?", "Three years of experience: üç yıllık deneyim."),
+ typ(4, "When can you start?", "“Ne zaman başlayabilirsin?” cümlesini İngilizce yaz (dört kelime).", "When can you start?"),
+ # --- 5 · Karma tekrar
+ rep(5, [("Tell me about yourself.", "tel mi ıbaut yurself", "Bana kendinden bahset."), ("I'm a hard-working person.", "aym ı hard vörking pörsın", "Çalışkan biriyim."), ("I'm good at working with people.", "aym gud et vörking vit piipıl", "İnsanlarla çalışmakta iyiyim."), ("I have worked with customers for three years.", "ay hev vörkt vit kastımırz for trii yiırz", "Üç yıldır müşterilerle çalışıyorum.")]),
+ order(5, "Mülakattaki konuşmayı sıraya diz.", ["Good morning. Tell me about yourself.", "My name is Ali. I'm a hard-working person.", "Have you ever worked in a hotel?", "Yes, I have. I worked in a hotel in Ankara last year.", "Good. When can you start?", "I can start on Monday."], "Tanışma, deneyim sorusu ve cevabı, en sonda başlama tarihi.", say="@d69"),
+ read("r69", mc(5, "İlan nasıl bir kişi arıyor?", ["Güler yüzlü ve güvenilir", "Çalışkan ve güçlü", "Genç ve hızlı", "Sessiz ve kibar"], "We are looking for a friendly and reliable person.")),
+ read("r69", mc(5, "Bu iş için hangisi şart DEĞİL?", ["İkinci bir dil", "Akıcı İngilizce", "İki yıl deneyim", "Diploma"], "A second language is useful: ikinci bir dil yararlı olur ama şart değil.")),
+ read("r69", fill(5, "Metne göre boşluğu doldur: <b>The position is full-time and ___.</b>", ["permanent"], "The position is full-time and permanent: tam zamanlı ve kalıcı.", "The position is full-time and permanent.")),
+ lau(5, "@d69a", "Dinle. Bay Kaya ne zamandan beri Berlin'de yaşıyor?", "Bay Kaya <b>I have lived in Berlin since March</b> dedi. Ne zamandan beri Berlin'de yaşıyor?", ["Marttan beri", "İki yıldır", "Geçen haftadan beri", "Mayıstan beri"], "Since March: marttan beri.", ll=True),
+ lau(5, "@d69a", "Yeniden dinle. Bay Kaya İstanbul'da ne iş yapmış, ne kadar süre?", "Bay Kaya <b>I worked as a waiter in Istanbul for two years</b> dedi. Ne iş yapmış, ne kadar süre?", ["Garsonluk, iki yıl", "Garsonluk, iki ay", "Resepsiyon görevliliği, iki yıl", "Satış görevliliği, üç yıl"], "Worked… for two years: geçmişte, bitmiş bir süre. Artık orada çalışmıyor.", ll=True),
+ lau(5, "@d69a", "Son kez dinle. Bay Kaya neyde iyi olduğunu söylüyor?", "Bay Kaya <b>I'm good at working with customers, and I'm always on time</b> dedi. Neyde iyi olduğunu söylüyor?", ["Müşterilerle çalışmakta; ayrıca hep zamanında geliyor", "Bilgisayar kullanmakta; ayrıca çok düzenli", "Yemek yapmakta; ayrıca çok çalışkan", "Sorun çözmekte; ayrıca akıcı İngilizce konuşuyor"], "Good at working with customers: müşterilerle çalışmakta iyi. On time: zamanında.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["I moved to Germany last year and I have lived in Berlin since May.", "I have moved to Germany last year and I lived in Berlin since May.", "I move to Germany last year and I have live in Berlin since May.", "I moved to Germany last year and I live in Berlin since May."], "Last year belli bir zaman: moved. Since May süren durum: have lived.", say="I moved to Germany last year and I have lived in Berlin since May."),
+ mc(5, "Mülakatta kendini doğru tanıtan hangisi?", ["I'm a hard-working person. I'm good at solving problems and I'm interested in this job.", "I'm hard-working person. I'm good in solving problems and I'm interested at this job.", "I'm a hard-working person. I'm good at solve problems and I'm interest in this job.", "I a hard-working person. I good at solving problems and I interested in this job."], "good at + -ing, interested in. Artık bir mülakatta kendini İngilizce anlatabiliyorsun.", say="I'm a hard-working person. I'm good at solving problems and I'm interested in this job."),
+]
+
+LESSON = lesson(69, "Mülakat", "present perfect mı, geçmiş zaman mı? · good at, interested in · mülakat soruları",
+  ["Tekrar · Ders 1–68", "69.1 · Present perfect mı, geçmiş zaman mı?", "69.2 · good at · interested in", "69.3 · Nasıl birisin?", "69.4 · Mülakat soruları", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–68'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d69": [("f", "Good morning. Tell me about yourself."), ("m", "My name is Ali. I'm a hard-working person."), ("f", "Have you ever worked in a hotel?"), ("m", "Yes, I have. I worked in a hotel in Ankara last year."), ("f", "Good. When can you start?"), ("m", "I can start on Monday.")],
+ "d69a": [("f", "Good morning, Mr Kaya. Tell me about yourself."), ("m", "I'm from Türkiye. I have lived in Berlin since March."), ("f", "Have you ever worked in a restaurant?"), ("m", "Yes, I have. I worked as a waiter in Istanbul for two years."), ("f", "What are you good at?"), ("m", "I'm good at working with customers, and I'm always on time."), ("f", "Good. When can you start?"), ("m", "I can start next week.")],
+}

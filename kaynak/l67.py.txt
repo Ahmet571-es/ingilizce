@@ -1,0 +1,109 @@
+from dsl import *
+
+WORDS = [
+ ("just", "cast", "az önce, demin"), ("already", "olredi", "çoktan, zaten"), ("yet", "yet", "henüz (olumsuzda); artık (soruda)"), ("still", "stil", "hâlâ"),
+ ("advert", "edvört", "ilan"), ("vacancy", "veykınsi", "açık kadro, boş pozisyon"),
+ ("employer", "imployır", "işveren"), ("employee", "imployii", "çalışan"), ("reference", "refrıns", "referans"),
+ ("hear", "hiır", "duymak, haber almak"), ("heard", "hörd", "duydu; duymuş"), ("reply", "riplay", "cevap vermek; cevap"), ("receive", "risiiv", "almak (gelen bir şeyi)"), ("news", "nyuuz", "haber"),
+ ("job offer", "cab ofır", "iş teklifi"), ("accept", "eksept", "kabul etmek"), ("contract", "kantrekt", "sözleşme"), ("salary", "selıri", "maaş"), ("decide", "disayd", "karar vermek"),
+ ("I've just sent my CV.", "ayv cast sent may sii vii", "Özgeçmişimi az önce gönderdim."),
+ ("Have you finished yet?", "hev yu finişt yet", "Bitirdin mi (artık)?"),
+ ("I haven't heard from them yet.", "ay hevınt hörd fram dem yet", "Onlardan henüz haber almadım."),
+ ("I've already applied.", "ayv olredi ıplayd", "Çoktan başvurdum."),
+ ("They have accepted my application.", "dey hev ekseptıd may eplikeyşın", "Başvurumu kabul ettiler."),
+ ("I'm still waiting.", "aym stil veyting", "Hâlâ bekliyorum."),
+]
+
+READS = {
+ "r67": ("A job offer", [
+   "Hello Mr Kaya, thank you for your application. We have received your CV and your references. We have good news: we would like to give you the position of receptionist in our hotel. The job is part-time and the salary is nine hundred euros a month.",
+   "We have already sent the contract to your address. Please sign it and send it back before Friday. You can start on the first of June. Have you found a flat yet? We can help you.",
+   "Anna Brown, Manager"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: am waiting, need to, send me · A2: How long did…, şimdiki zamanla plan, no, Could you)
+ mc(0, "Boşluğu doldur: <b>I ___ for the bus right now.</b>", ["am waiting", "wait", "am wait", "waiting"], "Şu anda olan iş: am + -ing.", say="I am waiting for the bus right now."),
+ build(0, "“Bu formu doldurmam gerek” cümlesini kur.", "I need to fill in this form.", ["needs", "filling"], "need to + fiil: gerek. Fill in: doldurmak."),
+ au(0, "Send me a message.", ["Send me a message.", "Send him a message.", "Send me the money.", "Show me the message."], "“Bana bir mesaj gönder” hangisi?", "Send me: bana gönder."),
+ mc(0, "<b>How long did you stay?</b> sorusunun cevabı hangisi?", ["I stayed for two hours.", "I stayed at a hotel.", "Yes, I did.", "I stay for two hours."], "How long: ne kadar süre. Cevap bir süredir: for two hours.", say="I stayed for two hours."),
+ mc(0, "<b>I'm meeting a friend at six</b> ne demek?", ["Saat altıda bir arkadaşımla buluşacağım", "Saat altıda bir arkadaşımla buluştum", "Altı arkadaşımla buluşuyorum", "Arkadaşım altıda beni arayacak"], "Şimdiki zaman, kesinleşmiş planı da anlatır.", say="I'm meeting a friend at six."),
+ mc(0, "Boşluğu doldur: <b>There is ___ milk. We need to buy some.</b>", ["no", "any", "some", "not"], "There is no milk: hiç süt yok.", say="There is no milk. We need to buy some."),
+ typ(0, "Could you help me, please?", "“Bana yardım edebilir misiniz, lütfen?” cümlesini İngilizce yaz (Could ile).", "Could you help me, please? Could: l yazılır ama okunmaz."),
+ # --- 1 · just
+ info(1, "Az önce: just", [
+   "<b>just</b>, have ya da has ile 3. hâlin arasına girer ve “az önce, demin” anlamı katar: <b>I've just sent my CV.</b> Özgeçmişimi az önce gönderdim.",
+   "Just'ı “Just a moment” kalıbından tanıyorsun; orada “yalnızca” demekti. Present perfect içinde “az önce” demek.",
+   "İş ararken iki kelime: <b>advert</b> ilan, <b>vacancy</b> açık kadro."],
+  [("I've just sent my CV.", "ayv cast sent may sii vii", "Özgeçmişimi az önce gönderdim."), ("She has just arrived.", "şi hez cast ırayvd", "Az önce geldi."), ("We have just finished.", "vi hev cast finişt", "Az önce bitirdik."), ("advert", "edvört", "ilan"), ("vacancy", "veykınsi", "açık kadro, boş pozisyon"), ("I've just seen an advert for a waiter.", "ayv cast siin en edvört for ı veytır", "Az önce bir garson ilanı gördüm."), ("There is a vacancy.", "deır iz ı veykınsi", "Açık bir kadro var.")]),
+ mc(1, "<b>I've just sent my CV</b> ne demek?", ["Özgeçmişimi az önce gönderdim", "Özgeçmişimi henüz göndermedim", "Özgeçmişimi çoktan gönderdim", "Özgeçmişimi yarın göndereceğim"], "have + just + 3. hâl: az önce yaptım.", say="I've just sent my CV."),
+ mc(1, "Hangisi doğru?", ["She has just arrived.", "She just has arrived.", "She has arrived just.", "She has just arrive."], "Just, has ile 3. hâlin arasına gelir: has just arrived.", say="She has just arrived."),
+ fill(1, "Boşluğu doldur: <b>I have ___ seen the advert.</b> (az önce)", ["just"], "Az önce: just. Have ile seen'in arasına gelir.", "I have just seen the advert."),
+ fill(1, "Boşluğu doldur: <b>He has just ___ (speak) to the manager.</b>", ["spoken"], "Speak → spoke → spoken. Just araya girse de fiil 3. hâlde kalır.", "He has just spoken to the manager."),
+ build(1, "“Az önce bir e-posta yazdım” cümlesini kur.", "I have just written an email.", ["wrote", "writing"], "have just written: az önce yazdım."),
+ au(1, "We have just finished the meeting.", ["We have just finished the meeting.", "We have just started the meeting.", "We haven't finished the meeting.", "They have just finished the meeting."], "“Toplantıyı az önce bitirdik” hangisi?", "Just: “cast”."),
+ mc(1, "<b>vacancy</b> ne demek?", ["Açık kadro, boş pozisyon", "Tatil", "İş ilanı", "Maaş"], "Vacancy: açık kadro. İş ilanı ise advert.", say="vacancy"),
+ typ(1, "I've just arrived.", "“Az önce geldim” cümlesini İngilizce yaz (üç kelime).", "I've just arrived. Arrived: çift r.", ans=["I've just arrived", "I have just arrived"]),
+ # --- 2 · already
+ info(2, "Çoktan, zaten: already", [
+   "<b>already</b> “çoktan, zaten” demek; beklenenden önce olmuş bir işi anlatır. Yeri just ile aynıdır: have ya da has ile 3. hâlin arası. <b>I've already applied.</b> Çoktan başvurdum.",
+   "İş dünyasından üç kelime: <b>employer</b> işveren, <b>employee</b> çalışan, <b>reference</b> referans.",
+   "Employer işi veren, employee o işte çalışandır. Sonlarına dikkat et: -er ve -ee."],
+  [("I've already applied.", "ayv olredi ıplayd", "Çoktan başvurdum."), ("He has already paid.", "hi hez olredi peyd", "Çoktan ödedi."), ("We have already met.", "vi hev olredi met", "Zaten tanıştık."), ("employer", "imployır", "işveren"), ("employee", "imployii", "çalışan"), ("reference", "refrıns", "referans"), ("I have already sent my references.", "ay hev olredi sent may refrınsız", "Referanslarımı çoktan gönderdim.")]),
+ mc(2, "<b>I've already applied</b> ne demek?", ["Çoktan başvurdum", "Az önce başvurdum", "Henüz başvurmadım", "Hâlâ başvuruyorum"], "Already: çoktan, zaten.", say="I've already applied."),
+ mc(2, "Arkadaşın <b>Call the bank</b> dedi. Sen çoktan aradın. Ne dersin?", ["I've already called the bank.", "I've called already the bank.", "I already have call the bank.", "I haven't called the bank."], "Already, have ile 3. hâlin arasına gelir.", say="I've already called the bank."),
+ fill(2, "Boşluğu doldur: <b>She has ___ sent her references.</b> (çoktan)", ["already"], "Çoktan: already. Has ile sent'in arasına gelir.", "She has already sent her references."),
+ fill(2, "Boşluğu doldur: <b>We have already ___ (eat).</b>", ["eaten"], "Eat → ate → eaten.", "We have already eaten."),
+ mc(2, "<b>employer</b> ile <b>employee</b> sırasıyla ne demek?", ["işveren · çalışan", "çalışan · işveren", "müşteri · patron", "iş arkadaşı · müdür"], "Employer işi verir; employee o işte çalışır."),
+ build(2, "“Formu çoktan doldurdum” cümlesini kur.", "I have already filled in the form.", ["fill", "has"], "have already filled in: çoktan doldurdum."),
+ au(2, "He has already left.", ["He has already left.", "He has just left.", "He hasn't left.", "She has already left."], "“Çoktan gitti” hangisi?", "Already: “olredi”. Just olsaydı “az önce” demek olurdu."),
+ typ(2, "I have already paid.", "“Çoktan ödedim” cümlesini İngilizce yaz (have ile, dört kelime).", "I have already paid. Already: tek l.", ans=["I have already paid", "I've already paid"]),
+ # --- 3 · yet
+ info(3, "Henüz: yet", [
+   "<b>yet</b> cümlenin en sonuna gelir. Olumsuz cümlede “henüz” demek: <b>I haven't heard from them yet.</b> Onlardan henüz haber almadım. Soruda “artık, daha” anlamı verir: <b>Have you finished yet?</b> Bitirdin mi?",
+   "Özet: olumlu cümlede just ve already ortada; olumsuz cümlede ve soruda yet sonda.",
+   "Yeni fiiller: <b>hear → heard → heard</b> duymak; <b>hear from</b> birinden haber almak. <b>reply</b> cevap vermek ya da cevap; <b>receive</b> gelen bir şeyi almak. <b>news</b>: haber."],
+  [("Have you finished yet?", "hev yu finişt yet", "Bitirdin mi (artık)?"), ("I haven't heard from them yet.", "ay hevınt hörd fram dem yet", "Onlardan henüz haber almadım."), ("hear → heard → heard", "hiır → hörd → hörd", "duymak → duydu → duymuş", "hear, heard, heard"), ("reply", "riplay", "cevap vermek; cevap"), ("receive", "risiiv", "almak (gelen bir şeyi)"), ("news", "nyuuz", "haber"), ("They haven't replied yet.", "dey hevınt riplayd yet", "Henüz cevap vermediler."), ("I have received your email.", "ay hev risiivd yur iimeyl", "E-postanızı aldım."), ("I have good news.", "ay hev gud nyuuz", "İyi bir haberim var.")]),
+ mc(3, "<b>I haven't heard from them yet</b> ne demek?", ["Onlardan henüz haber almadım", "Onlardan az önce haber aldım", "Onlardan çoktan haber aldım", "Onları hiç duymadım"], "haven't … yet: henüz …madım.", say="I haven't heard from them yet."),
+ mc(3, "Boşluğu doldur: <b>Have you finished the report ___?</b>", ["yet", "just", "still", "never"], "Soruda ve olumsuzda yet; cümlenin sonuna gelir.", say="Have you finished the report yet?"),
+ mc(3, "Hangisi doğru?", ["They haven't replied yet.", "They haven't replied already.", "They yet haven't replied.", "They don't have replied yet."], "Olumsuzda yet kullanılır ve sona gelir.", say="They haven't replied yet."),
+ fill(3, "Boşluğu doldur: <b>I haven't received a reply ___.</b> (henüz)", ["yet"], "Henüz: yet. Cümlenin sonunda.", "I haven't received a reply yet."),
+ fill(3, "Boşluğu doldur: <b>Have you ___ (hear) the news?</b>", ["heard"], "Hear → heard → heard. Okunuşu “hörd”.", "Have you heard the news?"),
+ build(3, "“E-postayı henüz almadım” cümlesini kur.", "I haven't received the email yet.", ["already", "has"], "haven't received … yet: henüz almadım.", listen=True),
+ au(3, "Have you heard from the employer?", ["Have you heard from the employer?", "Have you heard from the employee?", "Have you heard from the manager?", "Did you hear from the employer?"], "“İşverenden haber aldın mı?” hangisi?", "Employer “imployır”, employee “imployii”: sonlarını dinle."),
+ typ(3, "Have you finished yet?", "“Bitirdin mi (artık)?” cümlesini İngilizce yaz (dört kelime).", "Have you finished yet? Yet sona gelir."),
+ mc(3, "<b>I have good news</b> ne demek?", ["İyi bir haberim var", "Yeni bir işim var", "İyi bir fikrim var", "Haberleri izliyorum"], "News: haber. Sonunda s var ama tekildir.", say="I have good news."),
+ # --- 4 · still · iş teklifi
+ info(4, "Hâlâ: still · iş teklifi", [
+   "<b>still</b> “hâlâ” demek; süren bir durumu anlatır ve çoğu zaman şimdiki zamanla kullanılır: <b>I'm still waiting.</b> Hâlâ bekliyorum. Yeri: am, is, are'dan sonra; öbür fiillerden önce.",
+   "İş teklifi geldiğinde gereken kelimeler: <b>job offer</b> iş teklifi, <b>accept</b> kabul etmek, <b>contract</b> sözleşme, <b>salary</b> maaş, <b>decide</b> karar vermek."],
+  [("I'm still waiting.", "aym stil veyting", "Hâlâ bekliyorum."), ("She still works here.", "şi stil vörks hiır", "Hâlâ burada çalışıyor."), ("job offer", "cab ofır", "iş teklifi"), ("accept", "eksept", "kabul etmek"), ("They have accepted my application.", "dey hev ekseptıd may eplikeyşın", "Başvurumu kabul ettiler."), ("contract", "kantrekt", "sözleşme"), ("salary", "selıri", "maaş"), ("decide", "disayd", "karar vermek"), ("I haven't decided yet.", "ay hevınt disaydıd yet", "Henüz karar vermedim."), ("I've just signed the contract.", "ayv cast saynd dı kantrekt", "Sözleşmeyi az önce imzaladım.")]),
+ mc(4, "<b>I'm still waiting for a reply</b> ne demek?", ["Hâlâ cevap bekliyorum", "Az önce cevap aldım", "Çoktan cevap verdim", "Henüz cevap vermedim"], "Still: hâlâ. Wait for a reply: cevap beklemek.", say="I'm still waiting for a reply."),
+ mc(4, "Boşluğu doldur: <b>He ___ lives with his parents.</b> (hâlâ)", ["still", "yet", "ever", "never"], "Hâlâ: still. Fiilden önce gelir.", say="He still lives with his parents."),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("job offer", "iş teklifi"), ("contract", "sözleşme"), ("salary", "maaş"), ("vacancy", "açık kadro")], "İş teklifi aldığında dördü de karşına çıkar."),
+ mc(4, "İş teklifini kabul ettin. Ne dersin?", ["I have accepted the job offer.", "I have accept the job offer.", "I have decided the job offer.", "I have received the job offer."], "Accept: kabul etmek. Receive ise yalnızca “almak” demek.", say="I have accepted the job offer."),
+ fill(4, "Boşluğu doldur: <b>I haven't ___ (decide) yet.</b>", ["decided"], "Düzenli fiil: decide → decided.", "I haven't decided yet."),
+ fill(4, "Boşluğu doldur: <b>They have ___ (accept) my application.</b>", ["accepted"], "Düzenli fiil: accept → accepted.", "They have accepted my application."),
+ build(4, "“Sözleşmeyi henüz imzalamadım” cümlesini kur.", "I haven't signed the contract yet.", ["still", "sign"], "haven't signed … yet: henüz imzalamadım."),
+ au(4, "I have received a job offer.", ["I have received a job offer.", "I have accepted a job offer.", "I haven't received a job offer.", "He has received a job offer."], "“Bir iş teklifi aldım” hangisi?", "Received: “risiivd”. Accepted olsaydı “kabul ettim” demek olurdu."),
+ typ(4, "I'm still waiting.", "“Hâlâ bekliyorum” cümlesini İngilizce yaz (üç kelime).", "I'm still waiting. Still: çift l.", ans=["I'm still waiting", "I am still waiting"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("I've just sent my CV.", "ayv cast sent may sii vii", "Özgeçmişimi az önce gönderdim."), ("I've already applied.", "ayv olredi ıplayd", "Çoktan başvurdum."), ("I haven't heard from them yet.", "ay hevınt hörd fram dem yet", "Onlardan henüz haber almadım."), ("I'm still waiting.", "aym stil veyting", "Hâlâ bekliyorum.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi, Ali. Have you found a job yet?", "No, I haven't. But I've just had an interview.", "Great! Have you heard from them?", "No, not yet. I'm still waiting.", "Don't worry. They will call you soon."], "Soru, cevap ve iyi haber, ikinci soru, cevap, en sonda teselli.", say="@d67"),
+ read("r67", mc(5, "Otel, Bay Kaya'dan neleri almış?", ["Özgeçmişini ve referanslarını", "Yalnız özgeçmişini", "İmzalı sözleşmeyi", "Pasaportunu"], "We have received your CV and your references.")),
+ read("r67", mc(5, "İş nasıl bir iş, maaşı ne kadar?", ["Yarı zamanlı; ayda 900 avro", "Tam zamanlı; ayda 900 avro", "Yarı zamanlı; haftada 900 avro", "Tam zamanlı; ayda 1900 avro"], "The job is part-time and the salary is nine hundred euros a month.")),
+ read("r67", fill(5, "Metne göre boşluğu doldur: <b>The hotel has already ___ the contract.</b>", ["sent"], "We have already sent the contract: sözleşmeyi çoktan gönderdik.", "The hotel has already sent the contract.")),
+ lau(5, "@d67a", "Dinle. Otel Tom'u ne zaman aramış?", "Tom <b>They have just called me</b> dedi. Otel onu ne zaman aramış?", ["Az önce", "Dün", "Geçen hafta", "Henüz aramamış"], "They have just called me: az önce aradılar.", ll=True),
+ lau(5, "@d67a", "Yeniden dinle. Tom sözleşmeyi imzalamış mı?", "Tom <b>No, I haven't. They will send it tomorrow</b> dedi. Sözleşmeyi imzalamış mı?", ["Hayır; sözleşme yarın gönderilecek", "Evet; bu sabah imzalamış", "Hayır; imzalamak istemiyor", "Evet; e-postayla göndermiş"], "No, I haven't: hayır, imzalamadım. They will send it tomorrow: yarın gönderecekler.", ll=True),
+ lau(5, "@d67a", "Son kez dinle. Tom teklif için ne karar vermiş?", "Tom <b>I have already decided. I'm going to accept the offer</b> dedi. Ne karar vermiş?", ["Teklifi kabul edecek", "Teklifi kabul etmeyecek", "Henüz karar vermemiş", "Başka bir otele başvuracak"], "I'm going to accept the offer: teklifi kabul edeceğim.", ll=True, tr=True),
+ mc(5, "Hangi cümlede kelimenin yeri YANLIŞ?", ["I have yet finished.", "I have just finished.", "I have already finished.", "I haven't finished yet."], "Just ve already ortaya, yet sona gelir. Ayrıca yet olumlu cümlede kullanılmaz."),
+ mc(5, "İş arayışını doğru anlatan hangisi?", ["I've already sent my CV, but I haven't heard from them yet. I'm still waiting.", "I've yet sent my CV, but I haven't heard from them already. I'm waiting still.", "I've already send my CV, but I haven't hear from them yet. I still waiting.", "I already sent have my CV, but I haven't yet heard from them. I'm still wait."], "already ortada, yet sonda, still am'den sonra. Dördünü de yerinde kullanabiliyorsun.", say="I've already sent my CV, but I haven't heard from them yet. I'm still waiting."),
+]
+
+LESSON = lesson(67, "Az önce, çoktan, henüz", "just, already, yet, still · iş başvurusu ve iş teklifi",
+  ["Tekrar · Ders 1–66", "67.1 · just", "67.2 · already", "67.3 · yet", "67.4 · still · iş teklifi", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–66'nın") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d67": [("f", "Hi, Ali. Have you found a job yet?"), ("m", "No, I haven't. But I've just had an interview."), ("f", "Great! Have you heard from them?"), ("m", "No, not yet. I'm still waiting."), ("f", "Don't worry. They will call you soon.")],
+ "d67a": [("f", "Hi, Tom. Have you heard from the hotel yet?"), ("m", "Yes, I have. They have just called me."), ("f", "Really? What did they say?"), ("m", "They have accepted my application. I have a job offer!"), ("f", "That's great news! Have you signed the contract?"), ("m", "No, I haven't. They will send it tomorrow."), ("f", "And the salary?"), ("m", "It's good. I have already decided. I'm going to accept the offer.")],
+}
