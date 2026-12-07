@@ -1,0 +1,98 @@
+from dsl import *
+
+WORDS = [
+ ("food", "fuud", "yiyecek, yemek"), ("fruit", "fruut", "meyve"), ("vegetable", "vectıbıl", "sebze"),
+ ("apple", "epıl", "elma"), ("orange", "orınc", "portakal"), ("tomato", "tımeytou", "domates"), ("potato", "pıteytou", "patates"), ("onion", "anyın", "soğan"), ("egg", "eg", "yumurta"),
+ ("rice", "rays", "pirinç, pilav"), ("pasta", "pastı", "makarna"), ("salt", "solt", "tuz"), ("oil", "oyl", "yağ (sıvı)"), ("juice", "cuus", "meyve suyu"),
+ ("kilo", "kiilou", "kilo"), ("bakery", "beykıri", "fırın (ekmekçi)"), ("a lot of", "ı lat ıv", "çok, bir sürü"), ("a few", "ı fyuu", "birkaç"), ("empty", "empti", "boş"), ("full", "ful", "dolu"),
+ ("How much rice do we have?", "hau maç rays du vi hev", "Ne kadar pirincimiz var?"), ("How many eggs do you need?", "hau meni egz du yu niid", "Kaç yumurta lazım?"),
+ ("We don't have much milk.", "vi dount hev maç milk", "Çok sütümüz yok."), ("There are a few apples.", "deır ar ı fyuu epılz", "Birkaç elma var."),
+ ("I eat a lot of fruit.", "ay iit ı lat ıv fruut", "Çok meyve yerim."), ("The bag is full.", "dı beg iz ful", "Çanta dolu."),
+]
+
+READS = {
+ "r56": ("A message from Anna", [
+   "Hi Tom! Can you go to the supermarket after work? We don't have much food at home. There are a few eggs and a little rice, but we don't have any fruit.",
+   "Please buy a kilo of apples, six oranges and a lot of vegetables: tomatoes, potatoes and onions. We also need oil and salt. Don't buy bread. I'll go to the bakery tomorrow morning. Thanks! Anna"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 17, 21 · A2: 43, 48)
+ mc(0, "Kafede <b>Anything else?</b> dediler. Başka bir şey istemiyorsun. Ne dersin?", ["No, thank you. That's all.", "Yes, I am.", "No, I don't have.", "That's all, yes please."], "That's all: hepsi bu kadar.", say="No, thank you. That's all."),
+ build(0, "“Sütsüz bir kahve istiyorum” cümlesini kur.", "I'd like a coffee without milk.", ["with", "want"], "Without: -siz. I'd like: istiyorum (kibar)."),
+ au(0, "I don't eat meat.", ["I don't eat meat.", "I don't eat fish.", "I eat meat.", "He doesn't eat meat."], "“Et yemem” hangisi?", "Don't eat: yemem. Meat: et."),
+ mc(0, "<b>I'm hungry</b> ne demek?", ["Açım", "Susadım", "Yorgunum", "Hastayım"], "Hungry: aç. Thirsty: susamış.", say="I'm hungry."),
+ fill(0, "Boşluğu doldur: <b>I ___ (forget) my umbrella at home yesterday.</b>", ["forgot"], "forget fiilinin geçmişi forgot.", "I forgot my umbrella at home yesterday."),
+ typ(0, "I woke up early.", "“Erken uyandım” cümlesini İngilizce yaz (dört kelime).", "I woke up early. Wake up → woke up."),
+ match(0, "Öğünleri anlamlarıyla eşleştir.", [("breakfast", "kahvaltı"), ("lunch", "öğle yemeği"), ("dinner", "akşam yemeği"), ("shower", "duş")], "Üçü öğün, biri değil: shower duş demek."),
+ # --- 1 · yiyecekler
+ info(1, "Markette: yiyecekler", ["<b>food</b> yiyecek, <b>fruit</b> meyve, <b>vegetable</b> sebze demek. Meyveler: <b>apple</b> elma, <b>orange</b> portakal. Sebzeler: <b>tomato</b> domates, <b>potato</b> patates, <b>onion</b> soğan.", "<b>egg</b> yumurta. Sesli harfle başlayan kelimenin önüne an gelir: <b>an apple</b>, <b>an orange</b>, <b>an onion</b>, <b>an egg</b>.", "Tomato ve potato çoğulda <b>-es</b> alır: <b>tomatoes</b>, <b>potatoes</b>. Ekmek <b>bakery</b>den alınır: fırın."],
+  [("food", "fuud", "yiyecek"), ("fruit", "fruut", "meyve"), ("vegetable", "vectıbıl", "sebze"), ("an apple", "en epıl", "bir elma"), ("an orange", "en orınc", "bir portakal"), ("a tomato → tomatoes", "ı tımeytou → tımeytouz", "domates → domatesler", "a tomato, tomatoes"), ("a potato → potatoes", "ı pıteytou → pıteytouz", "patates → patatesler", "a potato, potatoes"), ("an onion", "en anyın", "bir soğan"), ("an egg", "en eg", "bir yumurta"), ("bakery", "beykıri", "fırın")]),
+ mc(1, "<b>vegetable</b> ne demek?", ["Sebze", "Meyve", "Yiyecek", "Yumurta"], "Vegetable: sebze. Fruit: meyve.", say="vegetable"),
+ mc(1, "<b>onion</b> ne demek?", ["Soğan", "Patates", "Portakal", "Domates"], "Onion: soğan. Okunuşu “anyın”.", say="onion"),
+ au(1, "I need tomatoes and potatoes.", ["I need tomatoes and potatoes.", "I need tomatoes and onions.", "I need a tomato and a potato.", "I need potatoes and eggs."], "“Domates ve patates lazım” hangisi?", "Tomatoes: domatesler. Potatoes: patatesler."),
+ mc(1, "Boşluğu doldur: <b>I eat ___ apple every day.</b>", ["an", "a", "any", "much"], "Apple sesli harfle başlar: an apple.", say="I eat an apple every day."),
+ match(1, "Yiyecekleri anlamlarıyla eşleştir.", [("apple", "elma"), ("orange", "portakal"), ("egg", "yumurta"), ("potato", "patates")], "Dördü de tek tek sayılabilir."),
+ build(1, "“Fırından ekmek aldım” cümlesini kur.", "I bought bread at the bakery.", ["buy", "pharmacy"], "At the bakery: fırından, fırında."),
+ typ(1, "Fruit and vegetables.", "“Meyve ve sebze” ifadesini İngilizce yaz (üç kelime; sebze çoğul).", "fruit and vegetables. Fruit: f-r-u-i-t."),
+ mc(1, "<b>tomato</b> kelimesinin çoğulu hangisi?", ["tomatoes", "tomatos", "tomatoies", "tomato"], "Tomato ve potato çoğulda -es alır.", say="tomatoes"),
+ # --- 2 · sayılabilen, sayılamayan · How much, How many
+ info(2, "Sayılır mı, sayılmaz mı? · How much, How many", ["İngilizcede isimler ikiye ayrılır. <b>Sayılabilenler</b> tek tek sayılır ve çoğul olur: <b>an egg, two eggs</b>; <b>an apple, three apples</b>.", "<b>Sayılamayanlar</b> tek tek sayılmaz, çoğul olmaz, önlerine a ya da an gelmez: <b>rice</b> pirinç, <b>pasta</b> makarna, <b>salt</b> tuz, <b>oil</b> yağ, <b>juice</b> meyve suyu. Bildiklerinden <b>milk, water, bread, cheese, sugar, money</b> de böyledir. Ölçüyle söylenir: <b>two kilos of rice</b> iki kilo pirinç.", "Soru da buna göre değişir: sayılabilenle <b>How many…?</b> kaç tane, sayılamayanla <b>How much…?</b> ne kadar."],
+  [("rice", "rays", "pirinç, pilav"), ("pasta", "pastı", "makarna"), ("salt", "solt", "tuz"), ("oil", "oyl", "yağ"), ("juice", "cuus", "meyve suyu"), ("two kilos of rice", "tuu kiilouz ıv rays", "iki kilo pirinç"), ("How many eggs do you need?", "hau meni egz du yu niid", "Kaç yumurta lazım?"), ("How much rice do we have?", "hau maç rays du vi hev", "Ne kadar pirincimiz var?")]),
+ mc(2, "Hangisi sayılamayan bir isim?", ["rice", "egg", "apple", "potato"], "Pirinç tek tek sayılmaz; “two rices” denmez."),
+ mc(2, "Boşluğu doldur: <b>How ___ eggs do you need?</b>", ["many", "much", "more", "old"], "Eggs sayılabilir: How many…?", say="How many eggs do you need?"),
+ mc(2, "Boşluğu doldur: <b>How ___ milk do we have?</b>", ["much", "many", "more", "long"], "Milk sayılamaz: How much…?", say="How much milk do we have?"),
+ au(2, "How much rice do we have?", ["How much rice do we have?", "How much rice do you have?", "How many eggs do we have?", "How much juice do we have?"], "“Ne kadar pirincimiz var?” hangisi?", "Rice: pirinç. We: biz."),
+ mc(2, "Hangisi doğru?", ["I need two kilos of potatoes.", "I need two kilo of potato.", "I need two kilos potatoes.", "I need two of kilos potatoes."], "Ölçü + of + isim: two kilos of potatoes.", say="I need two kilos of potatoes."),
+ mc(2, "Hangisi YANLIŞ?", ["I'd like a rice.", "I'd like some rice.", "I'd like an apple.", "I'd like two apples."], "Rice sayılamaz; önüne a gelmez. Some rice denir."),
+ fill(2, "Boşluğu doldur: <b>How ___ oranges do you want?</b>", ["many"], "Oranges sayılabilir: How many…?", "How many oranges do you want?"),
+ fill(2, "Boşluğu doldur: <b>How ___ salt do you need?</b>", ["much"], "Salt sayılamaz: How much…?", "How much salt do you need?"),
+ build(2, "“Bir kilo pirinç ve altı yumurta lütfen” cümlesini kur.", "A kilo of rice and six eggs, please.", ["kilos", "much"], "A kilo of rice: bir kilo pirinç."),
+ # --- 3 · much, many, a lot of
+ info(3, "much, many, a lot of", ["“Çok” demenin üç yolu var. Olumlu cümlede en doğalı <b>a lot of</b>: <b>I eat a lot of fruit.</b> Çok meyve yerim. Sayılabilenle de sayılamayanla da kullanılır: <b>a lot of apples</b>, <b>a lot of rice</b>.", "Olumsuz cümlede ve soruda <b>much</b> (sayılamayanla) ve <b>many</b> (sayılabilenle) kullanılır: <b>We don't have much milk.</b> Çok sütümüz yok. <b>We don't have many eggs.</b> Çok yumurtamız yok.", "Kısaca: much + sayılamayan, many + sayılabilen, a lot of + ikisi de."],
+  [("a lot of", "ı lat ıv", "çok, bir sürü"), ("I eat a lot of fruit.", "ay iit ı lat ıv fruut", "Çok meyve yerim."), ("There are a lot of people.", "deır ar ı lat ıv piipıl", "Çok insan var."), ("We don't have much milk.", "vi dount hev maç milk", "Çok sütümüz yok."), ("We don't have many eggs.", "vi dount hev meni egz", "Çok yumurtamız yok."), ("Do you eat much meat?", "du yu iit maç miit", "Çok et yer misin?")]),
+ mc(3, "<b>I eat a lot of fruit</b> ne demek?", ["Çok meyve yerim", "Biraz meyve yerim", "Hiç meyve yemem", "Meyve yemeyi severim"], "A lot of: çok.", say="I eat a lot of fruit."),
+ mc(3, "Boşluğu doldur: <b>We don't have ___ milk.</b>", ["much", "many", "a", "an"], "Milk sayılamaz; olumsuzda much.", say="We don't have much milk."),
+ mc(3, "Boşluğu doldur: <b>There aren't ___ shops in this village.</b>", ["many", "much", "a", "very"], "Shops sayılabilir; olumsuzda many.", say="There aren't many shops in this village."),
+ au(3, "She drinks a lot of water.", ["She drinks a lot of water.", "She drinks a little water.", "She doesn't drink much water.", "She drinks a lot of coffee."], "“Çok su içer” hangisi?", "A lot of water: çok su."),
+ mc(3, "Hangisi doğru?", ["I have a lot of friends in this city.", "I have much friends in this city.", "I have a lot friends in this city.", "I have a lots of friends in this city."], "Olumlu cümlede a lot of; of unutulmaz.", say="I have a lot of friends in this city."),
+ build(3, "“Çok paramız yok” cümlesini kur.", "We don't have much money.", ["many", "lot"], "Money sayılamaz: much money."),
+ fill(3, "Boşluğu doldur: <b>There are a ___ of people at the market today.</b>", ["lot"], "a lot of people: çok insan.", "There are a lot of people at the market today."),
+ fill(3, "Boşluğu doldur (çok): <b>I don't eat ___ meat.</b>", ["much"], "Meat sayılamaz; olumsuzda much.", "I don't eat much meat."),
+ typ(3, "We don't have much milk.", "“Çok sütümüz yok” cümlesini İngilizce yaz (We ile başla).", "We don't have much milk.", ans=["We don't have much milk", "We do not have much milk"]),
+ # --- 4 · a few, a little · empty, full · okuma
+ info(4, "a few, a little · empty, full", ["“Biraz, az miktarda” demenin de iki yolu var. Sayılabilenle <b>a few</b>: <b>There are a few apples.</b> Birkaç elma var. Sayılamayanla <b>a little</b>: <b>There is a little milk.</b> Biraz süt var.", "A little'ı biliyorsun: <b>I speak a little English.</b>", "İki sıfat daha: <b>empty</b> boş, <b>full</b> dolu. <b>The bag is full.</b> Çanta dolu. <b>The bus is empty.</b> Otobüs boş."],
+  [("a few", "ı fyuu", "birkaç"), ("There are a few apples.", "deır ar ı fyuu epılz", "Birkaç elma var."), ("a little", "ı litıl", "biraz"), ("There is a little milk.", "deır iz ı litıl milk", "Biraz süt var."), ("empty", "empti", "boş"), ("full", "ful", "dolu"), ("The bag is full.", "dı beg iz ful", "Çanta dolu."), ("The bus is empty.", "dı bas iz empti", "Otobüs boş.")]),
+ mc(4, "<b>a few eggs</b> ne demek?", ["Birkaç yumurta", "Çok yumurta", "Hiç yumurta yok", "Bir yumurta"], "A few: birkaç.", say="a few eggs"),
+ mc(4, "Boşluğu doldur: <b>There is ___ oil in the kitchen.</b>", ["a little", "a few", "many", "an"], "Oil sayılamaz: a little oil.", say="There is a little oil in the kitchen."),
+ mc(4, "Boşluğu doldur: <b>I have ___ friends in Berlin.</b>", ["a few", "a little", "much", "an"], "Friends sayılabilir: a few friends.", say="I have a few friends in Berlin."),
+ au(4, "The bag is full.", ["The bag is full.", "The bag is empty.", "The bus is full.", "The bag is small."], "“Çanta dolu” hangisi?", "Full: dolu. Empty: boş."),
+ mc(4, "<b>empty</b> kelimesinin zıttı hangisi?", ["full", "heavy", "low", "slow"], "Empty: boş. Full: dolu."),
+ build(4, "“Biraz tuz ve birkaç domates lazım” cümlesini kur.", "I need a little salt and a few tomatoes.", ["much", "many"], "Salt sayılamaz: a little. Tomatoes sayılabilir: a few."),
+ fill(4, "Boşluğu doldur (birkaç): <b>We have a ___ potatoes.</b>", ["few"], "Potatoes sayılabilir: a few potatoes.", "We have a few potatoes."),
+ typ(4, "The bag is full.", "“Çanta dolu” cümlesini İngilizce yaz (dört kelime).", "The bag is full. Full: çift l."),
+ read("r56", mc(4, "Evde ne var?", ["Birkaç yumurta ve biraz pirinç", "Çok meyve ve sebze", "Birkaç elma ve biraz süt", "Hiçbir şey yok"], "There are a few eggs and a little rice.")),
+ read("r56", tf(4, "Tom ekmek de almalı.", False, "Don't buy bread: ekmek alma. Anna yarın fırına gidecek.")),
+ read("r56", mc(4, "Anna kaç portakal istiyor?", ["Altı tane", "Bir kilo", "Birkaç tane", "Çok"], "Six oranges: altı portakal. Bir kilo olan elma.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("How much rice do we have?", "hau maç rays du vi hev", "Ne kadar pirincimiz var?"), ("How many eggs do you need?", "hau meni egz du yu niid", "Kaç yumurta lazım?"), ("We don't have much milk.", "vi dount hev maç milk", "Çok sütümüz yok."), ("I eat a lot of fruit.", "ay iit ı lat ıv fruut", "Çok meyve yerim.")]),
+ order(5, "Pazardaki konuşmayı sıraya diz.", ["Good morning. I'd like some tomatoes, please.", "Of course. How many kilos?", "Two kilos, please. And a few onions.", "Here you are. Anything else?", "No, thank you. That's all. How much is it?"], "İstek, miktar sorusu, miktar, “başka?” sorusu, hesap.", say="@d56"),
+ lau(5, "@d56a", "Dinle. Anna ile Tom mutfakta. Evde hangisinden çok var?", "Tom <b>We have a lot of tomatoes</b> dedi. Hangisinden çok var?", ["Domates", "Soğan", "Makarna", "Yumurta"], "A lot of tomatoes: çok domates.", ll=True),
+ lau(5, "@d56a", "Yeniden dinle. Evde kaç soğan var?", "Tom <b>We don't have many onions. Only two</b> dedi. Kaç soğan var?", ["İki", "Hiç yok", "Birkaç kilo", "Altı"], "Only two: yalnızca iki.", ll=True),
+ lau(5, "@d56a", "Son kez dinle. Tom marketten ne alacak?", "Tom <b>I'll buy pasta and a few onions</b> dedi. Ne alacak?", ["Makarna ve birkaç soğan", "Domates ve makarna", "Yalnızca soğan", "Pirinç ve birkaç domates"], "Pasta and a few onions: makarna ve birkaç soğan.", ll=True, tr=True),
+ build(5, "Dinle ve cümleyi kur.", "There are a few apples on the table.", ["little", "is"], "Apples sayılabilir: a few apples.", listen=True),
+ mc(5, "Hangisi doğru?", ["How much money do you need?", "How many money do you need?", "How much moneys do you need?", "How much money you need do?"], "Money sayılamaz: How much money…?", say="How much money do you need?"),
+ fill(5, "Boşluğu doldur: <b>How ___ people live in this flat?</b>", ["many"], "People sayılabilir: How many people…?", "How many people live in this flat?"),
+ typ(5, "I eat a lot of fruit.", "“Çok meyve yerim” cümlesini İngilizce yaz (altı kelime).", "I eat a lot of fruit. Kalıp: a lot of."),
+ match(5, "İfadeleri anlamlarıyla eşleştir.", [("a lot of", "çok"), ("a few", "birkaç"), ("empty", "boş"), ("full", "dolu")], "Miktar söylerken en çok bunları kullanırsın."),
+ mc(5, "<b>much</b> hangisiyle kullanılır?", ["salt", "eggs", "apples", "onions"], "Much sayılamayanla kullanılır: much salt."),
+ mc(5, "Alışveriş listeni doğru anlatan hangisi?", ["We need a lot of vegetables, a few eggs and a little oil.", "We need a lot vegetables, a little eggs and a few oil.", "We need much vegetables, a few egg and a little oils.", "We need many vegetable, a few eggs and a few oil."], "Sayılabilenle a few, sayılamayanla a little, ikisiyle de a lot of.", say="We need a lot of vegetables, a few eggs and a little oil."),
+]
+
+LESSON = lesson(56, "Ne kadar, kaç tane?", "sayılabilen ve sayılamayan isimler · How much, How many · much, many, a lot of, a few, a little",
+  ["Tekrar · Ders 1–52", "56.1 · Markette: yiyecekler", "56.2 · How much? How many?", "56.3 · much, many, a lot of", "56.4 · a few, a little", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–52'nin") + ["Boşluk doldurma sorularında cevabı klavyeyle yazarsın. Uzun dinlemede “Yavaş dinle” düğmesi kaydı yavaşlatır."], minutes=20, reads=READS)
+DIALOGS = {
+ "d56": [("f", "Good morning. I'd like some tomatoes, please."), ("m", "Of course. How many kilos?"), ("f", "Two kilos, please. And a few onions."), ("m", "Here you are. Anything else?"), ("f", "No, thank you. That's all. How much is it?")],
+ "d56a": [("f", "Tom, I'm cooking dinner tonight. Do we have any tomatoes?"), ("m", "Yes, we have a lot of tomatoes, but we don't have many onions."), ("f", "How many onions do we have?"), ("m", "Only two. And we don't have any pasta. The bag is empty."), ("f", "Can you go to the supermarket, please?"), ("m", "OK. I'll buy pasta and a few onions.")],
+}

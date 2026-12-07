@@ -1,0 +1,102 @@
+from dsl import *
+
+WORDS = [
+ ("than", "den", "-den, -dan (karşılaştırmada)", "cheaper than"), ("more", "mor", "daha; daha çok"), ("better", "betır", "daha iyi"), ("worse", "vörs", "daha kötü"),
+ ("which", "viç", "hangi, hangisi"), ("price", "prays", "fiyat"), ("quality", "kvalıti", "kalite"), ("cost", "kost", "tutmak, fiyatı olmak"),
+ ("laptop", "leptap", "dizüstü bilgisayar"), ("screen", "skriin", "ekran"), ("battery", "betıri", "pil, batarya"),
+ ("fast", "fest", "hızlı"), ("slow", "slou", "yavaş"), ("heavy", "hevi", "ağır"), ("light", "layt", "hafif"),
+ ("useful", "yuusfıl", "kullanışlı, yararlı"), ("comfortable", "kamftıbıl", "rahat"), ("important", "importınt", "önemli"), ("beautiful", "byuutıfıl", "güzel"),
+ ("high", "hay", "yüksek"), ("low", "lou", "düşük"),
+ ("This phone is cheaper than that phone.", "dis foun iz çiipır den det foun", "Bu telefon şu telefondan daha ucuz."),
+ ("This laptop is more expensive.", "dis leptap iz mor ikspensiv", "Bu dizüstü bilgisayar daha pahalı."),
+ ("Which is better?", "viç iz betır", "Hangisi daha iyi?"), ("How much does it cost?", "hau maç daz it kost", "Kaça? Fiyatı ne kadar?"),
+]
+
+READS = {
+ "r53": ("Two laptops", [
+   "Ali wants to buy a new laptop. The first laptop costs five hundred euros. It is light and fast, but the screen is small.",
+   "The second laptop costs seven hundred euros. It is heavier and more expensive, but the screen is bigger and the battery is better. Ali often works on the train, so a light laptop is more useful for him. He buys the first laptop."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 26, 39 · A2: 41, 42, 47, 51)
+ mc(0, "Boşluğu doldur: <b>These shoes are ___ expensive.</b> (Fazla pahalı.)", ["too", "to", "two", "much"], "too + sıfat: fazla. Too expensive: fazla pahalı.", say="These shoes are too expensive."),
+ au(0, "How much is this jacket?", ["How much is this jacket?", "How much is that jacket?", "How many jackets are there?", "How much is this shirt?"], "“Bu ceket ne kadar?” hangisi?", "This: bu. Jacket: ceket."),
+ build(0, "“Dün bir ceket ve ayakkabı aldım” cümlesini kur.", "I bought a jacket and shoes yesterday.", ["buy", "was"], "Buy fiilinin geçmişi bought."),
+ mc(0, "<b>Why did you come here?</b> diye sordular. İş buldun. Ne dersin?", ["Because I found a job.", "So I found a job.", "Because I find a job yesterday.", "Why I found a job."], "Why sorusuna because ile cevap verilir. Find → found.", say="Because I found a job."),
+ fill(0, "Boşluğu doldur: <b>I ___ (lose) my suitcase at the airport.</b>", ["lost"], "lose fiilinin geçmişi lost.", "I lost my suitcase at the airport."),
+ mc(0, "“Para biriktireceğim” nasıl denir?", ["I'm going to save money.", "I going to save money.", "I'm go to save money.", "I'm going save money."], "Plan: am + going to + fiil.", say="I'm going to save money."),
+ typ(0, "It might rain tomorrow.", "“Yarın yağmur yağabilir” cümlesini İngilizce yaz (It ile başla).", "It might rain tomorrow. Might: olabilir."),
+ # --- 1 · -er + than
+ info(1, "Daha ucuz: sıfat + -er + than", ["İki şeyi karşılaştırırken kısa sıfatın sonuna <b>-er</b> eklenir: <b>cheap → cheaper</b> daha ucuz, <b>small → smaller</b> daha küçük, <b>old → older</b> daha eski, daha yaşlı.", "“-den, -dan” demek için <b>than</b> kullanılır: <b>This phone is cheaper than that phone.</b> Bu telefon şu telefondan daha ucuz.", "Yeni kelimeler: <b>fast</b> hızlı, <b>slow</b> yavaş, <b>laptop</b> dizüstü bilgisayar."],
+  [("cheap → cheaper", "çiip → çiipır", "ucuz → daha ucuz", "cheap, cheaper"), ("small → smaller", "smol → smolır", "küçük → daha küçük", "small, smaller"), ("fast → faster", "fest → festır", "hızlı → daha hızlı", "fast, faster"), ("slow → slower", "slou → slouır", "yavaş → daha yavaş", "slow, slower"), ("This phone is cheaper than that phone.", "dis foun iz çiipır den det foun", "Bu telefon şu telefondan daha ucuz."), ("My laptop is older than your laptop.", "may leptap iz ouldır den yur leptap", "Benim dizüstü bilgisayarım seninkinden daha eski.")]),
+ mc(1, "<b>cheaper</b> ne demek?", ["Daha ucuz", "En ucuz", "Çok ucuz", "Ucuz değil"], "cheap: ucuz. cheaper: daha ucuz.", say="cheaper"),
+ mc(1, "Boşluğu doldur: <b>This phone is cheaper ___ that phone.</b>", ["than", "then", "that", "from"], "Karşılaştırmada than kullanılır. Then “sonra” demektir; karıştırma.", say="This phone is cheaper than that phone."),
+ au(1, "The train is faster than the bus.", ["The train is faster than the bus.", "The bus is faster than the train.", "The train is slower than the bus.", "The train is fast and the bus is slow."], "“Tren otobüsten daha hızlı” hangisi?", "Faster: daha hızlı. Than'den önceki daha hızlı olandır."),
+ fill(1, "Boşluğu doldur: <b>My room is ___ (small) than your room.</b>", ["smaller"], "small + er: smaller.", "My room is smaller than your room."),
+ build(1, "“Erkek kardeşim benden daha uzun” cümlesini kur.", "My brother is taller than me.", ["tall", "then"], "tall + er: taller. Than'den sonra me gelir."),
+ mc(1, "<b>The bus is slower than the metro</b> ne demek?", ["Otobüs metrodan daha yavaş", "Metro otobüsten daha yavaş", "Otobüs metrodan daha hızlı", "Otobüs ve metro yavaş"], "Slower: daha yavaş.", say="The bus is slower than the metro."),
+ match(1, "Sıfatı karşılaştırma hâliyle eşleştir.", [("old", "older"), ("young", "younger"), ("cold", "colder"), ("short", "shorter")], "Dördü de kısa sıfat; sonlarına -er gelir."),
+ typ(1, "This laptop is cheaper.", "“Bu dizüstü bilgisayar daha ucuz” cümlesini İngilizce yaz (dört kelime).", "This laptop is cheaper. Cheaper: c-h-e-a-p-e-r."),
+ mc(1, "Hangisi doğru?", ["Ankara is colder than Istanbul.", "Ankara is more cold than Istanbul.", "Ankara is colder then Istanbul.", "Ankara is cold than Istanbul."], "Kısa sıfat -er alır, ardından than gelir.", say="Ankara is colder than Istanbul."),
+ # --- 2 · yazım
+ info(2, "Yazım: bigger, easier, nicer", ["Yazarken üç küçük kural var. Bir: kısa sıfat <b>sesli + sessiz</b> harfle bitiyorsa son harf çift yazılır: <b>big → bigger</b>, <b>hot → hotter</b>.", "İki: sıfat <b>-y</b> ile bitiyorsa y, i olur: <b>easy → easier</b>, <b>heavy → heavier</b>, <b>happy → happier</b>, <b>busy → busier</b>.", "Üç: sıfat <b>-e</b> ile bitiyorsa yalnız <b>-r</b> eklenir: <b>nice → nicer</b>, <b>late → later</b>. Yeni kelimeler: <b>heavy</b> ağır, <b>light</b> hafif, <b>screen</b> ekran, <b>battery</b> pil."],
+  [("big → bigger", "big → bigır", "büyük → daha büyük", "big, bigger"), ("hot → hotter", "hat → hatır", "sıcak → daha sıcak", "hot, hotter"), ("easy → easier", "iizi → iiziır", "kolay → daha kolay", "easy, easier"), ("heavy → heavier", "hevi → heviır", "ağır → daha ağır", "heavy, heavier"), ("light → lighter", "layt → laytır", "hafif → daha hafif", "light, lighter"), ("This screen is bigger.", "dis skriin iz bigır", "Bu ekran daha büyük."), ("This laptop is heavier than that laptop.", "dis leptap iz heviır den det leptap", "Bu dizüstü bilgisayar şundan daha ağır.")]),
+ mc(2, "<b>big</b> sıfatının karşılaştırma hâli hangisi?", ["bigger", "biger", "more big", "biggier"], "Sesli + sessiz harfle bitiyor: g çift yazılır, bigger.", say="bigger"),
+ fill(2, "Boşluğu doldur: <b>This lesson is ___ (easy) than the last lesson.</b>", ["easier"], "-y ile biten sıfatta y, i olur: easier.", "This lesson is easier than the last lesson."),
+ mc(2, "<b>heavy</b> ne demek?", ["Ağır", "Hafif", "Hızlı", "Yavaş"], "Heavy: ağır. Zıttı light: hafif.", say="heavy"),
+ au(2, "My bag is lighter than your bag.", ["My bag is lighter than your bag.", "My bag is heavier than your bag.", "Your bag is lighter than my bag.", "My bag is light and your bag is heavy."], "“Benim çantam seninkinden daha hafif” hangisi?", "Lighter: daha hafif."),
+ build(2, "“Bugün dünden daha sıcak” cümlesini kur.", "Today is hotter than yesterday.", ["hot", "more"], "hot → hotter: t çift yazılır."),
+ mc(2, "Hangisi doğru yazılmış?", ["happier", "happyer", "happer", "more happier"], "happy → happier: y, i olur.", say="happier"),
+ match(2, "Sıfatı karşılaştırma hâliyle eşleştir.", [("hot", "hotter"), ("busy", "busier"), ("nice", "nicer"), ("late", "later")], "Üç yazım kuralından birer örnek; later'ı “daha sonra” diye de biliyorsun."),
+ typ(2, "This screen is bigger.", "“Bu ekran daha büyük” cümlesini İngilizce yaz (dört kelime).", "This screen is bigger. Bigger: çift g."),
+ fill(2, "Boşluğu doldur: <b>My suitcase is ___ (heavy) than your suitcase.</b>", ["heavier"], "heavy → heavier: y, i olur.", "My suitcase is heavier than your suitcase."),
+ # --- 3 · more + uzun sıfat
+ info(3, "Uzun sıfatlar: more expensive", ["Uzun sıfatlara -er eklenmez; önlerine <b>more</b> gelir: <b>expensive → more expensive</b> daha pahalı, <b>difficult → more difficult</b> daha zor.", "Kabaca kural: tek heceli sıfat -er alır (cheap, fast). -y ile biten iki heceliler de -er alır: easier, happier. Öbür uzun sıfatlar more alır: more useful, more expensive.", "Yeni sıfatlar: <b>useful</b> kullanışlı, <b>comfortable</b> rahat, <b>important</b> önemli, <b>beautiful</b> güzel. İkisi birlikte kullanılmaz: more cheaper yanlıştır."],
+  [("more expensive", "mor ikspensiv", "daha pahalı"), ("more comfortable", "mor kamftıbıl", "daha rahat"), ("more important", "mor importınt", "daha önemli"), ("more beautiful", "mor byuutıfıl", "daha güzel"), ("more useful", "mor yuusfıl", "daha kullanışlı"), ("This laptop is more expensive.", "dis leptap iz mor ikspensiv", "Bu dizüstü bilgisayar daha pahalı."), ("These shoes are more comfortable than those shoes.", "diiz şuuz ar mor kamftıbıl den douz şuuz", "Bu ayakkabılar şunlardan daha rahat.")]),
+ mc(3, "<b>comfortable</b> ne demek?", ["Rahat", "Kullanışlı", "Önemli", "Güzel"], "Comfortable: rahat. Okunuşu “kamftıbıl”.", say="comfortable"),
+ mc(3, "Boşluğu doldur: <b>This jacket is ___ expensive than that coat.</b>", ["more", "much", "very", "than"], "Uzun sıfatın önüne more gelir: more expensive than…", say="This jacket is more expensive than that coat."),
+ mc(3, "Hangisi doğru?", ["This chair is more comfortable.", "This chair is comfortabler.", "This chair is more comfortabler.", "This chair is comfortable than."], "Uzun sıfat: more comfortable. -er eklenmez.", say="This chair is more comfortable."),
+ au(3, "Family is more important than money.", ["Family is more important than money.", "Money is more important than family.", "Family is important and money is important.", "Family is more important than work."], "“Aile paradan daha önemlidir” hangisi?", "More important than: -den daha önemli."),
+ fill(3, "Boşluğu doldur (iki kelime): <b>This flat is ___ (beautiful) than my flat.</b>", ["more beautiful"], "Uzun sıfat: more beautiful.", "This flat is more beautiful than my flat."),
+ build(3, "“Bu telefon daha kullanışlı” cümlesini kur.", "This phone is more useful.", ["usefuler", "than"], "useful uzun sayılır: more useful."),
+ mc(3, "Hangisi YANLIŞ?", ["This hotel is more cheaper.", "This hotel is cheaper.", "This hotel is more expensive.", "This hotel is more comfortable."], "More ile -er birlikte kullanılmaz: cheaper yeter."),
+ match(3, "Sıfatları anlamlarıyla eşleştir.", [("useful", "kullanışlı"), ("comfortable", "rahat"), ("important", "önemli"), ("beautiful", "güzel")], "Dördü de uzun sıfat; more ile karşılaştırılır."),
+ typ(3, "This laptop is more expensive.", "“Bu dizüstü bilgisayar daha pahalı” cümlesini İngilizce yaz (beş kelime).", "This laptop is more expensive."),
+ # --- 4 · better, worse, which, cost
+ info(4, "better, worse · Which is better? · How much does it cost?", ["İki sıfat kurala uymaz: <b>good → better</b> daha iyi, <b>bad → worse</b> daha kötü. Gooder ya da badder diye bir kelime yoktur.", "İki şeyden birini sorarken <b>which</b> kullanılır: <b>Which is better?</b> Hangisi daha iyi? <b>Which phone is cheaper?</b> Hangi telefon daha ucuz?", "Fiyat sormanın ikinci yolu: <b>How much does it cost?</b> Kaça? Cevap: <b>It costs fifty euros.</b> Yeni kelimeler: <b>price</b> fiyat, <b>quality</b> kalite, <b>high</b> yüksek, <b>low</b> düşük."],
+  [("good → better", "gud → betır", "iyi → daha iyi", "good, better"), ("bad → worse", "bed → vörs", "kötü → daha kötü", "bad, worse"), ("Which is better?", "viç iz betır", "Hangisi daha iyi?"), ("The battery is worse.", "dı betıri iz vörs", "Pili daha kötü."), ("How much does it cost?", "hau maç daz it kost", "Kaça? Fiyatı ne kadar?"), ("It costs fifty euros.", "it kosts fifti yuroz", "Elli avro tutuyor."), ("The price is high, but the quality is low.", "dı prays iz hay, bat dı kvalıti iz lou", "Fiyat yüksek ama kalite düşük.")]),
+ mc(4, "<b>bad</b> sıfatının karşılaştırma hâli hangisi?", ["worse", "badder", "more bad", "bader"], "Bad düzensizdir: worse. Okunuşu “vörs”.", say="worse"),
+ mc(4, "Boşluğu doldur: <b>This phone is ___ than my old phone.</b> (Daha iyi.)", ["better", "gooder", "more good", "more better"], "Good düzensizdir: better.", say="This phone is better than my old phone."),
+ mc(4, "İki telefona bakıyorsun. “Hangisi daha ucuz?” nasıl sorarsın?", ["Which is cheaper?", "Who is cheaper?", "Which is more cheap?", "Where is cheaper?"], "İki şeyden biri sorulurken which kullanılır.", say="Which is cheaper?"),
+ au(4, "How much does it cost?", ["How much does it cost?", "How much is the coat?", "How many does it cost?", "How much did it cost?"], "“Kaça?” hangisi?", "Cost: tutmak. Does ile geniş zaman sorusu."),
+ fill(4, "Boşluğu doldur: <b>The weather today is ___ (bad) than yesterday.</b>", ["worse"], "bad → worse.", "The weather today is worse than yesterday."),
+ build(4, "“Fiyat daha düşük ama kalite daha kötü” cümlesini kur.", "The price is lower, but the quality is worse.", ["higher", "better"], "low + er: lower. Bad → worse."),
+ mc(4, "<b>It costs ninety euros</b> ne demek?", ["Doksan avro tutuyor", "Dokuz avro tutuyor", "On dokuz avro tutuyor", "Doksan avro ucuz"], "It costs: tutuyor. Ninety: doksan.", say="It costs ninety euros."),
+ typ(4, "Which is better?", "“Hangisi daha iyi?” sorusunu İngilizce yaz (üç kelime).", "Which is better? Which: w-h-i-c-h."),
+ read("r53", mc(4, "Hangi dizüstü bilgisayar daha pahalı?", ["İkincisi", "Birincisi", "İkisi aynı fiyatta", "Metinde yazmıyor"], "Birincisi 500, ikincisi 700 avro: The second laptop is more expensive.")),
+ read("r53", tf(4, "İkinci bilgisayarın ekranı daha küçük.", False, "The screen is bigger: ekranı daha büyük.")),
+ read("r53", mc(4, "Ali neden birinci bilgisayarı alıyor?", ["Sık sık trende çalışıyor; hafif bilgisayar daha kullanışlı", "İkincisi çok ağır ve pili daha kötü", "Birincinin ekranı daha büyük", "Birincinin pili daha iyi"], "Ali often works on the train, so a light laptop is more useful for him.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("This phone is cheaper than that phone.", "dis foun iz çiipır den det foun", "Bu telefon şu telefondan daha ucuz."), ("This laptop is more expensive.", "dis leptap iz mor ikspensiv", "Bu dizüstü bilgisayar daha pahalı."), ("Which is better?", "viç iz betır", "Hangisi daha iyi?"), ("How much does it cost?", "hau maç daz it kost", "Kaça?")]),
+ order(5, "Telefon alırken geçen konuşmayı sıraya diz.", ["Excuse me. Which phone is better?", "The black phone is faster and the screen is bigger.", "How much does it cost?", "Four hundred euros. The white phone is cheaper.", "Good. I'll take the white phone, please."], "Soru, karşılaştırma, fiyat sorusu, fiyat, karar.", say="@d53"),
+ lau(5, "@d53a", "Dinle. Anna iki daire gördü. Hangisinin kirası daha yüksek?", "Anna <b>The first flat is bigger, but the rent is higher</b> dedi. Hangisinin kirası daha yüksek?", ["Birinci dairenin", "İkinci dairenin", "İkisi aynı", "Anna söylemiyor"], "The rent is higher: kirası daha yüksek. Birinci daire için söyledi.", ll=True),
+ lau(5, "@d53a", "Yeniden dinle. İkinci dairenin kirası ne kadar?", "Anna <b>The second flat costs six hundred</b> dedi. İkinci dairenin kirası ne kadar?", ["Ayda 600 avro", "Ayda 800 avro", "Ayda 700 avro", "Ayda 500 avro"], "The second flat costs six hundred: altı yüz.", ll=True),
+ lau(5, "@d53a", "Son kez dinle. Tom hangi daireyi öneriyor, neden?", "Tom <b>Take the second flat. It is cheaper and more useful for you</b> dedi. Hangisini öneriyor, neden?", ["İkinciyi; daha ucuz ve Anna için daha kullanışlı", "Birinciyi; daha büyük ve daha güzel", "İkinciyi; daha büyük ve daha yeni", "Birinciyi; ofise daha yakın"], "Cheaper and more useful: daha ucuz ve daha kullanışlı.", ll=True, tr=True),
+ build(5, "Dinle ve cümleyi kur.", "This laptop is lighter than my old laptop.", ["heavier", "then"], "Lighter than: -den daha hafif.", listen=True),
+ mc(5, "Hangisi doğru?", ["My new job is better than my old job.", "My new job is gooder than my old job.", "My new job is more better than my old job.", "My new job is better then my old job."], "Good → better; ardından than.", say="My new job is better than my old job."),
+ fill(5, "Boşluğu doldur: <b>Life in a village is ___ (slow) than life in a city.</b>", ["slower"], "slow + er: slower.", "Life in a village is slower than life in a city."),
+ typ(5, "How much does it cost?", "“Kaça?” sorusunu İngilizce yaz (How much ile başla, beş kelime).", "How much does it cost?"),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("price", "fiyat"), ("quality", "kalite"), ("screen", "ekran"), ("battery", "pil")], "Telefon ya da bilgisayar alırken soracağın dört şey."),
+ mc(5, "İki telefonu doğru karşılaştıran hangisi?", ["The black phone is faster, but the white phone is cheaper.", "The black phone is more fast, but the white phone is more cheap.", "The black phone is faster, but the white phone is cheaper than.", "The black phone faster, but the white phone cheaper."], "Kısa sıfatlar -er alır; than yalnız ikinci şey söylenirse gelir.", say="The black phone is faster, but the white phone is cheaper."),
+]
+
+LESSON = lesson(53, "Daha ucuz, daha iyi", "karşılaştırma: -er, more, than · better, worse · Which is better?",
+  ["Tekrar · Ders 1–52", "53.1 · cheaper than", "53.2 · Yazım: bigger, easier", "53.3 · more expensive", "53.4 · better, worse · Which…?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–52'nin") + ["Boşluk doldurma sorularında cevabı klavyeyle yazarsın. Uzun dinlemede “Yavaş dinle” düğmesi kaydı yavaşlatır."], minutes=20, reads=READS)
+DIALOGS = {
+ "d53": [("m", "Excuse me. Which phone is better?"), ("f", "The black phone is faster and the screen is bigger."), ("m", "How much does it cost?"), ("f", "Four hundred euros. The white phone is cheaper."), ("m", "Good. I'll take the white phone, please.")],
+ "d53a": [("f", "Tom, I saw two flats today."), ("m", "Great. Which is better?"), ("f", "The first flat is bigger and more beautiful, but the rent is higher. It costs eight hundred euros a month."), ("m", "And the second flat?"), ("f", "The second flat costs six hundred. It is smaller, but it is next to my office."), ("m", "Then take the second flat. It is cheaper and more useful for you.")],
+}
+# Okunuş düzeltmesi: ses motoru "Excuse me"yi isim gibi ("ekskyuus") okuyor; fiil olarak "ekskyuuz" olmalı. Konuşma tanıma bu farkı yakalayamaz.
+PHON = {"@d53": [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")]}

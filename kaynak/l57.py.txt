@@ -1,0 +1,100 @@
+from dsl import *
+
+WORDS = [
+ ("something", "samting", "bir şey"), ("anything", "eniting", "(soruda) bir şey; (olumsuzda) hiçbir şey"), ("nothing", "nating", "hiçbir şey"), ("thing", "ting", "şey"), ("each", "iiç", "tanesi, her biri"),
+ ("bottle", "batıl", "şişe"), ("box", "baks", "kutu"), ("packet", "pekıt", "paket"), ("piece", "piis", "parça"), ("slice", "slays", "dilim"), ("glass", "gles", "bardak"), ("cup", "kap", "fincan"),
+ ("basket", "beskıt", "sepet"), ("checkout", "çekaut", "kasa"), ("receipt", "risiit", "fiş"), ("discount", "diskaunt", "indirim"), ("special offer", "speşıl ofır", "kampanya, özel fırsat"),
+ ("return", "ritörn", "iade etmek"), ("refund", "riifand", "para iadesi"), ("exchange", "iksçeync", "değiştirmek (başka ürünle)"), ("queue", "kyuu", "kuyruk, sıra", "in the queue"),
+ ("Is there any bread?", "iz deır eni bred", "Ekmek var mı?"), ("There is no milk.", "deır iz nou milk", "Süt yok."),
+ ("I'd like a bottle of water.", "ayd layk ı batıl ıv votır", "Bir şişe su istiyorum."), ("I'd like to return this.", "ayd layk tu ritörn dis", "Bunu iade etmek istiyorum."),
+ ("Can I have a refund?", "ken ay hev ı riifand", "Paramı geri alabilir miyim?"), ("Do you need anything else?", "du yu niid eniting els", "Başka bir şey lazım mı?"),
+ ("They are two euros each.", "dey ar tuu yuroz iiç", "Tanesi iki avro."),
+]
+
+READS = {
+ "r57": ("SPECIAL OFFERS THIS WEEK", [
+   "Apples and oranges: one euro a kilo. Pasta: two packets for three euros. Juice: two euros each. There is a discount on all vegetables after six in the evening.",
+   "Do you want to return something? Bring the receipt to the checkout. You can have a refund or exchange it. No receipt, no refund."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 14, 17, 32 · A2: 45, 47, 49, 50)
+ mc(0, "Boşluğu doldur: <b>Do you have ___ towels?</b>", ["any", "a", "an", "much"], "Soruda any kullanılır: Do you have any towels?", say="Do you have any towels?"),
+ au(0, "I'd like some cheese, please.", ["I'd like some cheese, please.", "I'd like some chicken, please.", "I'd like some tea, please.", "I like cheese."], "“Biraz peynir istiyorum, lütfen” hangisi?", "Some cheese: biraz peynir."),
+ build(0, "“Bu formu doldurmam gerek” cümlesini kur.", "I need to fill in this form.", ["sign", "needs"], "Need to + fiil. Fill in: doldurmak."),
+ mc(0, "<b>I couldn't speak English two years ago</b> ne demek?", ["İki yıl önce İngilizce konuşamıyordum", "İki yıldır İngilizce konuşuyorum", "İki yıl sonra İngilizce konuşacağım", "İki yıl önce İngilizce konuşabiliyordum"], "Couldn't: geçmişte yapamıyordum.", say="I couldn't speak English two years ago."),
+ fill(0, "Boşluğu doldur: <b>We are ___ to visit London next month.</b>", ["going"], "Plan: are + going to + fiil.", "We are going to visit London next month."),
+ typ(0, "Let's go to the cinema.", "“Hadi sinemaya gidelim” cümlesini İngilizce yaz (Let's ile başla).", "Let's go to the cinema. Let's + fiil: hadi …-elim.", ans=["Let's go to the cinema", "Let us go to the cinema"]),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("cancel", "iptal etmek"), ("change", "değiştirmek"), ("another", "başka bir"), ("instead", "onun yerine")], "Dördü de Ders 49'dan."),
+ # --- 1 · some, any, no
+ info(1, "some, any, no", ["<b>some</b> olumlu cümlede “biraz, birkaç” demek: <b>There is some bread.</b> Biraz ekmek var. <b>any</b> soruda ve olumsuzda kullanılır: <b>Is there any bread?</b> Ekmek var mı? <b>There isn't any milk.</b> Hiç süt yok.", "Olumsuzun ikinci yolu <b>no</b>: <b>There is no milk.</b> = <b>There isn't any milk.</b> İkisi de “süt yok” demek. No ile birlikte not kullanılmaz: There isn't no milk yanlıştır.", "Bir şey rica ederken ya da ikram ederken soruda da <b>some</b> kullanılır: <b>Can I have some water?</b> <b>Would you like some tea?</b>"],
+  [("There is some bread.", "deır iz sam bred", "Biraz ekmek var."), ("Is there any bread?", "iz deır eni bred", "Ekmek var mı?"), ("There isn't any milk.", "deır izınt eni milk", "Hiç süt yok."), ("There is no milk.", "deır iz nou milk", "Süt yok."), ("We have no eggs.", "vi hev nou egz", "Yumurtamız yok."), ("Would you like some tea?", "vud yu layk sam tii", "Biraz çay ister misin?")]),
+ mc(1, "<b>There is no milk</b> ne demek?", ["Süt yok", "Biraz süt var", "Süt var mı?", "Çok süt yok"], "No + isim: yok.", say="There is no milk."),
+ mc(1, "Boşluğu doldur: <b>Is there ___ bread?</b>", ["any", "many", "a", "an"], "Soruda any. Bread sayılamaz; many ya da a almaz.", say="Is there any bread?"),
+ mc(1, "Boşluğu doldur: <b>There ___ no eggs in the kitchen.</b>", ["are", "aren't", "is", "isn't"], "No zaten olumsuz yapar; fiil olumlu kalır. Eggs çoğul: are.", say="There are no eggs in the kitchen."),
+ mc(1, "<b>There isn't any sugar</b> cümlesiyle aynı anlama gelen hangisi?", ["There is no sugar.", "There is some sugar.", "There isn't no sugar.", "Is there any sugar?"], "isn't any = is no.", say="There is no sugar."),
+ au(1, "We have no eggs.", ["We have no eggs.", "We have some eggs.", "We have new eggs.", "He has no eggs."], "“Yumurtamız yok” hangisi?", "No eggs: yumurta yok."),
+ build(1, "“Biraz su alabilir miyim?” cümlesini kur.", "Can I have some water?", ["any", "no"], "Rica ederken soruda da some kullanılır."),
+ fill(1, "Boşluğu doldur: <b>I'm sorry, we don't have ___ apples today.</b>", ["any"], "Olumsuz cümlede any.", "I'm sorry, we don't have any apples today."),
+ fill(1, "<b>There isn't any juice</b> cümlesini no ile söyle: <b>There is ___ juice.</b>", ["no"], "isn't any = is no.", "There is no juice."),
+ typ(1, "There is no milk.", "“Süt yok” cümlesini İngilizce yaz (There ile başla, dört kelime).", "There is no milk.", ans=["There is no milk", "There's no milk"]),
+ # --- 2 · something, anything, nothing
+ info(2, "something, anything, nothing", ["<b>thing</b> “şey” demek. Some, any ve no bu kelimeyle birleşir: <b>something</b> bir şey, <b>anything</b> (soruda) bir şey, (olumsuzda) hiçbir şey, <b>nothing</b> hiçbir şey.", "Kural aynı: olumluda something, soruda ve olumsuzda anything. <b>I need something.</b> Bir şey lazım. <b>Do you need anything else?</b> Başka bir şey lazım mı? <b>I don't need anything.</b> Hiçbir şey lazım değil.", "<b>nothing</b> tek başına olumsuzdur: <b>I bought nothing.</b> = <b>I didn't buy anything.</b>"],
+  [("thing", "ting", "şey"), ("something", "samting", "bir şey"), ("anything", "eniting", "bir şey; hiçbir şey"), ("nothing", "nating", "hiçbir şey"), ("I need something for my headache.", "ay niid samting for may hedeyk", "Baş ağrım için bir şey lazım."), ("Do you need anything else?", "du yu niid eniting els", "Başka bir şey lazım mı?"), ("There is nothing in the bag.", "deır iz nating in dı beg", "Çantada hiçbir şey yok.")]),
+ mc(2, "<b>nothing</b> ne demek?", ["Hiçbir şey", "Bir şey", "Her şey", "Başka bir şey"], "No + thing: nothing, hiçbir şey.", say="nothing"),
+ mc(2, "Boşluğu doldur: <b>I'm hungry. I want ___ to eat.</b>", ["something", "anything", "nothing", "some"], "Olumlu cümlede something: yiyecek bir şey.", say="I'm hungry. I want something to eat."),
+ mc(2, "Boşluğu doldur: <b>I didn't buy ___ at the market.</b>", ["anything", "something", "nothing", "no"], "Olumsuz cümlede anything.", say="I didn't buy anything at the market."),
+ au(2, "Do you need anything else?", ["Do you need anything else?", "Do you want anything else?", "Do you need anything?", "Did you need anything else?"], "“Başka bir şey lazım mı?” hangisi?", "Anything else: başka bir şey."),
+ mc(2, "<b>I didn't eat anything</b> cümlesiyle aynı anlama gelen hangisi?", ["I ate nothing.", "I ate something.", "I didn't eat nothing.", "I ate anything."], "didn't … anything = nothing.", say="I ate nothing."),
+ build(2, "“Çantada hiçbir şey yok” cümlesini kur.", "There is nothing in the bag.", ["anything", "isn't"], "Nothing ile fiil olumlu kalır: There is nothing."),
+ fill(2, "Boşluğu doldur (bir şey): <b>There is ___ on the table.</b>", ["something"], "Olumlu cümlede something.", "There is something on the table."),
+ typ(2, "I don't need anything.", "“Hiçbir şey lazım değil” cümlesini İngilizce yaz (I don't ile başla).", "I don't need anything.", ans=["I don't need anything", "I do not need anything"]),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("something", "bir şey"), ("nothing", "hiçbir şey"), ("anything else", "başka bir şey"), ("thing", "şey")], "Üçü de thing kelimesinden kurulur."),
+ # --- 3 · kap ve ölçü, each
+ info(3, "Kap ve ölçü: a bottle of water", ["Sayılamayan şeyleri kapla ya da ölçüyle sayarız: <b>a bottle of water</b> bir şişe su, <b>a glass of juice</b> bir bardak meyve suyu, <b>a cup of tea</b> bir fincan çay.", "<b>a box of eggs</b> bir kutu yumurta, <b>a packet of pasta</b> bir paket makarna, <b>a piece of cheese</b> bir parça peynir, <b>a slice of bread</b> bir dilim ekmek. Çoğulda kap çoğul olur: <b>two bottles of water</b>.", "<b>each</b> “tanesi, her biri” demek: <b>They are two euros each.</b> Tanesi iki avro. Markette aldıklarını <b>basket</b>e koyarsın: sepet."],
+  [("a bottle of water", "ı batıl ıv votır", "bir şişe su"), ("a glass of juice", "ı gles ıv cuus", "bir bardak meyve suyu"), ("a cup of tea", "ı kap ıv tii", "bir fincan çay"), ("a box of eggs", "ı baks ıv egz", "bir kutu yumurta"), ("a packet of pasta", "ı pekıt ıv pastı", "bir paket makarna"), ("a piece of cheese", "ı piis ıv çiiz", "bir parça peynir"), ("a slice of bread", "ı slays ıv bred", "bir dilim ekmek"), ("They are two euros each.", "dey ar tuu yuroz iiç", "Tanesi iki avro."), ("basket", "beskıt", "sepet")]),
+ mc(3, "<b>a slice of bread</b> ne demek?", ["Bir dilim ekmek", "Bir parça peynir", "Bir paket ekmek", "Bir kutu ekmek"], "Slice: dilim.", say="a slice of bread"),
+ mc(3, "Boşluğu doldur: <b>I'd like a ___ of water, please.</b>", ["bottle", "slice", "piece", "basket"], "Su şişeyle: a bottle of water.", say="I'd like a bottle of water, please."),
+ mc(3, "Boşluğu doldur: <b>I drink a ___ of coffee every morning.</b>", ["cup", "box", "slice", "piece"], "Kahve fincanla: a cup of coffee.", say="I drink a cup of coffee every morning."),
+ au(3, "Two packets of pasta, please.", ["Two packets of pasta, please.", "Two packets of rice, please.", "A packet of pasta, please.", "Two boxes of pasta, please."], "“İki paket makarna, lütfen” hangisi?", "Packet: paket. Çoğulu packets."),
+ mc(3, "<b>They are two euros each</b> ne demek?", ["Tanesi iki avro", "Hepsi iki avro", "İki tanesi bir avro", "İki avro indirim var"], "Each: tanesi, her biri.", say="They are two euros each."),
+ build(3, "“Bir kutu yumurta ve iki şişe süt lütfen” cümlesini kur.", "A box of eggs and two bottles of milk, please.", ["bottle", "each"], "İki şişe: two bottles; kap çoğul olur."),
+ fill(3, "Boşluğu doldur (fincan): <b>Would you like a ___ of tea?</b>", ["cup"], "A cup of tea: bir fincan çay.", "Would you like a cup of tea?"),
+ match(3, "Kapları anlamlarıyla eşleştir.", [("bottle", "şişe"), ("box", "kutu"), ("glass", "bardak"), ("cup", "fincan")], "Dördünden sonra da of gelir: a glass of water."),
+ typ(3, "A bottle of water.", "“Bir şişe su” ifadesini İngilizce yaz (dört kelime).", "a bottle of water. Bottle: çift t."),
+ # --- 4 · kasa, iade · okuma
+ info(4, "Kasada ve iade: receipt, refund", ["Markette ödemeyi <b>checkout</b>ta yaparsın: kasa. Önünde <b>queue</b> olur: kuyruk, “kyuu” diye okunur. Ödeyince <b>receipt</b> alırsın: fiş. Ortadaki p okunmaz: “risiit”.", "<b>discount</b> indirim, <b>special offer</b> kampanya demek: <b>There is a special offer on pasta.</b>", "Aldığın şeyi geri götürürken: <b>return</b> iade etmek, <b>refund</b> para iadesi, <b>exchange</b> başka bir ürünle değiştirmek. <b>I'd like to return this.</b> Bunu iade etmek istiyorum. <b>Can I have a refund?</b> Paramı geri alabilir miyim?"],
+  [("checkout", "çekaut", "kasa"), ("queue", "kyuu", "kuyruk", "in the queue"), ("receipt", "risiit", "fiş"), ("discount", "diskaunt", "indirim"), ("special offer", "speşıl ofır", "kampanya"), ("I'd like to return this.", "ayd layk tu ritörn dis", "Bunu iade etmek istiyorum."), ("Can I have a refund?", "ken ay hev ı riifand", "Paramı geri alabilir miyim?"), ("Can I exchange it?", "ken ay iksçeync it", "Değiştirebilir miyim?"), ("Do you have the receipt?", "du yu hev dı risiit", "Fişiniz var mı?")]),
+ mc(4, "<b>receipt</b> ne demek?", ["Fiş", "İndirim", "Kasa", "Kuyruk"], "Receipt: fiş. Okunuşu “risiit”.", say="receipt"),
+ mc(4, "Aldığın kazak olmadı; paranı geri istiyorsun. Ne dersin?", ["I'd like to return this. Can I have a refund?", "I'd like return this. Can I have refund?", "I like to return this. Can I a refund have?", "I'd like to refund this. Can I have a return?"], "Return: iade etmek. A refund: para iadesi.", say="I'd like to return this. Can I have a refund?"),
+ mc(4, "<b>There is a long queue at the checkout</b> ne demek?", ["Kasada uzun kuyruk var", "Kasada büyük indirim var", "Kasa bugün kapalı", "Kasada kimse yok"], "Queue: kuyruk. Checkout: kasa.", say="There is a long queue at the checkout."),
+ au(4, "Do you have the receipt?", ["Do you have the receipt?", "Do you have a discount?", "Do you need the receipt?", "Did you have the receipt?"], "“Fişiniz var mı?” hangisi?", "Receipt: fiş."),
+ mc(4, "<b>exchange</b> ne demek?", ["Başka bir ürünle değiştirmek", "Para iadesi almak", "İndirim istemek", "Kuyruğa girmek"], "Exchange: değiştirmek. Refund: para iadesi.", say="exchange"),
+ build(4, "“Peynirde kampanya var” cümlesini kur.", "There is a special offer on cheese.", ["discount", "are"], "A special offer on…: …-de kampanya."),
+ typ(4, "Can I have a refund?", "“Paramı geri alabilir miyim?” sorusunu İngilizce yaz (Can I ile başla, beş kelime).", "Can I have a refund? Refund: r-e-f-u-n-d."),
+ read("r57", mc(4, "İki paket makarna kaça?", ["Üç avro", "İki avro", "Bir avro", "Altı avro"], "Pasta: two packets for three euros.")),
+ read("r57", mc(4, "Sebzelerde indirim ne zaman var?", ["Akşam altıdan sonra", "Sabah altıdan önce", "Bütün gün", "Yalnız cumartesi günü"], "After six in the evening: akşam altıdan sonra.")),
+ read("r57", tf(4, "Fişin yoksa da paranı geri alabilirsin.", False, "No receipt, no refund: fiş yoksa para iadesi de yok.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Is there any bread?", "iz deır eni bred", "Ekmek var mı?"), ("There is no milk.", "deır iz nou milk", "Süt yok."), ("I'd like a bottle of water.", "ayd layk ı batıl ıv votır", "Bir şişe su istiyorum."), ("I'd like to return this.", "ayd layk tu ritörn dis", "Bunu iade etmek istiyorum.")]),
+ order(5, "Mağazada iade konuşmasını sıraya diz.", ["Good afternoon. I'd like to return this sweater.", "Of course. What's the problem?", "It doesn't fit. It is too small.", "OK. Do you have the receipt?", "Yes, here you are. Can I have a refund?"], "İstek, sorunun sorulması, sorun, fiş sorusu, fiş ve para iadesi.", say="@d57"),
+ lau(5, "@d57a", "Dinle. Markette bir kutu yumurta kaç avro?", "Kadın <b>A box of six eggs is two euros</b> dedi. Bir kutu yumurta kaç avro?", ["İki avro", "Altı avro", "Üç avro", "Bir avro"], "A box of six eggs is two euros.", ll=True),
+ lau(5, "@d57a", "Yeniden dinle. Ekmekle ilgili hangisi doğru?", "Kadın <b>There is no bread today. But there is a bakery next to the bank</b> dedi. Hangisi doğru?", ["Bugün ekmek yok; bankanın yanında fırın var", "Ekmek sütün yanında", "Ekmekte kampanya var", "Ekmek yarın gelecek"], "There is no bread today: bugün ekmek yok.", ll=True),
+ lau(5, "@d57a", "Son kez dinle. Meyve suyundaki kampanya ne?", "Kadın <b>Two bottles for three euros</b> dedi. Kampanya ne?", ["İki şişe üç avro", "Üç şişe iki avro", "Tanesi üç avro", "İkinci şişe bedava"], "Two bottles for three euros: iki şişe üç avro.", ll=True, tr=True),
+ build(5, "Dinle ve cümleyi kur.", "They are two euros each.", ["every", "is"], "Each: tanesi.", listen=True),
+ mc(5, "Hangisi doğru?", ["I don't have anything in my basket.", "I don't have nothing in my basket.", "I don't have something in my basket.", "I have anything in my basket."], "Olumsuz cümlede anything.", say="I don't have anything in my basket."),
+ fill(5, "Boşluğu doldur (hiç yok): <b>There is ___ milk at home.</b>", ["no"], "There is no milk: süt yok.", "There is no milk at home."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("checkout", "kasa"), ("receipt", "fiş"), ("discount", "indirim"), ("queue", "kuyruk")], "Kasada duyacağın dört kelime."),
+ mc(5, "Kasada <b>Do you need anything else?</b> dediler. Başka bir şey istemiyorsun. Ne dersin?", ["No, thank you. Nothing else.", "No, thank you. Anything else.", "Yes, nothing.", "No, I don't need nothing."], "Nothing else: başka bir şey yok.", say="No, thank you. Nothing else."),
+ mc(5, "Marketteki durumu doğru anlatan hangisi?", ["There is no bread, but there are some eggs. I'd like a box of eggs, please.", "There is no bread, but there are any eggs. I'd like a box eggs, please.", "There isn't no bread, but there is some eggs. I'd like a box of egg, please.", "There are no bread, but there is some eggs. I like a box of eggs, please."], "No bread; some eggs; a box of eggs.", say="There is no bread, but there are some eggs. I'd like a box of eggs, please."),
+]
+
+LESSON = lesson(57, "Biraz, hiç", "some, any, no · something, anything, nothing · a bottle of… · iade ve para iadesi",
+  ["Tekrar · Ders 1–52", "57.1 · some, any, no", "57.2 · something, nothing", "57.3 · a bottle of, a box of", "57.4 · Kasada ve iade", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–52'nin") + ["Boşluk doldurma sorularında cevabı klavyeyle yazarsın. Uzun dinlemede “Yavaş dinle” düğmesi kaydı yavaşlatır."], minutes=20, reads=READS)
+DIALOGS = {
+ "d57": [("m", "Good afternoon. I'd like to return this sweater."), ("f", "Of course. What's the problem?"), ("m", "It doesn't fit. It is too small."), ("f", "OK. Do you have the receipt?"), ("m", "Yes, here you are. Can I have a refund?")],
+ "d57a": [("m", "Excuse me. Do you have any eggs?"), ("f", "Yes. They are next to the milk. A box of six eggs is two euros."), ("m", "Thank you. And is there any bread?"), ("f", "I'm sorry. There is no bread today. But there is a bakery next to the bank."), ("m", "OK. Is there a special offer on juice?"), ("f", "Yes. Two bottles for three euros.")],
+}
+# Okunuş düzeltmesi: tek başına "refund" fiil vurgusuyla ("rifand") okunuyor; kart ismi öğretiyor: "riifand". "Excuse me" fiil olarak "ekskyuuz" okunmalı.
+PHON = {"refund": [("ɹᵻfˈʌnd", "ɹˈiːfʌnd")], "@d57a": [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")]}
