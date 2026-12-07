@@ -1,0 +1,88 @@
+from dsl import *
+
+WORDS = [
+ ("What does she look like?", "vat daz şi luk layk", "(Görünüş olarak) nasıl biri?"), ("What is he like?", "vat iz hi layk", "(Kişilik olarak) nasıl biri?"),
+ ("Can I leave a message?", "ken ay liiv ı mesic", "Mesaj bırakabilir miyim?"), ("Can you ask her to call me back?", "ken yu esk hör tu kol mi bek", "Ondan beni geri aramasını rica eder misiniz?"),
+ ("In my opinion, it's too expensive.", "in may ıpinyın its tuu ikspensiv", "Bana göre fazla pahalı."), ("I prefer tea to coffee.", "ay prifır tii tu kofi", "Çayı kahveye tercih ederim."),
+ ("Congratulations!", "kıngreçuleyşınz", "Tebrikler!"), ("I'm sorry to hear that.", "aym sori tu hiır det", "Bunu duyduğuma üzüldüm."),
+ ("I play tennis twice a week.", "ay pley tenis tvays ı viik", "Haftada iki kez tenis oynarım."), ("I'd like to join the gym.", "ayd layk tu coyn dı cim", "Spor salonuna üye olmak istiyorum."),
+]
+
+READS = {
+ "r94a": ("Party on Saturday", [
+   "Hi Ali! I'm having a birthday party on Saturday at my flat. My cousin David is coming from London. He's tall and he has a beard. He's really funny, so I think you will like him. My new colleague Lisa is coming too. She's quite shy, but she's very kind.",
+   "Can you bring your guitar? Everybody wants to sing! If you can't come, please call me or send me a text. My mobile is always on. And congratulations on your new job! I'm so happy for you. See you on Saturday, Emma"]),
+ "r94b": ("Free time in Amsterdam", [
+   "We asked four people in Amsterdam: What do you do in your free time? Anna is a nurse. She works at night, so she prefers quiet hobbies. She reads, draws and plays chess with her grandfather. Tom is a student. He goes cycling every day and plays volleyball twice a week.",
+   "David is a teacher. In his opinion, people spend too much time on social media. He doesn't have a TV and he goes hiking at the weekend. Lisa and her sister both sing in a band. Last month their band played at a big concert."]),
+}
+
+QS = [
+ # --- 0 · Ders 89
+ mc(0, "Boşluğu doldur: <b>She ___ long blonde hair.</b>", ["has", "is", "have", "does"], "Saç has ile söylenir: She has long blonde hair.", say="She has long blonde hair."),
+ mc(0, "<b>What is your brother like?</b> sorusuna uygun cevap hangisi?", ["He's really funny and helpful.", "He has short dark hair.", "He likes football.", "He's fine, thanks."], "What is he like?: kişiliği sorulur. Has short dark hair görünüşü anlatır.", say="He's really funny and helpful."),
+ fill(0, "Boşluğu doldur: <b>My father's brother is my ___.</b> (amca)", ["uncle"], "Amca da dayı da uncle.", "My father's brother is my uncle."),
+ build(0, "“Babasına benziyor” cümlesini kur.", "He looks like his father.", ["look", "him"], "Look like: benzemek. He ile looks.", listen=True),
+ au(0, "She is quite shy, but she is very clever.", ["She is quite shy, but she is very clever.", "She is quite shy, but she is very kind.", "She is quiet and shy, but she is very clever.", "He is quite shy, but he is very clever."], "“Oldukça utangaç ama çok zeki” hangisi?", "Quite shy: oldukça utangaç. Clever: zeki."),
+ match(0, "Kelimeleri Türkçeleriyle eşleştir.", [("honest", "dürüst"), ("patient", "sabırlı"), ("lazy", "tembel"), ("beard", "sakal")], "Ders 89'un dört kelimesi."),
+ typ(0, "What does she look like?", "“(Görünüş olarak) nasıl biri?” sorusunu İngilizce yaz (What ile başla, she ile).", "What does she look like?"),
+ # --- 1 · Ders 90
+ mc(1, "Telefonu açtın; aranan kişi sensin. Ne dersin?", ["Speaking.", "Hold on.", "Wrong number.", "Call back."], "Speaking: benim, aranan kişi benim.", say="Speaking."),
+ mc(1, "Boşluğu doldur: <b>Can you ask him ___ call me back?</b>", ["to", "for", "that", "at"], "ask + kişi + to + fiil.", say="Can you ask him to call me back?"),
+ fill(1, "Boşluğu doldur: <b>She isn't ___ at the moment. Can I take a message?</b> (müsait)", ["available"], "Available: müsait.", "She isn't available at the moment. Can I take a message?"),
+ au(1, "Sorry, I can't hear you. There's no signal.", ["Sorry, I can't hear you. There's no signal.", "Sorry, I can't hear you. There's no wifi.", "Sorry, I can't see you. There's no signal.", "Sorry, wrong number. There's no signal."], "“Pardon, seni duyamıyorum. Çekim yok” hangisi?", "Hear: duymak. Signal: çekim."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("missed call", "cevapsız arama"), ("hang up", "telefonu kapatmak"), ("log in", "giriş yapmak"), ("video call", "görüntülü arama")], "Ders 90'ın dört kelimesi."),
+ mc(1, "<b>I'll text you the link</b> ne demek?", ["Bağlantıyı sana mesajla gönderirim", "Bağlantıyı sana okurum", "Bağlantıyı bulamıyorum", "Seni bağlantıdan ararım"], "Text: mesaj atmak. Link: bağlantı.", say="I'll text you the link."),
+ typ(1, "Hold on, please.", "“Bekleyin lütfen (hatta kalın)” kalıbını İngilizce yaz (Hold ile başla).", "Hold on, please."),
+ # --- 2 · Ders 91
+ mc(2, "Arkadaşın <b>I love this song.</b> dedi. Sen de seviyorsun. Ne dersin?", ["Me too.", "Me neither.", "I too.", "So me."], "Olumlu cümleye katılırken: Me too.", say="Me too."),
+ mc(2, "Boşluğu doldur: <b>I prefer football ___ basketball.</b>", ["to", "than", "from", "of"], "prefer A to B.", say="I prefer football to basketball."),
+ fill(2, "Boşluğu doldur: <b>In my ___, this series is boring.</b> (fikir)", ["opinion"], "In my opinion: bana göre.", "In my opinion, this series is boring."),
+ fill(2, "Boşluğu doldur: <b>Who ___ (win) the game?</b>", ["won"], "Win → won.", "Who won the game?"),
+ au(2, "I don't agree. I think both cities are great.", ["I don't agree. I think both cities are great.", "I agree. I think both cities are great.", "I don't agree. I think both cities are expensive.", "I don't agree. I think the city is great."], "“Katılmıyorum. Bence iki şehir de harika” hangisi?", "Both cities: iki şehir de."),
+ build(2, "“Ne tür filmler seversin?” cümlesini kur.", "What kind of films do you like?", ["which", "likes"], "What kind of: ne tür."),
+ typ(2, "It depends.", "“Duruma göre değişir” ifadesini İngilizce yaz (iki kelime).", "It depends. Depends sonunda -s var."),
+ # --- 3 · Ders 92
+ mc(3, "Arkadaşının bebeği oldu. Ne dersin?", ["Congratulations!", "Get well soon!", "Never mind.", "Good luck!"], "Bebek, düğün, yeni iş: Congratulations!", say="Congratulations!"),
+ mc(3, "Arkadaşın <b>My father is in hospital.</b> dedi. Ne dersin?", ["I'm sorry to hear that. I hope he gets well soon.", "I'm glad to hear that.", "Well done!", "What a great idea!"], "Kötü habere: I'm sorry to hear that.", say="I'm sorry to hear that. I hope he gets well soon."),
+ mc(3, "Boşluğu doldur: <b>___ a beautiful wedding!</b>", ["What", "How", "So", "What's"], "What a + sıfat + isim!", say="What a beautiful wedding!"),
+ fill(3, "Boşluğu doldur: <b>He was very ___ before the exam.</b> (gergin)", ["nervous"], "Nervous: gergin.", "He was very nervous before the exam."),
+ fill(3, "Boşluğu doldur: <b>Thank you for ___ (help) me.</b>", ["helping"], "For'dan sonra fiil -ing alır.", "Thank you for helping me."),
+ au(3, "I'm so proud of you. Well done!", ["I'm so proud of you. Well done!", "I'm so happy for you. Well done!", "I'm so proud of you. Good luck!", "I'm so sorry for you. Well done!"], "“Seninle çok gurur duyuyorum. Aferin!” hangisi?", "Proud of you: seninle gurur duyuyorum."),
+ typ(3, "It doesn't matter.", "“Önemli değil” ifadesini İngilizce yaz (It ile başla).", "It doesn't matter.", ans=["It doesn't matter", "It does not matter"]),
+ # --- 4 · Ders 93
+ mc(4, "Boşluğu doldur: <b>He ___ basketball twice a week.</b>", ["plays", "goes", "does", "makes"], "Topla oynanan oyun: play. He ile plays.", say="He plays basketball twice a week."),
+ mc(4, "Boşluğu doldur: <b>Let's go ___ in the mountains.</b>", ["hiking", "camp", "yoga", "chess"], "Go + -ing etkinlik: go hiking.", say="Let's go hiking in the mountains."),
+ fill(4, "Boşluğu doldur: <b>She ___ (sing) at her sister's wedding last year.</b>", ["sang"], "Sing → sang.", "She sang at her sister's wedding last year."),
+ fill(4, "Boşluğu doldur: <b>I'm good at ___ (play) chess.</b>", ["playing"], "Good at + -ing.", "I'm good at playing chess."),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("guitar", "gitar"), ("library", "kütüphane"), ("membership", "üyelik"), ("nature", "doğa")], "Ders 93'ün dört kelimesi."),
+ au(4, "I do yoga once a week and I go cycling on Sundays.", ["I do yoga once a week and I go cycling on Sundays.", "I do yoga twice a week and I go cycling on Sundays.", "I do yoga once a week and I go running on Sundays.", "I do yoga once a week and I go cycling on Saturdays."], "“Haftada bir yoga yaparım ve pazar günleri bisiklete binerim” hangisi?", "Once a week: haftada bir. On Sundays: pazar günleri."),
+ typ(4, "I can play the piano.", "“Piyano çalabilirim” cümlesini İngilizce yaz (I can ile başla).", "I can play the piano. Çalgıyla the kullanılır."),
+ # --- 5 · Büyük final
+ rep(5, [("She's tall and she has short dark hair.", "şiiz tol end şi hez şort dark heır", "Uzun boylu ve kısa, koyu renk saçları var."), ("Can I leave a message?", "ken ay liiv ı mesic", "Mesaj bırakabilir miyim?"), ("In my opinion, it's a great idea.", "in may ıpinyın its ı greyt aydiı", "Bana göre harika bir fikir."), ("Congratulations! I'm so happy for you.", "kıngreçuleyşınz aym sou hepi for yu", "Tebrikler! Senin adına çok mutluyum.")],
+  p="Yeni şehrinde sosyal hayatın başlıyor: bir davet okuyacak, telefonla mesaj bırakacak, tanıştığın biriyle konuşacaksın. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r94a", mc(5, "Emma kuzeni David'i nasıl anlatıyor?", ["Uzun boylu, sakallı ve gerçekten komik", "Kısa boylu, sarışın ve utangaç", "Uzun boylu, sakallı ve biraz kaba", "Oldukça utangaç ama çok nazik"], "He's tall and he has a beard. He's really funny.")),
+ read("r94a", mc(5, "Emma, Ali'den ne getirmesini istiyor?", ["Gitarını", "Bir hediye", "Kuzenini", "Yemek"], "Can you bring your guitar? Everybody wants to sing!")),
+ read("r94a", tf(5, "Emma, Ali'yi yeni işi için tebrik ediyor.", True, "Congratulations on your new job! I'm so happy for you.")),
+ lau(5, "@d94a", "Dinle. Ali neden arıyor?", "Ali <b>I can't come to the party on Saturday.</b> dedi. Neden arıyor?", ["Cumartesi partiye gelemeyeceğini söylemek için", "Partiye geç kalacağını söylemek için", "Emma'yı tebrik etmek için", "Gitarını getirip getirmeyeceğini sormak için"], "I can't come to the party: partiye gelemem.", ll=True),
+ lau(5, "@d94a", "Yeniden dinle. Ali neden gelemiyor?", "Ali <b>I have an exam on Monday, so I have to study.</b> dedi. Neden gelemiyor?", ["Pazartesi sınavı var, ders çalışması gerekiyor", "Pazartesi işe başlıyor", "Hasta; evde dinlenmesi gerekiyor", "Cumartesi çalışıyor"], "I have an exam on Monday, so I have to study.", ll=True),
+ lau(5, "@d94a", "Son kez dinle. Kadın konuşmanın sonunda ne diyor?", "Kadın <b>OK. I'll tell her. Good luck with your exam!</b> dedi. Ne diyor?", ["Emma'ya söyleyecek; sınavı için iyi şanslar diliyor", "Emma onu geri arayacak", "Tebrik ediyor, geçmiş olsun diyor", "Önemli olmadığını, yine de gelebileceğini söylüyor"], "I'll tell her: ona söylerim. Good luck with your exam: sınavında iyi şanslar.", ll=True, tr=True),
+ order(5, "Partide tanışan iki kişinin konuşmasını sıraya diz.", ["Hi, I'm Lisa. I work with Emma.", "Nice to meet you, Lisa. I'm David, Emma's cousin.", "What do you think about the party?", "I think it's great. And the music is really good.", "I agree. Do you play any sports?", "Yes, I play tennis twice a week."], "Tanışma, fikir sorusu ve cevabı, katılma, boş zaman sorusu.", say="@d94"),
+ read("r94b", mc(5, "Anna neden sessiz hobileri tercih ediyor?", ["Geceleri çalıştığı için", "Utangaç olduğu için", "Büyükbabası istediği için", "Spor salonu pahalı olduğu için"], "She works at night, so she prefers quiet hobbies.")),
+ read("r94b", mc(5, "David'e göre insanlar neye fazla zaman harcıyor?", ["Sosyal medyaya", "Televizyona", "Spora", "Doğa yürüyüşüne"], "In his opinion, people spend too much time on social media.")),
+ read("r94b", fill(5, "Metne göre boşluğu doldur: <b>Tom plays volleyball ___ a week.</b>", ["twice"], "He plays volleyball twice a week: haftada iki kez.", "Tom plays volleyball twice a week.")),
+ lau(5, "@d94b", "Dinle. Kadının iyi haberi ne?", "Kadın <b>Tom, I have good news. I passed my driving test!</b> dedi. İyi haberi ne?", ["Ehliyet sınavını geçmiş", "Yeni bir araba almış", "Yeni bir işe girmiş", "Bebeği olacak"], "I passed my driving test: ehliyet sınavını geçtim.", ll=True),
+ lau(5, "@d94b", "Yeniden dinle. Tom ilk araba hakkında ne düşünüyor?", "Tom <b>In my opinion, it's too expensive. I prefer the blue one.</b> dedi. Ne düşünüyor?", ["Fazla pahalı; maviyi tercih ediyor", "Çok güzel; onu almalı", "Fazla küçük; büyüğünü tercih ediyor", "Duruma göre değişir"], "Too expensive: fazla pahalı. I prefer the blue one: maviyi tercih ederim.", ll=True),
+ lau(5, "@d94b", "Son kez dinle. Bu akşam ne yapacaklar?", "Tom <b>Let's celebrate tonight. Are you free?</b> dedi; kadın <b>Sure!</b> dedi. Bu akşam ne yapacaklar?", ["Kutlama yapacaklar", "Araba bakmaya gidecekler", "Spor salonuna gidecekler", "Sınava çalışacaklar"], "Let's celebrate tonight: bu akşam kutlayalım.", ll=True, tr=True),
+ mc(5, "Doğru anlatan hangisi?", ["My cousin is tall and he has short dark hair. He's really funny. I think you will like him.", "My cousin is tall and he is short dark hair. He's really funny. I think you like will him.", "My cousin has tall and he has short dark hairs. He's really fun. I think you will like he.", "My cousin is tall and he have short dark hair. He really funny. I think will you like him."], "Görünüş is ve has ile, kişilik sıfatla, tahmin I think … will ile. Ünite 16'yı bitirdin: birini anlatabilir, telefonda mesaj bırakabilir, fikrini söyleyebilir ve habere doğru tepkiyi verebilirsin.", say="My cousin is tall and he has short dark hair. He's really funny. I think you will like him."),
+]
+
+LESSON = lesson(94, "Sosyal hayat sınavı", "Ders 89–93'ün karması · birini anlat, telefonda mesaj bırak, fikrini söyle, tebrik et",
+  ["94.1 · Ders 89: görünüş ve kişilik", "94.2 · Ders 90: telefonda", "94.3 · Ders 91: fikir söylemek", "94.4 · Ders 92: iyi haber, kötü haber", "94.5 · Ders 93: boş zaman ve spor", "Büyük final · Sosyal hayat"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 89–93 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bir davet ve bir yazı okuyacak, iki telefon konuşması dinleyeceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d94": [("f", "Hi, I'm Lisa. I work with Emma."), ("m", "Nice to meet you, Lisa. I'm David, Emma's cousin."), ("f", "What do you think about the party?"), ("m", "I think it's great. And the music is really good."), ("f", "I agree. Do you play any sports?"), ("m", "Yes, I play tennis twice a week.")],
+ "d94a": [("m", "Hello, can I speak to Emma, please?"), ("f", "Sorry, she isn't available at the moment. Can I take a message?"), ("m", "Yes, please. This is Ali. I can't come to the party on Saturday."), ("f", "I'm sorry to hear that. Why not?"), ("m", "I have an exam on Monday, so I have to study."), ("f", "OK. I'll tell her. Good luck with your exam!")],
+ "d94b": [("f", "Tom, I have good news. I passed my driving test!"), ("m", "Congratulations! Well done!"), ("f", "Thanks. Now I'd like to buy a car. What do you think about this one?"), ("m", "In my opinion, it's too expensive. I prefer the blue one."), ("f", "Me too. And it's cheaper."), ("m", "Let's celebrate tonight. Are you free?"), ("f", "Sure!")],
+}

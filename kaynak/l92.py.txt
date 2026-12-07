@@ -1,0 +1,109 @@
+from dsl import *
+
+WORDS = [
+ ("congratulations", "kıngreçuleyşınz", "tebrikler"), ("well done", "vel dan", "aferin, çok iyi"), ("good luck", "gud lak", "iyi şanslar"),
+ ("exam", "igzem", "sınav"), ("pass", "pes", "geçmek (sınavı)"), ("fail", "feyl", "kalmak, başaramamak (sınavda)"),
+ ("wedding", "veding", "düğün"), ("baby", "beybi", "bebek"), ("proud", "praud", "gururlu"),
+ ("glad", "gled", "memnun, sevinçli"), ("pleased", "pliizd", "memnun"), ("sad", "sed", "üzgün"), ("upset", "apset", "üzgün, morali bozuk"),
+ ("angry", "engri", "kızgın"), ("worried", "vörid", "endişeli"), ("nervous", "nörvıs", "gergin, heyecanlı"), ("lucky", "laki", "şanslı"),
+ ("get well soon", "get vel suun", "geçmiş olsun, çabuk iyileş"), ("never mind", "nevır maynd", "boş ver, önemli değil"), ("it doesn't matter", "it dazınt metır", "önemli değil, fark etmez"),
+ ("gift", "gift", "hediye"), ("celebrate", "selıbreyt", "kutlamak"), ("wish", "viş", "dilemek"),
+ ("Congratulations!", "kıngreçuleyşınz", "Tebrikler!"), ("I'm so happy for you.", "aym sou hepi for yu", "Senin adına çok mutluyum."),
+ ("I'm sorry to hear that.", "aym sori tu hiır det", "Bunu duyduğuma üzüldüm."), ("What a great idea!", "vat ı greyt aydiı", "Ne harika bir fikir!"),
+ ("How nice!", "hau nays", "Ne güzel!"), ("It's nice to see you again.", "its nays tu sii yu ıgen", "Seni yeniden görmek güzel."),
+ ("Thank you for coming.", "thenk yu for kaming", "Geldiğin için teşekkürler."), ("Good luck with your exam!", "gud lak vit yur igzem", "Sınavında iyi şanslar!"),
+]
+
+READS = {
+ "r92": ("Good news and bad news", [
+   "Hi everyone! I have good news and bad news. The good news: my sister had a baby on Sunday! It's a girl and she is beautiful. My parents are so happy. We are going to celebrate at my sister's flat on Saturday.",
+   "The bad news: I failed my driving test again. I was very nervous and I made two mistakes. I was upset all day, but my friends said: never mind, you can try again next month. My brother passed his test the first time, and my parents were very proud of him. I'm a bit angry, but next time I will pass!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: Happy birthday, Don't worry, very happy · A2: yet, -ed sıfatı, broke, birinci koşul)
+ mc(0, "Boşluğu doldur: <b>Happy ___!</b> (Doğum günün kutlu olsun!)", ["birthday", "day", "year", "party"], "Happy birthday: doğum günün kutlu olsun.", say="Happy birthday!"),
+ mc(0, "Arkadaşın endişeli. “Endişelenme” de.", ["Don't worry.", "Not worry.", "Doesn't worry.", "No worry you."], "“Yapma” derken Don't + fiil: Don't worry.", say="Don't worry."),
+ typ(0, "I'm very happy.", "“Çok mutluyum” cümlesini İngilizce yaz (I'm ile başla).", "I'm very happy. Happy: çift p.", ans=["I'm very happy", "I am very happy"]),
+ mc(0, "Boşluğu doldur: <b>Have you heard the news ___?</b>", ["yet", "already", "just", "still"], "Soruda “henüz” anlamıyla yet; sona gelir.", say="Have you heard the news yet?"),
+ mc(0, "Boşluğu doldur: <b>I was very ___ before the trip.</b>", ["excited", "exciting", "surprising", "interesting"], "Kişinin hissettiği -ed ile: excited, heyecanlı.", say="I was very excited before the trip."),
+ au(0, "I broke my arm last week.", ["I broke my arm last week.", "I broke my leg last week.", "I cut my arm last week.", "I broke my arm last month."], "“Geçen hafta kolumu kırdım” hangisi?", "Break → broke. Arm: kol."),
+ build(0, "“Yağmur yağarsa evde kalacağım” cümlesini kur.", "If it rains, I will stay at home.", ["would", "rain"], "If + geniş zaman (rains), ana cümlede will."),
+ # --- 1 · Tebrik
+ info(1, "Tebrikler! Congratulations! Well done!", [
+   "İyi bir haber duyunca: <b>Congratulations!</b> Tebrikler! (düğün, bebek, yeni iş, sınav). İyi bir iş yapan birine: <b>Well done!</b> Aferin, çok iyi! Sınavdan, mülakattan önce: <b>Good luck!</b> İyi şanslar!",
+   "<b>exam</b> sınav. <b>pass</b> burada yeni bir anlamla: sınavı geçmek (Ders 84'te pass abonman kartıydı). <b>fail</b>: sınavda kalmak. <b>I passed my exam!</b> Sınavı geçtim!",
+   "<b>wedding</b> düğün · <b>baby</b> bebek · <b>proud</b> gururlu: <b>I'm proud of you.</b> Seninle gurur duyuyorum."],
+  [("Congratulations!", "kıngreçuleyşınz", "Tebrikler!"), ("Well done!", "vel dan", "Aferin! Çok iyi!"), ("Good luck with your exam!", "gud lak vit yur igzem", "Sınavında iyi şanslar!"), ("exam", "igzem", "sınav"), ("pass", "pes", "geçmek (sınavı)"), ("I passed my exam!", "ay pest may igzem", "Sınavı geçtim!"), ("fail", "feyl", "kalmak, başaramamak (sınavda)"), ("wedding", "veding", "düğün"), ("baby", "beybi", "bebek"), ("proud", "praud", "gururlu"), ("I'm proud of you.", "aym praud ıv yu", "Seninle gurur duyuyorum.")]),
+ mc(1, "Arkadaşın evleniyor. Ne dersin?", ["Congratulations!", "Good luck!", "Get well soon!", "Never mind."], "Evlilik, bebek, yeni iş: Congratulations!", say="Congratulations!"),
+ mc(1, "Arkadaşının yarın sınavı var. Ne dersin?", ["Good luck with your exam!", "Congratulations on your exam!", "Well done with your exam!", "Get well soon with your exam!"], "Sınavdan önce: Good luck! Sonra, geçtiyse: Well done! ya da Congratulations!", say="Good luck with your exam!"),
+ mc(1, "<b>I passed my exam!</b> ne demek?", ["Sınavı geçtim!", "Sınavın yanından geçtim!", "Sınavda kaldım!", "Sınava girmedim!"], "Pass burada sınavı geçmek demek. Kalmak: fail.", say="I passed my exam!"),
+ mc(1, "Öğrencin bütün soruları doğru cevapladı. Ne dersin?", ["Well done!", "Get well soon!", "Never mind.", "Hold on!"], "Well done: aferin, çok iyi.", say="Well done!"),
+ fill(1, "Boşluğu doldur: <b>I'm very ___ of you.</b> (gururlu)", ["proud"], "Proud of: … ile gurur duyan.", "I'm very proud of you."),
+ fill(1, "Boşluğu doldur: <b>She ___ (pass) her driving test yesterday.</b>", ["passed"], "Yesterday: geçmiş zaman, -ed: passed.", "She passed her driving test yesterday."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("wedding", "düğün"), ("baby", "bebek"), ("exam", "sınav"), ("fail", "kalmak (sınavda)")], "Haberlerin dört kelimesi."),
+ au(1, "They're having a baby in May.", ["They're having a baby in May.", "They're getting married in May.", "They're having a baby in March.", "They had a baby in May."], "“Mayısta bebekleri olacak” hangisi?", "Kesinleşmiş plan şimdiki zamanla: They're having a baby."),
+ typ(1, "Congratulations!", "“Tebrikler!” kelimesini İngilizce yaz.", "Congratulations! Sonda -s vardır: c-o-n-g-r-a-t-u-l-a-t-i-o-n-s."),
+ # --- 2 · Duygular · sıfat + to + fiil
+ info(2, "Duygular · I'm sorry to hear that.", [
+   "Duygular: <b>glad</b> ve <b>pleased</b> memnun · <b>sad</b> üzgün · <b>upset</b> üzgün, morali bozuk · <b>angry</b> kızgın · <b>worried</b> endişeli · <b>nervous</b> gergin, heyecanlı (sınavdan önce).",
+   "<b>sıfat + to + fiil</b>: <b>I'm glad to hear that.</b> Bunu duyduğuma sevindim. <b>I'm sorry to hear that.</b> Bunu duyduğuma üzüldüm. <b>It's nice to see you again.</b> Seni yeniden görmek güzel.",
+   "Duyguyu güçlendirmek için <b>so</b> (çok, öyle): <b>I'm so happy for you.</b> Senin adına çok mutluyum."],
+  [("glad", "gled", "memnun, sevinçli"), ("pleased", "pliizd", "memnun"), ("sad", "sed", "üzgün"), ("upset", "apset", "üzgün, morali bozuk"), ("angry", "engri", "kızgın"), ("worried", "vörid", "endişeli"), ("nervous", "nörvıs", "gergin, heyecanlı"), ("I'm glad to hear that.", "aym gled tu hiır det", "Bunu duyduğuma sevindim."), ("I'm sorry to hear that.", "aym sori tu hiır det", "Bunu duyduğuma üzüldüm."), ("It's nice to see you again.", "its nays tu sii yu ıgen", "Seni yeniden görmek güzel."), ("I'm so happy for you.", "aym sou hepi for yu", "Senin adına çok mutluyum.")]),
+ mc(2, "Arkadaşın <b>I lost my job.</b> dedi. Ne dersin?", ["I'm sorry to hear that.", "I'm glad to hear that.", "Congratulations!", "Well done!"], "Kötü habere: I'm sorry to hear that.", say="I'm sorry to hear that."),
+ mc(2, "Arkadaşın <b>I found a new job!</b> dedi. Ne dersin?", ["I'm so happy for you.", "I'm sorry to hear that.", "Get well soon.", "Never mind."], "İyi habere: I'm so happy for you.", say="I'm so happy for you."),
+ match(2, "Duyguları Türkçeleriyle eşleştir.", [("angry", "kızgın"), ("worried", "endişeli"), ("nervous", "gergin"), ("sad", "üzgün")], "Dört duygu."),
+ mc(2, "Boşluğu doldur: <b>It's nice ___ see you again.</b>", ["to", "for", "of", "at"], "Sıfat + to + fiil: nice to see.", say="It's nice to see you again."),
+ fill(2, "Boşluğu doldur: <b>I'm glad ___ (hear) that.</b>", ["to hear"], "Sıfat + to + fiil: glad to hear.", "I'm glad to hear that."),
+ fill(2, "Boşluğu doldur: <b>He has an exam tomorrow, so he is very ___.</b> (gergin)", ["nervous"], "Nervous: gergin, heyecanlı.", "He has an exam tomorrow, so he is very nervous."),
+ mc(2, "<b>She was upset because she failed her exam</b> ne demek?", ["Sınavda kaldığı için morali bozuktu", "Sınavı geçtiği için mutluydu", "Sınava geç kaldığı için kızgındı", "Sınavdan önce gergindi"], "Upset: morali bozuk. Failed: kaldı.", say="She was upset because she failed her exam."),
+ build(2, "“Bunu duyduğuma üzüldüm” cümlesini kur.", "I'm sorry to hear that.", ["for", "hearing"], "Sorry to hear: duyduğuma üzüldüm.", listen=True),
+ typ(2, "I'm so happy for you.", "“Senin adına çok mutluyum” cümlesini İngilizce yaz (I'm ile başla).", "I'm so happy for you.", ans=["I'm so happy for you", "I am so happy for you"]),
+ # --- 3 · What a…! How…!
+ info(3, "Ne güzel! What a…! How…!", [
+   "Sevinç ve şaşkınlık iki kalıpla söylenir. <b>What a + (sıfat) + isim!</b> <b>What a great idea!</b> Ne harika bir fikir! <b>What a beautiful baby!</b> Ne güzel bir bebek!",
+   "<b>How + sıfat!</b> <b>How nice!</b> Ne güzel! <b>How exciting!</b> Ne heyecanlı! <b>How sad!</b> Ne kadar üzücü!",
+   "<b>lucky</b>: şanslı. <b>You're so lucky!</b> Çok şanslısın!"],
+  [("What a great idea!", "vat ı greyt aydiı", "Ne harika bir fikir!"), ("What a beautiful baby!", "vat ı byuutifıl beybi", "Ne güzel bir bebek!"), ("How nice!", "hau nays", "Ne güzel!"), ("How exciting!", "hau iksayting", "Ne heyecanlı!"), ("How sad!", "hau sed", "Ne kadar üzücü!"), ("lucky", "laki", "şanslı"), ("You're so lucky!", "yor sou laki", "Çok şanslısın!")]),
+ mc(3, "Arkadaşın güzel bir fikir söyledi. Ne dersin?", ["What a great idea!", "How a great idea!", "What great idea!", "How great idea!"], "What a + sıfat + isim.", say="What a great idea!"),
+ mc(3, "Boşluğu doldur: <b>___ nice!</b>", ["How", "What", "What a", "So"], "Yalnız sıfat varsa How: How nice!", say="How nice!"),
+ mc(3, "Boşluğu doldur: <b>___ beautiful baby!</b>", ["What a", "How", "How a", "What"], "Sıfattan sonra isim (baby) varsa What a.", say="What a beautiful baby!"),
+ fill(3, "Boşluğu doldur: <b>You're so ___!</b> (şanslı)", ["lucky"], "Lucky: şanslı.", "You're so lucky!"),
+ mc(3, "<b>How exciting!</b> ne demek?", ["Ne heyecanlı!", "Nasıl heyecanlanırsın?", "Ne kadar sıkıcı!", "Ne kadar heyecanlısın?"], "How + sıfat!: ne … !", say="How exciting!"),
+ au(3, "What a nice gift!", ["What a nice gift!", "What a nice girl!", "How nice!", "What a nice day!"], "“Ne güzel bir hediye!” hangisi?", "Gift: hediye."),
+ build(3, "“Ne güzel bir gün!” cümlesini kur.", "What a beautiful day!", ["how", "an"], "What a + sıfat + isim."),
+ typ(3, "How nice!", "“Ne güzel!” ifadesini İngilizce yaz (iki kelime).", "How nice!"),
+ # --- 4 · Geçmiş olsun, özür, kutlama
+ info(4, "Geçmiş olsun · Önemli değil · Kutlama", [
+   "Hasta birine: <b>Get well soon!</b> Geçmiş olsun, çabuk iyileş. Türkçedeki “geçmiş olsun”un tam karşılığı yoktur; hastalıkta bu kalıp kullanılır.",
+   "Özür dileyene: <b>Never mind.</b> Boş ver. <b>It doesn't matter.</b> Önemli değil. Özür dilerken: <b>I'm sorry I'm late.</b> Geç kaldığım için özür dilerim.",
+   "<b>gift</b> hediye · <b>celebrate</b> kutlamak · <b>wish</b> dilemek: <b>We wish you a happy birthday!</b> Misafire: <b>Thank you for coming.</b> Geldiğin için teşekkürler."],
+  [("get well soon", "get vel suun", "geçmiş olsun, çabuk iyileş"), ("never mind", "nevır maynd", "boş ver, önemli değil"), ("it doesn't matter", "it dazınt metır", "önemli değil, fark etmez"), ("I'm sorry I'm late.", "aym sori aym leyt", "Geç kaldığım için özür dilerim."), ("gift", "gift", "hediye"), ("celebrate", "selıbreyt", "kutlamak"), ("Let's celebrate!", "lets selıbreyt", "Haydi kutlayalım!"), ("wish", "viş", "dilemek"), ("We wish you a happy birthday!", "vi viş yu ı hepi börthdey", "Sana mutlu bir doğum günü dileriz!"), ("Thank you for coming.", "thenk yu for kaming", "Geldiğin için teşekkürler.")]),
+ mc(4, "Arkadaşın hasta. Ne dersin?", ["Get well soon!", "Good luck!", "Well done!", "Congratulations!"], "Hasta birine: Get well soon!", say="Get well soon!"),
+ mc(4, "Arkadaşın <b>Sorry, I forgot your book.</b> dedi. Önemli değil. Ne dersin?", ["It doesn't matter.", "I'm sorry to hear that.", "Get well soon.", "What a great idea!"], "It doesn't matter: önemli değil.", say="It doesn't matter."),
+ mc(4, "<b>Never mind</b> ne demek?", ["Boş ver, önemli değil", "Asla unutma", "Hiç düşünme", "Aklını kullan"], "Never mind: boş ver.", say="never mind"),
+ fill(4, "Boşluğu doldur: <b>Thank you for ___ (come).</b>", ["coming"], "For'dan sonra fiil -ing alır; sondaki e düşer: coming.", "Thank you for coming."),
+ fill(4, "Boşluğu doldur: <b>Let's ___ your new job!</b> (kutlamak)", ["celebrate"], "Celebrate: kutlamak. Let's + yalın fiil.", "Let's celebrate your new job!"),
+ mc(4, "Boşluğu doldur: <b>This ___ is for you. Happy birthday!</b>", ["gift", "wish", "baby", "wedding"], "Gift: hediye.", say="This gift is for you. Happy birthday!"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("gift", "hediye"), ("celebrate", "kutlamak"), ("wish", "dilemek"), ("proud", "gururlu")], "Kutlamanın dört kelimesi."),
+ au(4, "It doesn't matter. Don't worry.", ["It doesn't matter. Don't worry.", "It doesn't matter. Don't wait.", "It matters. Don't worry.", "It doesn't work. Don't worry."], "“Önemli değil, endişelenme” hangisi?", "It doesn't matter: önemli değil."),
+ typ(4, "Get well soon!", "“Geçmiş olsun, çabuk iyileş!” kalıbını İngilizce yaz (üç kelime).", "Get well soon! Well: çift l.", ans=["Get well soon"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("Congratulations!", "kıngreçuleyşınz", "Tebrikler!"), ("I'm so happy for you.", "aym sou hepi for yu", "Senin adına çok mutluyum."), ("I'm sorry to hear that.", "aym sori tu hiır det", "Bunu duyduğuma üzüldüm."), ("It's nice to see you again.", "its nays tu sii yu ıgen", "Seni yeniden görmek güzel.")]),
+ order(5, "Düğünde karşılaşan iki arkadaşın konuşmasını sıraya diz.", ["Hi Tom! It's nice to see you again.", "Hi Anna! Congratulations! What a beautiful wedding!", "Thank you for coming. How are you?", "I'm fine. I passed my driving test last week.", "Well done! I'm so happy for you.", "Thanks! Let's celebrate."], "Selam, tebrik, teşekkür, haber, tepki.", say="@d92"),
+ read("r92", mc(5, "Yazıdaki iyi haber ne?", ["Kız kardeşinin bebeği oldu", "Ehliyet sınavını geçti", "Kız kardeşi evlendi", "Yeni bir daireye taşındı"], "My sister had a baby on Sunday!")),
+ read("r92", mc(5, "Yazar ehliyet sınavında neden kaldı?", ["Çok gergindi ve iki hata yaptı", "Sınava geç kaldı", "Hiç çalışmamıştı", "Arabası bozuldu"], "I was very nervous and I made two mistakes.")),
+ read("r92", fill(5, "Metne göre boşluğu doldur: <b>My parents were very ___ of him.</b>", ["proud"], "My parents were very proud of him: annemle babam onunla çok gurur duydu.", "My parents were very proud of him.")),
+ lau(5, "@d92a", "Dinle. Lisa neden üzgün?", "Lisa <b>My grandmother is in hospital. She fell and broke her leg.</b> dedi. Neden üzgün?", ["Büyükannesi düşüp bacağını kırmış", "Büyükannesinin ateşi var", "Büyükbabası kolunu kırmış", "Sınavda kalmış"], "Fell: düştü. Broke her leg: bacağını kırdı.", ll=True),
+ lau(5, "@d92a", "Yeniden dinle. Büyükannesi ne zaman eve dönüyor?", "Lisa <b>She's better now. She's coming home on Friday.</b> dedi. Büyükannesi ne zaman eve dönüyor?", ["Cuma günü", "Pazartesi", "Yarın", "Gelecek ay"], "She's coming home on Friday: cuma günü eve geliyor.", ll=True),
+ lau(5, "@d92a", "Son kez dinle. David en sonda ne diyor?", "David <b>I'm glad to hear that. Please tell her: get well soon!</b> dedi. Ne diyor?", ["Sevindiğini söylüyor, geçmiş olsun diliyor", "Üzüldüğünü söylüyor, hastaneye gidiyor", "Lisa'yı tebrik ediyor", "Önemli olmadığını söylüyor"], "Glad to hear that: sevindim. Get well soon: geçmiş olsun.", ll=True, tr=True),
+ mc(5, "Arkadaşın <b>I passed my exam!</b> dedi. En iyi cevap hangisi?", ["Well done! I'm so proud of you.", "I'm sorry to hear that. Never mind.", "Get well soon! Good luck.", "It doesn't matter. Thank you for coming."], "Well done: aferin. Proud of you: seninle gurur duyuyorum. Artık iyi ve kötü habere doğru tepkiyi verebiliyorsun.", say="Well done! I'm so proud of you."),
+]
+
+LESSON = lesson(92, "İyi haber, kötü haber", "tebrik · duygular: sıfat + to + fiil · What a…! How…! · geçmiş olsun, önemli değil",
+  ["Tekrar · Ders 1–91", "92.1 · Tebrikler! Congratulations!", "92.2 · Duygular · I'm sorry to hear that.", "92.3 · Ne güzel! What a…! How…!", "92.4 · Geçmiş olsun · Önemli değil", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–91'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d92": [("f", "Hi Tom! It's nice to see you again."), ("m", "Hi Anna! Congratulations! What a beautiful wedding!"), ("f", "Thank you for coming. How are you?"), ("m", "I'm fine. I passed my driving test last week."), ("f", "Well done! I'm so happy for you."), ("m", "Thanks! Let's celebrate.")],
+ "d92a": [("m", "Hi Lisa. Are you OK? What's the problem?"), ("f", "My grandmother is in hospital. She fell and broke her leg."), ("m", "Oh no, I'm sorry to hear that. Is she OK?"), ("f", "She's better now. She's coming home on Friday."), ("m", "I'm glad to hear that. Please tell her: get well soon!"), ("f", "Thank you, David. That's very kind of you.")],
+}

@@ -1,0 +1,115 @@
+from dsl import *
+
+WORDS = [
+ ("speaking", "spiiking", "benim (telefonu açınca: aranan kişi benim)"), ("hold on", "hould an", "beklemek, hatta kalmak"), ("call back", "kol bek", "geri aramak"),
+ ("leave a message", "liiv ı mesic", "mesaj bırakmak"), ("take a message", "teyk ı mesic", "mesaj almak, not almak"),
+ ("available", "ıveylıbıl", "müsait, ulaşılabilir"),
+ ("missed call", "mist kol", "cevapsız arama"), ("voicemail", "voysmeyl", "sesli mesaj"), ("text", "tekst", "kısa mesaj; mesaj atmak"),
+ ("wrong number", "rong nambır", "yanlış numara"), ("hang up", "heng ap", "telefonu kapatmak"), ("signal", "signıl", "sinyal, çekim"), ("mobile", "moubıl", "cep telefonu"),
+ ("online", "anlayn", "çevrim içi, internette"), ("app", "ep", "uygulama"), ("website", "vebsayt", "internet sitesi"), ("link", "link", "bağlantı (internette)"),
+ ("log in", "lag in", "giriş yapmak"), ("username", "yuuzırneym", "kullanıcı adı"), ("video call", "vidiou kol", "görüntülü arama"), ("contact", "kantekt", "rehberdeki kişi; iletişime geçmek"),
+ ("Hello, can I speak to Emma, please?", "helou ken ay spiik tu emı pliiz", "Merhaba, Emma ile görüşebilir miyim lütfen?"),
+ ("Speaking.", "spiiking", "Benim. (Telefonu açan, aranan kişi)"),
+ ("Hold on, please.", "hould an pliiz", "Bekleyin lütfen, hatta kalın."),
+ ("She isn't available at the moment.", "şi izınt ıveylıbıl et dı moumınt", "Şu anda müsait değil."),
+ ("Can I leave a message?", "ken ay liiv ı mesic", "Mesaj bırakabilir miyim?"),
+ ("Can you ask her to call me back?", "ken yu esk hör tu kol mi bek", "Ondan beni geri aramasını rica eder misiniz?"),
+ ("I'll call back later.", "ayl kol bek leytır", "Sonra tekrar ararım."),
+ ("Sorry, wrong number.", "sori rong nambır", "Pardon, yanlış numara."),
+ ("I can't hear you.", "ay kent hiır yu", "Seni duyamıyorum."),
+]
+
+READS = {
+ "r90": ("Online English lessons", [
+   "Our school has a new app for online lessons. You can use the app on your phone or laptop. First, open our website and find the link to the app. Then log in with your username and password. Your teacher will send you the link to the video call ten minutes before the lesson.",
+   "Please check your internet before the lesson. If the signal is bad, your teacher can't hear you. If you miss a lesson, you can watch it online later. Do you have a problem with the app? Send us a text or call the office. We are available from nine to five, Monday to Friday."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: phone number, spell, Can you help me? · A2: I'll, birinci koşul, zaman cümleciği, mine)
+ mc(0, "Boşluğu doldur: <b>What is your phone ___?</b>", ["number", "name", "password", "money"], "Phone number: telefon numarası.", say="What is your phone number?"),
+ mc(0, "Telefonda soyadını söyledin ama anlamadılar. Ne sorarlar?", ["How do you spell it?", "How do you say it?", "How old are you?", "How are you?"], "How do you spell it?: harf harf nasıl yazılır?", say="How do you spell it?"),
+ typ(0, "Can you help me?", "“Bana yardım edebilir misin?” cümlesini İngilizce yaz (Can ile başla).", "Can you help me? Can başa gelir."),
+ mc(0, "Telefon çalıyor. “Ben bakarım” diyorsun. Hangisi doğru?", ["I'll answer it.", "I answer it.", "I'm answer it.", "I going to answer it."], "Anlık karar will ile söylenir: I'll answer it.", say="I'll answer it."),
+ mc(0, "Boşluğu doldur: <b>If she calls, I ___ tell you.</b>", ["will", "am", "do", "would"], "If + geniş zaman, ana cümlede will: If she calls, I will tell you.", say="If she calls, I will tell you."),
+ fill(0, "Boşluğu doldur: <b>I'll call you when I ___ (arrive).</b>", ["arrive"], "When'den sonra gelecek için geniş zaman kullanılır: when I arrive. Will gelmez.", "I'll call you when I arrive."),
+ mc(0, "<b>Is this phone yours?</b> Evet, benim. Ne dersin?", ["Yes, it's mine.", "Yes, it's my.", "Yes, it's me.", "Yes, it's I."], "Benimki: mine. My'dan sonra isim gelir; tek başına mine kullanılır.", say="Yes, it's mine."),
+ # --- 1 · Telefonu açmak
+ info(1, "Telefonda: Can I speak to…?", [
+   "Telefonda birini istemek: <b>Can I speak to Emma, please?</b> Emma ile görüşebilir miyim? Telefonu açan Emma'nın kendisiyse <b>Speaking.</b> der: “benim”.",
+   "Beklet: <b>Hold on, please.</b> Bekleyin lütfen, hatta kalın. Kişi orada değilse ya da meşgulse: <b>She isn't available at the moment.</b> <b>available</b>: müsait, ulaşılabilir.",
+   "Geri aramak: <b>call back</b>. <b>I'll call back later.</b> Sonra tekrar ararım. Kişi araya girerse: <b>I'll call you back.</b> Seni geri ararım."],
+  [("Hello, can I speak to Emma, please?", "helou ken ay spiik tu emı pliiz", "Merhaba, Emma ile görüşebilir miyim lütfen?"), ("Speaking.", "spiiking", "Benim. (Telefonu açan, aranan kişi)"), ("hold on", "hould an", "beklemek, hatta kalmak"), ("Hold on, please.", "hould an pliiz", "Bekleyin lütfen, hatta kalın."), ("available", "ıveylıbıl", "müsait, ulaşılabilir"), ("She isn't available at the moment.", "şi izınt ıveylıbıl et dı moumınt", "Şu anda müsait değil."), ("call back", "kol bek", "geri aramak"), ("I'll call back later.", "ayl kol bek leytır", "Sonra tekrar ararım."), ("I'll call you back.", "ayl kol yu bek", "Seni geri ararım.")]),
+ mc(1, "Telefonda Emma'yı istiyorsun. Ne dersin?", ["Can I speak to Emma, please?", "Can I speak Emma, please?", "Are you Emma, please?", "I want Emma, please."], "Can I speak to …, please?: … ile görüşebilir miyim? To unutulmaz.", say="Can I speak to Emma, please?"),
+ mc(1, "Telefonu açtın; aranan kişi sensin. Ne dersin?", ["Speaking.", "Hold on, please.", "Sorry, wrong number.", "I'll call back later."], "Speaking: benim, aranan kişi benim.", say="Speaking."),
+ mc(1, "<b>Hold on, please</b> ne demek?", ["Bekleyin lütfen, hatta kalın", "Kapatın lütfen", "Tekrar arayın lütfen", "Yavaş konuşun lütfen"], "Hold on: beklemek, hatta kalmak.", say="Hold on, please."),
+ fill(1, "Boşluğu doldur: <b>She isn't ___ at the moment.</b> (müsait)", ["available"], "Available: müsait. Okunuşu “ıveylıbıl”.", "She isn't available at the moment."),
+ fill(1, "Boşluğu doldur: <b>I'll call you ___ in ten minutes.</b> (geri)", ["back"], "Call back: geri aramak. Kişi araya girer: call you back.", "I'll call you back in ten minutes."),
+ mc(1, "<b>I'll call back later</b> ne demek?", ["Sonra tekrar ararım", "Seni daha önce aradım", "Geç aradım", "Arka tarafta beklerim"], "Call back: geri aramak. Later: sonra.", say="I'll call back later."),
+ build(1, "“Emma ile görüşebilir miyim, lütfen?” cümlesini kur.", "Can I speak to Emma, please?", ["with", "speaking"], "Can I speak to …: … ile görüşebilir miyim?", listen=True),
+ au(1, "Hold on, please. She's coming.", ["Hold on, please. She's coming.", "Hold on, please. She's busy.", "Hold on, please. He's coming.", "Call back, please. She's coming."], "“Bekleyin lütfen, geliyor” hangisi?", "Hold on: bekleyin. She's coming: geliyor."),
+ typ(1, "I'll call back later.", "“Sonra tekrar ararım” cümlesini İngilizce yaz (I'll ile başla).", "I'll call back later.", ans=["I'll call back later", "I will call back later"]),
+ # --- 2 · Mesaj bırakmak · ask / tell + kişi + to
+ info(2, "Mesaj bırakmak · ask, tell + kişi + to", [
+   "Aradığın kişi yoksa: <b>Can I leave a message?</b> Mesaj bırakabilir miyim? Telefonu açan kişi sorar: <b>Can I take a message?</b> Mesajınızı alayım mı? Leave: bırakmak, take: almak.",
+   "Birine bir şey yaptırmak için aracıdan rica: <b>ask / tell + kişi + to + fiil</b>. <b>Can you ask her to call me back?</b> Ondan beni geri aramasını rica eder misiniz? <b>Tell him to send the email.</b> Ona e-postayı göndermesini söyle.",
+   "Ask kibar ricadır, tell daha doğrudandır. Kişi nesne hâlinde gelir: me, him, her, us, them."],
+  [("leave a message", "liiv ı mesic", "mesaj bırakmak"), ("Can I leave a message?", "ken ay liiv ı mesic", "Mesaj bırakabilir miyim?"), ("take a message", "teyk ı mesic", "mesaj almak, not almak"), ("Can I take a message?", "ken ay teyk ı mesic", "Mesajınızı alayım mı?"), ("Can you ask her to call me back?", "ken yu esk hör tu kol mi bek", "Ondan beni geri aramasını rica eder misiniz?"), ("Tell him to send the email.", "tel him tu send di iimeyl", "Ona e-postayı göndermesini söyle."), ("Please ask them to wait.", "pliiz esk dem tu veyt", "Lütfen onlardan beklemelerini rica et.")]),
+ mc(2, "Aradığın kişi orada değil. Ne sorarsın?", ["Can I leave a message?", "Can I take a message?", "Can I hold on a message?", "Can I give a message you?"], "Arayan mesaj bırakır: leave a message. Take a message, telefonu açanın sözüdür.", say="Can I leave a message?"),
+ mc(2, "Telefonu sen açtın; aranan kişi yok. Arayana ne dersin?", ["Can I take a message?", "Can I leave a message?", "Speaking.", "Sorry, wrong number."], "Telefonu açan mesajı alır: Can I take a message?", say="Can I take a message?"),
+ mc(2, "Boşluğu doldur: <b>Can you ask her ___ call me back?</b>", ["to", "for", "that", "and"], "ask + kişi + to + fiil: ask her to call.", say="Can you ask her to call me back?"),
+ mc(2, "Boşluğu doldur: <b>Please tell ___ to wait.</b> (onlara)", ["them", "they", "their", "theirs"], "Tell'den sonra kişi nesne hâlinde gelir: them.", say="Please tell them to wait."),
+ fill(2, "Boşluğu doldur: <b>Can you ask him ___ (call) me?</b>", ["to call"], "ask + kişi + to + fiil: ask him to call me.", "Can you ask him to call me?"),
+ fill(2, "Boşluğu doldur: <b>Can I ___ a message?</b> (bırakmak)", ["leave"], "Leave a message: mesaj bırakmak.", "Can I leave a message?"),
+ build(2, "“Ona yarın gelmesini söyle” cümlesini kur.", "Tell her to come tomorrow.", ["she", "coming"], "tell + kişi + to + fiil."),
+ au(2, "Can you tell him to call me back?", ["Can you tell him to call me back?", "Can you tell her to call me back?", "Can you ask him to call me back?", "Can you tell him to call me later?"], "“Ona beni geri aramasını söyler misin?” (erkek) hangisi?", "Tell him to call me back: ona beni geri aramasını söyle."),
+ typ(2, "Can I leave a message?", "“Mesaj bırakabilir miyim?” cümlesini İngilizce yaz (Can ile başla).", "Can I leave a message?"),
+ # --- 3 · Telefon sorunları
+ info(3, "Cevapsız arama, mesaj, çekim", [
+   "<b>missed call</b> cevapsız arama · <b>voicemail</b> sesli mesaj · <b>text</b> kısa mesaj; fiil olarak mesaj atmak: <b>I'll text you.</b> Sana mesaj atarım.",
+   "Sorunlar: <b>Sorry, wrong number.</b> Pardon, yanlış numara. <b>I can't hear you.</b> Seni duyamıyorum. <b>There's no signal here.</b> Burada çekim yok.",
+   "<b>hang up</b>: telefonu kapatmak. <b>Please don't hang up.</b> Lütfen kapatmayın. <b>mobile</b>: cep telefonu (İngiliz kullanımı)."],
+  [("missed call", "mist kol", "cevapsız arama"), ("I have three missed calls.", "ay hev trii mist kolz", "Üç cevapsız aramam var."), ("voicemail", "voysmeyl", "sesli mesaj"), ("text", "tekst", "kısa mesaj; mesaj atmak"), ("I'll text you.", "ayl tekst yu", "Sana mesaj atarım."), ("Sorry, wrong number.", "sori rong nambır", "Pardon, yanlış numara."), ("I can't hear you.", "ay kent hiır yu", "Seni duyamıyorum."), ("signal", "signıl", "sinyal, çekim"), ("There's no signal here.", "deırz nou signıl hiır", "Burada çekim yok."), ("hang up", "heng ap", "telefonu kapatmak"), ("Please don't hang up.", "pliiz dount heng ap", "Lütfen kapatmayın."), ("mobile", "moubıl", "cep telefonu")]),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("missed call", "cevapsız arama"), ("voicemail", "sesli mesaj"), ("wrong number", "yanlış numara"), ("signal", "sinyal, çekim")], "Telefonun dört kelimesi."),
+ mc(3, "Telefonda karşı tarafın sesi gelmiyor. Ne dersin?", ["I can't hear you.", "I can't see you.", "I don't hear you never.", "You can't hear me."], "I can't hear you: seni duyamıyorum.", say="I can't hear you."),
+ mc(3, "Biri seni yanlışlıkla aradı. Ne dersin?", ["Sorry, wrong number.", "Sorry, no signal.", "Hold on, please.", "Speaking."], "Wrong number: yanlış numara.", say="Sorry, wrong number."),
+ mc(3, "<b>I'll text you</b> ne demek?", ["Sana mesaj atarım", "Seni ararım", "Sana bir metin okurum", "Seni beklerim"], "Text: kısa mesaj; fiil olarak mesaj atmak.", say="I'll text you."),
+ fill(3, "Boşluğu doldur: <b>Please don't ___ up.</b> (kapatmak)", ["hang"], "Hang up: telefonu kapatmak.", "Please don't hang up."),
+ fill(3, "Boşluğu doldur: <b>I have two ___ calls.</b> (cevapsız)", ["missed"], "Missed call: cevapsız arama.", "I have two missed calls."),
+ mc(3, "<b>There's no signal here</b> ne demek?", ["Burada çekim yok", "Burada tabela yok", "Burada telefon yok", "Burada ses yok"], "Signal: sinyal, telefonun çekmesi.", say="There's no signal here."),
+ au(3, "My battery is low and there's no signal.", ["My battery is low and there's no signal.", "My battery is low and there's no wifi.", "My battery is full and there's no signal.", "My phone is low and there's no signal."], "“Şarjım az ve çekim yok” hangisi?", "Battery is low: şarj az. No signal: çekim yok."),
+ typ(3, "I can't hear you.", "“Seni duyamıyorum” cümlesini İngilizce yaz (I ile başla).", "I can't hear you. Hear: duymak.", ans=["I can't hear you", "I cannot hear you"]),
+ # --- 4 · İnternette
+ info(4, "İnternette: app, website, link, log in", [
+   "<b>online</b> çevrim içi, internette · <b>app</b> uygulama · <b>website</b> internet sitesi · <b>link</b> bağlantı. <b>Can you send me the link?</b>",
+   "Siteye girmek: <b>log in</b>. Bunun için <b>username</b> (kullanıcı adı) ve password gerekir. <b>I can't log in.</b> Giriş yapamıyorum.",
+   "<b>video call</b> görüntülü arama. <b>contact</b> isim olarak rehberdeki kişi, fiil olarak iletişime geçmek: <b>You can contact me by email.</b>"],
+  [("online", "anlayn", "çevrim içi, internette"), ("Are you online?", "ar yu anlayn", "Çevrim içi misin?"), ("app", "ep", "uygulama"), ("website", "vebsayt", "internet sitesi"), ("link", "link", "bağlantı (internette)"), ("Can you send me the link?", "ken yu send mi dı link", "Bağlantıyı bana gönderir misin?"), ("log in", "lag in", "giriş yapmak"), ("username", "yuuzırneym", "kullanıcı adı"), ("I can't log in.", "ay kent lag in", "Giriş yapamıyorum."), ("video call", "vidiou kol", "görüntülü arama"), ("contact", "kantekt", "rehberdeki kişi; iletişime geçmek"), ("You can contact me by email.", "yu ken kantekt mi bay iimeyl", "Benimle e-postayla iletişime geçebilirsin.")]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("app", "uygulama"), ("website", "internet sitesi"), ("link", "bağlantı"), ("username", "kullanıcı adı")], "İnternetin dört kelimesi."),
+ mc(4, "Siteye giriş yapamıyorsun. Ne dersin?", ["I can't log in.", "I can't hang up.", "I can't call back.", "I can't hold on."], "Log in: giriş yapmak.", say="I can't log in."),
+ mc(4, "<b>Let's have a video call</b> ne demek?", ["Görüntülü konuşalım", "Bir video izleyelim", "Telefonla konuşalım", "Bir video çekelim"], "Video call: görüntülü arama.", say="Let's have a video call."),
+ fill(4, "Boşluğu doldur: <b>What is your ___?</b> (kullanıcı adı)", ["username", "user name"], "Username: kullanıcı adı. Bitişik yazılır.", "What is your username?"),
+ fill(4, "Boşluğu doldur: <b>You can ___ me by email.</b> (iletişime geçmek)", ["contact"], "Contact: iletişime geçmek.", "You can contact me by email."),
+ mc(4, "Boşluğu doldur: <b>Are you ___? I can't see you on the app.</b>", ["online", "website", "username", "link"], "Online: çevrim içi.", say="Are you online? I can't see you on the app."),
+ build(4, "“Bağlantıyı bana gönderir misin?” cümlesini kur.", "Can you send me the link?", ["sends", "website"], "Can you…?: kibar rica. Link: bağlantı."),
+ au(4, "I can't log in to the website.", ["I can't log in to the website.", "I can't log in to the app.", "I can log in to the website.", "I can't send the link to the website."], "“Siteye giriş yapamıyorum” hangisi?", "Log in to the website: siteye giriş yapmak."),
+ typ(4, "Are you online?", "“Çevrim içi misin?” cümlesini İngilizce yaz (Are ile başla).", "Are you online? Online bitişik yazılır."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Hello, can I speak to Emma, please?", "helou ken ay spiik tu emı pliiz", "Merhaba, Emma ile görüşebilir miyim lütfen?"), ("She isn't available at the moment.", "şi izınt ıveylıbıl et dı moumınt", "Şu anda müsait değil."), ("Can I leave a message?", "ken ay liiv ı mesic", "Mesaj bırakabilir miyim?"), ("Can you ask her to call me back?", "ken yu esk hör tu kol mi bek", "Ondan beni geri aramasını rica eder misiniz?")]),
+ order(5, "Telefon konuşmasını sıraya diz.", ["Hello, can I speak to Lisa, please?", "Sorry, she isn't available at the moment.", "Can I leave a message?", "Yes, of course.", "Can you ask her to call me back? My name is Tom.", "OK, Tom. I'll tell her."], "Önce kişi istenir, sonra mesaj bırakılır.", say="@d90"),
+ read("r90", mc(5, "Öğrenci görüntülü dersin bağlantısını nasıl alır?", ["Öğretmen dersten on dakika önce gönderir", "Okulun internet sitesinde hep yazar", "Ofisi arayınca verirler", "Bağlantı uygulamada değil, mesajda gelir"], "Your teacher will send you the link to the video call ten minutes before the lesson.")),
+ read("r90", mc(5, "Okulun ofisine ne zaman ulaşılabilir?", ["Pazartesiden cumaya, dokuzdan beşe", "Her gün, dokuzdan beşe", "Yalnız hafta sonu", "Yalnız pazartesi ve cuma"], "We are available from nine to five, Monday to Friday.")),
+ read("r90", tf(5, "Bir dersi kaçırırsan sonra internetten izleyebilirsin.", True, "If you miss a lesson, you can watch it online later.")),
+ lau(5, "@d90a", "Dinle. Adam kiminle görüşmek istiyor?", "Adam <b>Can I speak to Mrs Smith, please?</b> dedi. Kiminle görüşmek istiyor?", ["Bayan Smith ile", "Bay Brown ile", "Banka müdürüyle", "Anna ile"], "Can I speak to Mrs Smith?: Bayan Smith ile görüşebilir miyim?", ll=True),
+ lau(5, "@d90a", "Yeniden dinle. Bayan Smith neden telefona gelemiyor?", "Kadın <b>I'm sorry, she isn't available at the moment.</b> dedi. Bayan Smith neden telefona gelemiyor?", ["Şu anda müsait değil", "Bugün işe gelmedi", "Telefonu bozuk", "Yanlış numara aranmış"], "She isn't available at the moment: şu anda müsait değil.", ll=True),
+ lau(5, "@d90a", "Son kez dinle. Adam ne istiyor?", "Adam <b>Can you ask her to call me back? … I'm in the office until five.</b> dedi. Ne istiyor?", ["Bayan Smith'in onu geri aramasını; beşe kadar ofiste", "Bayan Smith'in ona e-posta atmasını", "Yarın yeniden aramayı; beşte ofise gelecek", "Bankaya gelip beklemeyi"], "Ask her to call me back: beni geri aramasını rica edin. Until five: beşe kadar.", ll=True, tr=True),
+ mc(5, "Telefonda doğru konuşan hangisi?", ["Can you ask him to call me back? I'll text you my number.", "Can you ask him call me back? I'll texting you my number.", "Can you ask him for call me back? I text you my number yesterday.", "Can you ask to him call me back? I'll to text you my number."], "ask + kişi + to + fiil; I'll + yalın fiil. Artık telefonda birini isteyebilir, mesaj bırakabilirsin.", say="Can you ask him to call me back? I'll text you my number."),
+]
+
+LESSON = lesson(90, "Telefonda", "telefon kalıpları · ask, tell + kişi + to · telefon sorunları · internette",
+  ["Tekrar · Ders 1–89", "90.1 · Telefonda: Can I speak to…?", "90.2 · Mesaj bırakmak · ask, tell + kişi + to", "90.3 · Cevapsız arama, mesaj, çekim", "90.4 · İnternette: app, website, link", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–89'un") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d90": [("m", "Hello, can I speak to Lisa, please?"), ("f", "Sorry, she isn't available at the moment."), ("m", "Can I leave a message?"), ("f", "Yes, of course."), ("m", "Can you ask her to call me back? My name is Tom."), ("f", "OK, Tom. I'll tell her.")],
+ "d90a": [("f", "Good morning, City Bank."), ("m", "Hello. Can I speak to Mrs Smith, please?"), ("f", "I'm sorry, she isn't available at the moment. Can I take a message?"), ("m", "Yes, please. This is David Brown. Can you ask her to call me back?"), ("f", "Of course. Does she have your number?"), ("m", "Yes, she does. I'm in the office until five.")],
+}
