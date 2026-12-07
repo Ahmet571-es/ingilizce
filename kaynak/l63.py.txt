@@ -1,0 +1,101 @@
+from dsl import *
+
+WORDS = [
+ ("slowly", "slouli", "yavaşça"), ("quick", "kvik", "hızlı, çabuk"), ("quickly", "kvikli", "hızlıca, çabucak"), ("carefully", "keırfıli", "dikkatlice"),
+ ("clear", "kliır", "açık, net"), ("clearly", "kliırli", "açıkça, net bir şekilde"), ("easily", "iizıli", "kolayca"),
+ ("loud", "laud", "yüksek sesli"), ("loudly", "laudli", "yüksek sesle"), ("quietly", "kvayıtli", "sessizce"), ("badly", "bedli", "kötü bir şekilde"),
+ ("polite", "pılayt", "kibar"), ("politely", "pılaytli", "kibarca"),
+ ("well", "vel", "iyi (zarf)", "@d63well"), ("hard", "hard", "çok, sıkı; zor"),
+ ("mean", "miin", "anlamına gelmek"), ("understood", "andırstud", "anladı"), ("word", "vörd", "kelime"), ("sentence", "sentıns", "cümle"),
+ ("mistake", "misteyk", "hata"), ("correct", "kırekt", "doğru"), ("wrong", "rong", "yanlış"), ("for example", "for igzempıl", "örneğin"), ("a bit", "ı bit", "biraz"),
+ ("Could you speak more slowly, please?", "kud yu spiik mor slouli, pliiz", "Daha yavaş konuşur musunuz, lütfen?"), ("What does this word mean?", "vat daz dis vörd miin", "Bu kelime ne demek?"),
+ ("How do you say this in English?", "hav du yu sey dis in ingliş", "Bunun İngilizcesi ne?"), ("Sorry, I didn't understand.", "sari, ay didınt andırstend", "Pardon, anlamadım."),
+ ("Is this correct?", "iz dis kırekt", "Bu doğru mu?"), ("You speak English very well.", "yu spiik ingliş veri vel", "İngilizceyi çok iyi konuşuyorsun."),
+]
+
+READS = {
+ "r63": ("My English course", [
+   "I started an English course two months ago. In the first week I couldn't understand my teacher, because she spoke very quickly. I asked her politely, “Could you speak more slowly, please?” Now she speaks slowly and clearly.",
+   "I work hard and I write five new sentences every day. I make a lot of mistakes, but that's OK. My teacher checks my sentences carefully and explains the mistakes. Yesterday she said, “You speak English very well.” I was really happy."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru; Ünite 8–10: 4 soru)
+ mc(0, "“Anlamıyorum” nasıl denir?", ["I don't understand.", "I not understand.", "I doesn't understand.", "I am not understand."], "I ile don't + yalın fiil.", say="I don't understand."),
+ mc(0, "<b>Do you speak English?</b> diye sordular. “Evet, biraz” nasıl dersin?", ["Yes, a little.", "Yes, a few.", "Yes, a small.", "Yes, some little."], "A little: biraz.", say="Yes, a little."),
+ au(0, "How do you spell it?", ["How do you spell it?", "How do you say it?", "How do you speak it?", "Can you spell it?"], "“Nasıl yazılıyor, harf harf söyler misiniz?” hangisi?", "Spell: harf harf söylemek."),
+ fill(0, "Karşılaştır: <b>This phone is ___ (cheap) than that one.</b>", ["cheaper"], "Kısa sıfat + -er: cheaper than.", "This phone is cheaper than that one."),
+ mc(0, "Boşluğu doldur: <b>What ___ you say?</b> (Ne dedin?)", ["did", "do", "were", "does"], "Geçmişte soru did ile kurulur.", say="What did you say?"),
+ build(0, "“Bize katılmak ister misin?” cümlesini kur.", "Would you like to join us?", ["do", "joins"], "Davet: Would you like to + fiil? Join us: bize katıl."),
+ typ(0, "I'd like a bottle of water.", "“Bir şişe su istiyorum” cümlesini İngilizce yaz (I'd like ile başla).", "I'd like a bottle of water. A bottle of: bir şişe.", ans=["I'd like a bottle of water", "I would like a bottle of water"]),
+ # --- 1 · -ly
+ info(1, "Zarflar: nasıl?", ["Sıfat bir ismi anlatır: <b>a slow bus</b> yavaş bir otobüs. Zarf ise işin <b>nasıl</b> yapıldığını anlatır ve çoğu zaman sıfata <b>-ly</b> eklenerek yapılır: slow → <b>slowly</b> yavaşça.", "quick → quickly, careful → carefully, clear → clearly, loud → loudly, quiet → quietly, bad → badly, polite → politely.", "Sonu -y ile biten sıfatta y, i olur: easy → <b>easily</b>.", "Zarf çoğu zaman fiilden ya da nesneden sonra gelir: <b>Please drive carefully.</b> <b>She speaks English clearly.</b>"],
+  [("slowly", "slouli", "yavaşça"), ("quick → quickly", "kvik → kvikli", "hızlı → hızlıca, çabucak", "quick, quickly"), ("carefully", "keırfıli", "dikkatlice"), ("clear → clearly", "kliır → kliırli", "açık, net → açıkça", "clear, clearly"), ("loud → loudly", "laud → laudli", "yüksek sesli → yüksek sesle", "loud, loudly"), ("quietly", "kvayıtli", "sessizce"), ("badly", "bedli", "kötü bir şekilde"), ("polite → politely", "pılayt → pılaytli", "kibar → kibarca", "polite, politely"), ("easily", "iizıli", "kolayca"), ("Please drive carefully.", "pliiz drayv keırfıli", "Lütfen dikkatli sür.")]),
+ mc(1, "<b>slowly</b> ne demek?", ["Yavaşça", "Hızlıca", "Sessizce", "Dikkatlice"], "Slow: yavaş. Slowly: yavaşça.", say="slowly"),
+ mc(1, "Boşluğu doldur: <b>Please speak ___.</b> (Yavaşça.)", ["slowly", "slow", "slowing", "slows"], "İşin nasıl yapıldığını zarf anlatır: speak slowly.", say="Please speak slowly."),
+ mc(1, "<b>easy</b> sıfatının zarfı hangisi?", ["easily", "easyly", "easly", "easier"], "y, i olur ve -ly gelir: easily.", say="easily"),
+ build(1, "“Lütfen dikkatli sür” cümlesini kur.", "Please drive carefully.", ["careful", "drives"], "Drive + carefully."),
+ au(1, "He answered the question politely.", ["He answered the question politely.", "He answered the question quickly.", "He asked the question politely.", "She answered the question politely."], "“Soruyu kibarca cevapladı” hangisi?", "Politely: kibarca. Answered: cevapladı."),
+ mc(1, "Hangisi doğru?", ["The children are playing quietly.", "The children are playing quiet.", "The children are quiet playing.", "The children are play quietly."], "Nasıl oynuyorlar? Zarf: quietly.", say="The children are playing quietly."),
+ fill(1, "Zarf yap: <b>Please write your name ___ (clear).</b>", ["clearly"], "clear + ly: clearly.", "Please write your name clearly."),
+ fill(1, "Zarf yap: <b>You can find the office ___ (easy).</b>", ["easily"], "easy → easily: y gider, ily gelir.", "You can find the office easily."),
+ match(1, "Zarfları anlamlarıyla eşleştir.", [("quickly", "hızlıca"), ("quietly", "sessizce"), ("loudly", "yüksek sesle"), ("politely", "kibarca")], "Dördü de -ly ile yapılmış zarf."),
+ typ(1, "Please speak slowly.", "“Lütfen yavaş konuşun” cümlesini İngilizce yaz (üç kelime).", "Please speak slowly. Slowly: s-l-o-w-l-y."),
+ # --- 2 · well, fast, hard, early, late
+ info(2, "Kurala uymayanlar: well, fast, hard", ["Birkaç zarf kurala uymaz. En önemlisi: good → <b>well</b>. “Goodly” diye bir kelime yoktur. <b>Your English is good. You speak English well.</b>", "Bazı kelimeler hem sıfat hem zarftır, -ly almaz: <b>fast</b> hızlı, <b>early</b> erken, <b>late</b> geç. <b>He drives fast.</b> “Fastly” yanlıştır.", "<b>hard</b> yeni bir kelime: sıfat olarak “zor”, zarf olarak “çok, sıkı”. <b>work hard</b> çok çalışmak, <b>study hard</b> çok ders çalışmak."],
+  [("good → well", "gud → vel", "iyi (sıfat) → iyi (zarf)", "good, well"), ("well", "vel", "iyi (zarf)", "@d63well"), ("hard", "hard", "çok, sıkı; zor"), ("You speak English very well.", "yu spiik ingliş veri vel", "İngilizceyi çok iyi konuşuyorsun."), ("She works hard.", "şi vörks hard", "Çok çalışır."), ("He drives fast.", "hi drayvz fest", "Hızlı sürer."), ("I got up early.", "ay gat ap örli", "Erken kalktım."), ("The train arrived late.", "dı treyn ırayvd leyt", "Tren geç geldi.")]),
+ mc(2, "<b>good</b> sıfatının zarfı hangisi?", ["well", "goodly", "gooder", "best"], "good → well. Düzensizdir.", say="@d63well"),
+ mc(2, "Hangisi doğru?", ["You speak English very well.", "You speak English very good.", "You speak very well English.", "You speak English very goodly."], "Nasıl konuşuyorsun? Zarf: well. Cümlenin sonuna gelir.", say="You speak English very well."),
+ mc(2, "Boşluğu doldur: <b>He drives too ___.</b> (Hızlı.)", ["fast", "fastly", "quick", "faster"], "fast hem sıfat hem zarftır; -ly almaz.", say="He drives too fast."),
+ build(2, "“O (kadın) çok çalışır” cümlesini kur.", "She works very hard.", ["well", "work"], "Work hard: çok çalışmak."),
+ au(2, "I slept badly last night.", ["I slept badly last night.", "I slept well last night.", "I slept late last night.", "I slept badly last week."], "“Dün gece kötü uyudum” hangisi?", "Badly: kötü bir şekilde. Well: iyi."),
+ mc(2, "<b>She works hard</b> ne demek?", ["Çok çalışır", "Az çalışır", "Yavaş çalışır", "Evde çalışır"], "Work hard: çok, sıkı çalışmak.", say="She works hard."),
+ fill(2, "Zarf yap: <b>They speak Turkish very ___ (good).</b>", ["well"], "good → well.", "They speak Turkish very well."),
+ mc(2, "Hangisi YANLIŞ?", ["She drives fastly.", "She drives fast.", "She got up early.", "She arrived late."], "fast -ly almaz: She drives fast."),
+ typ(2, "She works hard.", "“Çok çalışır” cümlesini İngilizce yaz (She ile başla, üç kelime).", "She works hard. Hard: h-a-r-d."),
+ # --- 3 · Anlamadığında
+ info(3, "Anlamadığında", ["Anlamadığında susma; şu kalıplar seni kurtarır. <b>Sorry, I didn't understand.</b> Pardon, anlamadım. understand düzensizdir; geçmişi <b>understood</b>: <b>I understood.</b> Anladım.", "<b>Could you speak more slowly, please?</b> Daha yavaş konuşur musunuz? -ly ile biten zarfın “daha”sı more ile yapılır: more slowly, more clearly.", "<b>What does this word mean?</b> Bu kelime ne demek? <b>mean</b>: anlamına gelmek. <b>word</b> kelime, <b>sentence</b> cümle.", "<b>How do you say this in English?</b> Bunun İngilizcesi ne? <b>a bit</b>: biraz; a little ile aynı anlamdadır."],
+  [("Sorry, I didn't understand.", "sari, ay didınt andırstend", "Pardon, anlamadım."), ("understand → understood", "andırstend → andırstud", "anlamak → anladı", "understand, understood"), ("Could you speak more slowly, please?", "kud yu spiik mor slouli, pliiz", "Daha yavaş konuşur musunuz, lütfen?"), ("mean", "miin", "anlamına gelmek, demek"), ("word", "vörd", "kelime"), ("sentence", "sentıns", "cümle"), ("What does this word mean?", "vat daz dis vörd miin", "Bu kelime ne demek?"), ("How do you say this in English?", "hav du yu sey dis in ingliş", "Bunun İngilizcesi ne?"), ("a bit", "ı bit", "biraz")]),
+ mc(3, "<b>What does this word mean?</b> ne demek?", ["Bu kelime ne demek?", "Bu kelime nasıl yazılır?", "Bu cümle doğru mu?", "Bu kelimeyi tekrar eder misin?"], "Mean: anlamına gelmek. Word: kelime.", say="What does this word mean?"),
+ mc(3, "Karşındaki çok hızlı konuşuyor. Ne dersin?", ["Could you speak more slowly, please?", "Could you speak more quickly, please?", "Could you speak more loudly, please?", "Could you speak slowlier, please?"], "More slowly: daha yavaş. -ly zarfları more alır.", say="Could you speak more slowly, please?"),
+ mc(3, "<b>understand</b> fiilinin geçmişi hangisi?", ["understood", "understanded", "understand", "understooded"], "understand → understood. Düzensizdir.", say="understood"),
+ build(3, "“Bunun İngilizcesi ne?” cümlesini kur.", "How do you say this in English?", ["does", "mean"], "How do you say this in English?", listen=True),
+ au(3, "Sorry, I didn't understand.", ["Sorry, I didn't understand.", "Sorry, I don't understand.", "Sorry, I didn't remember.", "Sorry, he didn't understand."], "“Pardon, anlamadım” hangisi?", "Didn't understand: anlamadım (geçmiş). Don't understand: anlamıyorum."),
+ mc(3, "<b>I'm a bit tired</b> ne demek?", ["Biraz yorgunum", "Çok yorgunum", "Hiç yorgun değilim", "Hep yorgunum"], "A bit: biraz.", say="I'm a bit tired."),
+ fill(3, "Geçmiş zamanla tamamla: <b>I ___ (understand) the first sentence.</b>", ["understood"], "understand → understood.", "I understood the first sentence."),
+ mc(3, "Boşluğu doldur: <b>What does “exit” ___?</b>", ["mean", "means", "meaning", "say"], "does'tan sonra fiil yalın gelir: mean.", say="What does exit mean?"),
+ typ(3, "What does this word mean?", "“Bu kelime ne demek?” cümlesini İngilizce yaz (beş kelime).", "What does this word mean? Mean: m-e-a-n."),
+ # --- 4 · Doğru mu, yanlış mı?
+ info(4, "Doğru mu, yanlış mı?", ["<b>correct</b> doğru, <b>wrong</b> yanlış. Yazdığını gösterip sor: <b>Is this correct?</b> Bu doğru mu?", "<b>mistake</b> hata. Fiili make'tir: <b>make a mistake</b> hata yapmak. <b>I made a mistake.</b> Bir hata yaptım.", "<b>for example</b> örneğin: <b>Some words are difficult, for example “Wednesday”.</b>"],
+  [("correct", "kırekt", "doğru"), ("wrong", "rong", "yanlış"), ("mistake", "misteyk", "hata"), ("for example", "for igzempıl", "örneğin"), ("Is this correct?", "iz dis kırekt", "Bu doğru mu?"), ("I made a mistake.", "ay meyd ı misteyk", "Bir hata yaptım."), ("This answer is wrong.", "dis ensır iz rong", "Bu cevap yanlış.")]),
+ mc(4, "<b>I made a mistake</b> ne demek?", ["Bir hata yaptım", "Bir hata buldum", "Bir soru sordum", "Doğru yaptım"], "Make a mistake: hata yapmak. Made: make'in geçmişi.", say="I made a mistake."),
+ mc(4, "Boşluğu doldur: <b>I ___ a mistake in the form.</b>", ["made", "did", "had", "took"], "Hata “yapmak”: make a mistake. Geçmişi made.", say="I made a mistake in the form."),
+ mc(4, "<b>correct</b> kelimesinin tersi hangisi?", ["wrong", "clear", "polite", "hard"], "Correct: doğru. Wrong: yanlış. Baştaki w okunmaz: “rong”.", say="wrong"),
+ build(4, "“Bu cümle doğru mu?” cümlesini kur.", "Is this sentence correct?", ["wrong", "are"], "Is + this sentence + correct?"),
+ au(4, "This word is wrong.", ["This word is wrong.", "This word is long.", "This world is wrong.", "This word is correct."], "“Bu kelime yanlış” hangisi?", "Word: kelime. World: dünya. Wrong: yanlış."),
+ typ(4, "Is this correct?", "“Bu doğru mu?” cümlesini İngilizce yaz (üç kelime).", "Is this correct? Correct: çift r."),
+ read("r63", mc(4, "Yazar ilk hafta öğretmenini neden anlayamadı?", ["Çünkü öğretmen çok hızlı konuşuyordu", "Çünkü öğretmen çok sessiz konuşuyordu", "Çünkü derse geç geldi", "Çünkü çok yorgundu"], "…because she spoke very quickly.")),
+ read("r63", mc(4, "Yazar her gün ne yapıyor?", ["Beş yeni cümle yazıyor", "Beş saat ders çalışıyor", "Beş hata yapıyor", "Öğretmenini arıyor"], "I write five new sentences every day.")),
+ read("r63", tf(4, "Öğretmen hataları açıklıyor.", True, "My teacher checks my sentences carefully and explains the mistakes.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Could you speak more slowly, please?", "kud yu spiik mor slouli, pliiz", "Daha yavaş konuşur musunuz, lütfen?"), ("Sorry, I didn't understand.", "sari, ay didınt andırstend", "Pardon, anlamadım."), ("What does this word mean?", "vat daz dis vörd miin", "Bu kelime ne demek?"), ("You speak English very well.", "yu spiik ingliş veri vel", "İngilizceyi çok iyi konuşuyorsun.")]),
+ order(5, "Bürodaki konuşmayı sıraya diz.", ["Sorry, I didn't understand. Could you speak more slowly, please?", "Of course. Please write your name and address here.", "Is this correct?", "No, there is a mistake in your address.", "Sorry. I'll write it again more carefully."], "Anlamadığını söyleme, yavaş tekrar, kontrol sorusu, hata, düzeltme.", say="@d63"),
+ lau(5, "@d63a", "Dinle. Ali neden arıyor?", "Ali <b>I'd like an appointment, please</b> dedi. Neden arıyor?", ["Randevu almak için", "İlaç almak için", "Randevusunu iptal etmek için", "Adres sormak için"], "I'd like an appointment: randevu istiyorum.", ll=True),
+ lau(5, "@d63a", "Yeniden dinle. Ali kadından ne rica ediyor?", "Ali <b>Could you speak more slowly, please?</b> dedi. Ne rica ediyor?", ["Daha yavaş konuşmasını", "Daha yüksek sesle konuşmasını", "Yeniden aramasını", "Adını yazmasını"], "More slowly: daha yavaş.", ll=True),
+ lau(5, "@d63a", "Son kez dinle. Randevu ne zaman?", "Kadın <b>Thursday. Ten o'clock in the morning</b> dedi. Randevu ne zaman?", ["Perşembe saat onda", "Salı saat onda", "Perşembe saat dokuzda", "Cuma saat onda"], "Thursday: perşembe. Tuesday: salı. Ten o'clock: saat on.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["She speaks English well and she writes carefully.", "She speaks English good and she writes careful.", "She speaks English well and she writes careful.", "She speaks English goodly and she writes carefully."], "İki fiil, iki zarf: well, carefully.", say="She speaks English well and she writes carefully."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("mistake", "hata"), ("correct", "doğru"), ("wrong", "yanlış"), ("sentence", "cümle")], "Dil öğrenirken her gün kullanacağın kelimeler."),
+ build(5, "“Biraz daha yavaş konuşur musunuz?” cümlesini kur.", "Could you speak a bit more slowly?", ["slow", "much"], "A bit more slowly: biraz daha yavaş."),
+ typ(5, "Sorry, I didn't understand.", "“Pardon, anlamadım” cümlesini İngilizce yaz (Sorry ile başla).", "Sorry, I didn't understand. Kesme işaretini yazmasan da kabul edilir.", ans=["Sorry, I didn't understand", "Sorry, I did not understand"]),
+ mc(5, "Hangisi YANLIŞ?", ["He answered polite.", "He answered politely.", "He is polite.", "He is a polite man."], "Nasıl cevapladı? Zarf gerekir: He answered politely."),
+]
+
+LESSON = lesson(63, "Daha yavaş, lütfen", "zarflar: slowly, carefully, well, hard · anlamadığında söylenecekler",
+  ["Tekrar · Ders 1–62", "63.1 · Zarflar: -ly", "63.2 · well, fast, hard", "63.3 · Anlamadığında", "63.4 · Doğru mu, yanlış mı?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–62'nin"), minutes=20, reads=READS)
+DIALOGS = {
+ # "well" tek başına adlı kayıttır: dosya adı "We'll" ile aynı ada ("well") düşer (PLAN.md, A2 ses notları)
+ "d63well": [("f", "Well.")],
+ "d63": [("m", "Sorry, I didn't understand. Could you speak more slowly, please?"), ("f", "Of course. Please write your name and address here."), ("m", "Is this correct?"), ("f", "No, there is a mistake in your address."), ("m", "Sorry. I'll write it again more carefully.")],
+ "d63a": [("f", "Good morning. Doctor Brown's office."), ("m", "Good morning. I'd like an appointment, please."), ("f", "Certainly. Can you come on Thursday at ten o'clock?"), ("m", "Sorry, I didn't understand. Could you speak more slowly, please?"), ("f", "Of course. Thursday. Ten o'clock in the morning."), ("m", "Thursday at ten o'clock. Is that correct?"), ("f", "Yes, that's correct. Please come ten minutes early."), ("m", "OK. Thank you very much. You speak very clearly.")],
+}

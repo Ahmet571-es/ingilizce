@@ -1,0 +1,102 @@
+from dsl import *
+
+WORDS = [
+ ("must", "mast", "zorunda, -malı (kural)"), ("mustn't", "masınt", "yasak, -mamalı"), ("rule", "ruul", "kural"),
+ ("car", "kar", "araba"), ("drive", "drayv", "araba sürmek"), ("wear", "veır", "giymek, takmak"),
+ ("seat belt", "siit belt", "emniyet kemeri"), ("driving licence", "drayving laysıns", "ehliyet"),
+ ("park", "park", "park etmek"), ("parking", "parking", "park etme, park yeri"), ("cross", "kros", "karşıya geçmek"),
+ ("traffic lights", "trefik layts", "trafik ışıkları"), ("speed limit", "spiid limit", "hız sınırı"), ("a fine", "ı fayn", "para cezası"),
+ ("door", "dor", "kapı"), ("push", "puş", "itmek"), ("pull", "pul", "çekmek"),
+ ("entrance", "entrıns", "giriş (kapısı)"), ("entry", "entri", "giriş, girme"), ("allowed", "ılaud", "serbest, izinli"),
+ ("keep", "kiip", "tutmak, saklamak"), ("kept", "kept", "sakladı"),
+ ("You must wear a seat belt.", "yu mast veır ı siit belt", "Emniyet kemeri takmak zorundasın."), ("You mustn't park here.", "yu masınt park hiır", "Buraya park etmek yasak."),
+ ("No smoking.", "nou smouking", "Sigara içilmez."), ("No entry.", "nou entri", "Girilmez."), ("Smoking is not allowed.", "smouking iz nat ılaud", "Sigara içmek yasak."),
+ ("You must stop at the traffic lights.", "yu mast stap et dı trefik layts", "Trafik ışıklarında durmak zorundasın."),
+]
+
+READS = {
+ "r60": ("City Museum: rules", [
+   "Welcome to the City Museum. Please read the rules.",
+   "You must buy a ticket at the entrance and keep it until the exit. Big bags are not allowed in the rooms. You can put them next to the entrance. Smoking is not allowed in the building. Food is not allowed in the rooms, but there is a café next to the exit.",
+   "Children under twelve must come with their parents. You can park your car behind the museum. Parking costs two euros an hour."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru; Ünite 8–10: 4 soru)
+ mc(0, "<b>Go straight and turn left</b> ne demek?", ["Düz git ve sola dön", "Düz git ve sağa dön", "Sola dön ve dur", "Geri dön ve düz git"], "Go straight: düz git. Turn left: sola dön.", say="Go straight and turn left."),
+ mc(0, "“Endişelenme” nasıl denir?", ["Don't worry.", "Not worry.", "Doesn't worry.", "No worry you."], "Olumsuz emir: Don't + fiil.", say="Don't worry."),
+ typ(0, "The bank opens at nine.", "“Banka dokuzda açılır” cümlesini İngilizce yaz (beş kelime).", "The bank opens at nine. At + saat."),
+ mc(0, "Boşluğu doldur: <b>I ___ speak English two years ago.</b> (Konuşamıyordum.)", ["couldn't", "can't", "don't", "wasn't"], "Geçmişte yapamamak: couldn't.", say="I couldn't speak English two years ago."),
+ mc(0, "<b>It might rain tomorrow</b> ne demek?", ["Yarın yağmur yağabilir", "Yarın yağmur yağacak", "Yarın yağmur yağmaz", "Dün yağmur yağdı"], "might: olabilir, belki.", say="It might rain tomorrow."),
+ fill(0, "Geçmiş zamanla tamamla: <b>I ___ (lose) my suitcase at the airport.</b>", ["lost"], "lose düzensizdir; geçmişi lost.", "I lost my suitcase at the airport."),
+ build(0, "“Kaç yumurtaya ihtiyacın var?” cümlesini kur.", "How many eggs do you need?", ["much", "needs"], "Sayılabilen şeyler için How many."),
+ # --- 1 · must
+ info(1, "must: zorunluluk", ["<b>must</b> “zorunda, şart” demek; should'dan güçlüdür. <b>You should wear a coat.</b> Palto giysen iyi olur (tavsiye). <b>You must wear a seat belt.</b> Emniyet kemeri takmak zorundasın (kural).", "must'tan sonra fiil yalın gelir, araya to girmez. Kişiye göre değişmez: I must, he must.", "<b>rule</b> kural, <b>car</b> araba, <b>drive</b> araba sürmek, <b>wear</b> giymek, takmak."],
+  [("must", "mast", "zorunda, -malı (kural)"), ("rule", "ruul", "kural"), ("car", "kar", "araba"), ("drive", "drayv", "araba sürmek"), ("wear", "veır", "giymek, takmak"), ("seat belt", "siit belt", "emniyet kemeri"), ("driving licence", "drayving laysıns", "ehliyet"), ("You must wear a seat belt.", "yu mast veır ı siit belt", "Emniyet kemeri takmak zorundasın."), ("You must have a driving licence.", "yu mast hev ı drayving laysıns", "Ehliyetin olmak zorunda.")]),
+ mc(1, "<b>You must wear a seat belt</b> ne demek?", ["Emniyet kemeri takmak zorundasın", "Emniyet kemeri takabilirsin", "Emniyet kemeri takmamalısın", "Emniyet kemeri takıyorsun"], "must: zorunda. Wear: takmak, giymek.", say="You must wear a seat belt."),
+ mc(1, "Hangisi doğru?", ["He must have a driving licence.", "He musts have a driving licence.", "He must to have a driving licence.", "He must has a driving licence."], "must -s almaz; sonra fiil yalın gelir: must have.", say="He must have a driving licence."),
+ mc(1, "<b>drive</b> ne demek?", ["Araba sürmek", "Yürümek", "Park etmek", "Giymek"], "Drive: araba sürmek. Okunuşu “drayv”.", say="drive"),
+ build(1, "“Pasaportunu göstermek zorundasın” cümlesini kur.", "You must show your passport.", ["to", "shows"], "must + show."),
+ au(1, "You must drive on the left in England.", ["You must drive on the left in England.", "You must drive on the right in England.", "You must walk on the left in England.", "You can drive on the left in England."], "“İngiltere'de soldan sürmek zorundasın” hangisi?", "On the left: solda, soldan. İngiltere'de trafik soldan akar."),
+ mc(1, "Hangisi bir kuraldır (tavsiye değil)?", ["You must pay before the first of May.", "You should eat more fruit.", "You should go to bed early.", "I think you should rest."], "must kural ve zorunluluk; should tavsiye.", say="You must pay before the first of May."),
+ fill(1, "must ile tamamla: <b>You ___ (wear) a seat belt in the car.</b>", ["must wear"], "must + yalın fiil: must wear.", "You must wear a seat belt in the car."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("car", "araba"), ("rule", "kural"), ("seat belt", "emniyet kemeri"), ("driving licence", "ehliyet")], "Trafikte en çok geçen kelimeler."),
+ typ(1, "I must go now.", "“Şimdi gitmek zorundayım” cümlesini İngilizce yaz (dört kelime).", "I must go now. Must: m-u-s-t."),
+ # --- 2 · mustn't
+ info(2, "mustn't: yasak", ["Olumsuzu <b>must not</b>, kısaca <b>mustn't</b>: “yasak, sakın yapma”. Okunuşu “masınt”; ortadaki t okunmaz.", "<b>You mustn't park here.</b> Buraya park etmek yasak. <b>park</b> kelimesini isim olarak biliyorsun (park, bahçe); burada fiil: park etmek.", "<b>fine</b> kelimesinin de yeni bir anlamı var. I'm fine: iyiyim. <b>a fine</b>: para cezası. <b>You will get a fine.</b> Ceza yersin."],
+  [("mustn't", "masınt", "yasak, -mamalı"), ("park", "park", "park etmek"), ("cross", "kros", "karşıya geçmek"), ("traffic lights", "trefik layts", "trafik ışıkları"), ("speed limit", "spiid limit", "hız sınırı"), ("a fine", "ı fayn", "para cezası"), ("You mustn't park here.", "yu masınt park hiır", "Buraya park etmek yasak."), ("You must stop at the traffic lights.", "yu mast stap et dı trefik layts", "Trafik ışıklarında durmak zorundasın."), ("You will get a fine.", "yu vil get ı fayn", "Ceza yersin.")]),
+ mc(2, "<b>You mustn't park here</b> ne demek?", ["Buraya park etmek yasak", "Buraya park etmek zorundasın", "Buraya park edebilirsin", "Buraya park ettin"], "mustn't: yasak.", say="You mustn't park here."),
+ mc(2, "Olumsuz yap: <b>You must cross here.</b>", ["You mustn't cross here.", "You don't must cross here.", "You mustn't to cross here.", "You not must cross here."], "must not = mustn't. don't kullanılmaz.", say="You mustn't cross here."),
+ mc(2, "<b>I got a fine yesterday</b> cümlesinde <b>a fine</b> ne demek?", ["Para cezası", "İyi bir şey", "Bilet", "Fiş"], "A fine: para cezası. Got a fine: ceza yedim.", say="I got a fine yesterday."),
+ build(2, "“Trafik ışıklarında durmak zorundasın” cümlesini kur.", "You must stop at the traffic lights.", ["mustn't", "cross"], "must + stop. At the traffic lights: trafik ışıklarında."),
+ au(2, "You mustn't drive fast here.", ["You mustn't drive fast here.", "You must drive fast here.", "You mustn't drive far here.", "You mustn't drink here."], "“Burada hızlı sürmek yasak” hangisi?", "Mustn't: “masınt”. Fast: hızlı."),
+ mc(2, "Boşluğu doldur: <b>The speed limit is fifty. You ___ drive faster.</b>", ["mustn't", "must", "should", "don't"], "Hız sınırı elli; daha hızlı sürmek yasak: mustn't.", say="The speed limit is fifty. You mustn't drive faster."),
+ fill(2, "mustn't ile tamamla: <b>You ___ (cross) the street here.</b>", ["mustn't cross", "must not cross"], "mustn't + yalın fiil: mustn't cross.", "You mustn't cross the street here."),
+ mc(2, "Trafik ışıkları kırmızı. Hangisi doğru?", ["You must stop.", "You mustn't stop.", "You must cross.", "You should drive fast."], "Kırmızıda durmak zorunludur: must stop.", say="You must stop."),
+ typ(2, "You mustn't park here.", "“Buraya park etmek yasak” cümlesini mustn't ile İngilizce yaz (dört kelime).", "You mustn't park here. Kesme işaretini yazmasan da kabul edilir.", ans=["You mustn't park here", "You must not park here"]),
+ # --- 3 · Tabelalar
+ info(3, "Tabelalar: No smoking, Push, Pull", ["Tabelalarda cümle kurulmaz; iki üç kelime yeter. Yasaklar <b>No</b> ile başlar: <b>No smoking.</b> Sigara içilmez. <b>No entry.</b> Girilmez. <b>No parking.</b> Park yapılmaz.", "Kapılarda: <b>Push</b> itiniz, <b>Pull</b> çekiniz. <b>Entrance</b> giriş, <b>Exit</b> çıkış.", "<b>entry</b> girme işi, <b>entrance</b> giriş kapısı. <b>keep</b> tutmak, saklamak; tabelada “öyle devam et” anlamı verir: <b>Keep left.</b> Soldan gidin."],
+  [("No smoking.", "nou smouking", "Sigara içilmez."), ("No entry.", "nou entri", "Girilmez."), ("No parking.", "nou parking", "Park yapılmaz."), ("push", "puş", "itmek; itiniz"), ("pull", "pul", "çekmek; çekiniz"), ("door", "dor", "kapı"), ("entrance", "entrıns", "giriş (kapısı)"), ("entry", "entri", "giriş, girme"), ("parking", "parking", "park etme, park yeri"), ("keep", "kiip", "tutmak, saklamak"), ("Keep left.", "kiip left", "Soldan gidin.")]),
+ mc(3, "Kapıda <b>Pull</b> yazıyor. Ne yapmalısın?", ["Kapıyı çekmelisin", "Kapıyı itmelisin", "Kapıyı kapatmalısın", "Beklemelisin"], "Pull: çekiniz. Push: itiniz.", say="pull"),
+ mc(3, "<b>No entry</b> ne demek?", ["Girilmez", "Çıkış yok", "Giriş burada", "Park yapılmaz"], "No entry: girilmez.", say="No entry."),
+ mc(3, "Sigara içilmeyen bir yerde hangi tabela olur?", ["No smoking", "No parking", "No entry", "Push"], "No smoking: sigara içilmez.", say="No smoking."),
+ match(3, "Tabelaları Türkçeleriyle eşleştir.", [("Push", "İtiniz"), ("Pull", "Çekiniz"), ("Entrance", "Giriş"), ("Exit", "Çıkış")], "Kapılarda göreceğin dört tabela."),
+ au(3, "The entrance is on the left.", ["The entrance is on the left.", "The exit is on the left.", "The entrance is on the right.", "The entrance is over there."], "“Giriş solda” hangisi?", "Entrance: giriş. Exit: çıkış."),
+ build(3, "“Kapıyı itin, lütfen” cümlesini kur.", "Push the door, please.", ["pull", "open"], "Push: itmek. Door: kapı."),
+ mc(3, "<b>Keep left</b> tabelası ne diyor?", ["Soldan gidin", "Sola dönün", "Solda durun", "Soldaki kapıyı açın"], "Keep left: soldan gidin, solda kalın.", say="Keep left."),
+ fill(3, "Tabelayı tamamla: <b>No ___.</b> (Park yapılmaz.)", ["parking"], "No + -ing: No parking, No smoking.", "No parking."),
+ typ(3, "No smoking.", "“Sigara içilmez” tabelasını İngilizce yaz (iki kelime).", "No smoking. Smoke + ing: smoking (e düşer)."),
+ # --- 4 · allowed · keep → kept
+ info(4, "Serbest mi, yasak mı? allowed", ["Bir şeyin serbest ya da yasak olduğunu <b>allowed</b> ile de söylersin: <b>Smoking is not allowed.</b> Sigara içmek yasak. <b>Parking is allowed here.</b> Burada park serbest.", "Tek şey için is, çoğul için are: <b>Cars are not allowed here.</b> Sorusu: <b>Is parking allowed here?</b>", "<b>keep</b> düzensiz bir fiildir; geçmişi <b>kept</b>: <b>I kept the receipt.</b> Fişi sakladım."],
+  [("allowed", "ılaud", "serbest, izinli"), ("Smoking is not allowed.", "smouking iz nat ılaud", "Sigara içmek yasak."), ("Cars are not allowed here.", "karz ar nat ılaud hiır", "Buraya araba giremez."), ("Is parking allowed here?", "iz parking ılaud hiır", "Burada park serbest mi?"), ("keep → kept", "kiip → kept", "saklamak → sakladı", "keep, kept"), ("I kept the receipt.", "ay kept dı risiit", "Fişi sakladım.")]),
+ mc(4, "<b>Smoking is not allowed</b> ne demek?", ["Sigara içmek yasak", "Sigara içmek serbest", "Sigara içmek zorunlu", "Sigara içmek pahalı"], "Not allowed: yasak, izin yok.", say="Smoking is not allowed."),
+ mc(4, "Boşluğu doldur: <b>Bicycles ___ not allowed in the station.</b>", ["are", "is", "must", "do"], "Bicycles çoğul: are not allowed.", say="Bicycles are not allowed in the station."),
+ fill(4, "Geçmiş zamanla tamamla: <b>I ___ (keep) the ticket.</b>", ["kept"], "keep düzensizdir; geçmişi kept.", "I kept the ticket."),
+ build(4, "“Burada park serbest mi?” cümlesini kur.", "Is parking allowed here?", ["are", "park"], "Is + parking + allowed?"),
+ au(4, "Phones are not allowed in the lesson.", ["Phones are not allowed in the lesson.", "Phones are allowed in the lesson.", "Phones are not allowed in the museum.", "Laptops are not allowed in the lesson."], "“Derste telefon yasak” hangisi?", "Are not allowed: yasak."),
+ typ(4, "Smoking is not allowed.", "“Sigara içmek yasak” cümlesini allowed ile İngilizce yaz (dört kelime).", "Smoking is not allowed. Allowed: çift l.", ans=["Smoking is not allowed", "Smoking isn't allowed"]),
+ read("r60", mc(4, "Bileti ne zamana kadar saklamalısın?", ["Çıkışa kadar", "Girişe kadar", "Kafeye kadar", "Bir saat boyunca"], "…keep it until the exit: çıkışa kadar sakla.")),
+ read("r60", tf(4, "Müzenin odalarında yemek yiyebilirsin.", False, "Food is not allowed in the rooms: odalarda yemek yasak.")),
+ read("r60", mc(4, "On yaşındaki bir çocuk müzeye nasıl girebilir?", ["Annesi ya da babasıyla", "Tek başına", "Giremez", "Bilet almadan"], "Children under twelve must come with their parents.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("You must wear a seat belt.", "yu mast veır ı siit belt", "Emniyet kemeri takmak zorundasın."), ("You mustn't park here.", "yu masınt park hiır", "Buraya park etmek yasak."), ("Smoking is not allowed.", "smouking iz nat ılaud", "Sigara içmek yasak."), ("You must stop at the traffic lights.", "yu mast stap et dı trefik layts", "Trafik ışıklarında durmak zorundasın.")]),
+ order(5, "Arabadaki iki arkadaşın konuşmasını sıraya diz.", ["Can I park here?", "No, you can't. Look: no parking.", "Is parking allowed behind the station?", "Yes, it is. But you must pay two euros.", "OK. Let's park there."], "Soru ve cevap, ikinci soru ve cevap, en sonda karar.", say="@d60"),
+ lau(5, "@d60a", "Dinle. İngiltere'de araba yolun hangi tarafından sürülür?", "Kadın <b>First, you must drive on the left</b> dedi. Hangi taraftan sürülür?", ["Soldan", "Sağdan", "Ortadan", "Fark etmez"], "You must drive on the left: soldan sürmek zorundasın.", ll=True),
+ lau(5, "@d60a", "Yeniden dinle. Şehirde hız sınırı kaç?", "Kadın <b>The speed limit in the city is thirty</b> dedi. Hız sınırı kaç?", ["30", "13", "50", "60"], "Thirty: otuz. Thirteen olsaydı on üç olurdu.", ll=True),
+ lau(5, "@d60a", "Son kez dinle. Adam arabasını sokağa park ederse ne olur?", "Kadın <b>You mustn't park on the street. You will get a fine</b> dedi. Ne olur?", ["Para cezası alır", "Bir şey olmaz", "Ehliyetini kaybeder", "İki avro öder"], "You will get a fine: ceza yersin.", ll=True, tr=True),
+ mc(5, "Hangisi bir yasağı anlatır?", ["You mustn't cross here.", "You should cross here.", "You must cross here.", "You can cross here."], "mustn't: yasak. must: zorunlu. should: tavsiye. can: serbest."),
+ match(5, "Fiilleri anlamlarıyla eşleştir.", [("push", "itmek"), ("pull", "çekmek"), ("wear", "giymek, takmak"), ("cross", "karşıya geçmek")], "Dördü de bu dersin fiilleri."),
+ build(5, "“Kapının önüne park etmek yasak” cümlesini kur.", "You mustn't park in front of the door.", ["must", "behind"], "mustn't + park. In front of: önünde, önüne.", listen=True),
+ typ(5, "You must wear a seat belt.", "“Emniyet kemeri takmak zorundasın” cümlesini İngilizce yaz (altı kelime).", "You must wear a seat belt. Seat belt iki kelime yazılır.", ans=["You must wear a seat belt", "You must wear a seatbelt"]),
+ mc(5, "Hangisi YANLIŞ?", ["You mustn't to smoke here.", "You mustn't smoke here.", "Smoking is not allowed here.", "No smoking."], "mustn't'tan sonra to gelmez: You mustn't smoke here."),
+]
+
+LESSON = lesson(60, "Yasak, zorunlu", "must · mustn't · tabelalar: No smoking, No entry, Push, Pull · allowed",
+  ["Tekrar · Ders 1–59", "60.1 · must: zorunluluk", "60.2 · mustn't: yasak", "60.3 · Tabelalar", "60.4 · allowed · keep → kept", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–59'un"), minutes=20, reads=READS)
+DIALOGS = {
+ "d60": [("m", "Can I park here?"), ("f", "No, you can't. Look: no parking."), ("m", "Is parking allowed behind the station?"), ("f", "Yes, it is. But you must pay two euros."), ("m", "OK. Let's park there.")],
+ "d60a": [("m", "I'm going to drive in England next week. What are the rules?"), ("f", "First, you must drive on the left."), ("m", "On the left? That's difficult."), ("f", "You must wear a seat belt, and you mustn't drive fast. The speed limit in the city is thirty."), ("m", "Is my Turkish driving licence OK?"), ("f", "Yes, it is. But you must keep it in the car."), ("m", "And where can I park?"), ("f", "Be careful. You mustn't park on the street. You will get a fine.")],
+}
+# "must have": ses motoru "must've" (mastıv) diye birleştiriyor; burada have asıl fiildir, ayrı okunmalı. Konuşma tanıma bu farkı yakalamaz.
+PHON = {t: [("mˈʌstɐv", "mˈʌst hˈæv")] for t in ["You must have a driving licence.", "He must have a driving licence."]}
