@@ -1,15 +1,17 @@
-# İngilizce B1 uygulaması — A1 müfredatı ve çalışma düzeni
+# İngilizce B1 uygulaması — A1 ve A2 müfredatı, çalışma düzeni
 
 Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış `kaynak/README.txt` içindedir.
 
-## Durum (3 Aralık 2026)
+## Durum (7 Aralık 2026)
 
 - Yayında: Ders 1–40 (Ünite 1–7), Sürüm 3. **A1 tamam.** Adres: https://ahmet571-es.github.io/ingilizce/
 - Sayılar: 40 ders, 2079 soru (seviye testinde ayrıca 66 soru), 1710 ses kaydı (numara 1–1710).
 - Birleştirme sohbeti (3 Aralık 2026): `unite-4`, `unite-5`, `unite-6`, `unite-7` dalları bu sırayla `main`e alındı. Dallardan 1035 yeni ses geldi (adı yayında zaten bulunan 11 kayıt alınmadı), bir kayıt (`w_were`) birleştirmede üretildi; yeni sesler 675–1710 numaralarını aldı.
 - Birleştirmede bulunan hata: Ders 37'nin kelime kartındaki “were”, dosya adı Ders 4'teki “We're” ile aynı olduğu için o kaydı çalıyordu. Adlı kayıt `w_were` ile düzeltildi (ayrıntı `kaynak/README.txt`, “Adlı kayıtlar”).
 - Bu birleştirmede tam ses denetimi (audit.py) kullanıcının isteğiyle çalıştırılmadı; her dersin istediği ses dosyasının yerinde olduğu ve açıldığı doğrulandı (tools/sescheck.py). Dalların sesleri kendi sohbetlerinde tek tek denetlenmişti.
-- Sıradaki: A2 (60 ders). A2 müfredatı (ders ders dilbilgisi ve kelime listesi) bu dosyaya yazılmadan A2 dersi yazılmaz.
+- A2 müfredatı yazıldı (7 Aralık 2026): Ders 41–100, Ünite 8–17; her ders için başlık, dilbilgisi ve yeni kelimeler aşağıda “A2 müfredatı” bölümünde. O sohbette ders yazılmadı, kod yazılmadı, yayındaki uygulamaya dokunulmadı; yalnız bu dosya değişti.
+- Sıradaki işler, bu sırayla: (1) motor hazırlığı, tek sohbet (“A2 müfredatı” içinde “Motor hazırlığı”); (2) birinci dalga: Ünite 8–12, beş paralel sohbet; (3) birinci birleştirme, 70 ders; (4) ikinci dalga: Ünite 13–17, beş paralel sohbet; (5) ikinci birleştirme, 100 ders, A2 tamam. Motor hazırlığı atlanırsa dersler yine yazılabilir ama okuma parçaları sorular çözülürken ekranda kalmaz ve ses denetimi yılları, saatleri, fiyatları yanlışlıkla “uyuşmadı” sayar.
+- Açılış hızı 100 ders için ölçüldü (7 Aralık 2026): telefonun kendi işi yarım saniye dolayında kalıyor; asıl yavaşlama zayıf bağlantıda indirmede. Ölçüm ve öneri “A2 müfredatı” içinde “100 derste açılış hızı” başlığında.
 - Claude bağlantısı (artifact "İngilizce B1") sesleri tek tek dosya olarak değil ders paketleri olarak taşır (bir sürüm en çok 512 dosya tutabiliyor); ayrıntı `kaynak/README.txt` içinde.
 - Tek dosyalı HTML 30,7 MB (seslerin tamamı içinde). Dağıtım bağlantıdan yapılır; tek dosya yedektir.
 - Ana ekran başlığı (3 Aralık 2026, kullanıcının isteğiyle): yazılar kaldırıldı, yerine A1 ödül amblemi kondu (defne dalları, yıldız, çizilerek gelen “A1”; çevredeki 40 çentik 40 derstir, biten dersin çentiği altın yanar). Kod: `app.js` içinde `heroA1()`, stil: `style.css` içinde `.hero.a1`. `meta.py`deki `kick`, `h1`, `sub` alanları ana ekranda artık kullanılmıyor. A2 dersleri eklenince amblem yeniden ele alınmalı (çentik sayısı ders sayısına göre kendiliğinden artar, ama ortadaki “A1” yazısı sabittir).
@@ -18,9 +20,10 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 
 | Kullanıcı ne yazar | Sohbet ne yapar |
 |---|---|
-| `İngilizce B1 uygulaması` | Sıradaki üniteyi (bu dosyadaki "Durum"a göre) yazar, sesleri üretir, dener, yayınlar; sonunda "Durum"u günceller. Soru sormadan başlar. |
+| `İngilizce B1 uygulaması` | Sıradaki işi (bu dosyadaki "Durum"a göre) yapar; sonunda "Durum"u günceller. Soru sormadan başlar. |
+| `İngilizce B1 uygulaması: motor hazırlığı` | Ders yazmaz. “A2 müfredatı” içindeki “Motor hazırlığı” listesini uygular, 40 dersi yeniden dener, yayınlar. |
 | `İngilizce B1 uygulaması: Ünite N` | Paralel çalışma: yalnız Ünite N'nin derslerini kendi dalında yazar (aşağıdaki kurallar). Yayınlamaz. |
-| `İngilizce B1 uygulaması: birleştir` | Paralel dalları sırayla birleştirir, sesleri numaralar, dener, yayınlar. |
+| `İngilizce B1 uygulaması: birleştir` | Paralel dalları sırayla birleştirir, sesleri numaralar, dener, yayınlar. A2'de iki kez yapılır: Ünite 8–12, sonra Ünite 13–17 (“A2 birleştirme notları”). |
 
 ## Değişmez kurallar (her ders için)
 
@@ -42,6 +45,7 @@ Bu dosya, yeni ders yazan her sohbetin ilk okuyacağı dosyadır. Teknik akış 
 - Sohbet kendi çalışma alanında derslerini geçici olarak derleyip doğrulamayı (build.py) ve ekran denemesini (uitest.py) çalıştırır; hatasız geçmeden dalı göndermez.
 - Tekrar bölümlerinde yalnız önceki ünitelerin bu dosyadaki kelimeleri kullanılır (o üniteler henüz yazılmamış olsa bile liste bağlayıcıdır).
 - Sohbet sonunda kullanıcıya: dal adı, ders sayısı, soru sayısı, ses sayısı ve varsa takılan sesler bildirilir.
+- A2 iki dalgada yazılır: birinci dalga Ünite 8–12, ikinci dalga Ünite 13–17. İkinci dalga, birinci dalga `main`e alındıktan sonra başlar. A2 ünitesi yazan sohbet “A2 için ek kurallar” ve “A2 ses notları”na da uyar; adlı kayıtların adı ders numarasıyla başlar (örnek `d47a`).
 
 ## Birleştirme sohbeti
 
@@ -59,6 +63,29 @@ Ders 19–40 (Ünite 4–7): aşağıdaki ünite tablolarında ders ders yazıl�
 Ders 13–18 (Ünite 3): have, has · don't have, doesn't have · Do you have…? Does he have…? · Yes, I do. No, I don't. Yes, he does. No, he doesn't. · and, but, any, for (for two nights), some, with, without · can, can't · Can you…? Can I…? Can I have…? · Yes, I can. No, I can't. · I'd like…, I would like… · Would you like…? · Yes, please. No, thank you. · otel (reservation, room, key, bed, single room, double room, night, wifi, password) · eşya ve para (money, card, cash, pen, charger, towel) · alfabenin 26 harfi (Z “zii”), spell, first name, surname, number, phone number, room number, zero, email, at, dot, again · ali@mail.com (“ali at mail dot com”), soyadı Kaya · fiiller (speak, help, pay, see, open, come) · English, Turkish, a little, of course, by card, in cash · kafe (coffee, tea, water, milk, sugar, bread, cheese, sandwich, soup, menu, the bill) · kalıplar (I have a reservation. Here is your key. What is the wifi password? How do you spell it? Again, please. Can you help me? Can I pay by card? Anything else? That's all. Can I have the bill, please?).
 
 Ders 1–12: to be (am, is, are; olumsuz; soru; kısa cevap) · I, you, he, she, it, we, they · my, your, his, her, our, their · a, an, the · çoğul -s · sayılar 1–100 · this, that · what, where, how, how old, how much · from, in, on the left, on the right, next to, near here, over there, here · there is, there are, Is there…? · meslekler (student, teacher, doctor, nurse, lawyer, engineer, artist) · ülkeler (Türkiye, Germany, England, Canada) · sıfatlar (happy, tired, ready, busy, good) · yolculuk (passport, ticket, bag, visa, airport, gate, exit, toilet, bus, station, taxi, hotel) · şehir (bank, hospital, pharmacy, supermarket, restaurant, university) · para (dollar, euro) · kalıplar (Hello, Hi, Good morning, Good night, Goodbye, Bye, Yes, No, Please, Thank you, Thanks, Nice to meet you, No problem, Here you are, Welcome to…, Excuse me, Sorry, You're welcome) · book, phone, name.
+
+### Ders 1–12 (Ünite 1–2), ders ders
+
+| Ders | Başlık | Konu |
+|---|---|---|
+| 1 | Merhaba! | Selamlaşma · I am, You are · My name is |
+| 2 | O kim? | He, She, It · meslekler · a / an |
+| 3 | Biz, siz, onlar | We, They · çoğul -s · sayılar 1–10 |
+| 4 | Değilim | I'm, He's · dört sıfat · not, isn't, aren't |
+| 5 | Soru sormak | Are you…? Is he…? · kısa cevaplar · What is your name? |
+| 6 | Nerelisin? | Where are you from? · ülkeler · in · this, that |
+| 7 | Tanışma sınavı | Altı dersin karması · kendini beş cümleyle tanıt |
+| 8 | Pasaport, lütfen | his, her, our, their · pasaport, bilet, çanta · Here you are |
+| 9 | Kaç yaşındasın? | sayılar 11–100 · How old are you? · How much is it? |
+| 10 | Kapı nerede? | the · Where is…? · on the left, on the right, next to · Excuse me |
+| 11 | Var mı? | There is, There are · şehirde altı yer · Is there…? · near here |
+| 12 | Yolculuk sınavı | Ders 8–11'in karması · havaalanından şehre |
+
+### A1 kelime dökümü (yayındaki 40 dersin kaynak dosyalarından çıkarıldı, 7 Aralık 2026)
+
+Kelime kartlarında, bilgi kartlarında, ses metinlerinde, cümle kurma ve sıralama sorularında ve yazma cevaplarında geçen bütün İngilizce kelime biçimleri sayıldı: 521 biçim. Harf adları, e-posta parçaları (mail, com), sıra eki parçaları (st, th) ve bilerek yanlış kurulmuş bir biçim (he're) dışındaki 492 biçim aşağıda abece sırasıyla yazılıdır. Yukarıdaki özetlerde adı geçmeyip derslerde kullanılmış biçimler de buradadır (örnek: say, look, watch, cannot, sixth, tenth). A2 dersi yazılırken bir kelimenin öğretilip öğretilmediğine bu listeden bakılır; dilbilgisi konuları için ünite tabloları ve yukarıdaki iki paragraf geçerlidir.
+
+a · account · address · afternoon · again · ago · airport · ali · ali's · all · always · am · an · and · ankara · any · anything · appointment · april · are · aren't · arrive · arrived · artist · at · ate · august · back · bag · bags · bank · banks · bathroom · bed · bedroom · bedrooms · behind · better · between · big · bill · birth · birthday · black · blue · book · books · bought · bread · brother · brother's · bus · busy · but · buy · by · bye · call · called · came · can · can't · canada · cannot · card · cash · chair · chairs · charger · cheap · cheese · chicken · children · close · closes · coat · coffee · cold · come · coming · cook · cooking · cooks · course · date · daughter · day · days · december · did · didn't · do · doctor · doctors · does · doesn't · doing · dollar · dollars · don't · dot · double · drank · drink · drinks · eat · eats · eight · eighteen · eighty · eleven · else · email · emma · emma's · engineer · engineers · england · english · euro · euros · evening · every · excuse · exit · expensive · family · far · father · february · feel · fever · fifteen · fifth · fifty · fill · fine · finish · finished · finishes · first · fish · five · flat · foot · football · for · form · forty · four · fourteen · fourth · free · friday · friend · friend's · from · front · gate · gates · germany · get · give · go · goes · going · good · goodbye · got · green · had · half · happy · has · have · he · he's · head · headache · hello · help · her · here · hi · him · his · home · hospital · hot · hotel · hotels · house · how · hundred · hurt · hurts · husband · i · i'd · i'm · id · in · is · isn't · it · it's · jacket · jackets · january · july · june · kaya · key · keys · kitchen · know · last · lawyer · lawyers · left · lesson · like · likes · listen · listening · little · live · lived · lives · living · look · looking · man · many · march · may · me · meat · medicine · meet · men · menu · message · metro · milk · minute · minutes · moment · monday · money · month · morning · mother · much · music · my · name · near · need · needs · never · next · nice · night · nights · nine · nineteen · ninety · no · not · november · now · number · nurse · nurses · o'clock · october · of · off · office · often · old · on · one · open · opens · our · over · parents · passport · password · past · pay · pen · people · pharmacy · phone · play · playing · please · problem · quarter · rainy · read · reading · ready · red · registration · remember · rent · reservation · restaurant · restaurants · right · room · rooms · said · sandwich · saturday · saw · say · school · second · see · sees · send · sends · september · seven · seventeen · seventy · she · she's · shirt · shoes · short · show · sick · sign · single · sister · sister's · sisters · six · sixteen · sixth · sixty · size · small · some · sometimes · son · sorry · soup · speak · speaks · spell · start · started · starts · station · stomach · stop · straight · street · student · students · studied · studies · study · studying · sugar · sunday · sunny · supermarket · surname · swim · swimming · table · take · tall · taxi · tea · teacher · teachers · tell · ten · tenth · thank · thanks · that · that's · the · their · them · there · these · they · they're · third · thirteen · thirty · this · those · three · throat · thursday · ticket · tickets · time · tired · to · today · toilet · tomorrow · too · took · tooth · towel · towels · train · try · tuesday · turkish · turn · tv · twelve · twenty · twice · two · türkiye · under · understand · university · us · usually · vegetarian · visa · visit · visited · wait · waited · waiting · walk · walking · walks · want · wanted · wants · was · wasn't · watch · watched · watches · water · we · we're · weather · wednesday · week · weekend · welcome · went · were · weren't · what · what's · when · where · white · who · wife · wifi · with · without · woman · women · work · worked · working · works · worry · would · year · years · yes · yesterday · you · you're · young · your · zero
 
 ## Ünite 3 · Otelde ve kafede (Ders 13–18)
 
@@ -113,6 +140,259 @@ Ders 1–12: to be (am, is, are; olumsuz; soru; kısa cevap) · I, you, he, she,
 | 39 | Gittim, gördüm, aldım | geçmiş zaman, düzensiz fiiller | went, had, saw, bought, came, ate, drank, took, got, said, buy · What did you do yesterday? |
 | 40 | A1 final sınavı | Ünite 1–7 karması | Yeni kelime yok. Final: kendini tanıt, gününü anlat, dün ne yaptığını anlat. |
 
-## A2'ye bırakılanlar
+## A2 müfredatı (Ders 41–100, Ünite 8–17)
 
-gelecek zaman (going to, will) · karşılaştırma (bigger, more expensive) · much / many, some / any ayrıntısı · should, must, have to · geçmiş zamanın devamı ve daha çok düzensiz fiil · zarflar · bağlaçlar (because, so, when) · uzun okuma parçaları.
+Yazıldığı gün: 7 Aralık 2026. Dayanak: yayındaki 40 dersin kaynak dosyalarından çıkarılan kelime ve dilbilgisi dökümü (yukarıdaki “A1 kelime dökümü”). Bu bölüm yazılırken ders yazılmadı, uygulamaya dokunulmadı.
+
+Yapı: 10 ünite, her ünite 6 ders; ilk beşi konu dersi, altıncısı ünite sınavı. 50 konu dersi, 10 sınav. Ders 100 hem Ünite 17'nin sınavı hem A2 final sınavıdır (Ders 40 gibi: bütün A2 ünitelerinden bölüm bölüm sorar).
+
+Konular yurt dışında yaşayacak birinin sırasıyla karşılaşacağı işlere göre seçildi: geldiğini ve geçmişini anlatma, plan ve davet, alışveriş, resmî işler, iş arama, sağlık ve acil durum, ev ve faturalar, ulaşım ve seyahat, sosyal hayat, yazışma ve okul.
+
+| Ünite | Başlık | Dersler | Dilbilgisinin ağırlığı | Dalga |
+|---|---|---|---|---|
+| 8 | Yeni ülkede ilk hafta | 41–46 | geçmiş zamanın devamı, düzensiz fiiller, because / so, sıralama, could | 1 |
+| 9 | Planlar ve davetler | 47–52 | going to, will, şimdiki zamanla plan, davet kalıpları, might | 1 |
+| 10 | Karşılaştır ve seç | 53–58 | karşılaştırma, en üstünlük, one / ones, much / many, some / any / no | 1 |
+| 11 | Kurallar ve resmî işler | 59–64 | should, must, have to, kibar rica, zarflar | 1 |
+| 12 | İş ve kariyer | 65–70 | present perfect (ever, never, just, already, yet, for, since) | 1 |
+| 13 | Sağlık ve acil durum | 71–76 | past continuous, when / while, somebody / nobody, iyelik zamirleri | 2 |
+| 14 | Ev, faturalar ve komşular | 77–82 | büyük sayılar, birinci koşul (if), zaman cümlecikleri, who / that / which, edilgen çatı (tanıma) | 2 |
+| 15 | Yolda | 83–88 | hareket edatları, tarifeler, fiil + to / -ing, too much / too many, -ed / -ing sıfatları | 2 |
+| 16 | İnsanlar ve sosyal hayat | 89–94 | görünüş ve kişilik, telefon kalıpları, fikir söyleme, tepki kalıpları, play / go / do | 2 |
+| 17 | Yazışma, eğitim ve A2 finali | 95–100 | e-posta dili, zamanların toplu tekrarı, İngiliz–Amerikan farkı, ilan ve duyuru | 2 |
+
+Sayılar: tablolarda 974 yeni kelime ve kalıp öğesi var (konu dersi başına ortalama 19,5; en az 13, en çok 24). A2 sonunda toplam yaklaşık 1.450 kelime biçimi öğretilmiş olur (A1: 521). Bu sayım çekimli biçimleri (went, gone, bigger) ayrı sayar; başlık kelime sayısı daha azdır.
+
+Tablolar bir betikle denetlendi: aynı kelime iki derste yeni diye yazılmış mı, A1'de zaten var mı, kalıp cümlelerde o derse kadar öğretilmemiş kelime var mı. Sonuçta kalıp cümlelerde öğretilmemiş kelime kalmadı (betik düzenli çekimleri kök kelimeyle eşler). Denetimin göremediği şey: dilbilgisi sütunundaki açıklamalar ve dersin kendisi; ders yazılırken `build.py` ve `tools/scan.py` taraması yine çalıştırılır.
+
+### A2 için ek kurallar
+
+“Değişmez kurallar” aynen geçerlidir; A2 derslerinde bunlar eklenir.
+
+1. Ders yapısı A1'deki gibidir (tekrar 7 soru, dört konu bölümü, karma tekrar). Soru sayısı 45–55 kalır; süre 15–20 dakikadır (`minutes=20`).
+2. Tekrar bölümündeki 7 sorunun en az 3'ü A1 konularından, kalanı önceki A2 ünitelerinden seçilir; A1 unutulmasın.
+3. Her konu dersinde bir okuma parçası (3 soru) ve bir uzun dinleme (3 soru) bulunur; ünite sınavlarında ikişer tane. Yerleri 4. bölüm ya da karma tekrardır. Okuma parçasının uzunluğu: Ünite 8–10'da 50–70 kelime, Ünite 11–14'te 70–90, Ünite 15–17'de 90–110. Ders 98'de dört okuma, üç uzun dinleme vardır.
+4. Her konu dersinde en az 4 soru, biçimi hatırlayıp yazdırır (düzensiz fiil, karşılaştırma, 3. hâl). Yeni tür hazırsa “yazarak boşluk doldurma”, değilse “dinle ve yaz” kullanılır (aşağıda “Yeni alıştırma türleri”).
+5. Çekim: düzenli çekimler serbesttir (-s, -es, -ing, -ed, 's; Ders 53'ten sonra -er, Ders 54'ten sonra -est; Ders 65'ten sonra düzenli fiilin 3. hâli). Düzensiz biçim yalnız tabloda yazılıysa kullanılır (held, threw, drew, meant, lay yazılı değildir; kullanılmaz). -ly ile biten zarf da yalnız tabloda yazılıysa kullanılır.
+6. Bilinen bir kelime yeni anlamıyla ilk kez geçiyorsa (book: ayırtmak, fine: para cezası, park: park etmek, light: ışık, change: aktarma, pass, break, kind) o dersin kelime kartına yeni anlamıyla eklenir ve mini anlatımda söylenir.
+7. Yazım ve kelime seçimi A1'deki gibi İngiliz ağırlıklıdır (flat, lift, autumn, holiday, queue; centre, favourite, neighbour, programme, organised, apologise, practise, licence, grey, theatre, kilometre, travelling, cancelled, enrol). “Dinle ve yaz” ve yazarak boşluk doldurma sorularında Amerikan yazımı da kabul edilir (`ans` listesine eklenir). Amerikan kelime karşılıkları Ders 97'de tanıtılır; ondan önce kullanılmaz.
+8. Özel adlar kelime sayılmaz; aşağıdakiler her derste kullanılabilir. Kişi ve şehir adları kart gerektirmez; ülke, dil ve milliyet adları ilk geçtiği dersin kelime kartına eklenir. Kişi: Ali, Emma (A1), Tom, Anna, David, Lisa; soyadı Kaya, Brown, Smith. Şehir: Ankara, Istanbul, London, Berlin, Amsterdam, Paris, Toronto, New York. Ülke: Türkiye, Germany, England, Canada (A1), the Netherlands, the USA, the UK, France, Spain, Italy. Dil ve milliyet: English, Turkish (A1), German, Dutch, French, Spanish, Italian, American, Canadian, British. Listede olmayan özel ad kullanılmaz; her yeni ad için ses denetimine eş yazımlar eklenir (Ali için yapıldığı gibi).
+9. “ill” kelimesi öğretilmez (ses adı “I'll” ile aynıdır); “hasta” için A1'deki “sick” kullanılır.
+
+### Ünite 8 · Yeni ülkede ilk hafta (Ders 41–46)
+
+Ana ekrandaki alt başlık: Yolculuğunu anlat, neden geldin, önce ve sonra, geçmişte sorular, hayat hikâyen.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 41 | Yolculuk nasıldı? | geçmiş zaman tekrarı · There was / There were · düzensiz fiiller 2 (fly, leave, meet, find, lose, sleep, feel) · very / really + sıfat | fly → flew, leave → left, meet → met, find → found, lose → lost, sleep → slept, feel → felt, flight, plane, trip, suitcase, long, late, early, very, really, great, bad · How was your flight? · It was very long. · I lost my suitcase. · The plane was late. · There were many people at the airport. |
+| 42 | Neden? Çünkü… | why · because · so · or · also · only | why, because, so, or, also, only, job, country, city, life, language, new, learn, move, stay, difficult, easy, different, miss, abroad, alone · Why did you come here? · Because I found a job. · I was tired, so I stayed at home. · I miss my family. |
+| 43 | Önce, sonra | sıralama: first, then, after that, finally · before / after + isim · when + geçmiş cümle · düzensiz: wake up → woke up, put → put | then, after, before, finally, later, breakfast, lunch, dinner, shower, get up, wake up → woke up, go to bed, put, clean, wash, clothes, shopping · First I had breakfast, then I went to the bank. · After lunch I cleaned the flat. · When I arrived, it was cold. · I woke up early. |
+| 44 | Kim, ne zaman, nasıl? | geçmişte soru kelimeleriyle soru (What / Where / When / Who / How / How long did…?) · özne sorusu (Who called you?) · düzensiz fiiller 3 (make, give, tell, send, pay, speak, write, read, know, think) | make → made, gave, told, sent, paid, spoke, write → wrote, read (geçmişi de read yazılır, “red” okunur), knew, think → thought, how long, hour, about, question, answer, ask, talk, letter · Who did you meet? · How long did you stay? · I stayed for two hours. · What did you say? · I thought about it. |
+| 45 | Hayat hikâyem | was born · could / couldn't (geçmişte yetenek) · geçmiş zaman ifadeleri: in 2019, for three years, from … to …, until, during · düzensiz: grow up → grew up, become → became | was born, grow up → grew up, child, boy, girl, male, female, could, couldn't, until, during, graduate, get married, married, become → became, high school, company, town, village · Where were you born? · I was born in Ankara in 1995. · I grew up in a small town. · I couldn't speak English two years ago. · I worked there for three years. · I lived there until 2020. |
+| 46 | İlk hafta sınavı | Ders 41–45 karması | Yeni kelime yok. Final: yolculuğunu ve hayat hikâyeni anlat. |
+
+### Ünite 9 · Planlar ve davetler (Ders 47–52)
+
+Ana ekrandaki alt başlık: Ne yapacaksın, restoranda sipariş ve söz, kesinleşmiş plan, davet, hava tahmini.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 47 | Ne yapacaksın? | be going to (olumlu, olumsuz, soru) · gelecek zaman ifadeleri (tomorrow, tonight, soon, next week, next month, next year, this weekend) | going to, plan, tonight, soon, next week, holiday, travel, apply, save, invite, party, cinema, film, relax, future, idea, sure · What are you going to do tomorrow? · I'm going to look for a job. · I'm not going to stay at home. · Are you going to come? · I'm going to save money. |
+| 48 | Sipariş ve söz | will / won't · I'll… (anlık karar, sipariş, söz, yardım teklifi) · Will you…? · I think … will … | will, won't, I'll, promise, forget → forgot, bring → brought, carry, hope, be back, book a table, starter, main course, dessert, salad, beef, pork, order, tip, delicious, hungry, thirsty · I'll have the soup, please. · Are you ready to order? · I'd like to book a table for two. · I don't eat pork. · I'll help you. · I won't be late. · I'll be back in ten minutes. · I think it will be cold tomorrow. |
+| 49 | Cumartesi ne yapıyorsun? | şimdiki zamanla kesinleşmiş plan (I'm meeting Emma on Saturday.) · going to ile farkı · zaman edatları toplu tekrar (at, on, in) · this / next / last | meeting, concert, match, theatre, museum, guest, go out, pick up, noon, midnight, a.m., p.m., calendar, cancel, change, another, instead · What are you doing on Saturday? · I'm meeting a friend at six. · Are you free tomorrow evening? · Can we change the time? · I need to cancel our meeting. |
+| 50 | Gelir misin? | davet ve öneri: Let's + fiil · Shall we…? · How about + -ing? · Why don't we…? · Would you like to + fiil? · kabul ve ret kalıpları | let's, shall, how about, why don't we, OK, love, sound, afraid, join, café, picnic, park, beach, go for a walk, fun, enjoy, together, perfect · Let's go to the cinema. · Shall we meet at seven? · How about going to the park? · Why don't we have a picnic? · Would you like to join us? · I'd love to. · I'm afraid I can't. · That sounds good. · OK, see you then. |
+| 51 | Belki yağar | might / may (olasılık) · maybe / probably · will ile tahmin (tekrar) · I think / I don't think / I'm sure · hava tahmini ve mevsimler | might, may, maybe, probably, rain, snow, wind, windy, cloudy, degree, above, below, forecast, umbrella, warm, dry, wet, season, spring, summer, autumn, winter · What's the weather like? · It might rain tomorrow. · I think it will be cold tonight. · I don't think it will snow. · Maybe it will rain. · Take an umbrella. · It's five degrees below zero. |
+| 52 | Planlar sınavı | Ders 47–51 karması | Yeni kelime yok. Final: hafta sonu planı yap, arkadaşını davet et, restoranda sipariş ver. |
+
+### Ünite 10 · Karşılaştır ve seç (Ders 53–58)
+
+Ana ekrandaki alt başlık: Daha ucuz ve en iyi, hangisi, ne kadar ve kaç tane, markette, iade.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 53 | Daha ucuz, daha iyi | karşılaştırma: sıfat + -er / more + sıfat + than · düzensiz: good → better, bad → worse · yazım (big → bigger, easy → easier) | than, more, worse, which, price, quality, cost, laptop, screen, battery, fast, slow, heavy, light, useful, comfortable, important, beautiful, high, low · This phone is cheaper than that phone. · This laptop is more expensive. · Which is better? · The battery is worse. · How much does it cost? |
+| 54 | En iyisi hangisi? | en üstünlük: the + sıfat + -est / the most + sıfat · düzensiz: the best, the worst · in the city, in the world | most, best, worst, world, shop, shopping centre, market, city centre, area, place, building, local, famous, popular, safe, dangerous, quiet, noisy, dirty, crowded, favourite · What is the best area in the city? · It's the cheapest shop near here. · This is the most beautiful place in the city. · It's the worst hotel in the world. |
+| 55 | Hangisi? Şu mavi olan | Which one? · one / ones (this one, the blue one) · as … as, not as … as · sıfat + enough · too + sıfat (tekrar) | one / ones (zamir), as … as, enough, same, other, choose → chose, put on, trousers, dress, skirt, sweater, T-shirt, jeans, yellow, brown, grey, medium, large, fit · Which one do you like? · I like the blue one. · This one is not as expensive as that one. · It's not big enough. · Do you have the same one in black? · It doesn't fit. |
+| 56 | Ne kadar, kaç tane? | sayılabilen ve sayılamayan isimler · How much…? / How many…? · much, many, a lot of, a few, a little | a lot of, a few, food, fruit, vegetable, apple, orange, tomato, potato, onion, egg, rice, pasta, salt, oil, juice, kilo, bakery, empty, full · How much rice do we have? · How many eggs do you need? · We don't have much milk. · There are a few apples. · I eat a lot of fruit. · The bag is full. |
+| 57 | Biraz, hiç | some / any / no (ayrıntı) · something / anything / nothing · kap ve ölçü (a bottle of, a box of, a piece of) · each | something, nothing, thing, each, bottle, box, packet, piece, slice, glass, cup, basket, checkout, receipt, discount, special offer, return, refund, exchange, queue · Is there any bread? · There is no milk. · I'd like a bottle of water. · I'd like to return this. · Can I have a refund? · Do you need anything else? · They are two euros each. |
+| 58 | Alışveriş sınavı | Ders 53–57 karması | Yeni kelime yok. Final: iki telefonu karşılaştır, markette alışveriş yap, bir ürünü iade et. |
+
+### Ünite 11 · Kurallar ve resmî işler (Ders 59–64)
+
+Ana ekrandaki alt başlık: Tavsiye, yasak ve zorunluluk, belgeler, kibar rica, daha yavaş lütfen.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 59 | Ne yapmalıyım? | should / shouldn't · Should I…? · What should I do? · I think you should… | should, shouldn't, advice, health, healthy, insurance, register, town hall, SIM card, bicycle, public transport, practise, careful, rest, exercise, smoke, stress, habit · What should I do? · You should register at the town hall. · You shouldn't smoke here. · I think you should see a doctor. · Should I buy health insurance? |
+| 60 | Yasak, zorunlu | must / mustn't · kural ve tabela dili (No smoking. No entry. Push. Pull.) · is / are (not) allowed (kalıp) | must, mustn't, rule, a fine (para cezası), allowed, car, park (fiil), parking, entry, entrance, door, push, pull, keep → kept, wear, seat belt, speed limit, traffic lights, cross, drive, driving licence · You must wear a seat belt. · You mustn't park here. · No smoking. · No entry. · Smoking is not allowed. · You must stop at the traffic lights. |
+| 61 | Zorunda mıyım? | have to / has to · don't have to / doesn't have to · Do I have to…? · mustn't ile don't have to farkı · had to (geçmiş) | have to, had to, document, permit, residence permit, application, photo, copy, original, fee, deadline, renew, valid, consulate, immigration office, foreign, translate, translation, certificate, nationality, occupation · Do I have to bring my passport? · You have to fill in this form. · You don't have to pay today. · I had to wait for two hours. · You must renew your permit before the deadline. |
+| 62 | Rica etsem? | kibar rica ve izin: Could you…? · Could I…? · May I…? · Can you … for me? · cevaplar (Sure. Certainly. Of course. I'm sorry, but…) · resmî hitap (sir, madam, Mr, Mrs, Ms) | certainly, sir, madam, Mr, Mrs, Ms, desk, seat, window, explain, repeat, check, borrow, use, information, manager, just a moment, possible, kind · Could you help me, please? · Could I ask a question? · May I come in? · Could you repeat that, please? · Just a moment, please. · Is it possible to pay by card? · Take a seat, please, sir. · Good morning, Mrs Kaya. · That's very kind of you. |
+| 63 | Daha yavaş, lütfen | zarflar: sıfat + -ly (slowly, quickly, carefully, clearly, easily) · düzensiz: good → well, fast, hard, early, late · anlaşamadığında kullanılan kalıplar | slowly, quick, quickly, carefully, clear, clearly, easily, well, hard, loud, loudly, quietly, badly, polite, politely, mean, understand → understood, word, sentence, mistake, correct, wrong, for example, a bit · Could you speak more slowly, please? · What does this word mean? · How do you say this in English? · Sorry, I didn't understand. · Is this correct? · You speak English very well. |
+| 64 | Kurallar sınavı | Ders 59–63 karması | Yeni kelime yok. Final: göçmenlik bürosunda başvuru yap, tavsiye iste, kibarca rica et. |
+
+### Ünite 12 · İş ve kariyer (Ders 65–70)
+
+Ana ekrandaki alt başlık: Hiç yaptın mı, düzensiz 3. hâller, az önce ve henüz, ne zamandır, mülakat.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 65 | Hiç yaptın mı? | present perfect 1: have / has + fiilin 3. hâli (düzenli fiiller: -ed) · I've, he's, haven't, hasn't · Have you ever…? · never | ever, I've, haven't, hasn't, experience, CV, waiter, cleaner, shop assistant, receptionist, part-time, full-time, skill, computer, team, customer, position · Have you ever worked in a restaurant? · Yes, I have. · No, I haven't. · I have worked as a waiter. · I've never used a computer at work. · She has lived abroad. |
+| 66 | Gördüm, gittim, yaptım | present perfect 2: düzensiz 3. hâller · been to / gone to farkı · 3. hâli 2. hâliyle aynı olan fiiller (had, made, met, bought, found, lost, sent, paid, told, said, thought, left, slept, got) | been, done, seen, gone, eaten, taken, written, spoken, given, drunk, flown, known, forgotten, interview, boss, colleague, project, report, training · Have you ever been to England? · I have never seen snow. · She has gone to work. · I haven't done it. · Have you written your CV? |
+| 67 | Az önce, çoktan, henüz | just · already · yet · still · present perfect ile yakın geçmiş | just (az önce), already, yet, still, reply, receive, accept, job offer, contract, salary, decide, advert, employer, employee, vacancy, reference, hear → heard, news · I've just sent my CV. · Have you finished yet? · I haven't heard from them yet. · I've already applied. · They have accepted my application. · I'm still waiting. |
+| 68 | Ne zamandır? | for / since · How long have you…? · present perfect ile süren durum (lived, worked, known, been, had) | since, almost, department, factory, shift, night shift, break (mola), lunch break, day off, overtime, per hour, staff, safety, responsible, duty, permanent, temporary, trial period · How long have you lived here? · I've lived here for two years. · I've worked here since January. · I've known him for a long time. · How long have you had this job? · I've been here for almost a year. |
+| 69 | Mülakat | present perfect mı, geçmiş zaman mı? (zaman belliyse geçmiş zaman: yesterday, in 2022, last year, ago) · be good at / be interested in + -ing · mülakat kalıpları | good at, interested in, person, hard-working, friendly, organised, reliable, on time, improve, goal, yourself, strong, solve, qualification, diploma, level, basic, fluent · Tell me about yourself. · I'm good at working with people. · I'm interested in this job. · I worked in a hotel in 2022. · I have worked with customers for three years. · When can you start? · I'm a hard-working person. |
+| 70 | İş sınavı | Ders 65–69 karması | Yeni kelime yok. Final: iş deneyimini anlat, iş başvurusu yap, mülakat sorularını cevapla. |
+
+### Ünite 13 · Sağlık ve acil durum (Ders 71–76)
+
+Ana ekrandaki alt başlık: O sırada ne yapıyordun, kaza anlatma, doktorda ayrıntı, acil arama, kayıp ve çalıntı.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 71 | O sırada ne yapıyordun? | past continuous: was / were + -ing (olumlu, olumsuz, soru) · at + saat, all day | run, sit, stand, ride, laugh, cry, shout, hold, climb, stairs, road, corner, pavement, motorbike, lorry, all day · What were you doing at eight o'clock? · I was cooking dinner. · It was raining. · They weren't working. · Were you sleeping? |
+| 72 | Yürürken düştüm | past continuous + geçmiş zaman: when / while · düzensiz fiiller 4 (fall, break, cut, hit, run, sit, stand) | while, suddenly, happen, fall → fell, break → broke, cut, hit, burn, ran, sat, stood, slip, accident, arm, leg, hand, finger, knee, eye, shoulder · What happened? · I was walking when I fell. · While I was cooking, I cut my finger. · I broke my arm. · Suddenly, a car stopped. |
+| 73 | Doktorda, ayrıntısıyla | present perfect ile şikâyet anlatma (I've had a cough for three days.) · How long have you had…? · ilaç talimatları: once / twice / three times a day, before / after meals, every six hours · should (tekrar) | once, three times, meal, tablet, prescription, pain, cough, sore, flu, allergy, allergic, dizzy, cream, injection, blood test, result, X-ray, breathe, lie down, serious, dentist, clinic · How long have you had this pain? · I've had a cough for three days. · Take one tablet three times a day after meals. · I'm allergic to this medicine. · You should rest. · I have a sore throat. |
+| 74 | Acil durum | somebody / anybody / nobody / everybody (someone, anyone, no one, everyone) · somewhere / anywhere / nowhere / everywhere · acil durumda emir kipi | somebody, someone, anybody, anyone, nobody, everybody, everyone, somewhere, anywhere, nowhere, everywhere, emergency, ambulance, police, fire, injured, calm, floor, outside, inside, alarm, danger, immediately · I need an ambulance. · There is a fire in the building. · Is anybody hurt? · Nobody is injured. · Stay calm. · Somebody help me, please! · Don't move. · We are on the third floor. |
+| 75 | Kayıp ve çalıntı | iyelik zamirleri: mine, yours, his, hers, ours, theirs · Whose…? · What does it look like? · It's made of… · sıfat sırası (a small black bag) | mine, yours, hers, ours, theirs, whose, steal → stole → stolen, wallet, backpack, glasses, leather, plastic, metal, made of, look like, describe, lost property, thief · Whose bag is this? · It's mine. · Is this yours? · Somebody stole my wallet. · I've lost my keys. · What does it look like? · It's a small black bag. · It's made of leather. |
+| 76 | Sağlık ve acil durum sınavı | Ders 71–75 karması | Yeni kelime yok. Final: bir kazayı anlat, acil numarayı ara, kayıp eşyanı tarif et. |
+
+### Ünite 14 · Ev, faturalar ve komşular (Ders 77–82)
+
+Ana ekrandaki alt başlık: Faturalar ve büyük sayılar, arıza, geldiğinde ararım, komşular, ev kuralları.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 77 | Faturalar ve büyük sayılar | büyük sayılar: hundred, thousand, million · ondalıklı fiyat (12.50) · per cent · It costs… · per month | thousand, million, per cent, electricity, gas, heating, internet, tax, deposit, landlord, tenant, agency, monthly, total, transfer, amount, extra, included, meter · The rent is one thousand two hundred euros a month. · How much is the deposit? · Are the bills included? · It costs fifty euros per month. · You have to pay by bank transfer. |
+| 78 | Bir şey bozuldu | birinci koşul: If + geniş zaman, … will … · arıza anlatma (doesn't work, is broken, is leaking) | if, broken, fix, repair, leak, tap, sink, washing machine, fridge, oven, light (ışık), switch, turn on, turn off, lock, plumber, electrician, noise, smell, urgent · The heating doesn't work. · The tap is leaking. · The washing machine is broken. · If it doesn't work, I'll call the landlord. · If you turn it off, it will stop. · Can you send someone to fix it? · It's urgent. |
+| 79 | Geldiğinde ararım | zaman cümlecikleri: when / before / after / until / as soon as + geniş zaman, ana cümlede will · How long does it take? · It takes… | as soon as, it takes, delivery, deliver, parcel, post office, postcode, move in, move out, furniture, sofa, wardrobe, shelf, cupboard, mirror, carpet, curtain, blanket, pillow · I'll call you when I arrive. · Wait here until I come back. · As soon as the plumber comes, I'll tell you. · How long does it take? · It takes two days. · I'll pay the deposit before I move in. |
+| 80 | Üst kattaki komşu | ilgi cümlecikleri: who / that / which (the woman who lives upstairs, the key that opens the door) | neighbour, upstairs, downstairs, next door, opposite, lift, garden, balcony, wall, letterbox, animal, pet, dog, cat, complain, apologise, share, flatmate, owner · The woman who lives upstairs is a nurse. · This is the key that opens the door. · The flat which I rented is small. · My neighbour's dog is very loud. · I'm sorry about the noise. |
+| 81 | Ev kuralları | edilgen çatı, tanıma düzeyinde: is / are + 3. hâl (Bills are included. Pets are not allowed.) · was built in… (kalıp) | rubbish, bin, collect, throw away, recycle, recycling, paper, separate, build → built, sell → sold, serve, require, notice, laundry, basement, resident · Bills are included in the rent. · Pets are not allowed. · The rubbish is collected on Mondays. · The door is locked at ten. · English is spoken here. · This building was built in 1990. · A deposit is required. |
+| 82 | Ev sınavı | Ders 77–81 karması | Yeni kelime yok. Final: kira ilanını oku, ev sahibini ara, arızayı bildir. |
+
+### Ünite 15 · Yolda (Ders 83–88)
+
+Ana ekrandaki alt başlık: Ayrıntılı yol tarifi, bilet ve tarife, havaalanı, şikâyet, tatilini anlat.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 83 | Köprüden geç | hareket edatları: into, out of, across, along, through, past, up, down, over, towards, around · ayrıntılı yol tarifi | into, out of, across, along, through, past (yanından), up, down, over (üzerinden), towards, around, bridge, river, square, crossroads, roundabout, end, hill, map, way, follow, continue, direction · Go across the bridge. · Walk along the river. · Go past the bank. · Go through the park. · It's at the end of the street. · Excuse me, I'm lost. · You can't miss it. · Is this the right way to the station? |
+| 84 | Bilet ve tarife | tarifeler için geniş zaman (The train leaves at 9.15.) · saat söylemenin sayısal biçimi (nine fifteen) · How far…? · How long does it take? (tekrar) | timetable, platform, return ticket, direct, delay, delayed, departure, arrival, journey, coach, tram, underground, line, pass (abonman), top up, machine, catch → caught, get on, how far, kilometre, hurry up · What time does the next train leave? · The train leaves from platform three. · It takes two hours. · Is it a direct train? · Do I have to change? · The train is delayed. · A return ticket, please. · I missed my train. · How far is it? |
+| 85 | Havaalanında | fiil + to (want, need, would like, plan, decide, hope, forget) · fiil + -ing (like, love, enjoy, hate, don't mind, finish) · amaç bildiren to (I came here to study.) | hate, mind, check in, boarding pass, boarding, luggage, hand luggage, security, customs, passenger, aisle, land, take off, terminal, connecting flight, announcement, passport control, pack, weigh · I'd like to check in. · Would you like a window seat or an aisle seat? · I enjoy travelling. · I don't mind waiting. · I forgot to bring my charger. · I came here to study. · Boarding starts at ten. |
+| 86 | Bir sorunum var | too + sıfat / sıfat + enough (genişletme) · too much / too many · kibarca şikâyet: I'm afraid… · There's a problem with… | too much, too many, complaint, air conditioning, sheet, lamp, missing, reception, view, sea, mountain, swimming pool, service, charge, disappointed, satisfied, replace, right away · I'm afraid there's a problem with my room. · The room is too noisy. · It isn't clean enough. · There is too much noise. · There are too many people. · The air conditioning doesn't work. · Could I change rooms, please? · There's a mistake in the bill. |
+| 87 | Tatil nasıldı? | -ed / -ing sıfatları (bored / boring, tired / tiring, interested / interesting…) · What was it like? · düzensiz fiiller 5 (swim, ride, drive, wear, spend) | bored, boring, tiring, interesting, excited, exciting, surprised, surprising, relaxed, relaxing, amazing, awful, swam, rode, drove, wore, spend → spent, tour, guide, tourist, sightseeing, island · What was your holiday like? · It was amazing. · The trip was tiring, so I was tired. · We spent three days there. · I was bored because the film was boring. · I'm interested in this tour. |
+| 88 | Yolculuk sınavı | Ders 83–87 karması | Yeni kelime yok. Final: yol tarifi al, bilet al, havaalanında işlemlerini yap, otelde şikâyetini anlat. |
+
+### Ünite 16 · İnsanlar ve sosyal hayat (Ders 89–94)
+
+Ana ekrandaki alt başlık: Nasıl biri, telefonda, fikrini söyle, iyi ve kötü haber, boş zaman ve spor.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 89 | Nasıl biri? | What does she look like? (görünüş) · What is he like? (kişilik) · have / has ile görünüş (She has long dark hair.) · quite / very / really + sıfat | hair, dark, blond, beard, slim, pretty, funny, shy, rude, honest, lazy, clever, patient, helpful, quite, grandmother, grandfather, uncle, aunt, cousin · What does she look like? · She is tall and she has long dark hair. · What is he like? · He is very kind and funny. · She looks like her grandmother. · He is quite shy. |
+| 90 | Telefonda | telefon kalıpları · will ile anlık karar (tekrar) · tell / ask + kişi + to + fiil (Can you ask her to call me?) | speaking, hold on, call back, leave a message, take a message, voicemail, text, missed call, wrong number, hang up, signal, mobile, contact, available, video call, app, online, website, link, log in, username · Hello, can I speak to Emma, please? · Speaking. · Hold on, please. · She isn't available at the moment. · Can I leave a message? · Can you ask her to call me back? · I'll call back later. · Sorry, wrong number. · I can't hear you. |
+| 91 | Bence, bana göre | fikir söyleme: I think (that)… · In my opinion… · I agree. / I don't agree. · Me too. / Me neither. · What do you think about…? · prefer … to … · both | opinion, agree, disagree, both, neither, true, it depends, prefer, sport, win → won, game, programme, series, song, band, newspaper, social media, what kind of, fan · What do you think about this city? · I think it's a great place. · In my opinion, it's too expensive. · I agree with you. · I don't agree. · Me too. · Me neither. · It depends. · I prefer tea to coffee. · What kind of music do you like? |
+| 92 | İyi haber, kötü haber | tepki kalıpları: sıfat + to + fiil (I'm happy to hear that. It's nice to see you.) · What a…! · How…! · so + sıfat · tebrik, geçmiş olsun, özür | congratulations, good luck, well done, glad, pleased, sad, upset, angry, worried, nervous, proud, lucky, wedding, baby, exam, pass (geçmek), fail, get well soon, wish, gift, celebrate, never mind, it doesn't matter · Congratulations! · I'm so happy for you. · I'm sorry to hear that. · What a great idea! · How nice! · It's nice to see you again. · Thank you for coming. · Never mind. · It doesn't matter. · Good luck with your exam! |
+| 93 | Boş zaman ve spor | play / go / do + etkinlik (play tennis, go running, do yoga) · sıklık ifadeleri (once a week, twice a month) · be good at + -ing (tekrar) · prefer + -ing | tennis, basketball, volleyball, cycling, gym, yoga, hobby, club, member, membership, guitar, piano, instrument, draw, dance, sing → sang, chess, hiking, camping, nature, library · I play tennis twice a week. · I go running every morning. · I do yoga. · I'd like to join the gym. · How much is the membership? · I'm good at dancing. · I can play the guitar. · I prefer cycling to running. |
+| 94 | Sosyal hayat sınavı | Ders 89–93 karması | Yeni kelime yok. Final: birini tarif et, telefonda mesaj bırak, fikrini söyle, tebrik et. |
+
+### Ünite 17 · Yazışma, eğitim ve A2 finali (Ders 95–100)
+
+Ana ekrandaki alt başlık: E-posta yazmak, okul ve kurs, İngiliz ve Amerikan İngilizcesi, duyurular, bütün zamanlar, A2 final sınavı.
+
+| Ders | Başlık | Dilbilgisi | Yeni kelime ve kalıplar |
+|---|---|---|---|
+| 95 | E-posta yazmak | resmî ve samimi e-posta kalıpları · bağlaçlar toplu: and, but, or, so, because, also, too, however · for example · e-posta adresi ve şifre söylerken noktalama adları | dear, regards, sincerely, subject, attach, attachment, request, confirm, confirmation, inform, however, look forward to, take care, signature, formal, informal, capital letter, comma, full stop, dash, underscore · Dear Sir or Madam, · I am writing to ask about the course. · Please find attached my CV. · I look forward to hearing from you. · Best regards, · Thank you for your email. · Could you confirm my appointment? |
+| 96 | Okul ve kurs | geleceği anlatmanın üç yolu toplu: going to / will / şimdiki zaman · zorunluluk toplu: must, have to, should · düzensiz: begin → began → begun, teach → taught | education, history, science, maths, class, homework, grade, term, lecture, professor, tuition fee, scholarship, requirement, beginner, advanced, international, dormitory, enrol, begin → began → begun, teach → taught · I'm going to apply to a university. · What are the requirements? · When is the deadline? · I have to pass an English exam. · I'd like to enrol on this course. · The course begins in September. · How much is the tuition fee? |
+| 97 | İngiliz mi, Amerikan mı? | İngiliz ve Amerikan İngilizcesi: kelime farkları (tanıma düzeyinde) · have got = have (tanıma) · kat sayma farkı (ground floor / first floor) · yeni anlamlar: check (hesap), line (kuyruk), gas (benzin), fall (sonbahar) | have got, apartment, elevator, vacation, restroom, store, drugstore, cell phone, garbage, zip code, petrol, subway, pants, truck, sidewalk, movie, mail, soccer, résumé, fries, chips, ground floor · I've got a question. · Have you got a pen? · Where is the restroom? · Can I have the check, please? · I live in an apartment on the second floor. |
+| 98 | Duyurular ve ilanlar | yeni dilbilgisi yok: ilan, tabela, duyuru ve anons anlama · edilgen çatı ve emir kipi (tekrar) · due to / because of · okuma ve uzun dinleme ağırlıklı ders | for rent, for sale, sale, opening hours, out of order, warning, attention, due to, because of, temporarily, public holiday, except, including, further, adult, group, daily, weekly · Out of order. · For rent: two-bedroom flat near the city centre. · The shop is closed on public holidays. · Open daily except Sunday. · Due to bad weather, all flights are cancelled. · For further information, please contact reception. |
+| 99 | Bütün zamanlar bir arada | A2 zamanlarının toplu tekrarı: geniş zaman, şimdiki zaman, geçmiş zaman, past continuous, present perfect, going to, will · zaman ifadesine göre doğru zamanı seçme | dream, success, successful, give up, step by step, believe, achieve, challenge, so far, one day, at first, since then, nowadays · I came here two years ago. · At first, I couldn't speak English. · Since then, I have learned a lot. · Now I'm working in a hotel. · Next year I'm going to apply to a university. · I believe I will pass the exam. · Don't give up. |
+| 100 | A2 final sınavı | Ünite 8–17 karması | Yeni kelime yok. Final: hayat hikâyeni anlat, bir sorunu çöz, planlarını anlat. |
+
+### Yeni alıştırma türleri (öneri; 7 Aralık 2026 sohbetinde kod yazılmadı)
+
+Bugünkü türler: çoktan seçmeli, doğru–yanlış, dinle ve seç, eşleştirme, cümle kurma, sıralama, dinle ve yaz, dinle ve tekrar et. A2 için üç ekleme öneriliyor; hepsi isteğe bağlı alan ya da yeni tür olduğu için yayındaki 40 dersi değiştirmez.
+
+1. **Okuma parçası.** 50–110 kelimelik metin (ilan, mesaj, e-posta, form, tabela, kısa hikâye) ve ona bağlı 3–4 soru. Metin, sorular çözülürken ekranda kalmalıdır (katlanabilir kutu). Öneri: soruya isteğe bağlı bir metin alanı; motor metni sorunun üstünde gösterir. Bugünkü motorla metin bir bilgi kartında gösterilebilir ama soruya geçince kaybolur; o zaman soru okumayı değil hafızayı ölçer. “A2'ye bırakılanlar”daki “uzun okuma parçaları” bu türle karşılanır.
+2. **Uzun dinleme.** 4–8 satırlık iki sesli konuşma ya da 40–70 kelimelik anons; aynı kayda bağlı 3–4 soru. Bugünkü düzenle yazılabiliyor (`DIALOGS` içinde adlı kayıt ve `lau`; örnek Ders 36'daki `flat36`). Eklenmesi önerilen: son sorudan sonra “Metni gör” düğmesi ve uzun kayıtta yavaş çalma (0,8 hız).
+3. **Yazarak boşluk doldurma.** Sessiz soru; cevap klavyeyle yazılır: “Yesterday I ___ (go) to the bank.” Bugünkü “dinle ve yaz” yalnız duyulanı yazdırıyor; düzensiz fiili, karşılaştırma biçimini, 3. hâli hatırlayıp üretmeyi ölçen tür yok. Cevaptan sonra cümlenin sesi çalar.
+4. İsteğe bağlı, öncelik düşük: **konuşma zinciri.** 4–6 adımlı durum konuşması; karşı tarafın sesi çalar, öğrenci doğru cevabı seçer, konuşma baloncuk hâlinde birikir. Ardışık `lau` sorularıyla da yaklaşık yapılabilir; yeni tür yalnız görünümü iyileştirir.
+
+Yapılamayan, dürüstçe: serbest yazma (örneğin baştan bir e-posta yazmak) ve konuşma, uygulamada kendiliğinden puanlanamaz. Ders 95'te e-posta; sıralama, cümle kurma ve boşluk doldurma ile çalıştırılır. Değişmez kural 7 geçerlidir.
+
+Yardımcı adları motor hazırlığı sohbetinde belirlenir ve `kaynak/README.txt` içine yazılır. Ünite sohbeti `dsl.py` içinde bu yardımcıları bulamazsa durmaz: okuma parçasını bilgi kartı ve ardından gelen sorularla, yazarak boşluk doldurmayı “dinle ve yaz” ile yazar ve sonda bunu bildirir.
+
+### A2 ses notları (ünite sohbetleri için)
+
+- Aynı dosya adına düşen metinler (ad, metinden harf ve rakam dışındaki her şey atılarak türetilir): `a.m.` ile `am` · `We'll` ile `well` · `I'll` ile `ill` (bu yüzden ill öğretilmez). Bu kelimeler tek başına kayıt olacaksa adlı kayıt verilir (Ders 37'deki `w_were` gibi).
+- `read` şimdiki zamanda “riid”, geçmişte “red” okunur ama yazımı aynıdır; geçmiş hâlinin tek başına kaydı adlı kayıttır ve fonemle üretilir. Cümle içinde doğru okunduğunu konuşma tanıma ayırt edemez; bu kayıtlar ayrıca kontrol edilir.
+- `gen.py` içindeki düzeltme satırı (lˈaɪv → lˈɪv) `life` kelimesinin çoğulu `lives` (“layvz”) için yanlış okutur. Ders 42'den sonra isim olan `lives` gerekiyorsa o kayıt için satır atlanır; gerekmiyorsa kullanılmaz.
+- Vurgusu isimde ve fiilde değişen kelimeler: permit, refund, transfer, contract, present, record. Konuşma tanıma vurgu farkını yakalamaz; tek başına kayıtlar fonemle üretilir.
+- `wind` (rüzgâr) tek başına “waynd” okunabilir; denetlenir.
+- Eş sesliler, denetimde `HOMO` listesine eklenir: flew / flu · knew / new · wear / where · piece / peace · whose / who's · theirs / there's · rode / road · through / threw · sent / cent · made / maid · plane / plain · allowed / aloud · break / brake · steal / steel · way / weigh · sale / sail · mail / male · sell / cell · meet / meat · fare / fair · would / wood · wait / weight · past / passed · bored / board · guest / guessed · heard / herd.
+- Konuşma tanımanın rakamla ya da başka yazımla yazdıkları, karşılaştırmadan önce çevrilmelidir (README.txt'deki açık işin devamı): yıllar (1995), tarihler ve sıra sayıları (3rd floor), saatler (9.15), fiyatlar (12.50), büyük sayılar (1,200), yüzde (50%), a.m. / p.m., Mr / Mrs / Ms, kısaltmalar (CV, ID, TV, OK, SIM, X-ray), per cent / percent ve Amerikan yazımı (center, favorite, neighbor, program, organized, apologize, practice, license, gray, theater, kilometer, traveling, canceled, enroll). Yıllar Ders 45'te gerekir; bu iş birinci dalgadan önce yapılmalıdır.
+- Uzun dinleme kayıtları `DIALOGS` içinde iki sesle yazılır, her satır ayrı denetlenir. Ders başına ses boyu yaklaşık 0,2 MB artar (tahmin).
+
+### 100 derste açılış hızı (ölçüm, 7 Aralık 2026)
+
+Yöntem: yayındaki sayfanın ders verisi 100 derse çoğaltıldı (5.256 soru, 4.275 ses numarası), bilgisayardaki Chromium'da telefon ekranı ve yavaşlatılmış işlemciyle ölçüldü. Gerçek telefonda ve iPhone'da (Safari) ölçülmedi; sayılar yaklaşık değerdir.
+
+| Durum | 40 ders | 100 ders |
+|---|---|---|
+| Sayfanın boyutu (sıkıştırılmış hâli) | 735 KB (177 KB) | 1,74 MB (407 KB); okuma parçalarıyla 2,04 MB (418 KB) |
+| Orta telefon (işlemci 4 kat yavaş), sayfa cihazda hazırken açılış | 0,27 sn | 0,46–0,50 sn |
+| Zayıf telefon (işlemci 6 kat yavaş), sayfa cihazda hazırken açılış | 0,37 sn | 0,65 sn |
+| İlk açılış ya da yeni sürüm, yavaş 4G (1,6 Mbit) | 1,2 sn | 2,5 sn |
+| İlk açılış ya da yeni sürüm, 3G (400 kbit) | 4,2 sn | 9,2 sn |
+| Çok yavaş bağlantı (100 kbit), sayfanın eski kopyası cihazda dururken yeni sürümün açılması | 15,6 sn | 34,6 sn |
+| Aynı durumda ağ hiç yokken açılış | 0,1 sn | 0,2 sn |
+| Ana ekranın çizimi (orta telefon) | 11 ms | 25 ms |
+| Tek dosyalı HTML yedeği | 30,7 MB; açılış 2,5 sn; bellek 64 MB | 78 MB (uzun dinlemelerle daha fazla); açılış 6 sn; bellek 116 MB |
+
+Sonuç:
+
+- Telefonun kendi işi (veriyi okuma, ana ekranı çizme) 100 derste yaklaşık iki katına çıkar ama yarım saniye dolayında kalır; kullanıcı fark etmez. Bunun için A2'de kod değişikliği şart değildir.
+- Asıl yavaşlama indirmededir: sayfa tek parça olduğu için ilk açılışta ve her yeni sürümden sonra tamamı yeniden iner. Zayıf bağlantıda 100 derste 9 saniyeyi bulur.
+- Bugünkü service worker her açılışta önce ağa sorar (`sw.js`: önce `fetch`, yalnız ağ hata verirse önbellek). Denemede görüldü: sayfanın kopyası cihazda dururken bile, bağlantı çok yavaşsa uygulama yeni sürümün tamamı inene kadar boş ekranda bekliyor; ağ hiç yokken ise hemen açılıyor. Bu sorun bugün de vardır; sayfa büyüdükçe büyür. Deneme sunucusu tarayıcı önbelleğini kapalı tutuyordu (en kötü durum); canlı sitede sürüm değişmediyse bekleme daha kısa olabilir.
+- Tek dosyalı HTML yedeği 100 derste telefonda kullanışlı olmaz (78 MB dosya, açılış 6 saniye).
+
+Önerilen çözüm (kod motor hazırlığı sohbetinde):
+
+1. Service worker'da sayfa için “önce önbellek, arkadan güncelle”: uygulama cihazdaki kopyadan hemen açılır, yeni sürüm arkada iner ve bir sonraki açılışta geçerli olur (“Yeni sürüm hazır” bildirimiyle). Sesler için “önce önbellek” (ses numaraları kalıcıdır; her yeni sürümde önbellek zaten yenilenir). Bu tek değişiklik, zayıf bağlantıdaki beklemeyi ve güncelleme sonrası yavaş açılışı kaldırır.
+2. Tek dosyalı HTML yedeği seviye başına ayrı üretilir (A1 dosyası, A2 dosyası) ya da A2'den sonra bırakılır.
+3. Ders verisini parçalara bölmek (ana sayfada yalnız ders başlıkları, soruların ünite dosyalarından gerektiğinde gelmesi) 100 ders için gerekli değildir. B1 ile 180 derse çıkıldığında sayfa yaklaşık 3,1 MB (sıkıştırılmış 0,7 MB) olur; o aşamada yeniden ölçülmeli, gerekirse veri seviye başına üç dosyaya bölünmelidir. Bu, oyunları, “yanlışlarım” listesini ve seviye testini etkileyen büyük bir değişikliktir; şimdiden yapılması önerilmez.
+4. Ana ekranda 100 satır çizim hızını etkilemez ama kaydırmayı uzatır; biten ünitelerin kapalı gelmesi düşünülebilir.
+
+Doğrulanamayanlar: canlı sitenin önbellek başlıklarına bu sohbetten bakılamadı (ağ izni yok). Claude bağlantısında bir yayın çağrısı en çok 64 MiB taşıyabiliyor (araç tanımına göre); 100 dersin ses paketleri yaklaşık 85–110 MB tutar, bu yüzden birleştirmede yalnız değişen dosyalar gönderilmelidir. Bağlantının toplam boyut sınırı bilinmiyor.
+
+### Motor hazırlığı (birinci dalgadan önce, tek sohbet)
+
+Ders yazmaz; motoru A2'ye hazırlar ve yayınlar. Yayındaki 40 dersin soruları ve sırası değişmez.
+
+1. Yeni türler: okuma parçası, yazarak boşluk doldurma, uzun dinlemede “Metni gör” ve yavaş çalma (`app.js`, `style.css`, `dsl.py`). `build.py` doğrulaması ve kelime taraması, `scan.py`, `keycheck.py`, `uitest.py` yeni alanları tanır.
+2. Ses denetimi: “A2 ses notları”ndaki çeviriler ve eş sesliler (`gen.py`, `audit.py`).
+3. Açılış: service worker değişikliği (yukarıda 1. madde).
+4. Ana ekran: amblemdeki sabit “A1” yazısı seviyeye göre değişir; Ünite 8–17 rozetleri ve “A2 tamam” rozeti (rozetler ünite listesinden üretilmeli); isteğe bağlı olarak biten ünitelerin kapalı gelmesi.
+5. Seviye testi iki aşamalı olur: önce A1 soruları, hepsi doğruysa A2 soruları. Yoksa A2 ile test 66 sorudan 166 soruya çıkar ve “beş dakikalık test” sözü tutmaz.
+6. 40 dersin ekran denemesi (`uitest.py`) ve ses yerinde denetimi (`sescheck.py`) yeniden çalıştırılır; sonra `main` ve `gh-pages`e gönderilir, Claude bağlantısı güncellenir, README.txt'ye yeni yardımcılar yazılır.
+
+### A2 birleştirme notları
+
+“Birleştirme sohbeti” adımları geçerlidir; A2'de şunlar eklenir.
+
+- Birinci birleştirme: `unite-8` … `unite-12` (Ders 41–70). Sürüm etiketi önerisi: “Sürüm 4 · A2 ilk yarı · 70 ders”. İkinci birleştirme: `unite-13` … `unite-17` (Ders 71–100). Sürüm etiketi önerisi: “Sürüm 5 · A2 tamam · 100 ders”. Etiketi kullanıcı değiştirebilir.
+- `meta.py`: yeni üniteler `"lv": "A2"` ile, başlık ve alt başlık bu dosyadaki ünite tablolarından alınır; `road` metni güncellenir; seviye testine her konu dersi için iki soru eklenir.
+- Aynı dosya adına düşen farklı metin taramasına “A2 ses notları”ndaki çiftler de katılır.
+- Dallar birbirinden habersiz yazıldığı için aynı özel ad ya da aynı uzun dinleme adı iki dalda farklı metinle geçebilir; adlı kayıtların adları ders numarasıyla başlamalıdır (örnek `d47a`).
+- Claude bağlantısına yalnız `index.html` ve yeni derslerin paketleri gönderilir (eski bir dersin sesi düzeltilmediyse eski paketler değişmez); tek çağrıya sığmazsa ikiye bölünür.
+- Tek dosyalı HTML: “100 derste açılış hızı” bölümündeki 2. öneriye göre.
+
+## A2'ye bırakılanlar (hepsi yerleştirildi)
+
+gelecek zaman: going to (Ders 47), will (48) · karşılaştırma (53–55) · much / many (56), some / any ayrıntısı (57) · should (59), must (60), have to (61) · geçmiş zamanın devamı ve daha çok düzensiz fiil (41, 43–45, 72, 87; past continuous 71–72) · zarflar (63) · bağlaçlar: because, so (42), when (43, 72, 79) · uzun okuma parçaları (her konu dersinde bir tane; “Yeni alıştırma türleri”).
+
+## B1'e bırakılanlar
+
+ikinci koşul (If I had…) ve sıfır koşul · past perfect · used to · dolaylı anlatım (He said that…) · edilgen çatının öbür zamanları ve üretimi · present perfect continuous · ilgi cümleciklerinin ayrıntısı (whose, where, virgüllü cümlecik) · although, despite, unless · be able to · tahmin bildiren must / can't · soru ekleri (isn't it?) · dönüşlü zamirler (myself) · artikel ayrıntısı · so / such · would rather · öbek fiiller (phrasal verbs) toplu · serbest yazma (kısa mektup, şikâyet, özgeçmiş).
+
+A2 listelerine yer kalmadığı için girmeyen gündelik kelime kümeleri B1'in ilk ünitelerinde tamamlanmalıdır: çatal bıçak ve mutfak eşyası, banyo ve temizlik malzemesi, hayvan adları, vücudun kalan bölümleri, meslek ve hobi adlarının kalanı.
