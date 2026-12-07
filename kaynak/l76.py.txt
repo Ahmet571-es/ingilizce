@@ -1,0 +1,89 @@
+from dsl import *
+
+WORDS = [
+ ("What were you doing at eight o'clock?", "vat vör yu duuing et eyt ı klak", "Saat sekizde ne yapıyordun?"), ("I was cooking dinner.", "ay vaz kuking dinır", "Akşam yemeği pişiriyordum."),
+ ("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."), ("What happened?", "vat hepınd", "Ne oldu?"),
+ ("I've had a cough for three days.", "ayv hed ı kof for trii deyz", "Üç gündür öksürüğüm var."), ("Take one tablet three times a day after meals.", "teyk van teblıt trii taymz ı dey eftır miilz", "Günde üç kez, yemeklerden sonra bir tablet alın."),
+ ("I need an ambulance.", "ay niid ın embyulıns", "Ambulans lazım."), ("Is anybody hurt?", "iz enibadi hört", "Yaralanan var mı?"),
+ ("Whose bag is this?", "huuz beg iz dis", "Bu kimin çantası?"), ("It's made of leather.", "its meyd ıv ledır", "Deriden yapılmış."),
+]
+
+READS = {
+ "r76a": ("An email from Lisa", [
+   "Hi Tom! Sorry, I can't come to your party on Saturday. I had an accident on Tuesday. I was riding my bicycle to work when a lorry suddenly turned left in front of me. I hit it and fell on the road.",
+   "Two people ran to help me, and a man called an ambulance. At the hospital they did an X-ray. I didn't break anything, but I hurt my shoulder and my knee. It isn't serious, but I have to rest for a week. Lisa"]),
+ "r76b": ("Ali's message to lost property", [
+   "Hello, I lost my backpack yesterday evening on the number 12 bus. I was sitting near the door, and I was talking on the phone. When I got off at the station, I didn't have my backpack.",
+   "It's a small grey backpack. It's made of leather, and there is a metal key on it. My glasses, my ID and some books were in it. Is it there? Please call me on 0532 100 20 30. Thank you, Ali Kaya"]),
+}
+
+QS = [
+ # --- 0 · Ders 71
+ mc(0, "Boşluğu doldur: <b>At eight o'clock last night we ___ dinner.</b>", ["were having", "was having", "are having", "have"], "Geçmişte belli bir anda süren iş: were having.", say="At eight o'clock last night we were having dinner."),
+ mc(0, "<b>Were you sleeping?</b> Evet. Ne dersin?", ["Yes, I was.", "Yes, I were.", "Yes, I did.", "Yes, I am."], "Were you…? sorusunun kısa cevabı: Yes, I was.", say="Yes, I was."),
+ fill(0, "Boşluğu doldur: <b>The children were ___ (run) on the pavement.</b>", ["running"], "run → running: son harf ikilenir.", "The children were running on the pavement."),
+ fill(0, "Boşluğu doldur: <b>She ___ (not, listen) to the teacher yesterday.</b> (dinlemiyordu)", ["wasn't listening", "was not listening"], "Geçmişte süren işin olumsuzu: wasn't + fiil-ing.", "She wasn't listening to the teacher yesterday."),
+ build(0, "“Saat sekizde ne yapıyordun?” cümlesini kur.", "What were you doing at eight o'clock?", ["was", "did"], "Soru: What + were + you + fiil-ing."),
+ au(0, "Two people were standing on the corner.", ["Two people were standing on the corner.", "Two people were sitting on the corner.", "Two people are standing on the corner.", "Two people were standing on the road."], "“Köşede iki kişi duruyordu” hangisi?", "Standing: ayakta duruyor. Corner: köşe."),
+ typ(0, "It was raining.", "“Yağmur yağıyordu” cümlesini İngilizce yaz (üç kelime).", "It was raining. It ile was."),
+ # --- 1 · Ders 72
+ mc(1, "Boşluğu doldur: <b>I was walking home when I ___.</b>", ["fell", "was falling", "fall", "falled"], "Kısa, bir anda olan iş geçmiş zaman: fell.", say="I was walking home when I fell."),
+ mc(1, "Boşluğu doldur: <b>___ I was cooking, I burned my hand.</b>", ["While", "During", "So", "Until"], "While + cümle: -iken. During'den sonra isim gelir.", say="While I was cooking, I burned my hand."),
+ match(1, "Fiili geçmiş hâliyle eşleştir.", [("fall", "fell"), ("break", "broke"), ("sit", "sat"), ("stand", "stood")], "Dördü de düzensiz."),
+ fill(1, "Boşluğu doldur: <b>Yesterday a car ___ (hit) my motorbike.</b>", ["hit"], "Hit'in geçmişi de hit'tir.", "Yesterday a car hit my motorbike."),
+ fill(1, "Boşluğu doldur: <b>He ___ (break) his leg last winter.</b>", ["broke"], "Break → broke.", "He broke his leg last winter."),
+ au(1, "Suddenly, a car stopped.", ["Suddenly, a car stopped.", "Suddenly, a lorry stopped.", "Suddenly, a car hit me.", "Suddenly, the bus stopped."], "“Birden bir araba durdu” hangisi?", "Suddenly: birden, aniden."),
+ typ(1, "What happened?", "“Ne oldu?” cümlesini İngilizce yaz (iki kelime).", "What happened? Happen'ın geçmişi: happened."),
+ # --- 2 · Ders 73
+ mc(2, "Boşluğu doldur: <b>How long have you ___ this cough?</b>", ["had", "have", "has", "having"], "Have + 3. hâl: have you had.", say="How long have you had this cough?"),
+ mc(2, "<b>Take one tablet twice a day before meals</b> ne demek?", ["Günde iki kez, yemeklerden önce bir tablet alın", "Günde iki kez, yemeklerden sonra bir tablet alın", "Günde bir kez, yemeklerden önce iki tablet alın", "İki günde bir, yemekten önce bir tablet alın"], "Twice a day: günde iki kez. Before meals: yemeklerden önce.", say="Take one tablet twice a day before meals."),
+ mc(2, "Doktor <b>It isn't serious</b> dedi. Ne demek?", ["Ciddi değil", "Ciddi bir durum", "Sonuç henüz yok", "Hemen ameliyat gerekiyor"], "Serious: ciddi.", say="It isn't serious."),
+ fill(2, "Boşluğu doldur: <b>I've had a ___ throat since Monday.</b> (ağrıyan)", ["sore"], "Sore throat: boğaz ağrısı.", "I've had a sore throat since Monday."),
+ fill(2, "Boşluğu doldur: <b>Take this medicine three ___ a day.</b>", ["times"], "Three times a day: günde üç kez.", "Take this medicine three times a day."),
+ build(2, "“Üç gündür öksürüğüm var” cümlesini kur.", "I've had a cough for three days.", ["since", "has"], "Süren durum: have had + for + süre.", listen=True),
+ au(2, "I'm allergic to this medicine.", ["I'm allergic to this medicine.", "I'm allergic to this cream.", "I'm not allergic to this medicine.", "He's allergic to this medicine."], "“Bu ilaca alerjim var” hangisi?", "Allergic to: -e alerjisi olan."),
+ # --- 3 · Ders 74
+ mc(3, "Boşluğu doldur: <b>Is ___ injured?</b>", ["anybody", "nobody", "everywhere", "nowhere"], "Soruda any: Is anybody injured?", say="Is anybody injured?"),
+ mc(3, "Boşluğu doldur: <b>I can't find my phone ___.</b>", ["anywhere", "nowhere", "everybody", "somebody"], "Olumsuz cümlede anywhere.", say="I can't find my phone anywhere."),
+ mc(3, "Telefonda yerini söylüyorsun; altıncı kattasın. Ne dersin?", ["We are on the sixth floor.", "We are in the sixth floor.", "We are at sixth floor.", "We are on the six floor."], "Kat: on the … floor; sıra sayısıyla: sixth.", say="We are on the sixth floor."),
+ fill(3, "Boşluğu doldur: <b>___ is OK. Nobody is injured.</b> (herkes)", ["Everybody", "Everyone"], "Everybody: herkes. Tekil fiil alır: is.", "Everybody is OK. Nobody is injured."),
+ fill(3, "Boşluğu doldur: <b>Leave the building ___!</b> (hemen)", ["immediately"], "Immediately: hemen, derhâl.", "Leave the building immediately!"),
+ au(3, "I need an ambulance.", ["I need an ambulance.", "I need the police.", "We need an ambulance.", "I need a doctor."], "“Ambulans lazım” hangisi?", "Ambulance: “embyulıns”."),
+ typ(3, "Nobody is injured.", "“Kimse yaralı değil” cümlesini İngilizce yaz (Nobody ile başla).", "Nobody is injured. Nobody'nin yanına not gelmez.", ans=["Nobody is injured", "No one is injured"]),
+ # --- 4 · Ders 75
+ mc(4, "Boşluğu doldur: <b>Is this Anna's coat? Yes, it's ___.</b>", ["hers", "her", "she", "his"], "Anna kadın: hers, onunki.", say="Is this Anna's coat? Yes, it's hers."),
+ mc(4, "Boşluğu doldur: <b>___ wallet is this?</b>", ["Whose", "Who's", "Who", "Where"], "Kimin: whose.", say="Whose wallet is this?"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("leather", "deri"), ("plastic", "plastik"), ("wallet", "cüzdan"), ("thief", "hırsız")], "Kayıp eşyayı tarif ederken gerekenler."),
+ fill(4, "Boşluğu doldur: <b>Somebody has ___ (steal) my phone.</b>", ["stolen"], "Has + 3. hâl: steal → stole → stolen.", "Somebody has stolen my phone."),
+ fill(4, "Boşluğu doldur: <b>It's made ___ metal.</b>", ["of"], "Kalıp: made of.", "It's made of metal."),
+ au(4, "What does it look like?", ["What does it look like?", "What do you like?", "What does it cost?", "Where does it look?"], "“Neye benziyor?” hangisi?", "Look like: -e benzemek."),
+ typ(4, "Is this yours?", "“Bu seninki mi?” cümlesini İngilizce yaz (üç kelime).", "Is this yours? Yours: seninki."),
+ # --- 5 · Büyük final
+ rep(5, [("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."), ("I need an ambulance.", "ay niid ın embyulıns", "Ambulans lazım."), ("I've had a pain in my knee for two days.", "ayv hed ı peyn in may nii for tuu deyz", "İki gündür dizimde ağrı var."), ("Somebody stole my wallet.", "sambadi stoul may volıt", "Biri cüzdanımı çaldı.")],
+  p="Bu bölümde bir kazayı okuyacak, acil numarayı arayacak, doktora gidecek ve kayıp eşyanı tarif edeceksin. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r76a", mc(5, "Kaza olduğunda Lisa ne yapıyordu?", ["Bisikletle işe gidiyordu", "Otobüs bekliyordu", "Kaldırımda yürüyordu", "Motosiklet sürüyordu"], "I was riding my bicycle to work when a lorry suddenly turned left.")),
+ read("r76a", tf(5, "Lisa kolunu kırdı.", False, "I didn't break anything: hiçbir yerini kırmadı. Omzunu ve dizini incitti.")),
+ read("r76a", mc(5, "Lisa neden Tom'un partisine gelemiyor?", ["Bir hafta dinlenmesi gerekiyor", "Hastanede çalışıyor", "Cumartesi işi var", "Bisikleti çalındı"], "It isn't serious, but I have to rest for a week.")),
+ ktyp(5, "d74_112", "Bir kaza gördün. Dinle ve yaz: hangi numarayı arıyorsun?", "Avrupa'daki acil numarayı rakamla yaz.", ["112", "one one two"], "112: one, one, two."),
+ lau(5, "@d76a", "Dinle. Yaşlı adama ne oldu?", "Kadın <b>An old man fell on the stairs at the metro station. He hit his head</b> dedi. Ne oldu?", ["Metro istasyonunda merdivende düştü, başını çarptı", "Metroda bir motosiklet ona çarptı", "Merdivende kaydı, kolunu kesti", "Metro istasyonunda bayıldı"], "Fell on the stairs: merdivende düştü. Hit his head: başını çarptı.", ll=True),
+ lau(5, "@d76a", "Yeniden dinle. Kadın adamın durumunu nasıl anlatıyor?", "Kadın <b>Yes, he is, but he can't stand. I think he broke his leg</b> dedi. Adamın durumu ne?", ["Nefes alıyor ama ayağa kalkamıyor; bacağı kırılmış olabilir", "Nefes almıyor; kımıldamıyor", "Ayağa kalktı ama başı dönüyor", "Kolu kırılmış; konuşamıyor"], "He can't stand: ayakta duramıyor. I think he broke his leg: sanırım bacağını kırdı.", ll=True),
+ lau(5, "@d76a", "Son kez dinle. Görevli kadına ne yapmasını söylüyor?", "Görevli <b>Don't move him and stay with him</b> dedi. Ne yapmasını söylüyor?", ["Adamı kımıldatmamasını ve yanında kalmasını", "Adamı dışarı çıkarmasını", "Polisi aramasını", "Adama su vermesini"], "Don't move him: onu kımıldatma. Stay with him: yanında kal.", ll=True, tr=True),
+ order(5, "Doktordaki konuşmayı sıraya diz.", ["Good morning. What happened to your hand?", "I cut it while I was cooking yesterday evening.", "Does it hurt a lot?", "Yes, it does. And I can't hold anything.", "OK. You need an injection. Are you allergic to any medicine?", "No, I'm not."], "Ne oldu, ağrı, en sonda iğne ve alerji sorusu.", say="@d76"),
+ read("r76b", mc(5, "Ali sırt çantasını nerede kaybetti?", ["Dün akşam 12 numaralı otobüste", "Dün akşam istasyonda", "Bu sabah metroda", "Dün akşam bir kafede"], "I lost my backpack yesterday evening on the number 12 bus.")),
+ read("r76b", mc(5, "Ali'nin çantası nasıl?", ["Küçük, gri, deri", "Büyük, gri, plastik", "Küçük, siyah, deri", "Küçük, gri, metal"], "It's a small grey backpack. It's made of leather.")),
+ read("r76b", tf(5, "Ali'nin kimliği çantanın içindeydi.", True, "My glasses, my ID and some books were in it.")),
+ lau(5, "@d76b", "Dinle. Kadın neyi, nerede kaybetti?", "Kadın <b>I think I left my wallet on the train this morning</b> dedi. Neyi, nerede?", ["Cüzdanını; bu sabah trende", "Sırt çantasını; dün otobüste", "Gözlüğünü; bu sabah istasyonda", "Cüzdanını; dün akşam metroda"], "I left my wallet on the train this morning.", ll=True),
+ lau(5, "@d76b", "Yeniden dinle. Görevlinin gösterdiği cüzdan neden kadınınki değil?", "Kadın <b>Mine is brown, and this one is black</b> dedi. Neden onunki değil?", ["Onunki kahverengi, bu siyah", "Onunki deri, bu plastik", "Onunki küçük, bu büyük", "Onunki siyah, bu kahverengi"], "Mine is brown: benimki kahverengi.", ll=True),
+ lau(5, "@d76b", "Son kez dinle. Görevli ne öneriyor?", "Görevli <b>Can you come back tomorrow?</b> dedi. Ne öneriyor?", ["Yarın tekrar gelmesini", "Polise gitmesini", "Bir form doldurmasını", "Trene tekrar bakmasını"], "Come back tomorrow: yarın tekrar gel.", ll=True, tr=True),
+ mc(5, "Bütün üniteyi bir arada doğru kullanan hangisi?", ["I was riding my bicycle when I fell. Somebody called an ambulance, and I've had a pain in my knee since Monday.", "I was ride my bicycle when I was fall. Anybody called an ambulance, and I have a pain in my knee since Monday.", "I riding my bicycle while I fell. Nobody didn't call an ambulance, and I've had a pain in my knee for Monday.", "I was riding my bicycle when I falled. Somebody calling an ambulance, and I had a pain in my knee since Monday."], "was riding … when I fell; olumlu cümlede somebody; since Monday ile have had. Ünite 13'ü bitirdin: bir kazayı anlatabiliyor, acil numarayı arayabiliyor, doktora şikâyetini ve kayıp eşyanı tarif edebiliyorsun.", say="I was riding my bicycle when I fell. Somebody called an ambulance, and I've had a pain in my knee since Monday."),
+]
+
+LESSON = lesson(76, "Sağlık ve acil durum sınavı", "Ders 71–75'in karması · kaza, doktor, acil arama, kayıp eşya",
+  ["76.1 · Ders 71: was, were + -ing", "76.2 · Ders 72: when, while, düzensiz fiiller", "76.3 · Ders 73: doktorda", "76.4 · Ders 74: acil durum", "76.5 · Ders 75: kayıp ve çalıntı", "Büyük final · Kaza, acil arama, kayıp eşya"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 71–75 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bir kazayı okuyacak, acil numarayı arayacak, doktora gidecek ve kayıp eşyanı tarif edeceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d76": [("f", "Good morning. What happened to your hand?"), ("m", "I cut it while I was cooking yesterday evening."), ("f", "Does it hurt a lot?"), ("m", "Yes, it does. And I can't hold anything."), ("f", "OK. You need an injection. Are you allergic to any medicine?"), ("m", "No, I'm not.")],
+ "d76a": [("m", "One, one, two. What's your emergency?"), ("f", "An old man fell on the stairs at the metro station. He hit his head."), ("m", "Is he breathing?"), ("f", "Yes, he is, but he can't stand. I think he broke his leg."), ("m", "Which station are you at?"), ("f", "The metro station near the museum."), ("m", "OK. Don't move him and stay with him. The ambulance is coming.")],
+ "d76b": [("f", "Hello. I think I left my wallet on the train this morning."), ("m", "Can you describe it?"), ("f", "Yes. It's a small brown leather wallet."), ("m", "Is this yours?"), ("f", "No, it isn't. Mine is brown, and this one is black."), ("m", "I'm sorry. Nobody has brought a brown wallet. Can you come back tomorrow?"), ("f", "Of course. Thank you.")],
+}

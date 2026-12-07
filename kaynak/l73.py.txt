@@ -1,0 +1,110 @@
+from dsl import *
+
+WORDS = [
+ ("pain", "peyn", "ağrı"), ("cough", "kof", "öksürük; öksürmek"), ("sore", "sor", "ağrıyan, yanan"), ("flu", "fluu", "grip"), ("dizzy", "dizi", "başı dönen"),
+ ("breathe", "briid", "nefes almak"), ("lie down", "lay daun", "uzanmak"), ("blood test", "blad test", "kan tahlili"), ("X-ray", "eks rey", "röntgen"),
+ ("result", "rizalt", "sonuç"), ("injection", "incekşın", "iğne, enjeksiyon"), ("serious", "siiriıs", "ciddi"),
+ ("once", "vans", "bir kez"), ("three times", "trii taymz", "üç kez"), ("meal", "miil", "öğün, yemek"), ("tablet", "teblıt", "tablet, hap"),
+ ("prescription", "priskripşın", "reçete"), ("cream", "kriim", "krem"),
+ ("allergy", "elırci", "alerji"), ("allergic", "ılörcik", "alerjisi olan"), ("dentist", "dentist", "diş hekimi"), ("clinic", "klinik", "klinik, sağlık merkezi"),
+ ("How long have you had this pain?", "hau long hev yu hed dis peyn", "Bu ağrı ne zamandır var?"), ("I've had a cough for three days.", "ayv hed ı kof for trii deyz", "Üç gündür öksürüğüm var."),
+ ("Take one tablet three times a day after meals.", "teyk van teblıt trii taymz ı dey eftır miilz", "Günde üç kez, yemeklerden sonra bir tablet alın."),
+ ("I'm allergic to this medicine.", "aym ılörcik tu dis medısın", "Bu ilaca alerjim var."), ("You should rest.", "yu şud rest", "Dinlenmelisin."), ("I have a sore throat.", "ay hev ı sor trout", "Boğazım ağrıyor."),
+]
+
+READS = {
+ "r73": ("Medicine for David Brown", [
+   "Tablets: Take one tablet three times a day after meals. Don't take them before breakfast, because they can hurt your stomach. This medicine can make you dizzy, so don't drive. Drink a lot of water and rest.",
+   "Cream: Put it on your back once a day, in the evening.",
+   "Your blood test results will be ready on Friday. Please come back to the clinic on Friday morning. Your appointment is at ten o'clock."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: I have a fever, at + saat, twice a day · A2: should, have to, I'll, been)
+ mc(0, "Doktor <b>What's the problem?</b> diye sordu. Ateşin olduğunu söyle.", ["I have a fever.", "I am a fever.", "I have fevers.", "My fever hurts."], "Ateşim var: I have a fever.", say="I have a fever."),
+ mc(0, "Boşluğu doldur: <b>The pharmacy opens ___ nine o'clock.</b>", ["at", "on", "in", "to"], "Saatten önce at gelir: at nine o'clock.", say="The pharmacy opens at nine o'clock."),
+ au(0, "Take this medicine twice a day.", ["Take this medicine twice a day.", "Take this medicine every day.", "Take this medicine today.", "Take this medicine with water."], "“Bu ilacı günde iki kez al” hangisi?", "Twice a day: günde iki kez."),
+ mc(0, "Boşluğu doldur: <b>You have a fever. You ___ see a doctor.</b>", ["should", "shouldn't", "don't", "aren't"], "Should: -meli. Tavsiye verirken kullanılır.", say="You have a fever. You should see a doctor."),
+ fill(0, "Boşluğu doldur: <b>Do I ___ to bring my passport?</b> (zorunda mıyım)", ["have"], "Do I have to…?: …zorunda mıyım?", "Do I have to bring my passport?"),
+ mc(0, "<b>I'll help you.</b> ne demek?", ["Sana yardım edeceğim", "Sana yardım ettim", "Bana yardım et", "Sana yardım edebilir miyim?"], "I'll = I will: yapacağım (anlık karar, teklif).", say="I'll help you."),
+ typ(0, "I have never been to London.", "“Hiç Londra'ya gitmedim” cümlesini İngilizce yaz (I have never ile başla).", "I have never been to London. Been to: gidip gelmek.", ans=["I have never been to London", "I've never been to London"]),
+ # --- 1 · Şikâyet
+ info(1, "Ne zamandır? Şikâyetini anlat", [
+   "Doktora bir şikâyetin ne zamandır sürdüğünü söylersin. Süren durum için present perfect (Ders 68): <b>I've had a cough for three days.</b> Üç gündür öksürüğüm var. Doktor sorar: <b>How long have you had this pain?</b> Bu ağrı ne zamandır var?",
+   "<b>pain</b> ağrı, <b>cough</b> öksürük (gh “f” okunur), <b>sore</b> ağrıyan, yanan: <b>I have a sore throat.</b> Boğazım ağrıyor. <b>flu</b> grip: <b>I have flu.</b> (A1'deki a cold: soğuk algınlığı)",
+   "<b>dizzy</b>: başı dönen. <b>I've been dizzy since Monday.</b> Pazartesiden beri başım dönüyor."],
+  [("How long have you had this pain?", "hau long hev yu hed dis peyn", "Bu ağrı ne zamandır var?"), ("pain", "peyn", "ağrı"), ("cough", "kof", "öksürük; öksürmek"), ("I've had a cough for three days.", "ayv hed ı kof for trii deyz", "Üç gündür öksürüğüm var."), ("sore", "sor", "ağrıyan, yanan"), ("I have a sore throat.", "ay hev ı sor trout", "Boğazım ağrıyor."), ("flu", "fluu", "grip"), ("I have flu.", "ay hev fluu", "Gribim."), ("dizzy", "dizi", "başı dönen"), ("I've been dizzy since Monday.", "ayv biin dizi sins mandey", "Pazartesiden beri başım dönüyor.")]),
+ mc(1, "<b>I've had a cough for three days</b> ne demek?", ["Üç gündür öksürüğüm var", "Üç gün önce öksürdüm", "Üç gün öksüreceğim", "Günde üç kez öksürüyorum"], "Present perfect + for: süren durum. Üç gündür.", say="I've had a cough for three days."),
+ mc(1, "Boşluğu doldur: <b>How long ___ you had this pain?</b>", ["have", "did", "are", "do"], "How long have you had…?: … ne zamandır var?", say="How long have you had this pain?"),
+ mc(1, "Boşluğu doldur: <b>I've had a headache ___ Sunday.</b>", ["since", "for", "ago", "at"], "Sunday bir başlangıç anı: since.", say="I've had a headache since Sunday."),
+ fill(1, "Boşluğu doldur: <b>She ___ (have) a cough for two weeks.</b> (hâlâ öksürüyor)", ["has had"], "She ile has + 3. hâl: has had.", "She has had a cough for two weeks."),
+ fill(1, "Boşluğu doldur: <b>I have a ___ throat.</b> (ağrıyan)", ["sore"], "Sore throat: boğaz ağrısı.", "I have a sore throat."),
+ mc(1, "Başın dönüyor. Doktora ne dersin?", ["I feel dizzy.", "I feel hungry.", "I feel cold.", "I feel better."], "Dizzy: başı dönen.", say="I feel dizzy."),
+ build(1, "“Pazartesiden beri başım dönüyor” cümlesini kur.", "I've been dizzy since Monday.", ["for", "was"], "Since + başlangıç: since Monday."),
+ au(1, "I've had a sore throat for two days.", ["I've had a sore throat for two days.", "I've had a sore throat for ten days.", "I've had a cough for two days.", "I had a sore throat two days ago."], "“İki gündür boğazım ağrıyor” hangisi?", "For two days: iki gündür."),
+ typ(1, "I have a sore throat.", "“Boğazım ağrıyor” cümlesini İngilizce yaz (I have ile başla).", "I have a sore throat. Sore: “sor”."),
+ # --- 2 · Muayene
+ info(2, "Muayene", [
+   "Doktorun söyledikleri çoğu zaman emir kipidir: <b>Lie down, please.</b> Uzanın lütfen. · <b>Breathe slowly.</b> Yavaş nefes alın. (breathe: nefes almak)",
+   "<b>blood test</b> kan tahlili, <b>X-ray</b> röntgen, <b>result</b> sonuç, <b>injection</b> iğne: <b>The nurse will give you an injection.</b> Hemşire size iğne yapacak.",
+   "<b>serious</b>: ciddi. <b>Is it serious?</b> Ciddi mi? · <b>It isn't serious.</b> Ciddi değil."],
+  [("Lie down, please.", "lay daun, pliiz", "Uzanın lütfen."), ("breathe", "briid", "nefes almak"), ("Breathe slowly.", "briid slouli", "Yavaş nefes alın."), ("blood test", "blad test", "kan tahlili"), ("X-ray", "eks rey", "röntgen"), ("result", "rizalt", "sonuç"), ("injection", "incekşın", "iğne, enjeksiyon"), ("The nurse will give you an injection.", "dı nörs vil giv yu ın incekşın", "Hemşire size iğne yapacak."), ("serious", "siiriıs", "ciddi"), ("Is it serious?", "iz it siiriıs", "Ciddi mi?"), ("It isn't serious.", "it izınt siiriıs", "Ciddi değil.")]),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("blood test", "kan tahlili"), ("X-ray", "röntgen"), ("injection", "iğne"), ("result", "sonuç")], "Hastanede en çok duyacağın dört kelime."),
+ mc(2, "Doktor <b>Lie down, please</b> dedi. Ne yaparsın?", ["Uzanırım", "Ayağa kalkarım", "Otururum", "Nefesimi tutarım"], "Lie down: uzanmak.", say="Lie down, please."),
+ mc(2, "<b>Is it serious?</b> ne demek?", ["Ciddi mi?", "Acıyor mu?", "Sonuç ne?", "Uzun sürer mi?"], "Serious: ciddi.", say="Is it serious?"),
+ mc(2, "Boşluğu doldur: <b>We need to do a blood ___.</b>", ["test", "result", "pain", "meal"], "Blood test: kan tahlili.", say="We need to do a blood test."),
+ fill(2, "Boşluğu doldur: <b>Can you ___ slowly, please?</b> (nefes almak)", ["breathe"], "Breathe: nefes almak; sonunda e var, “briid” okunur.", "Can you breathe slowly, please?"),
+ fill(2, "Boşluğu doldur: <b>The ___ of your blood test are good.</b> (sonuçlar)", ["results"], "Result: sonuç; çoğulu results.", "The results of your blood test are good."),
+ build(2, "“Röntgen çektirmen gerekiyor” cümlesini kur.", "You need an X-ray.", ["test", "needs"], "Need: gerekmek, ihtiyaç duymak. X-ray sesli harfle okunduğu için an gelir."),
+ au(2, "It isn't serious.", ["It isn't serious.", "It is serious.", "Is it serious?", "It wasn't serious."], "“Ciddi değil” hangisi?", "Isn't: is not."),
+ typ(2, "Lie down, please.", "“Uzanın lütfen” cümlesini İngilizce yaz (üç kelime).", "Lie down, please. Lie down: uzanmak.", ans=["Lie down, please", "Please lie down"]),
+ # --- 3 · İlaç talimatları
+ info(3, "Günde kaç kez? İlaç talimatları", [
+   "Sıklık: <b>once</b> bir kez, <b>twice</b> iki kez (A1), <b>three times</b> üç kez. <b>once a day</b> günde bir kez, <b>three times a day</b> günde üç kez.",
+   "<b>meal</b> öğün, yemek. <b>before meals</b> yemeklerden önce (aç karnına), <b>after meals</b> yemeklerden sonra. <b>every six hours</b>: altı saatte bir.",
+   "<b>prescription</b> reçete, <b>tablet</b> tablet, hap, <b>cream</b> krem: <b>Take one tablet three times a day after meals.</b>"],
+  [("once", "vans", "bir kez"), ("three times", "trii taymz", "üç kez"), ("once a day", "vans ı dey", "günde bir kez"), ("meal", "miil", "öğün, yemek"), ("after meals", "eftır miilz", "yemeklerden sonra"), ("every six hours", "evri siks auırz", "altı saatte bir"), ("tablet", "teblıt", "tablet, hap"), ("prescription", "priskripşın", "reçete"), ("cream", "kriim", "krem"), ("Take one tablet three times a day after meals.", "teyk van teblıt trii taymz ı dey eftır miilz", "Günde üç kez, yemeklerden sonra bir tablet alın.")]),
+ mc(3, "<b>Take one tablet three times a day after meals</b> ne demek?", ["Günde üç kez, yemeklerden sonra bir tablet alın", "Günde bir kez, yemeklerden sonra üç tablet alın", "Günde üç kez, yemeklerden önce bir tablet alın", "Üç günde bir, yemekten sonra bir tablet alın"], "Three times a day: günde üç kez. After meals: yemeklerden sonra.", say="Take one tablet three times a day after meals."),
+ mc(3, "<b>once a day</b> ne demek?", ["Günde bir kez", "Günde iki kez", "Bir gün sonra", "Her saat"], "Once: bir kez.", say="once a day"),
+ mc(3, "Boşluğu doldur: <b>Take this medicine ___ meals.</b> İlacı aç karnına almalısın.", ["before", "after", "during", "with"], "Before meals: yemeklerden önce, yani aç karnına.", say="Take this medicine before meals."),
+ fill(3, "Boşluğu doldur: <b>Take two tablets three ___ a day.</b>", ["times"], "Three times a day: günde üç kez.", "Take two tablets three times a day."),
+ fill(3, "Boşluğu doldur: <b>Put this ___ on your hand twice a day.</b> (krem)", ["cream"], "Cream: krem; “kriim” okunur.", "Put this cream on your hand twice a day."),
+ mc(3, "Bazı ilaçları almak için doktordan ne alman gerekir?", ["a prescription", "a receipt", "a ticket", "a contract"], "Prescription: reçete. Receipt: fiş.", say="a prescription"),
+ mc(3, "<b>every six hours</b> ne demek?", ["altı saatte bir", "altı saat sonra", "günde altı kez", "altı saat boyunca"], "Every six hours: her altı saatte bir.", say="every six hours"),
+ build(3, "“Günde bir kez bir tablet alın” cümlesini kur.", "Take one tablet once a day.", ["times", "twice"], "Once a day: günde bir kez.", listen=True),
+ au(3, "Take one tablet every six hours.", ["Take one tablet every six hours.", "Take one tablet every two hours.", "Take two tablets every six hours.", "Take one tablet six times a day."], "“Altı saatte bir, bir tablet alın” hangisi?", "Every six hours: altı saatte bir."),
+ # --- 4 · Alerji, diş hekimi, klinik
+ info(4, "Alerji, diş hekimi, klinik", [
+   "<b>allergy</b> alerji; <b>allergic</b> alerjisi olan. <b>I'm allergic to this medicine.</b> Bu ilaca alerjim var. Kalıp: allergic <b>to</b>. Doktor sorar: <b>Do you have any allergies?</b>",
+   "<b>dentist</b> diş hekimi, <b>clinic</b> klinik: küçük sağlık merkezi.",
+   "Tavsiye için should (Ders 59): <b>You should rest.</b> Dinlenmelisin. · <b>You should see a dentist.</b> Bir diş hekimine görünmelisin."],
+  [("allergy", "elırci", "alerji"), ("allergic", "ılörcik", "alerjisi olan"), ("I'm allergic to this medicine.", "aym ılörcik tu dis medısın", "Bu ilaca alerjim var."), ("Do you have any allergies?", "du yu hev eni elırciz", "Herhangi bir alerjin var mı?"), ("dentist", "dentist", "diş hekimi"), ("clinic", "klinik", "klinik, sağlık merkezi"), ("You should rest.", "yu şud rest", "Dinlenmelisin."), ("You should see a dentist.", "yu şud sii ı dentist", "Bir diş hekimine görünmelisin.")]),
+ mc(4, "<b>I'm allergic to this medicine</b> ne demek?", ["Bu ilaca alerjim var", "Bu ilacı sevmiyorum", "Bu ilaç bana iyi geliyor", "Bu ilacı her gün alıyorum"], "Allergic to: -e alerjisi olan.", say="I'm allergic to this medicine."),
+ mc(4, "Boşluğu doldur: <b>I'm allergic ___ milk.</b>", ["to", "at", "in", "of"], "Kalıp: allergic to.", say="I'm allergic to milk."),
+ mc(4, "Dişin ağrıyor. Kime gidersin?", ["a dentist", "a lawyer", "a waiter", "an engineer"], "Dentist: diş hekimi.", say="a dentist"),
+ mc(4, "Boşluğu doldur: <b>You have flu. You should ___ at home.</b>", ["rest", "work", "run", "climb"], "Rest: dinlenmek. Gripken evde dinlenmelisin.", say="You have flu. You should rest at home."),
+ fill(4, "Boşluğu doldur: <b>Do you have any ___?</b> (alerjiler)", ["allergies"], "Allergy → allergies: y, -ies olur.", "Do you have any allergies?"),
+ fill(4, "Boşluğu doldur: <b>You ___ eat this. You're allergic to it.</b> (yememelisin)", ["shouldn't", "should not"], "Olumsuz tavsiye: shouldn't.", "You shouldn't eat this. You're allergic to it."),
+ build(4, "“Bir diş hekimine görünmelisin” cümlesini kur.", "You should see a dentist.", ["seeing", "doctor"], "should + yalın fiil: should see."),
+ au(4, "I'm allergic to this cream.", ["I'm allergic to this cream.", "I'm allergic to this medicine.", "I'm not allergic to this cream.", "She's allergic to this cream."], "“Bu kreme alerjim var” hangisi?", "Allergic: “ılörcik”."),
+ typ(4, "You should rest.", "“Dinlenmelisin” cümlesini İngilizce yaz (üç kelime).", "You should rest. Should + yalın fiil."),
+ # --- 5 · Karma tekrar
+ rep(5, [("How long have you had this pain?", "hau long hev yu hed dis peyn", "Bu ağrı ne zamandır var?"), ("I've had a cough for three days.", "ayv hed ı kof for trii deyz", "Üç gündür öksürüğüm var."), ("Take one tablet three times a day after meals.", "teyk van teblıt trii taymz ı dey eftır miilz", "Günde üç kez, yemeklerden sonra bir tablet alın."), ("I'm allergic to this medicine.", "aym ılörcik tu dis medısın", "Bu ilaca alerjim var.")]),
+ order(5, "Doktordaki konuşmayı sıraya diz.", ["Good morning. What's the problem?", "I have a sore throat and a cough.", "How long have you had the cough?", "I've had it for five days.", "OK. Take this medicine three times a day after meals.", "Thank you, doctor."], "Sorun, ne zamandır sürdüğü, ilaç, en sonda teşekkür.", say="@d73"),
+ read("r73", mc(5, "Tabletler ne zaman alınmalı?", ["Günde üç kez, yemeklerden sonra", "Günde üç kez, yemeklerden önce", "Günde bir kez, akşam", "Altı saatte bir"], "Take one tablet three times a day after meals.")),
+ read("r73", tf(5, "David bu ilacı alırken araba kullanabilir.", False, "This medicine can make you dizzy, so don't drive: başını döndürebilir, araba kullanma.")),
+ read("r73", fill(5, "Metne göre boşluğu doldur: <b>Put the cream on your back ___ a day.</b>", ["once"], "Once a day, in the evening: günde bir kez, akşam.", "Put the cream on your back once a day.")),
+ lau(5, "@d73a", "Dinle. Adam neden arıyor?", "Adam <b>My tooth hurts and I'd like to see a dentist today</b> dedi. Neden arıyor?", ["Dişi ağrıyor; bugün diş hekimine görünmek istiyor", "Kan tahlili sonuçlarını soruyor", "Randevusunu iptal ediyor", "Reçetesini kaybetti"], "My tooth hurts: dişim ağrıyor.", ll=True),
+ lau(5, "@d73a", "Yeniden dinle. Ağrı ne zamandır var?", "Adam <b>I've had it since Saturday</b> dedi. Ağrı ne zamandır var?", ["Cumartesiden beri", "Üç gündür", "Dünden beri", "Bir haftadır"], "Since Saturday: cumartesiden beri.", ll=True),
+ lau(5, "@d73a", "Son kez dinle. Diş hekimi adamı saat kaçta görebilir?", "Kadın <b>The dentist can see you at four o'clock</b> dedi. Saat kaçta?", ["Saat dörtte", "Saat ikide", "Saat onda", "Yarın sabah"], "At four o'clock: saat dörtte.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["I've had this pain since Friday.", "I've had this pain for Friday.", "I have this pain since Friday.", "I had this pain since Friday."], "Süren durum: have had + since + başlangıç.", say="I've had this pain since Friday."),
+ mc(5, "Doktora durumunu doğru anlatan hangisi?", ["I've had a sore throat for four days, and I feel dizzy. I'm allergic to some medicine.", "I have had a sore throat since four days, and I feel dizzy. I'm allergic at some medicine.", "I had a sore throat for four days ago, and I feel dizzy. I'm allergic of some medicine.", "I've a sore throat for four days, and I feeling dizzy. I allergic to some medicine."], "have had + for + süre, allergic to. Artık doktora şikâyetini ayrıntısıyla anlatabiliyorsun.", say="I've had a sore throat for four days, and I feel dizzy. I'm allergic to some medicine."),
+]
+
+LESSON = lesson(73, "Doktorda, ayrıntısıyla", "present perfect ile şikâyet · How long have you had…? · muayene · ilaç talimatları · alerji",
+  ["Tekrar · Ders 1–72", "73.1 · Ne zamandır? Şikâyetin", "73.2 · Muayene", "73.3 · İlaç talimatları", "73.4 · Alerji, diş hekimi, klinik", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–72'nin") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d73": [("f", "Good morning. What's the problem?"), ("m", "I have a sore throat and a cough."), ("f", "How long have you had the cough?"), ("m", "I've had it for five days."), ("f", "OK. Take this medicine three times a day after meals."), ("m", "Thank you, doctor.")],
+ "d73a": [("f", "Good morning. How can I help you?"), ("m", "Hello. My tooth hurts and I'd like to see a dentist today."), ("f", "How long have you had the pain?"), ("m", "I've had it since Saturday. I can't eat."), ("f", "Are you allergic to any medicine?"), ("m", "No, I'm not."), ("f", "OK. The dentist can see you at four o'clock."), ("m", "Great. Thank you very much.")],
+}
