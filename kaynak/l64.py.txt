@@ -1,0 +1,96 @@
+from dsl import *
+
+WORDS = [
+ ("What should I do?", "vat şud ay duu", "Ne yapmalıyım?"), ("You should register at the town hall.", "yu şud recistır et dı taun hool", "Belediyeye kayıt olmalısın."),
+ ("You must wear a seat belt.", "yu mast veır ı siit belt", "Emniyet kemeri takmak zorundasın."), ("Smoking is not allowed.", "smouking iz nat ılaud", "Sigara içmek yasak."),
+ ("Do I have to bring my passport?", "du ay hev tu bring may pesport", "Pasaportumu getirmek zorunda mıyım?"), ("You don't have to pay today.", "yu dount hev tu pey tudey", "Bugün ödemek zorunda değilsiniz."),
+ ("Could you help me, please?", "kud yu help mi, pliiz", "Yardım eder misiniz, lütfen?"), ("May I come in?", "mey ay kam in", "Girebilir miyim?"),
+ ("Could you speak more slowly, please?", "kud yu spiik mor slouli, pliiz", "Daha yavaş konuşur musunuz, lütfen?"), ("What does this word mean?", "vat daz dis vörd miin", "Bu kelime ne demek?"),
+]
+
+READS = {
+ "r64a": ("Immigration office: rules", [
+   "Welcome to the immigration office. The office opens at nine and closes at four. Please read the rules carefully.",
+   "You must take a number at the entrance and wait for your number. You have to bring your passport and the original documents. You don't have to bring photos, because we take your photo here.",
+   "Smoking is not allowed in the building. Please speak quietly. You shouldn't come late. Come ten minutes before your appointment. For more information, ask at desk one."]),
+ "r64b": ("A message from Emma", [
+   "Hi Ali! Your appointment at the immigration office is tomorrow. Here is my advice.",
+   "You should go to bed early tonight and you should get up early. You mustn't be late, because they don't wait. You should take all your documents and a copy of each. You don't have to bring cash. You can pay by card.",
+   "Don't worry about your English. Speak slowly and clearly. Ask politely, for example “Could you repeat that, please?” Call me after the appointment! Emma"]),
+}
+
+QS = [
+ # --- 0 · Ders 59
+ mc(0, "Arkadaşın <b>I'm always tired</b> dedi. Hangisi iyi bir tavsiye?", ["You should go to bed early.", "You should drink a lot of coffee.", "You shouldn't sleep.", "You should work more."], "Hep yorgun: erken yatmalı. should: tavsiye.", say="You should go to bed early."),
+ fill(0, "shouldn't ile tamamla: <b>You ___ (smoke) here.</b>", ["shouldn't smoke", "should not smoke"], "shouldn't + yalın fiil.", "You shouldn't smoke here."),
+ build(0, "“Belediyeye kayıt olmalı mıyım?” cümlesini kur.", "Should I register at the town hall?", ["do", "registers"], "Soruda should başa geçer."),
+ au(0, "You should buy health insurance.", ["You should buy health insurance.", "You should buy healthy food.", "You shouldn't buy health insurance.", "You should bring health insurance."], "“Sağlık sigortası yaptırmalısın” hangisi?", "Health insurance: sağlık sigortası."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("advice", "tavsiye"), ("habit", "alışkanlık"), ("public transport", "toplu taşıma"), ("bicycle", "bisiklet")], "Ders 59'un kelimeleri."),
+ typ(0, "What should I do?", "“Ne yapmalıyım?” cümlesini İngilizce yaz (dört kelime).", "What should I do?"),
+ mc(0, "Hangisi YANLIŞ?", ["She should to rest.", "She should rest.", "She shouldn't smoke.", "Should she rest?"], "should'dan sonra to gelmez: She should rest."),
+ # --- 1 · Ders 60
+ mc(1, "<b>You mustn't cross here</b> ne demek?", ["Buradan karşıya geçmek yasak", "Buradan karşıya geçmek zorundasın", "Buradan karşıya geçebilirsin", "Buradan geçmesen de olur"], "mustn't: yasak.", say="You mustn't cross here."),
+ mc(1, "Kapıda <b>Push</b> yazıyor. Ne yaparsın?", ["Kapıyı iterim", "Kapıyı çekerim", "Beklerim", "Bilet alırım"], "Push: itiniz. Pull: çekiniz.", say="push"),
+ build(1, "“Arabada emniyet kemeri takmak zorundasın” cümlesini kur.", "You must wear a seat belt in the car.", ["mustn't", "wears"], "must + wear."),
+ au(1, "Parking is not allowed here.", ["Parking is not allowed here.", "Parking is allowed here.", "Smoking is not allowed here.", "Parking is not allowed there."], "“Burada park yasak” hangisi?", "Not allowed: yasak."),
+ match(1, "Tabelaları Türkçeleriyle eşleştir.", [("No entry", "Girilmez"), ("No parking", "Park yapılmaz"), ("Keep left", "Soldan gidin"), ("Pull", "Çekiniz")], "Ders 60'ın tabelaları."),
+ typ(1, "You must stop at the traffic lights.", "“Trafik ışıklarında durmak zorundasın” cümlesini İngilizce yaz (You must ile başla).", "You must stop at the traffic lights. Traffic: çift f."),
+ mc(1, "Hangisi YANLIŞ?", ["Cars is not allowed here.", "Cars are not allowed here.", "Smoking is not allowed here.", "You mustn't smoke here."], "Cars çoğul: Cars are not allowed here."),
+ # --- 2 · Ders 61
+ mc(2, "Yarın pazar; işe gitmene <b>gerek yok</b>. Hangisi doğru?", ["I don't have to go to work tomorrow.", "I mustn't go to work tomorrow.", "I have to go to work tomorrow.", "I shouldn't go to work tomorrow."], "Gerek yok: don't have to. mustn't yasak demek.", say="I don't have to go to work tomorrow."),
+ fill(2, "Geçmiş zamanla tamamla: <b>Yesterday I ___ (have to) renew my visa.</b>", ["had to"], "have to'nun geçmişi had to.", "Yesterday I had to renew my visa."),
+ build(2, "“Ücreti bugün ödemek zorunda mıyım?” cümlesini kur.", "Do I have to pay the fee today?", ["does", "must"], "Do I have to + fiil?"),
+ au(2, "You have to bring the original document.", ["You have to bring the original document.", "You have to bring a copy of the document.", "You have to translate the original document.", "You don't have to bring the original document."], "“Belgenin aslını getirmek zorundasınız” hangisi?", "Original: asıl. Copy: fotokopi."),
+ match(2, "İfadeleri anlamlarıyla eşleştir.", [("residence permit", "oturma izni"), ("deadline", "son tarih"), ("translation", "çeviri"), ("consulate", "konsolosluk")], "Ders 61'in kelimeleri."),
+ typ(2, "He has to wait.", "“Beklemek zorunda” cümlesini İngilizce yaz (He ile başla, dört kelime).", "He has to wait. He ile has to."),
+ mc(2, "Hangisi YANLIŞ?", ["He don't have to pay.", "He doesn't have to pay.", "He has to pay.", "Does he have to pay?"], "He ile doesn't gelir: He doesn't have to pay."),
+ # --- 3 · Ders 62
+ mc(3, "Müdürün odasına girmeden önce ne dersin?", ["May I come in?", "May you come in?", "Could you come in?", "I must come in."], "İzin isteme: May I…?", say="May I come in?"),
+ mc(3, "<b>Could I borrow your pen?</b> sorusuna kibar bir “evet” hangisi?", ["Certainly. Here you are.", "Yes, you could borrow.", "Certainly. You're welcome.", "Yes, I borrow."], "Certainly: elbette. Here you are: buyurun.", say="Certainly. Here you are."),
+ build(3, "“Bunu benim için kontrol eder misiniz?” cümlesini kur.", "Can you check this for me?", ["I", "to"], "Check: kontrol etmek. For me: benim için."),
+ au(3, "Take a seat, please, madam.", ["Take a seat, please, madam.", "Take a seat, please, sir.", "Take a ticket, please, madam.", "Keep your seat, please, madam."], "“Buyurun oturun, hanımefendi” hangisi?", "Madam: hanımefendi. Sir: beyefendi."),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("explain", "açıklamak"), ("borrow", "ödünç almak"), ("information", "bilgi"), ("manager", "müdür")], "Ders 62'nin kelimeleri."),
+ typ(3, "Could you repeat that, please?", "“Tekrar eder misiniz, lütfen?” cümlesini İngilizce yaz (Could ile başla).", "Could you repeat that, please?"),
+ mc(3, "Hangisi YANLIŞ?", ["Good morning, Mr David.", "Good morning, Mr Brown.", "Good morning, sir.", "Good morning, Ms Smith."], "Mr'dan sonra soyadı gelir; David bir addır."),
+ # --- 4 · Ders 63
+ mc(4, "Boşluğu doldur: <b>He speaks English very ___.</b>", ["well", "good", "goodly", "best"], "Nasıl konuşuyor? good → well.", say="He speaks English very well."),
+ fill(4, "Zarf yap: <b>Please listen ___ (careful).</b>", ["carefully"], "careful + ly: carefully.", "Please listen carefully."),
+ build(4, "“Bu kelime ne demek?” cümlesini kur.", "What does this word mean?", ["do", "means"], "does'tan sonra fiil yalın: mean."),
+ au(4, "I made two mistakes.", ["I made two mistakes.", "I made a mistake.", "I made two sentences.", "I make two mistakes."], "“İki hata yaptım” hangisi?", "Made: yaptım. Mistakes: hatalar."),
+ match(4, "Zarfları anlamlarıyla eşleştir.", [("slowly", "yavaşça"), ("clearly", "açıkça"), ("easily", "kolayca"), ("badly", "kötü bir şekilde")], "Ders 63'ün zarfları."),
+ typ(4, "Is this correct?", "“Bu doğru mu?” cümlesini İngilizce yaz (üç kelime).", "Is this correct?"),
+ mc(4, "Hangisi YANLIŞ?", ["He drives very fastly.", "He drives very fast.", "He works very hard.", "He speaks very clearly."], "fast -ly almaz: He drives very fast."),
+ # --- 5 · Büyük final
+ rep(5, [("I'd like to apply for a residence permit.", "ayd layk tu ıplay for ı rezidıns pörmit", "Oturma iznine başvurmak istiyorum."), ("Do I have to bring the original documents?", "du ay hev tu bring dı ıricınıl dokyumınts", "Asıl belgeleri getirmek zorunda mıyım?"), ("Could you explain this form, please?", "kud yu ikspleyn dis form, pliiz", "Bu formu açıklar mısınız, lütfen?"), ("What should I do first?", "vat şud ay duu först", "Önce ne yapmalıyım?")],
+  p="Göçmenlik bürosundasın: başvuru yapacak, tavsiye isteyecek, kibarca rica edeceksin. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r64a", mc(5, "Büroya girince önce ne yapmalısın?", ["Girişte numara almalısın", "Fotoğraf vermelisin", "Bir numaralı masaya gitmelisin", "Formu imzalamalısın"], "You must take a number at the entrance.")),
+ read("r64a", tf(5, "Yanında fotoğraf getirmek zorundasın.", False, "You don't have to bring photos, because we take your photo here.")),
+ read("r64a", mc(5, "Randevuna ne zaman gelmelisin?", ["On dakika önce", "Tam saatinde", "On dakika sonra", "Saat dokuzda"], "Come ten minutes before your appointment.")),
+ lau(5, "@d64a", "Dinle. Adam neye başvuruyor?", "Adam <b>I'd like to apply for a residence permit</b> dedi. Neye başvuruyor?", ["Oturma iznine", "Çalışma iznine", "Vizeye", "Ehliyete"], "Residence permit: oturma izni.", ll=True),
+ lau(5, "@d64a", "Yeniden dinle. Ücret ne kadar ve ne zaman ödenecek?", "Adam <b>Do I have to pay the fee today?</b> diye sordu. Kadın <b>Yes, you do. The fee is seventy euros</b> dedi. Ücret ne kadar, ne zaman ödenecek?", ["70 avro, bugün", "17 avro, bugün", "70 avro, cuma günü", "60 avro, bugün"], "Seventy: yetmiş. Seventeen olsaydı on yedi olurdu.", ll=True),
+ lau(5, "@d64a", "Son kez dinle. Adam cumadan önce ne getirmek zorunda?", "Kadın <b>You must also bring a translation of your birth certificate before Friday</b> dedi. Ne getirmek zorunda?", ["Doğum belgesinin çevirisini", "Pasaportunun fotokopisini", "İki fotoğraf", "Başvuru formunu"], "A translation of your birth certificate: doğum belgenin çevirisi.", ll=True, tr=True),
+ order(5, "Danışmadaki konuşmayı sıraya diz.", ["Excuse me, madam. Could you help me, please?", "Certainly. What do you need?", "What does “occupation” mean?", "It means your job. For example, nurse or teacher.", "I understand now. Thank you very much."], "Rica, kabul, soru, açıklama, teşekkür.", say="@d64"),
+ read("r64b", mc(5, "Emma'ya göre Ali neden geç kalmamalı?", ["Çünkü onu beklemezler", "Çünkü büro erken kapanır", "Çünkü ceza öder", "Çünkü Emma bekliyor"], "You mustn't be late, because they don't wait.")),
+ read("r64b", tf(5, "Ali yanında nakit götürmek zorunda.", False, "You don't have to bring cash. You can pay by card.")),
+ read("r64b", mc(5, "Emma, İngilizce için ne tavsiye ediyor?", ["Yavaş ve net konuşmasını", "Hızlı konuşmasını", "Hiç konuşmamasını", "Yüksek sesle konuşmasını"], "Speak slowly and clearly: yavaş ve net konuş.")),
+ lau(5, "@d64b", "Dinle. Ali'nin oturma izni ne zamana kadar geçerli?", "Ali <b>My residence permit is only valid until the tenth of May</b> dedi. Ne zamana kadar geçerli?", ["10 Mayıs'a kadar", "10 Mart'a kadar", "1 Mayıs'a kadar", "10 Haziran'a kadar"], "Until the tenth of May: 10 Mayıs'a kadar.", ll=True),
+ lau(5, "@d64b", "Yeniden dinle. Ali önce ne yapmalı?", "Emma <b>First, you should call the immigration office</b> dedi. Önce ne yapmalı?", ["Göçmenlik bürosunu aramalı", "Konsolosluğa gitmeli", "Belgelerini çevirmeli", "Ücreti ödemeli"], "Call: aramak. Randevusuz gidilmiyor: You can't go without an appointment.", ll=True),
+ lau(5, "@d64b", "Son kez dinle. Ali belgelerini yeniden çevirmek zorunda mı?", "Emma <b>No, you don't have to. You can use the same translation</b> dedi. Yeniden çevirmek zorunda mı?", ["Hayır, aynı çeviriyi kullanabilir", "Evet, hepsini", "Evet, yalnız doğum belgesini", "Evet, cumadan önce"], "You don't have to: zorunda değilsin. The same translation: aynı çeviri.", ll=True, tr=True),
+ build(5, "“Önce ne yapmalıyım?” cümlesini kur.", "What should I do first?", ["must", "to"], "What should I do first?", listen=True),
+ mc(5, "Memur çok hızlı konuşuyor ve anlamadın. Ne dersin?", ["Sorry, I didn't understand. Could you speak more slowly, please?", "Sorry, I didn't understood. Could you speak more slow, please?", "Sorry, I not understand. Could you speaking more slowly, please?", "Sorry, I don't understood. Could you speak slowlier, please?"], "didn't + understand; zarf: more slowly.", say="Sorry, I didn't understand. Could you speak more slowly, please?"),
+ typ(5, "Do I have to pay today?", "“Bugün ödemek zorunda mıyım?” cümlesini İngilizce yaz (altı kelime).", "Do I have to pay today?"),
+ mc(5, "Göçmenlik bürosundaki gününü doğru anlatan hangisi?", ["I had to wait for an hour, but the woman at the desk explained the form clearly.", "I had to waited for an hour, but the woman at the desk explained the form clear.", "I must waited for an hour, but the woman at the desk explain the form clearly.", "I have to wait for an hour yesterday, but the woman at the desk explained clear the form."], "had to + yalın fiil; zarf: clearly. Altı ders önce bu cümlelerin hiçbirini kuramıyordun.", say="I had to wait for an hour, but the woman at the desk explained the form clearly."),
+]
+
+LESSON = lesson(64, "Kurallar sınavı", "Ders 59–63'ün karması · göçmenlik bürosunda başvuru, tavsiye, kibar rica",
+  ["64.1 · Ders 59: should", "64.2 · Ders 60: must, tabelalar", "64.3 · Ders 61: have to", "64.4 · Ders 62: kibar rica", "64.5 · Ders 63: zarflar", "Büyük final · Resmî işler"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 59–63 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde göçmenlik bürosunda başvuru yapacak, tavsiye isteyecek ve kibarca rica edeceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."],
+  minutes=20, reads=READS)
+DIALOGS = {
+ "d64": [("m", "Excuse me, madam. Could you help me, please?"), ("f", "Certainly. What do you need?"), ("m", "What does occupation mean?"), ("f", "It means your job. For example, nurse or teacher."), ("m", "I understand now. Thank you very much.")],
+ "d64a": [("f", "Good morning, sir. How can I help you?"), ("m", "Good morning. I'd like to apply for a residence permit."), ("f", "Certainly. Do you have your passport and the application form?"), ("m", "Yes, here you are. Do I have to pay the fee today?"), ("f", "Yes, you do. The fee is seventy euros."), ("m", "Could I pay by card?"), ("f", "Of course. You must also bring a translation of your birth certificate before Friday."), ("m", "OK. Thank you. That's very kind of you.")],
+ "d64b": [("m", "Emma, could I ask you a question? I need some advice."), ("f", "Sure. What's the problem?"), ("m", "My residence permit is only valid until the tenth of May."), ("f", "Then you have to renew it soon. You shouldn't wait."), ("m", "What should I do first?"), ("f", "First, you should call the immigration office. You can't go without an appointment."), ("m", "Do I have to translate my documents again?"), ("f", "No, you don't have to. You can use the same translation.")],
+}
+# "Excuse me" içindeki excuse isim gibi ("ekskyuus") okunuyor; fiil "ekskyuuz" olmalı (konuşma tanıma yakalamaz).
+PHON = {"@d64": [("ɛkskjˈuːs", "ɛkskjˈuːz")]}

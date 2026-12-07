@@ -1,0 +1,98 @@
+from dsl import *
+
+WORDS = [
+ ("have to", "hev tu", "zorunda olmak"), ("had to", "hed tu", "zorundaydı"), ("document", "dokyumınt", "belge"),
+ ("application", "eplikeyşın", "başvuru"), ("photo", "foutou", "fotoğraf"), ("copy", "kopi", "fotokopi, kopya"), ("original", "ıricınıl", "asıl, orijinal"),
+ ("immigration office", "imigreyşın afis", "göçmenlik bürosu"), ("fee", "fii", "ücret, harç"), ("deadline", "dedlayn", "son tarih"),
+ ("permit", "pörmit", "izin belgesi"), ("residence permit", "rezidıns pörmit", "oturma izni"), ("renew", "rinyuu", "yenilemek"), ("valid", "velid", "geçerli"),
+ ("consulate", "konsyulıt", "konsolosluk"), ("foreign", "forın", "yabancı"), ("translate", "trensleyt", "çevirmek"), ("translation", "trensleyşın", "çeviri"),
+ ("certificate", "sırtifikıt", "belge, sertifika"), ("nationality", "neşıneliti", "uyruk"), ("occupation", "okyupeyşın", "meslek (formda)"),
+ ("Do I have to bring my passport?", "du ay hev tu bring may pesport", "Pasaportumu getirmek zorunda mıyım?"), ("You have to fill in this form.", "yu hev tu fil in dis form", "Bu formu doldurmak zorundasınız."),
+ ("You don't have to pay today.", "yu dount hev tu pey tudey", "Bugün ödemek zorunda değilsiniz."), ("I had to wait for two hours.", "ay hed tu veyt for tuu auırz", "İki saat beklemek zorunda kaldım."),
+ ("You must renew your permit before the deadline.", "yu mast rinyuu yur pörmit bifor dı dedlayn", "İzninizi son tarihten önce yenilemek zorundasınız."),
+]
+
+READS = {
+ "r61": ("Residence permit: what do you have to bring?", [
+   "You have to bring your passport, two photos and the application form. You also have to bring your birth certificate. Foreign documents must have an English translation. Bring the original documents and one copy of each.",
+   "The fee is ninety euros. You can pay by card or in cash. You don't have to pay on the first day. The deadline is the first of March. Your passport must be valid for six months."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru; Ünite 8–10: 4 soru)
+ mc(0, "Memur <b>Sign here, please</b> dedi. Ne yapmalısın?", ["İmzalamalısın", "Beklemelisin", "Ödemelisin", "Formu doldurmalısın"], "Sign: imzalamak.", say="Sign here, please."),
+ mc(0, "Boşluğu doldur: <b>The appointment is ___ the tenth of May.</b>", ["on", "in", "at", "to"], "Belli bir tarihin önüne on gelir.", say="The appointment is on the tenth of May."),
+ mc(0, "Olumsuz yap: <b>She works on Sunday.</b>", ["She doesn't work on Sunday.", "She don't work on Sunday.", "She doesn't works on Sunday.", "She isn't work on Sunday."], "She ile doesn't gelir; fiil yalın kalır.", say="She doesn't work on Sunday."),
+ fill(0, "Geçmiş zamanla tamamla: <b>I ___ (pay) the rent yesterday.</b>", ["paid"], "pay düzensizdir; geçmişi paid.", "I paid the rent yesterday."),
+ mc(0, "<b>It's not big enough</b> ne demek?", ["Yeterince büyük değil", "Çok büyük", "Yeterince küçük", "En büyüğü değil"], "Sıfat + enough: yeterince.", say="It's not big enough."),
+ mc(0, "<b>I'm meeting a friend at six</b> ne demek?", ["Saat altıda bir arkadaşımla buluşuyorum", "Saat altıda bir arkadaşımla buluştum", "Altı arkadaşımla buluşuyorum", "Arkadaşım saat altıda arıyor"], "Kesinleşmiş plan: am + -ing. At six: saat altıda.", say="I'm meeting a friend at six."),
+ typ(0, "I miss my family.", "“Ailemi özlüyorum” cümlesini İngilizce yaz (dört kelime).", "I miss my family. Miss: özlemek."),
+ # --- 1 · have to / has to
+ info(1, "have to / has to: zorunda olmak", ["<b>have to</b> da “zorunda olmak” demek; must'a çok yakındır ve günlük konuşmada daha sık duyulur. Resmî dairede hep bunu duyarsın: <b>You have to fill in this form.</b>", "have gibi çekilir: I, you, we, they <b>have to</b>; he, she, it <b>has to</b>. Sonra fiil yalın gelir: <b>She has to bring two photos.</b>", "Evrak kelimeleri: <b>document</b> belge, <b>application</b> başvuru, <b>photo</b> fotoğraf, <b>copy</b> fotokopi, kopya, <b>original</b> asıl. Fotoğraf çekmek: <b>take a photo</b>."],
+  [("have to", "hev tu", "zorunda olmak"), ("has to", "hez tu", "zorunda (he, she, it)"), ("document", "dokyumınt", "belge"), ("application", "eplikeyşın", "başvuru"), ("photo", "foutou", "fotoğraf"), ("take a photo", "teyk ı foutou", "fotoğraf çekmek"), ("copy", "kopi", "fotokopi, kopya"), ("original", "ıricınıl", "asıl, orijinal"), ("immigration office", "imigreyşın afis", "göçmenlik bürosu"), ("You have to fill in this form.", "yu hev tu fil in dis form", "Bu formu doldurmak zorundasınız."), ("She has to bring two photos.", "şi hez tu bring tuu foutouz", "İki fotoğraf getirmek zorunda.")]),
+ mc(1, "<b>You have to fill in this form</b> ne demek?", ["Bu formu doldurmak zorundasınız", "Bu formu doldurabilirsiniz", "Bu formu doldurdunuz", "Bu formu doldurmasanız da olur"], "have to: zorunda olmak. Fill in: doldurmak.", say="You have to fill in this form."),
+ mc(1, "Boşluğu doldur: <b>He ___ to bring his passport.</b>", ["has", "have", "is", "must"], "He ile has to gelir.", say="He has to bring his passport."),
+ mc(1, "<b>a copy of your passport</b> ne demek?", ["Pasaportunun fotokopisi", "Pasaportunun aslı", "Pasaport fotoğrafın", "Pasaport başvurun"], "Copy: fotokopi, kopya. Original: asıl.", say="a copy of your passport"),
+ build(1, "“İki fotoğraf getirmek zorundasınız” cümlesini kur.", "You have to bring two photos.", ["has", "brings"], "have to + bring."),
+ au(1, "We have to go to the immigration office.", ["We have to go to the immigration office.", "We want to go to the immigration office.", "We have to go to the registration office.", "They have to go to the immigration office."], "“Göçmenlik bürosuna gitmek zorundayız” hangisi?", "Have to: zorunda. Immigration office: göçmenlik bürosu."),
+ mc(1, "Hangisi doğru?", ["She has to wait.", "She have to wait.", "She has wait.", "She has to waits."], "She ile has to; sonra fiil yalın: wait.", say="She has to wait."),
+ fill(1, "have to ile tamamla: <b>I ___ (go) to the bank today.</b>", ["have to go"], "I ile have to + yalın fiil.", "I have to go to the bank today."),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("document", "belge"), ("application", "başvuru"), ("copy", "fotokopi"), ("original", "asıl")], "Resmî dairede en çok duyacağın kelimeler."),
+ typ(1, "You have to wait.", "“Beklemek zorundasın” cümlesini have to ile İngilizce yaz (dört kelime).", "You have to wait. Have to iki kelime yazılır."),
+ # --- 2 · don't have to · Do I have to…?
+ info(2, "don't have to · Do I have to…?", ["Olumsuzu <b>don't have to</b> / <b>doesn't have to</b>: “zorunda değilsin, gerek yok”. <b>You don't have to pay today.</b> Bugün ödemek zorunda değilsiniz.", "Dikkat, anlam farkı büyük: <b>You mustn't pay.</b> Ödeme, yasak. <b>You don't have to pay.</b> Ödemesen de olur.", "Sorusu do / does ile kurulur: <b>Do I have to bring my passport?</b> Kısa cevap: <b>Yes, you do.</b> / <b>No, you don't.</b>", "<b>fee</b> ücret, harç; <b>deadline</b> son tarih."],
+  [("don't have to", "dount hev tu", "zorunda değil"), ("You don't have to pay today.", "yu dount hev tu pey tudey", "Bugün ödemek zorunda değilsiniz."), ("Do I have to bring my passport?", "du ay hev tu bring may pesport", "Pasaportumu getirmek zorunda mıyım?"), ("Yes, you do.", "yes, yu duu", "Evet, zorundasınız."), ("No, you don't.", "nou, yu dount", "Hayır, değilsiniz."), ("fee", "fii", "ücret, harç"), ("deadline", "dedlayn", "son tarih"), ("What is the deadline?", "vat iz dı dedlayn", "Son tarih ne?")]),
+ mc(2, "<b>You don't have to pay today</b> ne demek?", ["Bugün ödemek zorunda değilsiniz", "Bugün ödemek yasak", "Bugün ödemek zorundasınız", "Bugün ödediniz"], "don't have to: zorunda değil, gerek yok.", say="You don't have to pay today."),
+ mc(2, "Müzede fotoğraf çekmek <b>yasak</b>. Hangisi doğru?", ["You mustn't take photos.", "You don't have to take photos.", "You have to take photos.", "You should take photos."], "Yasak: mustn't. don't have to yalnız “gerek yok” demek.", say="You mustn't take photos."),
+ mc(2, "Yarın tatil; erken kalkmana <b>gerek yok</b>. Hangisi doğru?", ["I don't have to get up early.", "I mustn't get up early.", "I have to get up early.", "I must get up early."], "Gerek yok: don't have to.", say="I don't have to get up early."),
+ mc(2, "Soruya çevir: <b>I have to sign here.</b>", ["Do I have to sign here?", "Have I to sign here?", "Am I have to sign here?", "Do I have sign here?"], "Soru do ile kurulur: Do I have to…?", say="Do I have to sign here?"),
+ build(2, "“Pasaportumu getirmek zorunda mıyım?” cümlesini kur.", "Do I have to bring my passport?", ["does", "must"], "Do I have to + fiil?", listen=True),
+ au(2, "She doesn't have to work tomorrow.", ["She doesn't have to work tomorrow.", "She doesn't want to work tomorrow.", "She has to work tomorrow.", "He doesn't have to work tomorrow."], "“Yarın çalışmak zorunda değil” hangisi?", "She ile doesn't have to gelir."),
+ fill(2, "Olumsuz yap: <b>You ___ (not, have to) come tomorrow.</b>", ["don't have to", "do not have to"], "You ile don't have to: gelmen şart değil.", "You don't have to come tomorrow."),
+ mc(2, "<b>The fee is sixty euros and the deadline is the first of June</b> ne demek?", ["Ücret 60 avro, son tarih 1 Haziran", "Ücret 16 avro, son tarih 1 Haziran", "Ceza 60 avro, son tarih 1 Temmuz", "Ücret 60 avro, randevu 1 Haziran"], "Fee: ücret. Deadline: son tarih. Sixty: altmış.", say="The fee is sixty euros and the deadline is the first of June."),
+ typ(2, "Do I have to pay?", "“Ödemek zorunda mıyım?” cümlesini İngilizce yaz (beş kelime).", "Do I have to pay? Soru do ile başlar."),
+ # --- 3 · had to · izin belgeleri
+ info(3, "had to: zorundaydım · izin belgeleri", ["Geçmişte zorunluluk <b>had to</b> ile söylenir; her kişide aynıdır: <b>I had to wait for two hours.</b> İki saat beklemek zorunda kaldım.", "must'ın geçmişi yoktur; onun yerine de had to kullanılır.", "<b>permit</b> izin belgesi: <b>residence permit</b> oturma izni, <b>work permit</b> çalışma izni. <b>renew</b> yenilemek, süresini uzatmak. <b>valid</b> geçerli.", "<b>consulate</b> konsolosluk."],
+  [("had to", "hed tu", "zorundaydı, zorunda kaldı"), ("I had to wait for two hours.", "ay hed tu veyt for tuu auırz", "İki saat beklemek zorunda kaldım."), ("permit", "pörmit", "izin belgesi"), ("residence permit", "rezidıns pörmit", "oturma izni"), ("work permit", "vörk pörmit", "çalışma izni"), ("renew", "rinyuu", "yenilemek"), ("valid", "velid", "geçerli"), ("consulate", "konsyulıt", "konsolosluk"), ("You must renew your permit before the deadline.", "yu mast rinyuu yur pörmit bifor dı dedlayn", "İzninizi son tarihten önce yenilemek zorundasınız."), ("My visa is valid until June.", "may viizı iz velid antil cuun", "Vizem hazirana kadar geçerli.")]),
+ mc(3, "<b>I had to wait for two hours</b> ne demek?", ["İki saat beklemek zorunda kaldım", "İki saat beklemek zorundayım", "İki saat bekleyeceğim", "İki saat beklemedim"], "had to: have to'nun geçmişi.", say="I had to wait for two hours."),
+ mc(3, "Geçmişe çevir: <b>I have to renew my passport.</b>", ["I had to renew my passport.", "I have to renewed my passport.", "I haved to renew my passport.", "I must renewed my passport."], "have to → had to; fiil yalın kalır.", say="I had to renew my passport."),
+ mc(3, "<b>residence permit</b> ne demek?", ["Oturma izni", "Çalışma izni", "Ehliyet", "Sağlık sigortası"], "Residence permit: oturma izni. Work permit: çalışma izni.", say="residence permit"),
+ build(3, "“Dün konsolosluğa gitmek zorunda kaldım” cümlesini kur.", "I had to go to the consulate yesterday.", ["have", "went"], "had to + go. Consulate: konsolosluk."),
+ au(3, "My residence permit is valid until May.", ["My residence permit is valid until May.", "My residence permit is valid until March.", "My work permit is valid until May.", "My residence permit is not valid."], "“Oturma iznim mayısa kadar geçerli” hangisi?", "Valid: geçerli. Until: -e kadar."),
+ mc(3, "Boşluğu doldur: <b>My visa is not ___. I have to renew it.</b>", ["valid", "original", "deadline", "copy"], "Not valid: geçerli değil. Renew: yenilemek.", say="My visa is not valid. I have to renew it."),
+ fill(3, "Geçmiş zamanla tamamla: <b>Last week she ___ (have to) fill in three forms.</b>", ["had to"], "Geçmişte her kişide had to.", "Last week she had to fill in three forms."),
+ match(3, "İfadeleri anlamlarıyla eşleştir.", [("residence permit", "oturma izni"), ("work permit", "çalışma izni"), ("renew", "yenilemek"), ("valid", "geçerli")], "İzin belgeleriyle ilgili dört ifade."),
+ typ(3, "I had to wait.", "“Beklemek zorunda kaldım” cümlesini İngilizce yaz (dört kelime).", "I had to wait. Geçmişte had to."),
+ # --- 4 · Başvuru formu
+ info(4, "Başvuru formu", ["Başvuru formlarında iki kutu mutlaka çıkar: <b>nationality</b> uyruk (Turkish) ve <b>occupation</b> meslek (nurse, engineer). Konuşurken meslek için job dersin; formda occupation yazar.", "<b>foreign</b> yabancı: <b>a foreign country</b> yabancı bir ülke, <b>foreign students</b> yabancı öğrenciler.", "<b>translate</b> çevirmek, <b>translation</b> çeviri, <b>certificate</b> resmî belge, sertifika: <b>birth certificate</b> doğum belgesi. Türkçe belgelerin için çoğu zaman çeviri istenir."],
+  [("nationality", "neşıneliti", "uyruk"), ("occupation", "okyupeyşın", "meslek (formda)"), ("foreign", "forın", "yabancı"), ("translate", "trensleyt", "çevirmek"), ("translation", "trensleyşın", "çeviri"), ("certificate", "sırtifikıt", "belge, sertifika"), ("birth certificate", "bört sırtifikıt", "doğum belgesi"), ("What is your nationality?", "vat iz yur neşıneliti", "Uyruğunuz ne?"), ("You have to translate this document.", "yu hev tu trensleyt dis dokyumınt", "Bu belgeyi çevirmek zorundasınız.")]),
+ mc(4, "Formda <b>Occupation</b> kutusuna ne yazarsın?", ["nurse", "Turkish", "Ankara", "married"], "Occupation: meslek. Nurse: hemşire.", say="occupation"),
+ mc(4, "Formda <b>Nationality</b> kutusuna ne yazarsın?", ["Turkish", "teacher", "Istanbul", "female"], "Nationality: uyruk. Turkish yazılır.", say="nationality"),
+ mc(4, "<b>a foreign country</b> ne demek?", ["Yabancı bir ülke", "Uzak bir ülke", "Yeni bir ülke", "Büyük bir ülke"], "Foreign: yabancı. Okunuşu “forın”; g okunmaz.", say="a foreign country"),
+ build(4, "“Doğum belgemin çevirisine ihtiyacım var” cümlesini kur.", "I need a translation of my birth certificate.", ["translate", "for"], "A translation of…: …in çevirisi."),
+ au(4, "You have to translate this document.", ["You have to translate this document.", "You have to translate this letter.", "You have to renew this document.", "You don't have to translate this document."], "“Bu belgeyi çevirmek zorundasınız” hangisi?", "Translate: çevirmek. Document: belge."),
+ typ(4, "What is your nationality?", "“Uyruğunuz ne?” cümlesini İngilizce yaz (dört kelime).", "What is your nationality? Nationality: n-a-t-i-o-n-a-l-i-t-y.", ans=["What is your nationality", "What's your nationality"]),
+ read("r61", mc(4, "Yabancı dildeki belgeler için ne gerekiyor?", ["İngilizce çeviri", "İki fotoğraf", "Konsolosluk imzası", "Hiçbir şey"], "Foreign documents must have an English translation.")),
+ read("r61", tf(4, "Ücreti ilk gün ödemek zorundasın.", False, "You don't have to pay on the first day: ilk gün ödemek zorunda değilsin.")),
+ read("r61", mc(4, "Son başvuru tarihi ne zaman?", ["1 Mart", "1 Mayıs", "3 Mart", "Altı ay sonra"], "The deadline is the first of March.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Do I have to bring my passport?", "du ay hev tu bring may pesport", "Pasaportumu getirmek zorunda mıyım?"), ("You have to fill in this form.", "yu hev tu fil in dis form", "Bu formu doldurmak zorundasınız."), ("You don't have to pay today.", "yu dount hev tu pey tudey", "Bugün ödemek zorunda değilsiniz."), ("I had to wait for two hours.", "ay hed tu veyt for tuu auırz", "İki saat beklemek zorunda kaldım.")]),
+ order(5, "Göçmenlik bürosundaki konuşmayı sıraya diz.", ["Good morning. I'd like to apply for a residence permit.", "Do you have your passport and two photos?", "Yes, here you are. Do I have to pay today?", "No, you don't have to. The deadline is the first of March.", "Great. Thank you very much."], "İstek, belge sorusu, cevap ve ödeme sorusu, memurun cevabı, teşekkür.", say="@d61"),
+ lau(5, "@d61a", "Dinle. Ali göçmenlik bürosunda ne kadar bekledi?", "Ali <b>I had to wait for three hours at the immigration office</b> dedi. Ne kadar bekledi?", ["Üç saat", "İki saat", "Otuz dakika", "Üç gün"], "Three hours: üç saat.", ll=True),
+ lau(5, "@d61a", "Yeniden dinle. Ali'nin eksiği neydi?", "Ali <b>I didn't have a copy of my passport</b> dedi. Eksiği neydi?", ["Pasaport fotokopisi", "Fotoğraf", "Başvuru formu", "Para"], "A copy of my passport: pasaportumun fotokopisi.", ll=True),
+ lau(5, "@d61a", "Son kez dinle. Ali cuma günü ne yapmak zorunda?", "Ali <b>I have to go back on Friday with the copy</b> dedi. Ne yapmak zorunda?", ["Fotokopiyle yeniden gitmek", "Ücreti yeniden ödemek", "Konsolosluğa gitmek", "Formu yeniden doldurmak"], "Go back: geri gitmek. Ücreti dün ödedi; yeniden ödemeyecek.", ll=True, tr=True),
+ mc(5, "Hangisi “beklemesen de olur” demek?", ["You don't have to wait.", "You mustn't wait.", "You have to wait.", "You shouldn't wait."], "don't have to: gerek yok. mustn't: yasak."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("fee", "ücret, harç"), ("deadline", "son tarih"), ("nationality", "uyruk"), ("occupation", "meslek")], "Formlarda ve duyurularda geçen dört kelime."),
+ build(5, "“Çalışma iznini yenilemek zorunda” cümlesini kur.", "He has to renew his work permit.", ["have", "renews"], "He ile has to + renew."),
+ fill(5, "Geçmiş zamanla tamamla: <b>Yesterday we ___ (have to) pay a fine.</b>", ["had to"], "Geçmişte had to. A fine: para cezası.", "Yesterday we had to pay a fine."),
+ typ(5, "She has to bring two photos.", "“İki fotoğraf getirmek zorunda” cümlesini İngilizce yaz (She ile başla, altı kelime).", "She has to bring two photos. She ile has to."),
+ mc(5, "Hangisi YANLIŞ?", ["She have to bring a copy.", "She has to bring a copy.", "She doesn't have to bring a copy.", "Does she have to bring a copy?"], "She ile has to gelir: She has to bring a copy."),
+]
+
+LESSON = lesson(61, "Zorunda mıyım?", "have to · don't have to · Do I have to…? · had to · belgeler ve başvuru",
+  ["Tekrar · Ders 1–60", "61.1 · have to / has to", "61.2 · don't have to · Do I have to…?", "61.3 · had to · izin belgeleri", "61.4 · Başvuru formu", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–60'ın"), minutes=20, reads=READS)
+DIALOGS = {
+ "d61": [("m", "Good morning. I'd like to apply for a residence permit."), ("f", "Do you have your passport and two photos?"), ("m", "Yes, here you are. Do I have to pay today?"), ("f", "No, you don't have to. The deadline is the first of March."), ("m", "Great. Thank you very much.")],
+ "d61a": [("f", "Hi, Ali. Did you get your residence permit yesterday?"), ("m", "No, I didn't. I had to wait for three hours at the immigration office."), ("f", "Three hours! Why?"), ("m", "There were a lot of people. And I didn't have a copy of my passport."), ("f", "Do you have to go there again?"), ("m", "Yes, I have to go back on Friday with the copy."), ("f", "Do you have to pay again?"), ("m", "No, I don't. I paid the fee yesterday. It was eighty euros.")],
+}

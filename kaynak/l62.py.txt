@@ -1,0 +1,102 @@
+from dsl import *
+
+WORDS = [
+ ("Could you…?", "kud yu", "…-r mısınız? (kibar rica)", "Could you help me, please?"), ("Could I…?", "kud ay", "…-ebilir miyim? (kibar izin)", "Could I ask a question?"), ("May I…?", "mey ay", "…-ebilir miyim? (resmî izin)", "May I come in?"),
+ ("explain", "ikspleyn", "açıklamak"), ("repeat", "ripiit", "tekrar etmek"), ("check", "çek", "kontrol etmek"), ("certainly", "sörtınli", "elbette (resmî)"),
+ ("borrow", "borou", "ödünç almak"), ("use", "yuuz", "kullanmak"), ("window", "vindou", "pencere"), ("seat", "siit", "koltuk, oturacak yer"),
+ ("sir", "sör", "efendim, beyefendi"), ("madam", "medım", "efendim, hanımefendi"), ("Mr", "mistır", "Bay", "Mr Kaya"), ("Mrs", "misiz", "Bayan (evli)", "Mrs Kaya"), ("Ms", "miz", "Bayan", "Ms Brown"),
+ ("desk", "desk", "masa, gişe"), ("information", "infırmeyşın", "bilgi"), ("manager", "menıcır", "müdür"),
+ ("possible", "posıbıl", "mümkün"), ("kind", "kaynd", "nazik, iyi kalpli"),
+ ("Could you repeat that, please?", "kud yu ripiit det, pliiz", "Tekrar eder misiniz, lütfen?"), ("Just a moment, please.", "cast ı moumınt, pliiz", "Bir dakika, lütfen."),
+ ("Is it possible to pay by card?", "iz it posıbıl tu pey bay kard", "Kartla ödemek mümkün mü?"), ("Take a seat, please, sir.", "teyk ı siit, pliiz, sör", "Buyurun oturun, efendim."),
+ ("That's very kind of you.", "dets veri kaynd ıv yu", "Çok naziksiniz."),
+]
+
+READS = {
+ "r62": ("Ali at the bank", [
+   "Ali is at the bank. He goes to the information desk.",
+   "“Good morning, madam. Could you help me, please?” “Certainly, sir.” “I'd like to open an account. Is it possible today?” “Yes, it is. Could I see your passport?” “Here you are. May I borrow your pen?”",
+   "“Of course. Take a seat, please. Mr Smith will check your documents.” “Could you repeat the name, please?” “Mr Smith. He is the manager.” “Thank you. That's very kind of you.”"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru; Ünite 8–10: 4 soru)
+ mc(0, "“Bana yardım edebilir misiniz?” nasıl denir?", ["Can you help me?", "Can I help you?", "Do you help me?", "Can you help I?"], "Can you…?: yapabilir misin? Me: bana.", say="Can you help me?"),
+ mc(0, "Garson <b>Would you like some tea?</b> diye sordu. İstiyorsun. Ne dersin?", ["Yes, please.", "Yes, I like.", "Yes, I do.", "Yes, I am."], "Would you like…? sorusuna Yes, please denir.", say="Yes, please."),
+ mc(0, "Boşluğu doldur: <b>Can you call ___ tomorrow?</b> (Beni.)", ["me", "I", "my", "we"], "Fiilden sonra nesne zamiri gelir: call me.", say="Can you call me tomorrow?"),
+ build(0, "“Sinemaya gidelim” cümlesini kur.", "Let's go to the cinema.", ["shall", "going"], "Öneri: Let's + fiil."),
+ mc(0, "<b>I couldn't sleep last night</b> ne demek?", ["Dün gece uyuyamadım", "Dün gece çok uyudum", "Bu gece uyuyamam", "Dün gece erken yattım"], "couldn't: yapamadım (geçmişte).", say="I couldn't sleep last night."),
+ fill(0, "En üstünlük yap: <b>It's the ___ (cheap) shop near here.</b>", ["cheapest"], "Kısa sıfat + -est: the cheapest, en ucuz.", "It's the cheapest shop near here."),
+ au(0, "What are you going to do tomorrow?", ["What are you going to do tomorrow?", "What are you going to do tonight?", "Where are you going to go tomorrow?", "What is he going to do tomorrow?"], "“Yarın ne yapacaksın?” hangisi?", "Going to: plan. Tomorrow: yarın. Tonight: bu gece."),
+ # --- 1 · Could you…?
+ info(1, "Could you…? Kibar rica", ["Birinden bir şey isterken <b>Can you…?</b> yerine <b>Could you…?</b> dersen daha kibar olur: <b>Could you help me, please?</b> Yardım eder misiniz, lütfen? Resmî dairede, bankada, tanımadığın biriyle hep bunu kullan.", "could'u “yapabiliyordum” anlamıyla biliyorsun (I could swim). Ricada geçmiş anlamı yoktur; yalnız kibarlık katar.", "Cevaplar: <b>Sure.</b> / <b>Of course.</b> / <b>Certainly.</b> Tabii. Olmuyorsa: <b>I'm sorry, but…</b> Üzgünüm ama…", "<b>for me</b> “benim için” demek: <b>Can you check this for me?</b>"],
+  [("Could you help me, please?", "kud yu help mi, pliiz", "Yardım eder misiniz, lütfen?"), ("explain", "ikspleyn", "açıklamak"), ("repeat", "ripiit", "tekrar etmek"), ("check", "çek", "kontrol etmek"), ("certainly", "sörtınli", "elbette (resmî)"), ("Could you repeat that, please?", "kud yu ripiit det, pliiz", "Tekrar eder misiniz, lütfen?"), ("Can you check this for me?", "ken yu çek dis for mi", "Bunu benim için kontrol eder misiniz?"), ("I'm sorry, but I can't.", "aym sari, bat ay kent", "Üzgünüm ama yapamam.")]),
+ mc(1, "Hangisi daha kibar?", ["Could you open the door, please?", "Open the door.", "You must open the door.", "Open the door, OK?"], "Could you…, please? en kibar ricadır.", say="Could you open the door, please?"),
+ mc(1, "<b>Could you repeat that, please?</b> ne demek?", ["Tekrar eder misiniz, lütfen?", "Açıklar mısınız, lütfen?", "Bekler misiniz, lütfen?", "Yazar mısınız, lütfen?"], "Repeat: tekrar etmek.", say="Could you repeat that, please?"),
+ mc(1, "<b>explain</b> ne demek?", ["Açıklamak", "Tekrar etmek", "Kontrol etmek", "Çevirmek"], "Explain: açıklamak. Okunuşu “ikspleyn”.", say="explain"),
+ build(1, "“Bu formu açıklar mısınız?” cümlesini kur.", "Could you explain this form?", ["explains", "to"], "Could you + yalın fiil."),
+ au(1, "Could you check my application?", ["Could you check my application?", "Could you check my appointment?", "Could I check my application?", "Could you sign my application?"], "“Başvurumu kontrol eder misiniz?” hangisi?", "Check: kontrol etmek. Application: başvuru."),
+ mc(1, "Memur <b>Could you wait here, please?</b> dedi. Kabul ediyorsun. Ne dersin?", ["Yes, of course.", "Yes, I am.", "Yes, please.", "You're welcome."], "Ricayı kabul ederken: Of course. / Sure. / Certainly.", say="Yes, of course."),
+ fill(1, "Boşluğu doldur: <b>Could you ___ that, please?</b> (Tekrar etmek.)", ["repeat"], "Repeat: tekrar etmek. r-e-p-e-a-t.", "Could you repeat that, please?"),
+ match(1, "Kelimeleri anlamlarıyla eşleştir.", [("explain", "açıklamak"), ("repeat", "tekrar etmek"), ("check", "kontrol etmek"), ("certainly", "elbette")], "Rica ederken en çok kullanacağın kelimeler."),
+ typ(1, "Could you help me, please?", "“Yardım eder misiniz, lütfen?” cümlesini Could ile İngilizce yaz (beş kelime).", "Could you help me, please? Could: c-o-u-l-d."),
+ # --- 2 · Could I…? May I…?
+ info(2, "Could I…? May I…? İzin isteme", ["İzin isterken özne I olur: <b>Could I ask a question?</b> Bir soru sorabilir miyim? Can I…? de olur ama Could I…? daha kibardır.", "En resmîsi <b>May I…?</b>: <b>May I come in?</b> Girebilir miyim? may'i “olabilir” anlamıyla biliyorsun (It may rain); burada izin ister.", "<b>borrow</b> ödünç almak, <b>use</b> kullanmak: <b>Could I borrow your pen?</b> <b>May I use your phone?</b>", "<b>window</b> pencere, <b>seat</b> koltuk, oturacak yer: <b>Is this seat free?</b> Bu koltuk boş mu?"],
+  [("Could I ask a question?", "kud ay esk ı kvesçın", "Bir soru sorabilir miyim?"), ("May I come in?", "mey ay kam in", "Girebilir miyim?"), ("borrow", "borou", "ödünç almak"), ("use", "yuuz", "kullanmak"), ("window", "vindou", "pencere"), ("seat", "siit", "koltuk, oturacak yer"), ("Could I borrow your pen?", "kud ay borou yur pen", "Kaleminizi ödünç alabilir miyim?"), ("May I use your phone?", "mey ay yuuz yur foun", "Telefonunuzu kullanabilir miyim?"), ("Could you open the window, please?", "kud yu oupın dı vindou, pliiz", "Pencereyi açar mısınız, lütfen?"), ("Is this seat free?", "iz dis siit frii", "Bu koltuk boş mu?")]),
+ mc(2, "<b>May I come in?</b> ne demek?", ["Girebilir miyim?", "Gelir misiniz?", "Girmek zorunda mıyım?", "Girmeli miyim?"], "May I…?: izin isteme. Come in: içeri girmek.", say="May I come in?"),
+ mc(2, "Kalemin yok; yanındakinin kalemini istiyorsun. Ne dersin?", ["Could I borrow your pen?", "Could you borrow my pen?", "Could I borrow my pen?", "May you borrow your pen?"], "Ödünç alan sensin: Could I borrow your…?", say="Could I borrow your pen?"),
+ mc(2, "<b>use</b> ne demek?", ["Kullanmak", "Ödünç almak", "Kontrol etmek", "Açmak"], "Use: kullanmak. Okunuşu “yuuz”.", say="use"),
+ build(2, "“Bir soru sorabilir miyim?” cümlesini kur.", "Could I ask a question?", ["you", "answer"], "Could I + yalın fiil?"),
+ au(2, "May I use your phone?", ["May I use your phone?", "May I see your phone?", "May I use your pen?", "Can you use your phone?"], "“Telefonunuzu kullanabilir miyim?” hangisi?", "Use: kullanmak. May I…?: izin isteme."),
+ mc(2, "Hangisi <b>izin</b> ister?", ["Could I open the window?", "Could you open the window?", "Open the window, please.", "You should open the window."], "Could I…?: ben yapabilir miyim? Could you…?: siz yapar mısınız?", say="Could I open the window?"),
+ fill(2, "Boşluğu doldur: <b>Could I ___ your pen?</b> (Ödünç almak.)", ["borrow"], "Borrow: ödünç almak. Çift r.", "Could I borrow your pen?"),
+ mc(2, "<b>Is this seat free?</b> ne demek?", ["Bu koltuk boş mu?", "Bu koltuk kaç para?", "Bu koltuk senin mi?", "Bu koltuk rahat mı?"], "Seat: koltuk. Free: boş.", say="Is this seat free?"),
+ typ(2, "May I come in?", "“Girebilir miyim?” cümlesini May ile İngilizce yaz (dört kelime).", "May I come in? En resmî izin isteme biçimi."),
+ # --- 3 · sir, madam, Mr, Mrs, Ms
+ info(3, "Resmî hitap: sir, madam, Mr, Mrs, Ms", ["Adını bilmediğin birine kibarca seslenirken erkeğe <b>sir</b>, kadına <b>madam</b> dersin: <b>Take a seat, please, sir.</b> Buyurun oturun, efendim.", "Soyadıyla hitap: <b>Mr</b> Bay, <b>Mrs</b> evli kadın, <b>Ms</b> evli ya da bekâr her kadın. Sonra ad değil soyadı gelir: <b>Mr Kaya</b>, <b>Ms Brown</b>. Emin değilsen kadınlara Ms de.", "Resmî dairede: <b>desk</b> masa, gişe; <b>information desk</b> danışma; <b>manager</b> müdür; <b>information</b> bilgi. Information çoğul yapılmaz: some information."],
+  [("sir", "sör", "efendim, beyefendi"), ("madam", "medım", "efendim, hanımefendi"), ("Mr", "mistır", "Bay", "Mr Kaya"), ("Mrs", "misiz", "Bayan (evli)", "Mrs Kaya"), ("Ms", "miz", "Bayan", "Ms Brown"), ("desk", "desk", "masa, gişe"), ("information", "infırmeyşın", "bilgi"), ("manager", "menıcır", "müdür"), ("Take a seat, please, sir.", "teyk ı siit, pliiz, sör", "Buyurun oturun, efendim."), ("Good morning, Mrs Kaya.", "gud morning, misiz Kaya", "Günaydın, Bayan Kaya.")]),
+ mc(3, "Adını bilmediğin bir kadına kibarca nasıl seslenirsin?", ["madam", "sir", "Mr", "woman"], "Kadına madam, erkeğe sir.", say="madam"),
+ mc(3, "Hangisi doğru?", ["Good morning, Mr Kaya.", "Good morning, Mr Ali.", "Good morning, sir Kaya.", "Good morning, Mr."], "Mr'dan sonra soyadı gelir. sir tek başına kullanılır.", say="Good morning, Mr Kaya."),
+ mc(3, "<b>Ms Brown</b> hakkında ne biliyoruz?", ["Kadın; evli ya da bekâr olabilir", "Kadın ve evli", "Erkek", "Kadın ve bekâr"], "Ms her kadın için kullanılır; evli mi bekâr mı belli etmez.", say="Ms Brown"),
+ match(3, "Kelimeleri anlamlarıyla eşleştir.", [("sir", "beyefendi"), ("madam", "hanımefendi"), ("manager", "müdür"), ("desk", "masa, gişe")], "Resmî dairede duyacağın kelimeler."),
+ au(3, "Could I speak to the manager, please?", ["Could I speak to the manager, please?", "Could I speak to the teacher, please?", "Could you speak to the manager, please?", "Could I see the manager, please?"], "“Müdürle görüşebilir miyim, lütfen?” hangisi?", "Speak to: biriyle konuşmak. Manager: müdür."),
+ build(3, "“Buyurun oturun, efendim” cümlesini kur (bir erkeğe).", "Take a seat, please, sir.", ["madam", "chair"], "Take a seat: oturun. Erkeğe sir."),
+ mc(3, "<b>Where is the information desk?</b> ne demek?", ["Danışma nerede?", "Müdür nerede?", "Bilgi formu nerede?", "Çıkış nerede?"], "Information desk: danışma.", say="Where is the information desk?"),
+ mc(3, "Boşluğu doldur: <b>I need some ___ about the course.</b>", ["information", "informations", "an information", "inform"], "Information çoğul yapılmaz, an almaz: some information.", say="I need some information about the course."),
+ fill(3, "Boşluğu doldur: <b>Good morning, ___ Kaya.</b> (Bay.)", ["Mr"], "Mr: Bay. Soyadından önce gelir.", "Good morning, Mr Kaya."),
+ typ(3, "Thank you, madam.", "“Teşekkür ederim, hanımefendi” cümlesini İngilizce yaz (üç kelime).", "Thank you, madam. Madam: m-a-d-a-m."),
+ # --- 4 · Kibar kalıplar
+ info(4, "Kibar kalıplar", ["Bekletirken: <b>Just a moment, please.</b> Bir dakika, lütfen.", "Bir şeyin mümkün olup olmadığını sorarken: <b>Is it possible to…?</b> <b>Is it possible to pay by card?</b> Kartla ödemek mümkün mü?", "Teşekkür ederken: <b>That's very kind of you.</b> Çok naziksiniz. <b>kind</b>: nazik, iyi kalpli."],
+  [("Just a moment, please.", "cast ı moumınt, pliiz", "Bir dakika, lütfen."), ("possible", "posıbıl", "mümkün"), ("Is it possible to pay by card?", "iz it posıbıl tu pey bay kard", "Kartla ödemek mümkün mü?"), ("kind", "kaynd", "nazik, iyi kalpli"), ("That's very kind of you.", "dets veri kaynd ıv yu", "Çok naziksiniz.")]),
+ mc(4, "<b>Just a moment, please</b> ne demek?", ["Bir dakika, lütfen", "Hemen şimdi, lütfen", "Bir kez daha, lütfen", "Yarın gelin, lütfen"], "Just a moment: bir dakika, bir saniye.", say="Just a moment, please."),
+ mc(4, "<b>That's very kind of you</b> ne zaman söylenir?", ["Biri sana yardım edince", "Özür dilerken", "İzin isterken", "Vedalaşırken"], "Çok naziksiniz: yardım eden birine teşekkür ederken.", say="That's very kind of you."),
+ build(4, "“Kartla ödemek mümkün mü?” cümlesini kur.", "Is it possible to pay by card?", ["can", "for"], "Is it possible to + fiil?", listen=True),
+ au(4, "Is it possible to change the date?", ["Is it possible to change the date?", "Is it possible to change the time?", "Is it possible to check the date?", "It is possible to change the date."], "“Tarihi değiştirmek mümkün mü?” hangisi?", "Change: değiştirmek. Date: tarih."),
+ fill(4, "Boşluğu doldur: <b>That's very ___ of you.</b> (Nazik.)", ["kind"], "Kind: nazik. That's very kind of you: çok naziksiniz.", "That's very kind of you."),
+ typ(4, "Just a moment, please.", "“Bir dakika, lütfen” cümlesini İngilizce yaz (Just ile başla, dört kelime).", "Just a moment, please. Moment: m-o-m-e-n-t."),
+ read("r62", mc(4, "Ali bankada ne yapmak istiyor?", ["Hesap açmak", "Para göndermek", "Kart almak", "Müdürle görüşmek"], "I'd like to open an account.")),
+ read("r62", mc(4, "Ali'nin belgelerini kim kontrol edecek?", ["Mr Smith", "Danışmadaki kadın", "Ali'nin kendisi", "Mrs Kaya"], "Mr Smith will check your documents.")),
+ read("r62", tf(4, "Ali kalemini danışmadaki kadına ödünç verdi.", False, "May I borrow your pen?: kalemi ödünç isteyen Ali.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Could you help me, please?", "kud yu help mi, pliiz", "Yardım eder misiniz, lütfen?"), ("Could I ask a question?", "kud ay esk ı kvesçın", "Bir soru sorabilir miyim?"), ("May I come in?", "mey ay kam in", "Girebilir miyim?"), ("That's very kind of you.", "dets veri kaynd ıv yu", "Çok naziksiniz.")]),
+ order(5, "Bürodaki konuşmayı sıraya diz.", ["Excuse me, madam. May I come in?", "Certainly. Take a seat, please.", "Thank you. Could you check my application form?", "Of course. Just a moment, please.", "Thank you. That's very kind of you."], "İzin isteme, buyur etme, rica, kabul, teşekkür.", say="@d62"),
+ lau(5, "@d62a", "Dinle. Adam ne hakkında bilgi istiyor?", "Adam <b>I'd like some information about the English course</b> dedi. Ne hakkında bilgi istiyor?", ["İngilizce kursu", "Otel odası", "Banka hesabı", "Oturma izni"], "Information about the English course: İngilizce kursu hakkında bilgi.", ll=True),
+ lau(5, "@d62a", "Yeniden dinle. Kurs ne zaman başlıyor?", "Kadın <b>The course starts on Monday at six p.m.</b> dedi. Kurs ne zaman başlıyor?", ["Pazartesi akşam altıda", "Pazartesi sabah altıda", "Salı akşam altıda", "Pazar akşam altıda"], "On Monday at six p.m.: pazartesi akşam altıda.", ll=True),
+ lau(5, "@d62a", "Son kez dinle. Adam nasıl ödeyecek?", "Kadın <b>I'm sorry, but we only take cash</b> dedi. Adam nasıl ödeyecek?", ["Nakit", "Kartla", "Banka hesabından", "Ödemeyecek"], "We only take cash: yalnız nakit alıyoruz.", ll=True, tr=True),
+ mc(5, "Hangisi en resmî izin isteme biçimi?", ["May I use your phone?", "Can I use your phone?", "I want your phone.", "Give me your phone."], "May I…? en resmî; Can I…? gündelik."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("borrow", "ödünç almak"), ("use", "kullanmak"), ("possible", "mümkün"), ("kind", "nazik")], "Dördü de bu dersin kelimeleri."),
+ build(5, "“Pencereyi açar mısınız, lütfen?” cümlesini kur.", "Could you open the window, please?", ["I", "door"], "Could you + open. Window: pencere."),
+ typ(5, "Could I ask a question?", "“Bir soru sorabilir miyim?” cümlesini Could ile İngilizce yaz (beş kelime).", "Could I ask a question? Question: q-u-e-s-t-i-o-n."),
+ mc(5, "Hangisi YANLIŞ?", ["Could you to help me?", "Could you help me?", "Could I borrow your pen?", "May I come in?"], "could'dan sonra fiil yalın gelir, to girmez: Could you help me?"),
+]
+
+LESSON = lesson(62, "Rica etsem?", "Could you…? · Could I…? · May I…? · sir, madam, Mr, Mrs, Ms · kibar kalıplar",
+  ["Tekrar · Ders 1–61", "62.1 · Could you…? Kibar rica", "62.2 · Could I…? May I…? İzin", "62.3 · sir, madam, Mr, Mrs, Ms", "62.4 · Kibar kalıplar", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–61'in"), minutes=20, reads=READS)
+DIALOGS = {
+ "d62": [("m", "Excuse me, madam. May I come in?"), ("f", "Certainly. Take a seat, please."), ("m", "Thank you. Could you check my application form?"), ("f", "Of course. Just a moment, please."), ("m", "Thank you. That's very kind of you.")],
+ "d62a": [("m", "Good afternoon, madam. Could I ask a question?"), ("f", "Certainly, sir."), ("m", "I'd like some information about the English course. Is it possible to start next week?"), ("f", "Just a moment, please. Yes, it is. The course starts on Monday at six p.m."), ("m", "Great. Could I pay by card?"), ("f", "I'm sorry, but we only take cash."), ("m", "No problem. May I borrow your pen?"), ("f", "Of course. Here you are.")],
+}
+# Okunuş düzeltmeleri (konuşma tanıma yakalamaz): tek başına "use" isim gibi ("yuus") okunuyor, fiil "yuuz" olmalı;
+# "Excuse me" içindeki excuse isim gibi ("ekskyuus") okunuyor, fiil "ekskyuuz" olmalı.
+PHON = {"use": [("jˈuːs", "jˈuːz")], "@d62": [("ɛkskjˈuːs", "ɛkskjˈuːz")]}

@@ -1,0 +1,101 @@
+from dsl import *
+
+WORDS = [
+ ("should", "şud", "-malı, -meli (tavsiye)"), ("shouldn't", "şudınt", "-mamalı, -memeli"), ("advice", "ıdvays", "tavsiye"),
+ ("rest", "rest", "dinlenmek"), ("practise", "prektis", "pratik yapmak"), ("exercise", "eksırsayz", "egzersiz (yapmak)"),
+ ("smoke", "smouk", "sigara içmek"), ("health", "helt", "sağlık"), ("healthy", "helti", "sağlıklı"),
+ ("stress", "stres", "stres"), ("habit", "hebit", "alışkanlık"), ("careful", "keırfıl", "dikkatli"),
+ ("register", "recistır", "kayıt olmak"), ("town hall", "taun hool", "belediye binası"), ("insurance", "inşurıns", "sigorta"),
+ ("SIM card", "sim kard", "SIM kart"), ("bicycle", "baysikıl", "bisiklet"), ("public transport", "pablik trensport", "toplu taşıma"),
+ ("What should I do?", "vat şud ay duu", "Ne yapmalıyım?"), ("You should register at the town hall.", "yu şud recistır et dı taun hool", "Belediyeye kayıt olmalısın."),
+ ("You shouldn't smoke here.", "yu şudınt smouk hiır", "Burada sigara içmemelisin."), ("I think you should see a doctor.", "ay tink yu şud sii ı daktır", "Bence doktora görünmelisin."),
+ ("Should I buy health insurance?", "şud ay bay helt inşurıns", "Sağlık sigortası yaptırmalı mıyım?"),
+]
+
+READS = {
+ "r59": ("A message from Emma", [
+   "Hi Ali! Welcome to Amsterdam. Here is some advice for your first week.",
+   "First, you should register at the town hall. Take your passport with you. Then you should buy health insurance, because doctors are expensive here. You should also buy a local SIM card. It is cheaper than your Turkish number.",
+   "I think you should also buy a bicycle. Many people here go to work by bicycle. Public transport is good, but it is not cheap. You shouldn't worry. See you on Saturday! Emma"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 3 soru; Ünite 8–10: 4 soru)
+ mc(0, "Boşluğu doldur: <b>I need ___ open an account.</b>", ["to", "for", "a", "at"], "need + to + fiil: I need to open an account.", say="I need to open an account."),
+ fill(0, "Geçmiş zamanla tamamla: <b>Yesterday I ___ (go) to the doctor.</b>", ["went"], "go düzensizdir; geçmişi went.", "Yesterday I went to the doctor."),
+ typ(0, "Can I pay by card?", "“Kartla ödeyebilir miyim?” cümlesini İngilizce yaz (beş kelime).", "Can I pay by card? By card: kartla."),
+ mc(0, "Boşluğu doldur: <b>I was tired, ___ I stayed at home.</b>", ["so", "because", "or", "but"], "so: bu yüzden. Yorgundum, bu yüzden evde kaldım.", say="I was tired, so I stayed at home."),
+ build(0, "“Yarın iş arayacağım” cümlesini kur.", "I'm going to look for a job tomorrow.", ["will", "looking"], "Plan: am going to + fiil. Look for: aramak."),
+ mc(0, "Hangisi doğru?", ["This phone is cheaper than that phone.", "This phone is more cheap than that phone.", "This phone is cheaper that that phone.", "This phone is cheap than that phone."], "Kısa sıfat -er alır, sonra than gelir: cheaper than.", say="This phone is cheaper than that phone."),
+ au(0, "I'll have the soup, please.", ["I'll have the soup, please.", "I'd like the soup, please.", "I have the soup, please.", "I'll have the salad, please."], "“Ben çorba alayım, lütfen” hangisi?", "Sipariş verirken I'll have… denir. I'll: I will."),
+ # --- 1 · should
+ info(1, "should: tavsiye vermek", ["Birine tavsiye verirken <b>should</b> kullanılır: “-malısın, iyi olur”. Okunuşu “şud”; ortadaki l okunmaz.", "should'dan sonra fiil <b>yalın</b> gelir: <b>You should rest.</b> Dinlenmelisin. Araya to girmez. Yanlış: You should to rest.", "Kişiye göre değişmez, -s almaz: I should, you should, he should, she should."],
+  [("should", "şud", "-malı, -meli (tavsiye)"), ("advice", "ıdvays", "tavsiye"), ("rest", "rest", "dinlenmek"), ("practise", "prektis", "pratik yapmak, alıştırma yapmak"), ("You should rest.", "yu şud rest", "Dinlenmelisin."), ("He should see a doctor.", "hi şud sii ı daktır", "Doktora görünmeli."), ("You should practise English every day.", "yu şud prektis ingliş evri dey", "Her gün İngilizce pratik yapmalısın.")]),
+ mc(1, "<b>You should rest</b> ne demek?", ["Dinlenmelisin", "Dinleniyorsun", "Dinlenebilirsin", "Dinlendin"], "should: tavsiye. Dinlenmelisin, dinlensen iyi olur.", say="You should rest."),
+ mc(1, "Hangisi doğru?", ["You should drink a lot of water.", "You should to drink a lot of water.", "You should drinking a lot of water.", "You should drinks a lot of water."], "should'dan sonra fiil yalın gelir: should drink.", say="You should drink a lot of water."),
+ mc(1, "Boşluğu doldur: <b>She ___ see a doctor.</b> (Görünmeli.)", ["should", "shoulds", "should to", "is should"], "should her kişide aynıdır; -s almaz.", say="She should see a doctor."),
+ build(1, "“Erken yatmalısın” cümlesini kur.", "You should go to bed early.", ["goes", "late"], "should + go. Go to bed: yatmak."),
+ au(1, "You should practise every day.", ["You should practise every day.", "You should practise every week.", "You can practise every day.", "We should practise every day."], "“Her gün pratik yapmalısın” hangisi?", "Practise: pratik yapmak. Every day: her gün."),
+ mc(1, "<b>advice</b> ne demek?", ["Tavsiye", "Adres", "Randevu", "Alışkanlık"], "Advice: tavsiye. Okunuşu “ıdvays”.", say="advice"),
+ fill(1, "should ile tamamla: <b>He ___ (rest) today.</b>", ["should rest"], "should + yalın fiil: should rest. He ile de -s gelmez.", "He should rest today."),
+ match(1, "Cümleleri Türkçeleriyle eşleştir.", [("You should rest.", "Dinlenmelisin."), ("You should practise.", "Pratik yapmalısın."), ("You should wait.", "Beklemelisin."), ("You should ask.", "Sormalısın.")], "Hepsinde should + yalın fiil."),
+ typ(1, "You should rest.", "“Dinlenmelisin” cümlesini İngilizce yaz (üç kelime).", "You should rest. Should: s-h-o-u-l-d."),
+ # --- 2 · shouldn't
+ info(2, "shouldn't: yapmamalısın", ["Olumsuzu <b>should not</b>, kısaca <b>shouldn't</b>: “yapmamalısın, iyi olmaz”. Okunuşu “şudınt”.", "<b>You shouldn't smoke.</b> Sigara içmemelisin. Fiil yine yalın gelir.", "Sağlık kelimeleri: <b>health</b> sağlık, <b>healthy</b> sağlıklı, <b>exercise</b> egzersiz, egzersiz yapmak. <b>Smoking is a bad habit.</b> Sigara içmek kötü bir alışkanlıktır."],
+  [("shouldn't", "şudınt", "-mamalı, -memeli"), ("smoke", "smouk", "sigara içmek"), ("health", "helt", "sağlık"), ("healthy", "helti", "sağlıklı"), ("exercise", "eksırsayz", "egzersiz; egzersiz yapmak"), ("stress", "stres", "stres"), ("habit", "hebit", "alışkanlık"), ("careful", "keırfıl", "dikkatli"), ("You shouldn't smoke here.", "yu şudınt smouk hiır", "Burada sigara içmemelisin."), ("Be careful!", "bi keırfıl", "Dikkatli ol!")]),
+ mc(2, "<b>You shouldn't smoke here</b> ne demek?", ["Burada sigara içmemelisin", "Burada sigara içmelisin", "Burada sigara içiyorsun", "Burada sigara içmedin"], "shouldn't: yapmamalısın.", say="You shouldn't smoke here."),
+ mc(2, "Olumsuz yap: <b>You should eat a lot of sugar.</b>", ["You shouldn't eat a lot of sugar.", "You don't should eat a lot of sugar.", "You shouldn't to eat a lot of sugar.", "You shouldn't eating a lot of sugar."], "should not = shouldn't. don't kullanılmaz, fiil yalın kalır.", say="You shouldn't eat a lot of sugar."),
+ mc(2, "<b>healthy</b> ne demek?", ["Sağlıklı", "Sağlık", "Hasta", "Mutlu"], "Health: sağlık (isim). Healthy: sağlıklı (sıfat).", say="healthy"),
+ build(2, "“Çok kahve içmemelisin” cümlesini kur.", "You shouldn't drink a lot of coffee.", ["don't", "drinks"], "shouldn't + drink. A lot of: çok."),
+ au(2, "Smoking is a bad habit.", ["Smoking is a bad habit.", "Smoking is a bad idea.", "Shopping is a bad habit.", "Smoking is a good habit."], "“Sigara içmek kötü bir alışkanlıktır” hangisi?", "Habit: alışkanlık. Idea: fikir."),
+ mc(2, "Boşluğu doldur: <b>Stress is bad for your ___.</b> (Sağlık.)", ["health", "healthy", "habit", "advice"], "Bad for your health: sağlığına zararlı.", say="Stress is bad for your health."),
+ fill(2, "shouldn't ile tamamla: <b>You ___ (go) to bed late.</b>", ["shouldn't go", "should not go"], "shouldn't + yalın fiil: shouldn't go.", "You shouldn't go to bed late."),
+ match(2, "Kelimeleri anlamlarıyla eşleştir.", [("health", "sağlık"), ("habit", "alışkanlık"), ("exercise", "egzersiz"), ("careful", "dikkatli")], "Sağlık konuşurken en çok geçen kelimeler."),
+ mc(2, "Arkadaşın gece yalnız yürüyecek. “Dikkatli olmalısın” nasıl dersin?", ["You should be careful.", "You should careful.", "You should to be careful.", "You should are careful."], "Sıfattan önce be gelir: should be careful.", say="You should be careful."),
+ typ(2, "You shouldn't smoke.", "“Sigara içmemelisin” cümlesini İngilizce yaz (üç kelime).", "You shouldn't smoke. Kesme işaretini yazmasan da kabul edilir.", ans=["You shouldn't smoke", "You should not smoke"]),
+ # --- 3 · Should I…? What should I do? I think you should…
+ info(3, "Should I…? · What should I do?", ["Soruda should başa geçer: <b>Should I call him?</b> Onu aramalı mıyım? Kısa cevap: <b>Yes, you should.</b> / <b>No, you shouldn't.</b>", "Tavsiye istemenin en kısa yolu: <b>What should I do?</b> Ne yapmalıyım?", "Tavsiyeyi yumuşatmak için başına <b>I think</b> eklenir: <b>I think you should see a doctor.</b> Bence doktora görünmelisin. Olumsuzunda think olumsuz olur: <b>I don't think you should go.</b> Bence gitmemelisin."],
+  [("What should I do?", "vat şud ay duu", "Ne yapmalıyım?"), ("Should I call him?", "şud ay kol him", "Onu aramalı mıyım?"), ("Yes, you should.", "yes, yu şud", "Evet, aramalısın."), ("No, you shouldn't.", "nou, yu şudınt", "Hayır, aramamalısın."), ("I think you should see a doctor.", "ay tink yu şud sii ı daktır", "Bence doktora görünmelisin."), ("Can you give me some advice?", "ken yu giv mi sam ıdvays", "Bana tavsiye verebilir misin?")]),
+ mc(3, "<b>What should I do?</b> ne demek?", ["Ne yapmalıyım?", "Ne yapıyorum?", "Ne yapabilirim?", "Ne yaptım?"], "What should I do?: ne yapmalıyım?", say="What should I do?"),
+ mc(3, "Soruya çevir: <b>I should take the bus.</b>", ["Should I take the bus?", "Do I should take the bus?", "Should I to take the bus?", "Am I should take the bus?"], "should başa geçer; do ya da am gerekmez.", say="Should I take the bus?"),
+ mc(3, "<b>Should I bring my passport?</b> Evet. Ne dersin?", ["Yes, you should.", "Yes, you do.", "Yes, you are.", "Yes, you should to."], "Should ile sorulan soruya should ile cevap verilir.", say="Yes, you should."),
+ build(3, "“Bence bir doktora görünmelisin” cümlesini kur.", "I think you should see a doctor.", ["to", "sees"], "I think + you should + fiil.", listen=True),
+ au(3, "Should I call her?", ["Should I call her?", "Should I call him?", "Should he call her?", "Could I call her?"], "“Onu (kadını) aramalı mıyım?” hangisi?", "Her: onu (kadın). Him: onu (erkek)."),
+ mc(3, "Arkadaşın <b>I have a fever and my throat hurts. What should I do?</b> dedi. En iyi tavsiye hangisi?", ["I think you should see a doctor.", "I think you should go to work.", "I think you should play football.", "I think you shouldn't rest."], "Ateşi var, boğazı ağrıyor: doktora görünmeli.", say="I think you should see a doctor."),
+ fill(3, "Kısa cevabı tamamla: <b>Should I wait here? No, you ___.</b>", ["shouldn't", "should not"], "Olumsuz kısa cevap: No, you shouldn't.", "Should I wait here? No, you shouldn't."),
+ mc(3, "“Bence gitmemelisin” nasıl denir?", ["I don't think you should go.", "I think you don't should go.", "I don't think you should to go.", "I think not you should go."], "Olumsuzluk think'e gelir: I don't think you should…", say="I don't think you should go."),
+ typ(3, "What should I do?", "“Ne yapmalıyım?” cümlesini İngilizce yaz (dört kelime).", "What should I do? Sondaki do: yapmak."),
+ # --- 4 · Yeni ülkede ilk işler
+ info(4, "Yeni ülkede ilk işler", ["Yeni bir ülkeye taşınınca ilk hafta duyacağın tavsiyeler bu kelimelerle gelir.", "<b>register</b> kayıt olmak, <b>town hall</b> belediye binası. Birçok ülkede adresini belediyeye kaydettirmen gerekir: <b>You should register at the town hall.</b>", "<b>health insurance</b> sağlık sigortası, <b>SIM card</b> SIM kart, <b>bicycle</b> bisiklet, <b>public transport</b> toplu taşıma: otobüs, metro, tren."],
+  [("register", "recistır", "kayıt olmak, kaydolmak"), ("town hall", "taun hool", "belediye binası"), ("insurance", "inşurıns", "sigorta"), ("health insurance", "helt inşurıns", "sağlık sigortası"), ("SIM card", "sim kard", "SIM kart"), ("bicycle", "baysikıl", "bisiklet"), ("public transport", "pablik trensport", "toplu taşıma"), ("You should register at the town hall.", "yu şud recistır et dı taun hool", "Belediyeye kayıt olmalısın."), ("Should I buy health insurance?", "şud ay bay helt inşurıns", "Sağlık sigortası yaptırmalı mıyım?")]),
+ mc(4, "<b>town hall</b> ne demek?", ["Belediye binası", "Şehir merkezi", "Alışveriş merkezi", "Kasaba"], "Town hall: belediye binası. Town: kasaba, şehir.", say="town hall"),
+ mc(4, "<b>public transport</b> ne demek?", ["Toplu taşıma", "Şehir merkezi", "Sağlık sigortası", "Bisiklet yolu"], "Public transport: toplu taşıma (otobüs, metro, tren).", say="public transport"),
+ build(4, "“Sağlık sigortası yaptırmalı mıyım?” cümlesini kur.", "Should I buy health insurance?", ["do", "healthy"], "Should I + fiil? Health insurance: sağlık sigortası."),
+ au(4, "You should buy a local SIM card.", ["You should buy a local SIM card.", "You should buy a local student card.", "You shouldn't buy a local SIM card.", "You should bring a local SIM card."], "“Yerel bir SIM kart almalısın” hangisi?", "Local: yerel. Buy: satın almak."),
+ fill(4, "Boşluğu doldur: <b>You should ___ at the town hall.</b> (Kayıt olmak.)", ["register"], "Register: kayıt olmak. r-e-g-i-s-t-e-r.", "You should register at the town hall."),
+ typ(4, "I go to work by bicycle.", "“İşe bisikletle giderim” cümlesini İngilizce yaz (altı kelime).", "I go to work by bicycle. By + araç: by bus, by bicycle."),
+ read("r59", mc(4, "Emma'ya göre Ali önce ne yapmalı?", ["Belediyeye kayıt olmalı", "Bisiklet almalı", "SIM kart almalı", "Doktora gitmeli"], "First, you should register at the town hall.")),
+ read("r59", mc(4, "Ali neden sağlık sigortası yaptırmalı?", ["Çünkü doktorlar pahalı", "Çünkü toplu taşıma pahalı", "Çünkü belediye istiyor", "Çünkü Emma hasta"], "…because doctors are expensive here.")),
+ read("r59", tf(4, "Emma'ya göre toplu taşıma ucuz.", False, "Public transport is good, but it is not cheap: iyi ama ucuz değil.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("What should I do?", "vat şud ay duu", "Ne yapmalıyım?"), ("You should register at the town hall.", "yu şud recistır et dı taun hool", "Belediyeye kayıt olmalısın."), ("You shouldn't smoke here.", "yu şudınt smouk hiır", "Burada sigara içmemelisin."), ("I think you should buy health insurance.", "ay tink yu şud bay helt inşurıns", "Bence sağlık sigortası yaptırmalısın.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["I'm new here. What should I do first?", "You should register at the town hall.", "Should I buy a bicycle?", "Yes, you should. Public transport is expensive.", "Thanks. That's good advice."], "Soru ve tavsiye, ikinci soru ve cevap, en sonda teşekkür.", say="@d59"),
+ lau(5, "@d59a", "Dinle. Adamın sorunu ne?", "Adam <b>I'm always tired. And I have a lot of stress at work</b> dedi. Sorunu ne?", ["Hep yorgun ve işte çok stresli", "Başı ağrıyor ve ateşi var", "Midesi ağrıyor", "İşini kaybetti"], "Always tired: hep yorgun. A lot of stress at work: işte çok stres.", ll=True),
+ lau(5, "@d59a", "Yeniden dinle. Adam kaç saat uyuyor?", "Adam <b>Five hours. I go to bed late</b> dedi. Kaç saat uyuyor?", ["Beş saat", "Sekiz saat", "Dört saat", "On saat"], "Five hours: beş saat.", ll=True),
+ lau(5, "@d59a", "Son kez dinle. Doktor egzersiz için ne tavsiye ediyor?", "Doktor <b>I think you should walk for thirty minutes every day</b> dedi. Ne tavsiye ediyor?", ["Her gün otuz dakika yürümesini", "Her gün otuz dakika yüzmesini", "Haftada bir yürümesini", "Hiç egzersiz yapmamasını"], "Walk for thirty minutes every day: her gün otuz dakika yürü.", ll=True, tr=True),
+ mc(5, "Hangisi YANLIŞ?", ["You should to rest.", "You should rest.", "You shouldn't smoke.", "Should I rest?"], "should'dan sonra to gelmez: You should rest."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("register", "kayıt olmak"), ("insurance", "sigorta"), ("bicycle", "bisiklet"), ("advice", "tavsiye")], "Yeni ülkede ilk haftanın kelimeleri."),
+ build(5, "“Bence sigara içmemelisin” cümlesini kur.", "I don't think you should smoke.", ["shouldn't", "to"], "Olumsuzluk think'e gelir: I don't think you should smoke."),
+ typ(5, "Should I buy a bicycle?", "“Bisiklet almalı mıyım?” cümlesini İngilizce yaz (beş kelime).", "Should I buy a bicycle? Bicycle: b-i-c-y-c-l-e."),
+ mc(5, "Yeni gelen arkadaşına doğru tavsiye veren hangisi?", ["You should register at the town hall and buy health insurance.", "You should to register at the town hall and buy health insurance.", "You should registering at the town hall and buying health insurance.", "You shoulds register at the town hall and buy health insurance."], "should + yalın fiil; iki iş and ile bağlanır.", say="You should register at the town hall and buy health insurance."),
+]
+
+LESSON = lesson(59, "Ne yapmalıyım?", "should · shouldn't · Should I…? · tavsiye isteme ve verme",
+  ["Tekrar · Ders 1–58", "59.1 · should: tavsiye", "59.2 · shouldn't", "59.3 · Should I…? · What should I do?", "59.4 · Yeni ülkede ilk işler", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–58'in"), minutes=20, reads=READS)
+DIALOGS = {
+ "d59": [("m", "I'm new here. What should I do first?"), ("f", "You should register at the town hall."), ("m", "Should I buy a bicycle?"), ("f", "Yes, you should. Public transport is expensive."), ("m", "Thanks. That's good advice.")],
+ "d59a": [("f", "Good morning. What's the problem?"), ("m", "I'm always tired, doctor. And I have a lot of stress at work."), ("f", "How many hours do you sleep?"), ("m", "Five hours. I go to bed late."), ("f", "You should sleep more. And you shouldn't drink coffee in the evening."), ("m", "Should I exercise?"), ("f", "Yes, you should. I think you should walk for thirty minutes every day."), ("m", "OK. Thank you, doctor.")],
+}
+# SIM: ses motoru harf harf ("es ay em") okuyor; "sim" olmalı. Konuşma tanıma bu farkı yakalamaz.
+PHON = {t: [("ˌɛsˌaɪˈɛm", "sˈɪm")] for t in ["SIM card", "You should buy a local SIM card."]}
