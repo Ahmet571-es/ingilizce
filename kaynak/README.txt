@@ -6,8 +6,8 @@ Bu klasör uygulamanın bir parçası değildir; yeni ders eklerken çalışma a
 Kurulum (boş bir çalışma alanında):
   /home/claude/work/app/            build.py, audiomap.json, clips.json
   /home/claude/work/app/src/        app.js, style.css
-  /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l18.py, l01_07.json (ilk 7 ders, eski biçim)
-  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, a2sahte.py, a2test.py
+  /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l70.py, l01_07.json (ilk 7 ders, eski biçim)
+  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, sameid.py, a2sahte.py, a2test.py
   /home/claude/work/app/site/audio/ eski sesler: depodaki a/<numara>.mp3 dosyaları audiomap.json'a göre <ad>.mp3 adıyla kopyalanır
   (bu klasördeki *.py.txt dosyalarının sonundaki .txt atılır)
   pip install --break-system-packages kokoro-onnx sherpa-onnx playwright   (tarayıcı: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers hazır gelir)
@@ -40,6 +40,8 @@ Akış:
                                               (Türkçe cevaplı ve iki boşluklu sorular listede görünür; onlar hata değildir).
      python3 tools/same.py <yayındaki index.html> <yeni index.html> -> ders verisi, soru sırası, seviye testi ve ses numaraları yayındakiyle aynı mı
                                               (ders yazmayan sohbetlerde “yayındaki derslerin soruları ve sırası değişmedi” bununla gösterilir)
+     python3 tools/sameid.py               -> aynı dosya adına (aid) düşen farklı ses metni var mı (bütün dersler ve seviye testi; “were” / “We're”,
+                                              “well” / “We'll”, “am” / “a.m.” gibi). Birleştirmede çalıştırılır; çıktı “farklı metinli ortak ad: 0” olmalı.
      python3 tools/sescheck.py <klasör|adres> -> her dersin istediği ses yerinde mi, açılıyor mu (dinlemez). /home/claude/s, /home/claude/sp,
                                               tek dosya (index.html adıyla bir klasöre kopyalanır) ve canlı adres için çalışır.
   7. Yayın (iki yer):
@@ -53,6 +55,15 @@ Akış:
         Yayın: publish_files, mode "replace", /home/claude/sp içindeki bütün dosyalar (index.html, icon-192.png, p/*.json).
         GitHub sürümünde PK = null'dır ve sesler eskisi gibi a/<numara>.mp3 olarak okunur.
         Deneme: tools/uitest.py /home/claude/sp (paketli sürüm de aynı denemeden geçer).
+
+Birleştirme (paralel ünite dalları; birinci A2 birleştirmesinde, 7 Aralık 2026, böyle yapıldı):
+  - git merge --no-ff origin/unite-N (ünite sırasıyla). Dallar yalnız kaynak/lNN.py.txt ve kaynak/ses/<ad>.mp3 ekler; aynı ad iki dalda varsa
+    içerikleri aynı olmalı (farklıysa git çakışma verir). Adı audiomap.json'da bulunan ses dallardan alınmaz.
+  - Çalışma alanı: ders dosyaları content/'e, kaynak/ses/*.mp3 site/audio/'ya kopyalanır; meta.py'ye üniteler ve seviye testi soruları eklenir.
+  - Deneme derlemelerinden sonra audiomap.json depodaki hâline geri alınır; yeni numaraları son derleme verir (ad sırasıyla, sondan).
+  - Tam ses denetimi yalnız yeni kayıtlar için: python3 tools/audit.py <yayın klasörünün kopyası> $(yeni adlar)   (denetim sürerken build.py
+    /home/claude/s'yi sildiği için kopya üzerinde çalıştırılır; kayıt başına yaklaşık 2 saniye, aynı anda ekran denemesi çalışırsa iki katı).
+  - Yayından sonra kaynak/ses/ silinir (sesler a/<numara>.mp3 olarak durur).
 
 Önemli:
   - Ses dosyası numaraları audiomap.json'da kalıcıdır; var olan numara asla değişmez, yeni kayıt sondan numara alır.

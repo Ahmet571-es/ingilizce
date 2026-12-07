@@ -44,7 +44,8 @@ def open_lesson(page, L):
     page.click(sel)
 def solve(page, wrong=False, snap=None):
     s = page.evaluate(STEP); over(page, 'soru')
-    if page.locator('[data-act=rd]').count():          # okuma parçası: tamamını aç, ölç, yeniden küçült
+    if page.locator('[data-act=rd]').count() and page.locator('[data-act=rd]').is_visible():   # okuma parçası: tamamını aç, ölç, yeniden küçült
+        # (parça kutuya sığıyorsa düğme gizlidir: style.css .rd:not(.ovf); o zaman açılacak bir şey yoktur)
         page.click('[data-act=rd]'); over(page, 'okuma metni açık')
         if snap: shot(page, snap + '_okuma', full=True)
         page.click('[data-act=rd]')

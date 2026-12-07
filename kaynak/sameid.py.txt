@@ -1,0 +1,37 @@
+# Aynı dosya adına (aid) düşen farklı metinleri bulur: bütün derslerin bütün ses metinleri.
+import json, re, sys, os, unicodedata, importlib
+ROOT = "/home/claude/work/app"; sys.path.insert(0, ROOT + "/content"); sys.dont_write_bytecode = True
+def aid(t):
+    if t[0] == "@": return t[1:]
+    t = t.lower(); t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]", "", t.replace("?", "q"))
+plain = lambda s: re.sub(r"<[^>]+>", "", s)
+old = json.loads(open(ROOT + "/content/l01_07.json", encoding="utf-8").read())
+lessons = old["lessons"][:]
+nums = sorted(int(f[1:-3]) for f in os.listdir(ROOT + "/content") if re.fullmatch(r"l\d{2,3}\.py", f))
+for n in nums: lessons.append(importlib.import_module("l%02d" % n).LESSON)
+import meta
+seen = {}
+def clip(t, L):
+    if not t: return
+    t = plain(t)
+    if t[0] == "@": return
+    seen.setdefault(aid(t), {}).setdefault(t, set()).add(L)
+for L, d in enumerate(lessons, 1):
+    for w in d["words"]:
+        if len(w) > 3 and w[3] is None: continue
+        clip(w[3] if len(w) > 3 and w[3] else w[0], L)
+    for q in d["qs"]:
+        if q["t"] == "info":
+            for r in q["ex"]:
+                if len(r) > 3 and r[3] is None: continue
+                clip(r[3] if len(r) > 3 and r[3] else r[0], L)
+        else:
+            clip(q.get("say"), L); clip(q.get("au"), L)
+for q in meta.PL: clip(q.get("say"), 0); clip(q.get("au"), 0)
+norm = lambda s: re.sub(r"[.!,;:…\s]+$", "", s.strip()).lower()
+bad = 0
+for k, texts in sorted(seen.items()):
+    if len({norm(t) for t in texts}) > 1:
+        bad += 1; print(k, "->", {t: sorted(v) for t, v in texts.items()})
+print("farklı metinli ortak ad:", bad)

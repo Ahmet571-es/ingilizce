@@ -1,6 +1,8 @@
 # Motor hazırlığı 2. bölüm denemesi: geçici A2 dersleriyle (Ders 41–70 = Ders 11–40'ın kopyası, yalnız deneme; yayına girmez)
 # amblem, ünite rozetleri, biten ünitelerin kapanması, iki aşamalı seviye testi ve seviye dosyaları gerçek tıklamalarla denenir.
 # Kullanım: python3 a2test.py <web klasörü> <A1 dosyası> <A2 dosyası>
+# Birinci A2 birleştirmesinden (7 Aralık 2026) beri gerçek Ders 41–70 ile de çalışır: A2 test sorusu sayısı sayfadan okunur (sahte derslerde 48, gerçekte 50).
+# Ünite 13–17 gelince (100 ders) ünite, satır ve rozet sayıları güncellenmelidir.
 import sys, os, json, time, shutil, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 WEB, F1, F2 = sys.argv[1:4]
@@ -38,7 +40,7 @@ def fresh(b, port=8801, path='index.html', w=390):
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    print('1) İlk açılış, 70 ders (40 A1 + 30 deneme A2)')
+    print('1) İlk açılış, 70 ders (40 A1 + 30 A2)')
     ctx, pg = fresh(b); time.sleep(2.8); shot(pg, '01_home_ilk')
     pg.locator('.hero').screenshot(path=OUT + '01_amblem_A1.png')
     i = pg.evaluate('({lv: heroLevel(), tk: document.querySelectorAll(".tk").length, on: document.querySelectorAll(".tk.on").length, na: document.querySelectorAll(".tk.na").length, units: document.querySelectorAll(".unit").length, fin: document.querySelectorAll("button.unit.fin").length, bd: BADGES.map(b => b[0]).join(","), lvl: JSON.stringify(LVL)})')
@@ -52,13 +54,14 @@ with sync_playwright() as p:
     ctx.close()
 
     print('2) Seviye testi: A1 hepsi doğru -> ara ekran -> A2 sorularına geç; A2\'de Ders 51 ve 55 yanlış')
-    ctx, pg = fresh(b); pg.click('[data-act=pl]'); n1 = 0; st0 = pg.evaluate('run.list.length')
+    ctx, pg = fresh(b); NA2 = pg.evaluate('plStages()[1].length'); print('  A2 test sorusu:', NA2)
+    pg.click('[data-act=pl]'); n1 = 0; st0 = pg.evaluate('run.list.length')
     sec = pg.evaluate('document.querySelector(".sec").textContent')
     while pg.evaluate('view') == 'run': answer(pg); n1 += 1
     check(st0 == 66 and n1 == 66, 'birinci aşama yalnız A1 soruları: %d soru' % n1)
     check('· A1' in sec, 'soru başlığında aşama görünüyor: ' + sec)
     mid = pg.evaluate('plr && plr.mid ? {lv: plr.lv, nx: plr.nx, n2: plr.n2, s: plr.s} : null'); print('  ara ekran:', mid)
-    check(mid == {'lv': 'A1', 'nx': 'A2', 'n2': 48, 's': 40}, 'ara ekran çıktı: A1 bitti, A2 48 soru, durulursa Ders 41')
+    check(mid == {'lv': 'A1', 'nx': 'A2', 'n2': NA2, 's': 40}, 'ara ekran çıktı: A1 bitti, A2 %d soru, durulursa Ders 41' % NA2)
     check(pg.evaluate('save.pl') == 0, 'ara ekranda henüz hiçbir şey kaydedilmedi')
     shot(pg, '03_ara_ekran'); over(pg, 'ara ekran')
     pg.set_viewport_size({'width': 360, 'height': 740}); over(pg, 'ara ekran'); pg.set_viewport_size({'width': 390, 'height': 844})
@@ -135,7 +138,7 @@ with sync_playwright() as p:
     check(i['lvf'] == 'A2' and i['lv'] == 'A2' and i['rows'] == 30 and 'Ünite 1 ' not in i['units'], 'yalnız A2 üniteleri görünüyor (30 ders)')
     check('Ders 41' in i['first'], 'Başla düğmesi Ders 41: ' + i['first'])
     check(i['bd'] == 'first,perfect,s3,s7,c100,c400,u8,u9,u10,u11,u12,hiz,dinle,mem', 'rozetlerde yalnız A2 üniteleri')
-    check(i['st'] == [48], 'seviye testi yalnız A2 soruları (48)')
+    check(i['st'] == [NA2], 'seviye testi yalnız A2 soruları (%d)' % NA2)
     check(i['audio'], 'ses denetimi (hello) dosyanın içinden geçti')
     miss = pg.evaluate("""() => { const out = []; LS.forEach((d, L) => { if (!VIS[L]) return; lessonAudio(L).forEach(t => { if (t && !srcOf(aid(t))) out.push((L + 1) + ':' + t); }); }); return out; }""")
     check(not miss, 'görünen derslerin bütün sesleri dosyada (%d eksik) %s' % (len(miss), miss[:5]))
