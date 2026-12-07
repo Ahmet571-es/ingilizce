@@ -5,6 +5,9 @@ META = {
  "h1": "Yola çık",
  "sub": "Yurt dışına hazırlık: günde 15 dakika, sıfırdan başlayıp adım adım B1'e.",
  "plan": 180,
+ # Seviye başına plandaki ders sayısı: ana ekrandaki amblemin çentikleri buna göre çizilir (henüz hazır olmayan dersler soluk çentiktir).
+ # Seviyeler ünite listesindeki "lv" alanından okunur; bir seviyenin üniteleri art arda gelir.
+ "lvplan": {"A1": 40, "A2": 60, "B1": 80},
  "ver": "Sürüm 3 · A1 tamam · 40 ders",
  "road": "Yol üç aşama: <b>A1</b> (40 ders), <b>A2</b> (60 ders), <b>B1</b> (80 ders). <b>A1 tamamlandı:</b> 40 dersin hepsi hazır; 40. dersi bitiren A1 düzeyini bitirmiş olur. Sırada A2 var. Uygulama B1'e kadarki dilbilgisini, kelimeleri, dinlemeyi ve yazmayı çalıştırır; B1 düzeyinde konuşabilmek için yanında konuşma pratiği de gerekir.",
  "how": [
@@ -26,8 +29,36 @@ META = {
  ],
 }
 
+# Ünite rozetleri: ünite numarası -> (simge, ad, açıklama). build.py her üniteye kendi rozetini ekler (alan "bd"); uygulama rozet listesini
+# ünitelerden kurar, yani yeni ünite meta.py'ye eklenince rozeti kendiliğinden gelir. Rozet kimliği "u<ünite numarası>"dır (u1 … u17);
+# kazanılmış rozetler bu kimlikle saklandığı için kimlik ve numara değiştirilmez. Bir seviyenin son ünitesinin rozeti o seviyenin
+# "tamam" rozetidir (Ünite 7: A1 tamam, Ünite 17: A2 tamam). B1 üniteleri eklenirken buraya da eklenir; eksikse build.py hata verir.
+BD = {
+ 1: ("🙋", "Kendini tanıtır", "Ünite 1'i bitir"),
+ 2: ("🧳", "Yolcu", "Ünite 2'yi bitir"),
+ 3: ("☕", "Otel ve kafe", "Ünite 3'ü bitir"),
+ 4: ("⏰", "Günlük hayat", "Ünite 4'ü bitir"),
+ 5: ("🏙️", "Şehirli", "Ünite 5'i bitir"),
+ 6: ("🏠", "Yerleşti", "Ünite 6'yı bitir"),
+ 7: ("🎓", "A1 tamam", "Ünite 7'yi ve A1 final sınavını bitir"),
+ 8: ("✈️", "Yeni gelen", "Ünite 8'i bitir"),
+ 9: ("📅", "Planlı", "Ünite 9'u bitir"),
+ 10: ("🛒", "Akıllı alışveriş", "Ünite 10'u bitir"),
+ 11: ("📋", "Evrak tamam", "Ünite 11'i bitir"),
+ 12: ("💼", "İşe hazır", "Ünite 12'yi bitir"),
+ 13: ("🚑", "Hazırlıklı", "Ünite 13'ü bitir"),
+ 14: ("🔑", "İyi komşu", "Ünite 14'ü bitir"),
+ 15: ("🧭", "Yol bilir", "Ünite 15'i bitir"),
+ 16: ("🤝", "Sosyal", "Ünite 16'yı bitir"),
+ 17: ("🌟", "A2 tamam", "Ünite 17'yi ve A2 final sınavını bitir"),
+}
+
 def P(L, q, o, e):
     d = mc(0, q, o, e); d["L"] = L; return d
+
+# Seviye testi: her konu dersi için iki soru, ders sırasıyla (L = ders dizini, 0'dan). Test seviye seviye sorulur: önce A1 dersleri
+# (ünitesinin "lv" alanı A1 olanlar); A1 sorularının hepsi doğruysa ara ekran çıkar ve A2 sorularına geçilir (ya da Ders 41'den başlanır).
+# Böylece A1'i bilmeyen biri A2 sorularını hiç görmez. A2 soruları A2 derslerinin ünite sohbetlerinde değil, birleştirmede eklenir.
 
 PL = [
  P(0, "<b>Nice to meet you</b> ne demek?", ["Tanıştığıma memnun oldum", "Nasılsın?", "Görüşürüz", "Teşekkür ederim"], "Nice to meet you: tanıştığıma memnun oldum."),

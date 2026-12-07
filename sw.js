@@ -1,4 +1,4 @@
-const V = "b1-19063edd9d";
+const V = "b1-cb56264e4e";
 /* Sayfa önce cihazdaki kopyadan açılır. Yeni sürüm, bu dosya değişince arkada iner (install) ve bir sonraki açılışta geçerli olur.
    İnen sayfa bu sürümün sayfası değilse (yayın yarıda yakalandıysa) kurulum vazgeçer; tarayıcı sonraki açılışta yeniden dener.
    Sesler eskisi gibi önce ağdan istenir, ağ yoksa daha önce dinlenmiş kayıt önbellekten gelir. */

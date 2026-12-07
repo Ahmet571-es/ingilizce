@@ -1,0 +1,24 @@
+# Geçici deneme çalışma alanı: /home/claude/work/app'in kopyasına "sahte A2 dersleri" ekler (yalnız deneme; yayına girmez).
+# Ders 41–70 = Ders 11–40'ın kopyası (başlıklarının önünde "Deneme A2 ·"), Ünite 8–12 "lv": "A2", seviye testine A2 soruları
+# (A1 sorularının kopyası, ders dizini +30). Sesler gerçek klasöre bağlanır; yeni ses gerekmez. Derleme çıktısı /home/claude/fs ve /home/claude/fsp'ye
+# gider (gerçek /home/claude/s ve /home/claude/sp'ye dokunmaz). Ardından: cd /home/claude/work/fake && python3 build.py --single
+# ve python3 /home/claude/work/tools/a2test.py /home/claude/fs dist/Ingilizce-A1-dersleri.html dist/Ingilizce-A2-dersleri.html
+import os, re, shutil
+A = '/home/claude/work/app'; F = '/home/claude/work/fake'
+shutil.rmtree(F, ignore_errors=True); os.makedirs(F + '/site')
+for x in ('build.py', 'audiomap.json'): shutil.copy(A + '/' + x, F + '/' + x)
+for x in ('src', 'content'): shutil.copytree(A + '/' + x, F + '/' + x, ignore=shutil.ignore_patterns('__pycache__'))
+os.symlink(A + '/site/audio', F + '/site/audio')
+b = open(F + '/build.py', encoding='utf-8').read().replace('"/home/claude/sp"', '"/home/claude/fsp"').replace('"/home/claude/s"', '"/home/claude/fs"')
+open(F + '/build.py', 'w', encoding='utf-8').write(b)
+C = F + '/content/'
+for new in range(41, 71):
+    s = open(C + 'l%02d.py' % (new - 30), encoding='utf-8').read()
+    s, n = re.subn(r'LESSON = lesson\(%d, "' % (new - 30), 'LESSON = lesson(%d, "Deneme A2 · ' % new, s); assert n == 1
+    open(C + 'l%02d.py' % new, 'w', encoding='utf-8').write(s)
+m = open(C + 'meta.py', encoding='utf-8').read()
+last = re.findall(r'\n( \{"t": [^\n]*"lv": "A1"[^\n]*\},\n)', m)[-1]
+m = m.replace(last, last + ''.join(' {"t": "Deneme ünite %d", "lv": "A2", "sub": "Deneme alt başlık %d", "a": %d, "b": %d},\n' % (u, u, 40 + (u - 8) * 6, 45 + (u - 8) * 6) for u in range(8, 13)), 1)
+m += '\nPL += [dict(q, L=q["L"] + 30) for q in PL if 10 <= q["L"] <= 39]\n'
+open(C + 'meta.py', 'w', encoding='utf-8').write(m)
+print('sahte A2 çalışma alanı hazır:', F)

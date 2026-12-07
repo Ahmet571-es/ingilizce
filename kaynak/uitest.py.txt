@@ -36,6 +36,12 @@ def click_text(page, sel, txt, nth=0):
         t = spans.nth(spans.count() - 1).inner_text() if spans.count() else el.inner_text()
         if t.strip() == txt: el.click(); return True
     raise RuntimeError('bulunamadı: %s %r (%d aday)' % (sel, txt, n))
+def open_lesson(page, L):
+    """ana ekranda dersin satırına dokunur; dersleri bitmiş (kapalı gelen) ünitedeyse önce ünite başlığına dokunup açar"""
+    sel = 'button.row[data-act=lesson][data-v="%d"]' % L
+    if not page.locator(sel).count():
+        page.click('button.unit[data-act=unit][data-v="%d"]' % page.evaluate('unitOf(%d)' % L))
+    page.click(sel)
 def solve(page, wrong=False, snap=None):
     s = page.evaluate(STEP); over(page, 'soru')
     if page.locator('[data-act=rd]').count():          # okuma parçası: tamamını aç, ölç, yeniden küçült
@@ -132,7 +138,7 @@ with sync_playwright() as p:
     # son ünitenin iki dersi gerçek tıklamalarla, baştan sona (harf kayıtları, adlı ses kayıtları, yeni soru metinleri)
     for L in [int(a) for a in sys.argv[2:]] or [14, 16]:
         page.evaluate("view='course'; run=null; draw(true)")
-        page.click('button.row[data-act=lesson][data-v="%d"]' % L); shot(page, '17_ders%d' % (L + 1), full=True)
+        open_lesson(page, L); shot(page, '17_ders%d' % (L + 1), full=True)
         page.click('[data-act=all]'); k = 0; seen2 = set()
         while page.evaluate('view') == 'run':
             q = page.evaluate('({t: cq().t, au: cq().au || "", L: cq().L})'); k += 1
@@ -175,7 +181,7 @@ with sync_playwright() as p:
       return [nq, out]; }""" % OVER)
     print('360 px ekranda ölçülen adım:', res360[0], '| taşma:', len(res360[1])); errs += res360[1]
     for L in range(page.evaluate('LS.length')):      # her dersin giriş sayfası ve kelime kartları
-        page.evaluate("view='course'; run=null; draw(true)"); page.click('button.row[data-act=lesson][data-v="%d"]' % L); over(page, 'ders %d girişi' % (L + 1))
+        page.evaluate("view='course'; run=null; draw(true)"); open_lesson(page, L); over(page, 'ders %d girişi' % (L + 1))
     page.evaluate("view='course'; run=null; draw(true)"); page.click('[data-act=words][data-v="-1"]'); over(page, 'bütün kelime kartları')
     page.evaluate("view='course'; run=null; draw(true)"); page.click('[data-act=badges]'); over(page, 'rozetler'); shot(page, '15c_badges_360', full=True)
     page.evaluate("view='course'; run=null; draw(true)")

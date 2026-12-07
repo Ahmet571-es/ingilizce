@@ -7,7 +7,7 @@ Kurulum (boş bir çalışma alanında):
   /home/claude/work/app/            build.py, audiomap.json, clips.json
   /home/claude/work/app/src/        app.js, style.css
   /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l18.py, l01_07.json (ilk 7 ders, eski biçim)
-  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py
+  /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, a2sahte.py, a2test.py
   /home/claude/work/app/site/audio/ eski sesler: depodaki a/<numara>.mp3 dosyaları audiomap.json'a göre <ad>.mp3 adıyla kopyalanır
   (bu klasördeki *.py.txt dosyalarının sonundaki .txt atılır)
   pip install --break-system-packages kokoro-onnx sherpa-onnx playwright   (tarayıcı: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers hazır gelir)
@@ -24,7 +24,8 @@ Akış:
      Modeller: kokoro-onnx (kokoro-v1.0.onnx, voices-v1.0.bin; GitHub thewh1teagle/kokoro-onnx releases, model-files-v1.0),
      sherpa-onnx whisper small.en (GitHub k2-fsa/sherpa-onnx releases, asr-models). /home/claude/work/tts altına iner.
      Süre: kayıt başına yaklaşık 3 saniye (Ünite 3'ün 276 kaydı yaklaşık 15 dakika).
-  4. python3 build.py --single   -> /home/claude/s (yayın klasörü: index.html + a/<numara>.mp3) ve dist/Ingilizce-B1.html
+  4. python3 build.py --single   -> /home/claude/s (yayın klasörü: index.html + a/<numara>.mp3) ve dist/Ingilizce-<seviye>-dersleri.html
+                                    (tek dosyalı yedek, seviye başına bir dosya: Ingilizce-A1-dersleri.html, A2 dersleri gelince Ingilizce-A2-dersleri.html)
   5. python3 tools/audit.py      -> bütün kayıtların (eski ve yeni) konuşma tanıma denetimi
   6. python3 tools/uitest.py /home/claude/s [ders dizinleri]  -> telefon ekranında uçtan uca deneme (Playwright).
      Verilen dersler (dizin 0'dan başlar; verilmezse 14 ve 16) gerçek tıklamalarla baştan sona çözülür.
@@ -37,6 +38,8 @@ Akış:
                                               “YENİ” satırları tek tek okunur; bilerek yanlış kurulmuş biçimler (He cans, goed) serbesttir.
      python3 tools/keycheck.py [ilk_ders]  -> boşluk doldurma sorularında doğru seçenek boşluğa konunca ses metniyle aynı cümle çıkıyor mu
                                               (Türkçe cevaplı ve iki boşluklu sorular listede görünür; onlar hata değildir).
+     python3 tools/same.py <yayındaki index.html> <yeni index.html> -> ders verisi, soru sırası, seviye testi ve ses numaraları yayındakiyle aynı mı
+                                              (ders yazmayan sohbetlerde “yayındaki derslerin soruları ve sırası değişmedi” bununla gösterilir)
      python3 tools/sescheck.py <klasör|adres> -> her dersin istediği ses yerinde mi, açılıyor mu (dinlemez). /home/claude/s, /home/claude/sp,
                                               tek dosya (index.html adıyla bir klasöre kopyalanır) ve canlı adres için çalışır.
   7. Yayın (iki yer):
@@ -113,6 +116,27 @@ A2 soru türleri (7 Aralık 2026 motor hazırlığı; örnekler dsl.py içindeki
   - Bu alanların hepsi isteğe bağlıdır; Ders 1–40'ın verisi değişmedi (7 Aralık 2026 derlemesinde ders verisi yayındakiyle birebir aynıydı).
   - uitest.py yeni türleri gerçek tıklamalarla çözer: okuma kutusunu açıp kapatır, dinleme metnini açar, her adımda taşma ölçer.
   - Yazım örneği: kaynak/ornek_a2.py.txt (üç türün de kullanıldığı küçük bir deneme dersi; ders değildir).
+
+Seviyeler, amblem, rozetler, seviye testi, seviye dosyaları (motor hazırlığı 2. bölüm, 7 Aralık 2026):
+  - Seviye, ünitenin "lv" alanıdır (meta.py units). META["lvplan"] seviye başına plandaki ders sayısıdır (A1 40, A2 60, B1 80).
+    app.js başında LVL (seviye -> ilk ders, son hazır ders, plandaki sayı), LVO (seviye sırası), lvOf(L), unitOf(L) kurulur.
+  - Amblem: emblem() ve GLYPH (A1, A2, B1 çizimleri; her çizgi pathLength="100" ile çizilir, style.css'teki a1draw hareketi hepsine uyar).
+    Seviye heroLevel(): sıradaki dersin seviyesi; bitmişse son seviye; seviye dosyasında dosyanın seviyesi. Seviye değişince giriş hareketi yeniden oynar.
+  - Ünite rozetleri: meta.py BD = {ünite numarası: (simge, ad, açıklama)}; build.py her üniteye "bd" alanı olarak yazar, app.js BADGES listesini
+    ünitelerden kurar (kimlik u<numara>). Rozet sayısı nBadges(): yalnız listedeki rozetleri sayar.
+  - Kapalı üniteler: dersleri biten ya da seviye testiyle bilinen ünite (known(L)) kapalı gelir; data-act="unit" açar ve kapar (openU, oturumluk).
+    tools/uitest.py ders satırına open_lesson() ile gider: satır görünmüyorsa önce ünite başlığına dokunur.
+  - Seviye testi: plStages() PL sorularını seviyelere böler. Bir aşamanın hepsi doğruysa plFinish() ara ekranı açar (plr.mid; düğmeler plmore, pldone),
+    yanlış varsa plDone() başlangıcı hesaplar. Ara ekranda hiçbir şey kaydedilmez; "Ana ekran"a dönülürse test bırakılmış olur (eskisi gibi).
+    build.py denetler: PL soruları ders sırasıyla dizili mi, ders dizini var mı.
+  - Seviye dosyası (COURSE.lvf): build.py --single her seviye için bir dosya yazar. Dosyada bütün derslerin metni vardır, sesleri yalnız o seviyenin
+    derslerinin istediği kayıtlardır (build.py "uses": her ses hangi derslerde geçiyor) artı ses denetimi için "hello". app.js VIS[L] = ders bu dosyada
+    görünür mü; ana ekran, sıradaki ders, yanlışlar, dersin başındaki eski yanlışlar, oyun havuzu, kelime kartları, "Sonuçlarımı kopyala" ve rozetler
+    VIS ile sınırlıdır. Bağlantı sürümlerinde lvf yoktur, VIS hep doğrudur.
+  - build.py artık .pyc önbelleği yazmaz (sys.dont_write_bytecode): aynı saniyede aynı boyda değişen meta.py'nin eski hâlinin okunduğu görüldü.
+  - A2 denemesi (ders yazmadan): python3 tools/a2sahte.py (Ders 11–40'ın kopyası Ders 41–70 olarak, /home/claude/work/fake; çıktı /home/claude/fs),
+    cd /home/claude/work/fake && python3 build.py --single, sonra
+    python3 /home/claude/work/tools/a2test.py /home/claude/fs dist/Ingilizce-A1-dersleri.html dist/Ingilizce-A2-dersleri.html   (46 denetim, yaklaşık 3 dakika)
 
 Service worker (7 Aralık 2026):
   - Eskiden her açılışta önce ağa soruyordu; çok yavaş bağlantıda sayfanın tamamı inene kadar boş ekran kalıyordu (100 derslik sayfada 35 saniye ölçüldü).

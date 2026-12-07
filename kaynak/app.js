@@ -2,6 +2,15 @@
 const LS = COURSE.lessons, UN = COURSE.units, PL = COURSE.pl, G = [], byId = {};
 LS.forEach((d, L) => d.qs.forEach((q, i) => { q.L = L; q.id = (L + 1) + "-" + i; G.push(q); byId[q.id] = q; }));
 PL.forEach((q, i) => { q.id = "p-" + i; q.s = 0; });
+/* seviyeler ünite listesinden okunur (u.lv): LVL[lv] = {a: ilk ders, b: son hazır ders, n: plandaki ders sayısı}, LVO seviyelerin sırası.
+   Tek dosyalı seviye yedeğinde COURSE.lvf o dosyanın seviyesidir: bütün derslerin metni sayfada durur ama yalnız o seviyenin dersleri görünür
+   (öbür seviyelerin sesleri o dosyada yoktur). Bağlantı sürümünde lvf yoktur; her ders görünür. */
+const LVL = {}, LVO = [], LVF = COURSE.lvf || "";
+UN.forEach(u => { const x = LVL[u.lv]; if (!x) { LVO.push(u.lv); LVL[u.lv] = {a: u.a, b: u.b}; } else { x.a = Math.min(x.a, u.a); x.b = Math.max(x.b, u.b); } });
+LVO.forEach(lv => { const x = LVL[lv]; x.n = Math.max(x.b - x.a + 1, +((COURSE.lvplan || {})[lv]) || 0); });
+const unitOf = L => UN.findIndex(u => L >= u.a && L <= u.b);
+const lvOf = L => { const u = UN[unitOf(L)]; return u ? u.lv : LVO[LVO.length - 1]; };
+const VIS = LS.map((_, L) => !LVF || lvOf(L) === LVF), V0 = Math.max(0, VIS.indexOf(true)), NV = VIS.filter(Boolean).length;
 const app = document.getElementById("app"), toastEl = document.getElementById("toast");
 const KEY = "ingilizce-b1-v1", GOAL = 200, FILE = !!EMB;
 const EPOCH = 1767225600; /* 1 Ocak 2026; cevap zamanı buradan saniye olarak tutulur: artı doğru, eksi yanlış */
@@ -15,12 +24,13 @@ const isQ = q => q.t !== "info";
 const TOTAL = G.filter(isQ).length;
 const lqs = L => LS[L].qs.filter(isQ);
 const stat = qs => ({n: qs.length, done: qs.filter(q => save.res[q.id] != null).length, ok: qs.filter(q => save.res[q.id] > 0).length});
-const mistakes = () => G.filter(q => isQ(q) && save.res[q.id] < 0);
+const mistakes = () => G.filter(q => isQ(q) && VIS[q.L] && save.res[q.id] < 0);
 const lessonDone = L => { const st = stat(lqs(L)); return st.done === st.n; };
 const touched = L => lqs(L).some(q => save.res[q.id] != null);
 const unitDone = u => { for (let L = UN[u].a; L <= UN[u].b; L++) if (!lessonDone(L)) return false; return true; };
 const okCount = () => { let n = 0; for (const k in save.res) if (save.res[k] > 0) n++; return n; };
-const nextLesson = () => LS.findIndex((_, L) => L >= (save.start || 0) && !lessonDone(L));
+const nextLesson = () => LS.findIndex((_, L) => VIS[L] && L >= (save.start || 0) && !lessonDone(L));
+const known = L => lessonDone(L) || L < (save.start || 0);       /* bitti ya da seviye testiyle "biliyorsun" sayıldı */
 const chip = st => `<span class="st${st.done === 0 ? " none" : st.ok === st.n ? " full" : ""}">${st.ok}/${st.n}</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plain = s => String(s).replace(/<[^>]+>/g, "");
@@ -47,18 +57,15 @@ const BADGES = [
   ["s3", "🔥", "3 gün seri", "Üç gün üst üste günlük hedefi tut", () => streak() >= 3],
   ["s7", "⚡", "7 gün seri", "Yedi gün üst üste günlük hedefi tut", () => streak() >= 7],
   ["c100", "💯", "100 doğru", "100 soruyu doğru cevapla", () => okCount() >= 100],
-  ["c400", "🏆", "400 doğru", "400 soruyu doğru cevapla", () => okCount() >= 400],
-  ["u1", "🙋", "Kendini tanıtır", "Ünite 1'i bitir", () => unitDone(0)],
-  ["u2", "🧳", "Yolcu", "Ünite 2'yi bitir", () => UN.length > 1 && unitDone(1)],
-  ["u3", "☕", "Otel ve kafe", "Ünite 3'ü bitir", () => UN.length > 2 && unitDone(2)],
-  ["u4", "⏰", "Günlük hayat", "Ünite 4'ü bitir", () => UN.length > 3 && unitDone(3)],
-  ["u5", "🏙️", "Şehirli", "Ünite 5'i bitir", () => UN.length > 4 && unitDone(4)],
-  ["u6", "🏠", "Yerleşti", "Ünite 6'yı bitir", () => UN.length > 5 && unitDone(5)],
-  ["u7", "🎓", "A1 tamam", "Ünite 7'yi ve A1 final sınavını bitir", () => UN.length > 6 && unitDone(6)],
+  ["c400", "🏆", "400 doğru", "400 soruyu doğru cevapla", () => okCount() >= 400]
+/* ünite rozetleri ünite listesinden kurulur: kimlik "u<ünite numarası>", simge, ad ve açıklama meta.py'deki BD tablosundan (u.bd).
+   Bir seviyenin son ünitesinin rozeti o seviyenin "tamam" rozetidir. Seviye dosyasında yalnız o seviyenin ünite rozetleri listelenir. */
+].concat(UN.map((u, i) => (!LVF || u.lv === LVF) && ["u" + (i + 1)].concat(u.bd || ["🏅", "Ünite " + (i + 1), "Ünite " + (i + 1) + " bitti"], [() => unitDone(i)])).filter(Boolean), [
   ["hiz", "🚀", "Hızlı parmak", "Hız turunda 20 doğru yap", () => (save.best.hiz || 0) >= 20],
   ["dinle", "👂", "İyi kulak", "Dinleme turunda 10'da 10 yap", () => (save.best.dinle || 0) >= 10],
   ["mem", "🧠", "Hafıza ustası", "Hafıza oyununu 10 hamlede bitir", () => (save.best.mem || 0) >= 90]
-];
+]);
+const nBadges = () => BADGES.filter(b => save.bd[b[0]]).length;
 let toastT = null;
 function toast(msg){
   toastEl.textContent = msg; toastEl.classList.add("on");
@@ -143,6 +150,7 @@ const qAudio = q => q.t === "info" ? q.ex.map(rowAudio) : [q.say, q.au];
 const lessonAudio = L => LS[L].words.map(rowAudio).concat(...LS[L].qs.map(qAudio));
 const exs = rows => `<div class="exs">` + rows.map(r => `<div class="ex"><div><div class="e">${r[0]}</div><div class="r">okunuşu: “${r[1]}”</div><div class="t">${r[2]}</div></div>${sayBtn(rowAudio(r), plain(r[0]) + " dinle")}</div>`).join("") + `</div>`;
 
+let openU = {};
 let view = "course", cur = 0, run = null, wordsOf = 0, copyAll = 0, gm = null, plr = null, deferred = null;
 const cq = () => run.list[run.k];
 const TOP = (() => { try { return window.top === window; } catch (e) { return false; } })();
@@ -226,19 +234,32 @@ async function initSync(){
 }
 
 /* ---------- ekranlar ---------- */
-/* ---------- ana ekran başlığı: A1 ödül amblemi ----------
-   Yazı yok: iki defne dalı, tepede yıldız, ortada çizilerek gelen "A1". Çevredeki çentiklerin her biri bir derstir;
-   biten (ya da seviye testiyle "biliyorsun" sayılan) dersin çentiği altın yanar. Giriş hareketi sayfa açılışında bir kez oynar;
-   sayfa o sırada yeniden çizilirse kaldığı yerden sürer (--t0). Yeni biten dersin çentiği dönüşte bir kez parlar. */
-let heroT = 0, heroLit = null;
-function heroA1(){
-  const n = LS.length, lit = LS.map((_, L) => lessonDone(L) || L < (save.start || 0)), k = lit.filter(Boolean).length;
+/* ---------- ana ekran başlığı: seviye ödül amblemi ----------
+   Yazı yok: iki defne dalı, tepede yıldız, ortada çizilerek gelen seviye adı ("A1", "A2", "B1"). Amblem, sıradaki dersin seviyesini gösterir
+   (bütün dersler bittiyse son seviyeyi; seviye dosyasında o dosyanın seviyesini). Çevredeki çentiklerin her biri o seviyenin bir dersidir
+   (sayısı meta.py lvplan); biten ya da seviye testiyle "biliyorsun" sayılan dersin çentiği altın yanar, henüz hazır olmayan dersin çentiği soluktur.
+   Giriş hareketi sayfa açılışında ve seviye değişince bir kez oynar; sayfa o sırada yeniden çizilirse kaldığı yerden sürer (--t0).
+   Yeni biten dersin çentiği dönüşte bir kez parlar. */
+const GLYPH = {      /* seviye adının çizgileri: l1 harf, l2 harfin ikinci çizgisi, l3 rakam (her biri pathLength 100 ile çizilir) */
+  A1: ["M-27.5 24L-10.5-24L6.5 24", "M-21.8 8H.8", "M17-13L28-24V24"],
+  A2: ["M-31.5 24L-14.5-24L2.5 24", "M-25.8 8H-3.2", "M12.5-12.5C13-19.6 17.3-24 22.4-24C27.7-24 31.5-20.2 31.5-14.4C31.5-8.2 27.6-3.4 12.5 24H32.5"],
+  B1: ["M-24.5 24V-24", "M-24.5-24H-11.5C-3.6-24 .4-19.5.4-12.8C.4-6-3.6-1.3-11.5-1.3H-24.5M-11.5-1.3C-1.9-1.3 2.6 3.5 2.6 11.3C2.6 19.2-1.9 24-11.5 24H-24.5", "M13.5-13L24.5-24V24"]
+};
+let heroT = 0, heroLit = null, heroLv = "";
+const heroLevel = () => { if (LVF) return LVF; const n = nextLesson(); return lvOf(n >= 0 ? n : LS.length - 1); };
+function emblem(){
+  const lv = heroLevel(), X = LVL[lv] || {a: 0, b: LS.length - 1, n: LS.length}, n = X.n;
+  const lit = [], na = [];
+  for (let i = 0; i < n; i++) { const L = X.a + i; na.push(L > X.b); lit.push(L <= X.b && known(L)); }
+  const k = lit.filter(Boolean).length, ready = X.b - X.a + 1;
+  if (heroLv && heroLv !== lv) { heroT = 0; heroLit = null; }       /* seviye değişti: yeni amblem baştan çizilir */
   const el = heroT ? Date.now() - heroT : 0; if (!heroT) heroT = Date.now();
   const P = (r, a) => { const t = a * Math.PI / 180; return (r * Math.cos(t)).toFixed(2) + " " + (r * Math.sin(t)).toFixed(2); };
   let tk = "";
   for (let i = 0; i < n; i++) { const a = -90 + 360 * (i + .5) / n;
-    tk += `<path class="tk${lit[i] ? " on" : ""}${lit[i] && heroLit && !heroLit[i] ? " new" : ""}" style="--i:${i}" d="M${P(48.5, a)}L${P(lit[i] ? 56.5 : 54.5, a)}"/>`; }
-  heroLit = lit;
+    tk += `<path class="tk${lit[i] ? " on" : ""}${na[i] ? " na" : ""}${lit[i] && heroLit && !heroLit[i] ? " new" : ""}" style="--i:${i}" d="M${P(48.5, a)}L${P(lit[i] ? 56.5 : 54.5, a)}"/>`; }
+  heroLit = lit; heroLv = lv;
+  const GL = GLYPH[lv] || GLYPH.A1;
   const LEAF = "M0 0C4.1-4.4 4.2-11.8 0-17.5C-4.2-11.8-4.1-4.4 0 0Z", N = 9;
   let br = `<path class="stem" d="M${P(74, 99)}A74 74 0 0 1 ${P(74, 243)}"/>`;
   for (let j = 0; j < N; j++) { const a = 106 + 132 * j / (N - 1), s = 1 - .36 * j / (N - 1), f = a + 180;
@@ -246,8 +267,8 @@ function heroA1(){
         + `<g transform="translate(${P(74, a)}) rotate(${(f + 34).toFixed(1)}) scale(${(s * .86).toFixed(3)})"><path class="lf in" style="--i:${j}" d="${LEAF}"/></g>`; }
   br += `<g transform="translate(${P(74, 243)}) rotate(63) scale(.62)"><path class="lf" style="--i:${N}" d="${LEAF}"/></g>`;
   let star = ""; for (let i = 0; i < 10; i++) star += (i ? "L" : "M") + P(i % 2 ? 3.9 : 9, -90 + 36 * i); star += "Z";
-  const A1 = "M-27.5 24L-10.5-24L6.5 24M-21.8 8H.8M17-13L28-24V24", SP = "M0-6Q.9-.9 6 0Q.9.9 0 6Q-.9.9-6 0Q-.9-.9 0-6Z";
-  return `<header class="hero a1${el < 2600 ? " go" : ""}${k === n ? " full" : ""}" style="--t0:-${el}ms"><h1 class="vh">İngilizce A1 düzeyi: ${n} dersin ${k} tanesi tamam</h1>`
+  const A1 = GL.join(""), SP = "M0-6Q.9-.9 6 0Q.9.9 0 6Q-.9.9-6 0Q-.9-.9 0-6Z";
+  return `<header class="hero a1${el < 2600 ? " go" : ""}${k === n ? " full" : ""}" data-lv="${lv}" style="--t0:-${el}ms"><h1 class="vh">İngilizce ${lv} düzeyi: ${n} dersin ${k} tanesi tamam${ready < n ? `, ${ready} ders hazır` : ""}</h1>`
     + `<svg viewBox="-112 -100 224 196" aria-hidden="true" focusable="false"><defs>`
     + `<linearGradient id="a1g" gradientUnits="userSpaceOnUse" x1="-30" y1="-28" x2="30" y2="28"><stop offset="0" stop-color="#FFEDB5"/><stop offset=".5" stop-color="#F4C95D"/><stop offset="1" stop-color="#CF952E"/></linearGradient>`
     + `<linearGradient id="a1h" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
@@ -255,20 +276,20 @@ function heroA1(){
     + `<mask id="a1m" maskUnits="userSpaceOnUse" x="-46" y="-40" width="92" height="80"><path d="${A1}" fill="none" stroke="#fff" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>`
     + `<circle class="glow" r="98" fill="url(#a1r)"/><g class="ring">${tk}</g><g>${br}</g><g transform="scale(-1 1)">${br}</g>`
     + `<circle class="knot" cy="74.5" r="2.7"/><g transform="translate(0 -77)"><path class="star" d="${star}"/></g>`
-    + `<path class="ln l1" d="M-27.5 24L-10.5-24L6.5 24"/><path class="ln l2" d="M-21.8 8H.8"/><path class="ln l3" d="M17-13L28-24V24"/><g mask="url(#a1m)"><g transform="skewX(-18)"><rect class="shn" x="-80" y="-40" width="22" height="80" fill="url(#a1h)"/></g></g>`
+    + GL.map((d, j) => `<path class="ln l${j + 1}" pathLength="100" d="${d}"/>`).join("") + `<g mask="url(#a1m)"><g transform="skewX(-18)"><rect class="shn" x="-80" y="-40" width="22" height="80" fill="url(#a1h)"/></g></g>`
     + `<g transform="translate(-99 -62)"><path class="sp" style="--d:.2s" d="${SP}"/></g><g transform="translate(101 -34) scale(.7)"><path class="sp" style="--d:1.5s" d="${SP}"/></g><g transform="translate(92 66) scale(.85)"><path class="sp" style="--d:2.6s" d="${SP}"/></g>`
     + `</svg></header>`;
 }
 function vCourse(){
   const nextL = nextLesson(), m = mistakes().length, any = Object.keys(save.res).length > 0;
-  const st = streak(), td = today(), nb = Object.keys(save.bd).length;
-  let h = heroA1();
+  const st = streak(), td = today(), nb = nBadges(), lastV = VIS.lastIndexOf(true), elsewhere = LVF && lastV < LS.length - 1;
+  let h = emblem();
   h += `<div class="stats"><div class="stt"><b>🔥 ${st}</b><span>gün seri</span></div><div class="stt"><b>⭐ ${save.xp}</b><span>puan</span></div><button class="stt" data-act="badges"><b>🏅 ${nb}/${BADGES.length}</b><span>rozet</span></button></div>`;
   h += `<div class="goal${td >= GOAL ? " hit" : ""}"><div class="gl"><span>${td >= GOAL ? "Bugünkü hedef tamam" : "Bugünkü hedef"}</span><b>${Math.min(td, 99999)} / ${GOAL} puan</b></div><div class="tr"><i style="width:${Math.min(100, 100 * td / GOAL)}%"></i></div></div>`;
   h += `<div class="cta">`;
   if (nextL >= 0) h += `<button class="primary" data-act="lesson" data-v="${nextL}">${any ? "Devam et" : "Başla"}: Ders ${nextL + 1} · ${LS[nextL].h1}</button>`;
-  else if (LS.every((_, L) => lessonDone(L))) h += `<section class="panel"><div class="lh">Hazır derslerin hepsi bitti</div><p class="lead">Bütün soruları çözdün. Yeni dersler eklenene kadar aşağıdan istediğin derse dönebilir, oyunlarla tekrar edebilirsin.</p></section>`;
-  else h += `<section class="panel"><div class="lh">Seviye testi sonucu</div><p class="lead">Şu anda hazır olan ${LS.length} dersin konularını biliyorsun. Yeni dersler eklendiğinde buradan devam edersin; o zamana kadar ünite sınavlarını çözerek kendini deneyebilirsin.</p></section>`;
+  else if (VIS.every((v, L) => !v || lessonDone(L))) h += `<section class="panel"><div class="lh">${elsewhere ? `${LVF} derslerinin hepsi bitti` : "Hazır derslerin hepsi bitti"}</div><p class="lead">Bütün soruları çözdün. ${elsewhere ? "Sonraki seviyenin dersleri ayrı dosyada. Bu dosyada" : "Yeni dersler eklenene kadar"} aşağıdan istediğin derse dönebilir, oyunlarla tekrar edebilirsin.</p></section>`;
+  else h += `<section class="panel"><div class="lh">Seviye testi sonucu</div><p class="lead">${elsewhere ? `Bu dosyadaki ${NV} dersin konularını biliyorsun. Sonraki seviyenin dersleri ayrı dosyada; bu dosyada` : `Şu anda hazır olan ${NV} dersin konularını biliyorsun. Yeni dersler eklendiğinde buradan devam edersin; o zamana kadar`} ünite sınavlarını çözerek kendini deneyebilirsin.</p></section>`;
   if (!save.pl && !any) h += `<section class="panel"><div class="lh">Biraz İngilizcen var mı?</div><p class="lead">Beş dakikalık testle sana uygun dersten başla. Hiç bilmiyorsan teste gerek yok; doğrudan Ders 1'e geç.</p><button class="secondary" data-act="pl">Seviyemi belirle</button></section>`;
   if (m) h += `<button class="secondary" data-act="mist">Yanlışlarımı tekrar çöz (${m})</button>`;
   h += `</div>`;
@@ -276,8 +297,14 @@ function vCourse(){
     + `<button class="gcard" data-act="game" data-id="hiz"><span class="gi">🚀</span><b>Hız turu</b><span>60 saniyede kaç kelime?</span></button>`
     + (audioOK ? `<button class="gcard" data-act="game" data-id="dinle"><span class="gi">👂</span><b>Dinleme turu</b><span>Duyduğunu bul</span></button>` : "")
     + `<button class="gcard" data-act="game" data-id="mem"><span class="gi">🧠</span><b>Hafıza</b><span>Çiftleri eşleştir</span></button></div>`;
+  /* üniteler: bütün dersleri biten (ya da seviye testiyle bilinen) ünite kapalı gelir; başlığına dokununca dersleri açılır (openU, yalnız bu oturum) */
   UN.forEach((u, ui) => {
-    h += `<div class="unit"><div class="lh">Ünite ${ui + 1} · ${u.lv}</div><b>${u.t}</b><span>${u.sub}</span></div><div class="rows">`;
+    if (!VIS[u.a]) return;
+    let fin = true; for (let L = u.a; L <= u.b; L++) if (!known(L)) { fin = false; break; }
+    const shut = fin && !openU[ui], head = `<div class="lh">Ünite ${ui + 1} · ${u.lv}${fin ? ` <i class="uok">✓ tamam</i>` : ""}</div><b>${u.t}</b>${shut ? "" : `<span>${u.sub}</span>`}`;
+    h += fin ? `<button class="unit fin" data-act="unit" data-v="${ui}" aria-expanded="${shut ? "false" : "true"}">${head}<i class="ut">${shut ? `${u.b - u.a + 1} dersi göster ▾` : "Dersleri gizle ▴"}</i></button>` : `<div class="unit">${head}</div>`;
+    if (shut) return;
+    h += `<div class="rows">`;
     for (let L = u.a; L <= u.b; L++) {
       const d = LS[L], s = stat(lqs(L));
       const c = (s.done === 0 && L < (save.start || 0)) ? `<span class="st full">biliyorsun</span>` : chip(s);
@@ -285,7 +312,8 @@ function vCourse(){
     }
     h += `</div>`;
   });
-  h += `<section class="panel road"><div class="lh">Yol haritası</div><p class="lead">${COURSE.road}</p><div class="br"><span>Hazır dersler</span><b>${LS.length} / ${COURSE.plan}</b><span class="tr"><i style="width:${100 * LS.length / COURSE.plan}%"></i></span></div><p class="foot">${FILE ? "Yeni dersler hazır oldukça sana yeni dosya gönderilir." : "Yeni dersler eklendikçe bu sayfada kendiliğinden görünür."}</p></section>`;
+  const rn = LVF ? NV : LS.length, rp = LVF ? (LVL[LVF] || {n: NV}).n : COURSE.plan;
+  h += `<section class="panel road"><div class="lh">Yol haritası</div><p class="lead">${COURSE.road}</p><div class="br"><span>${LVF ? `Bu dosyadaki ${LVF} dersleri` : "Hazır dersler"}</span><b>${rn} / ${rp}</b><span class="tr"><i style="width:${100 * rn / rp}%"></i></span></div><p class="foot">${LVF ? `Bu dosya yalnız ${LVF} derslerini taşır; her seviye ayrı dosyadır. ` : ""}${FILE ? "Yeni dersler hazır oldukça sana yeni dosya gönderilir." : "Yeni dersler eklendikçe bu sayfada kendiliğinden görünür."}</p></section>`;
   if (WEB && !STANDALONE) h += `<section class="panel"><div class="lh">Telefona kur</div>` + (deferred ? `<p class="lead">Uygulamayı ana ekranına ekle; bir dokunuşla açılır.</p><button class="secondary" data-act="install">Ana ekrana ekle</button>` : `<p class="lead">${IOS ? "Safari'de alttaki <b>Paylaş</b> düğmesine, sonra <b>Ana Ekrana Ekle</b>'ye dokun." : "Tarayıcı menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'ye dokun."} Uygulama telefonunda simge olarak durur.</p>`) + `</section>`;
   h += `<section class="how"><h2>Nasıl çalışılır</h2><ul>` + COURSE.how.map(t => `<li>${t}</li>`).join("") + `</ul></section>`;
   h += `<div class="cta"><button class="secondary" data-act="words" data-v="-1">Bütün kelime kartları</button><button class="secondary" data-act="copyall">${copyAll === 1 ? "Kopyalandı" : "Sonuçlarımı kopyala"}</button>` + (save.pl || any ? `<button class="secondary" data-act="pl">Seviye testini ${save.pl ? "yeniden " : ""}çöz</button>` : "") + `</div>`;
@@ -295,7 +323,7 @@ function vCourse(){
 }
 
 function vBadges(){
-  let h = `<div class="bar"><button class="ghost" data-act="course">‹ Ana ekran</button><span class="cnt">${Object.keys(save.bd).length} / ${BADGES.length} rozet</span></div><h2 class="q" style="margin-top:0">Rozetler</h2><div class="bgs">`;
+  let h = `<div class="bar"><button class="ghost" data-act="course">‹ Ana ekran</button><span class="cnt">${nBadges()} / ${BADGES.length} rozet</span></div><h2 class="q" style="margin-top:0">Rozetler</h2><div class="bgs">`;
   h += BADGES.map(b => `<div class="bg${save.bd[b[0]] ? "" : " off"}"><span class="gi">${b[1]}</span><b>${b[2]}</b><span>${b[3]}</span></div>`).join("") + `</div>`;
   h += `<p class="foot">Günlük hedef ${GOAL} puan. Her doğru cevap 10 puan; hedefi tuttuğun her gün serine eklenir.</p>`;
   return h;
@@ -316,11 +344,11 @@ function vHome(){
 }
 
 function vWords(){
-  const all = wordsOf < 0, n = all ? LS.reduce((a, d) => a + d.words.length, 0) : LS[wordsOf].words.length;
+  const all = wordsOf < 0, n = all ? LS.reduce((a, d, L) => a + (VIS[L] ? d.words.length : 0), 0) : LS[wordsOf].words.length;
   let h = `<div class="bar"><button class="ghost" data-act="${all ? "course" : "home"}">‹ ${all ? "Dersler" : "Bölümler"}</button><span class="cnt">${n} kelime ve kalıp</span></div>
     <h2 class="q" style="margin-top:0">Kelime kartları</h2>
     <p class="hint">${audioOK ? "Hoparlöre dokun, dinle, sesli tekrar et." : "Okunuşa bak ve sesli söyle."}</p>`;
-  if (all) LS.forEach((d, L) => { h += `<div class="lh">Ders ${L + 1} · ${d.h1}</div>` + exs(d.words); });
+  if (all) LS.forEach((d, L) => { if (VIS[L]) h += `<div class="lh">Ders ${L + 1} · ${d.h1}</div>` + exs(d.words); });
   else h += exs(LS[wordsOf].words);
   return h;
 }
@@ -328,14 +356,14 @@ function vWords(){
 function start(mode, arg){
   let list, L = cur, base = "home";
   if (mode === "all") {
-    const mine = G.filter(q => q.L < cur && isQ(q) && save.res[q.id] < 0).slice(-6);
+    const mine = G.filter(q => q.L < cur && VIS[q.L] && isQ(q) && save.res[q.id] < 0).slice(-6);
     list = mine.concat(LS[cur].qs);
     save.run[cur] = {ids: list.map(q => q.id), k: 0, t: now()};
     persist();
   }
   else if (mode === "sec") list = LS[cur].qs.filter(q => q.s === arg);
   else if (mode === "mist") { list = mistakes(); L = -1; base = "course"; }
-  else if (mode === "pl") { list = PL; L = -1; base = "course"; }
+  else if (mode === "pl") { list = plStages()[0]; L = -1; base = "course"; }
   else { list = arg; L = run ? run.L : cur; base = run ? run.base : "home"; }
   if (!list || !list.length) return;
   run = {mode, s: arg, L, base, list, k: 0, right: [], wrong: [], st: null, copy: 0, xp: 0, rp: 0, pr: {}};
@@ -358,7 +386,7 @@ function enter(){
   warm(qAudio(q).concat(run.list[run.k + 1] ? qAudio(run.list[run.k + 1]) : []));
   if (q.au && isQ(q) && save.snd) play(q.au);
 }
-const secName = q => run.mode === "pl" ? "Seviye belirleme testi" : q.L === run.L ? LS[q.L].secs[q.s] : run.mode === "all" ? `Senin yanlışların · Ders ${q.L + 1}` : `Ders ${q.L + 1} · ${LS[q.L].secs[q.s]}`;
+const secName = q => run.mode === "pl" ? "Seviye belirleme testi" + (plStages().length > 1 ? " · " + lvOf(q.L) : "") : q.L === run.L ? LS[q.L].secs[q.s] : run.mode === "all" ? `Senin yanlışların · Ders ${q.L + 1}` : `Ders ${q.L + 1} · ${LS[q.L].secs[q.s]}`;
 
 /* ---------- A2 türleri ----------
    Okuma parçası: soru "ctx" ile dersin "reads" sözlüğündeki bir metne bağlanır; metin sorunun üstünde, sorular boyunca ekranda kalır.
@@ -486,19 +514,20 @@ function resultText(){
 function allText(){
   const m = mistakes();
   let t = "İngilizce B1 uygulaması sonuçlarım\nPuan: " + save.xp + " · Seri: " + streak() + " gün\n" + LS.map((d, L) => {
+    if (!VIS[L]) return null;
     const st = stat(lqs(L));
     return `Ders ${L + 1} (${d.h1}): ` + (st.done ? `${st.ok}/${st.n} doğru` + (st.done < st.n ? `, ${st.n - st.done} soru çözülmedi` : "") : "başlamadım");
-  }).join("\n");
+  }).filter(x => x != null).join("\n");
   t += m.length ? "\nŞu anki yanlışlarım:\n" + m.slice(0, 40).map(missLine).join("\n") + (m.length > 40 ? `\n… ve ${m.length - 40} soru daha` : "") : "\nŞu anda yanlışım yok.";
   return t;
 }
 
 function vScore(){
   const r = run.right.length, w = run.wrong.length, n = r + w, pct = n ? Math.round(100 * r / n) : 0;
-  const all = run.mode === "all", last = run.L === LS.length - 1;
+  const all = run.mode === "all", last = !(run.L + 1 < LS.length && VIS[run.L + 1]);
   const kick = all ? `DERS ${run.L + 1} BİTTİ` : run.mode === "sec" ? "BÖLÜM BİTTİ" : "TEKRAR BİTTİ";
   const msg = !all ? (w ? `${r} doğru, ${w} yanlış. Yanlışlarını bir kez daha çözebilirsin.` : "Hepsi doğru.")
-    : pct >= 90 ? (last ? "Hazır derslerin sonuncusunu da bitirdin. Yeni dersler eklenene kadar oyunlarla ve yanlışlarınla tekrar et." : "Bu dersi cebine koydun. Sıradaki ders, bu dersten tekrar sorularıyla başlayacak.")
+    : pct >= 90 ? (last ? (run.L < LS.length - 1 ? "Bu dosyanın son dersini de bitirdin. Sonraki seviyenin dersleri ayrı dosyada." : "Hazır derslerin sonuncusunu da bitirdin. Yeni dersler eklenene kadar oyunlarla ve yanlışlarınla tekrar et.") : "Bu dersi cebine koydun. Sıradaki ders, bu dersten tekrar sorularıyla başlayacak.")
     : pct >= 70 ? "İyi gidiyor. Yanlışlarını bir kez daha çöz, sonra devam et."
     : "Yarın bu dersi bir kez daha çöz. Tekrar etmek, öğrenmenin kendisidir.";
   let h = `<header class="score"><div class="kick">${kick}</div><div class="big">${r}<small> / ${n}</small></div><p>${msg}</p><p class="xp">+${run.xp} puan${run.bonus ? ` (${run.bonus} puanı ders bonusu)` : ""}</p></header>`;
@@ -522,24 +551,44 @@ function vScore(){
   return h;
 }
 
-/* ---------- seviye belirleme: her dersten iki soru; ikisi de doğruysa o ders bilinir sayılır ---------- */
+/* ---------- seviye belirleme: her konu dersinden iki soru; ikisi de doğruysa o ders bilinir sayılır ----------
+   Test seviye seviye sorulur (plStages): önce A1 soruları. Bir seviyenin sorularının hepsi doğruysa ara ekran çıkar (plr.mid);
+   istenirse sonraki seviyenin sorularına geçilir (plmore), istenmezse o seviyenin bitiminden başlanır (pldone). Böylece A1'i bilmeyen biri
+   sonraki seviyelerin sorularını hiç görmez. Seviye dosyasında yalnız o dosyanın seviyesinin soruları sorulur. */
+const plStages = () => LVO.filter(lv => !LVF || lv === LVF).map(lv => PL.filter(q => lvOf(q.L) === lv)).filter(a => a.length);
 function plStop(){
   const bad = Object.keys(run.pr).filter(L => run.pr[L].includes(false));
   const nx = run.list[run.k];
   return bad.length >= 2 && (!nx || nx.L !== run.list[run.k - 1].L);
 }
-function plFinish(){
+function plFinish(end){
+  const S = plStages(), st = run.stg || 0, bad = Object.keys(run.pr).some(L => run.pr[L].includes(false));
+  if (end && !bad && st + 1 < S.length) {
+    const lv = lvOf(run.list[0].L);
+    plr = {mid: 1, run, lv, nx: lvOf(S[st + 1][0].L), n2: S[st + 1].length, s: LVL[lv].b + 1, r: run.right.length, n: run.right.length + run.wrong.length};
+    view = "plres"; run = null; draw(true); return;
+  }
+  plDone();
+}
+function plDone(){
   const asked = Object.keys(run.pr).map(Number).sort((a, b) => a - b);
-  let s = LS.length;
+  let s = -1;
   for (const L of asked) if (run.pr[L].includes(false) || run.pr[L].length < 2) { s = L; break; }
-  if (s === LS.length && asked.length < new Set(PL.map(q => q.L)).size) s = asked.length ? asked[asked.length - 1] + 1 : 0;
-  save.pl = 1; save.start = s; persist();
-  plr = {s, r: run.right.length, n: run.right.length + run.wrong.length};
+  if (s < 0) s = (LVL[lvOf(run.list[0].L)] || {b: LS.length - 1}).b + 1;       /* sorulan seviyenin hepsi doğru: o seviyenin son hazır dersinden sonrası */
+  save.pl = 1; save.start = Math.min(s, LS.length); persist();
+  plr = {s: save.start, r: run.right.length, n: run.right.length + run.wrong.length};
   view = "plres"; run = null; draw(true);
 }
 function vPlres(){
-  const s = plr.s, allKnown = s >= LS.length;
-  let h = `<header class="score"><div class="kick">SEVİYE TESTİ BİTTİ</div><div class="big">${allKnown ? "Tebrikler" : "Ders " + (s + 1)}</div><p>${allKnown ? `Şu anda hazır olan ${LS.length} dersin konularını biliyorsun.` : s === 0 ? "Baştan başlamak en sağlamı. Bildiğin yerler hızlı geçer, eksik kalan yer olmaz." : `Önerilen başlangıç: Ders ${s + 1} · ${LS[s].h1}. Ondan önceki dersler “biliyorsun” olarak işaretlendi.`}</p><p class="xp">${plr.r} / ${plr.n} doğru</p></header>`;
+  if (plr.mid) {
+    const min = Math.max(1, Math.round(plr.n2 / 13));
+    let h = `<header class="score"><div class="kick">SEVİYE TESTİ · ${plr.lv} BÖLÜMÜ BİTTİ</div><div class="big">${plr.r}<small> / ${plr.n}</small></div><p>${plr.lv} sorularının hepsini doğru cevapladın. İstersen ${plr.nx} sorularıyla devam et: ${plr.n2} soru, yaklaşık ${min} dakika.</p></header>`;
+    h += `<div class="cta"><button class="primary" data-act="plmore">${plr.nx} sorularına geç</button><button class="secondary" data-act="pldone">Burada bitir, Ders ${plr.s + 1} ile başla</button></div>`;
+    h += `<p class="foot">Burada bitirirsen ${plr.lv} dersleri “biliyorsun” olarak işaretlenir. İşaretlenen dersler kilitli değil; istediğin zaman açıp çözebilirsin.</p>`;
+    return h;
+  }
+  const s = plr.s, allKnown = s >= LS.length || !VIS[s];
+  let h = `<header class="score"><div class="kick">SEVİYE TESTİ BİTTİ</div><div class="big">${allKnown ? "Tebrikler" : "Ders " + (s + 1)}</div><p>${allKnown ? (s < LS.length ? `Bu dosyadaki ${NV} dersin konularını biliyorsun. Sonraki seviyenin dersleri ayrı dosyada.` : `Şu anda hazır olan ${NV} dersin konularını biliyorsun.`) : s === 0 ? "Baştan başlamak en sağlamı. Bildiğin yerler hızlı geçer, eksik kalan yer olmaz." : `Önerilen başlangıç: Ders ${s + 1} · ${LS[s].h1}. Ondan önceki dersler “biliyorsun” olarak işaretlendi.`}</p><p class="xp">${plr.r} / ${plr.n} doğru</p></header>`;
   h += `<div class="cta">`;
   if (!allKnown) h += `<button class="primary" data-act="lesson" data-v="${s}">Ders ${s + 1}'e git</button>`;
   h += `<button class="secondary" data-act="course">Ana ekrana dön</button></div>`;
@@ -551,7 +600,7 @@ function vPlres(){
 function pool(){
   const rows = [], seen = {};
   LS.forEach((d, L) => {
-    if (!(L === 0 || L < (save.start || 0) || touched(L))) return;
+    if (!VIS[L] || !(L === V0 || L < (save.start || 0) || touched(L))) return;
     d.words.forEach(w => {
       const e = plain(w[0]), t = plain(w[2]), k = e.toLowerCase();
       if (e.length > 22 || t.length > 26 || /…/.test(e + t) || /^(I am|You are|He is|She is|It is|We are|They are|is not|are not)\b/.test(t) || seen[k]) return;
@@ -741,7 +790,7 @@ function next(){
   if (isQ(cq()) && !run.st.done) return;
   run.k++;
   const end = run.k >= run.list.length;
-  if (run.mode === "pl") { if (end || plStop()) { plFinish(); return; } enter(); draw(true); return; }
+  if (run.mode === "pl") { if (end || plStop()) { plFinish(end); return; } enter(); draw(true); return; }
   if (run.mode === "all") { save.run[run.L] = end ? {done: 1, t: now()} : Object.assign({}, save.run[run.L], {k: run.k, t: now()}); }
   if (end) {
     if (run.mode === "all") {
@@ -772,10 +821,13 @@ app.addEventListener("click", ev => {
   else if (a === "lesson") { cur = v; view = "home"; run = null; draw(true); warm(lessonAudio(cur)); }
   else if (a === "home") { view = "home"; run = null; draw(true); }
   else if (a === "badges") { view = "badges"; draw(true); }
+  else if (a === "unit") { openU[v] = !openU[v]; draw(); }
   else if (a === "all") start("all");
   else if (a === "sec") start("sec", v);
   else if (a === "mist") start("mist");
   else if (a === "pl") start("pl");
+  else if (a === "plmore") { if (plr && plr.mid) { run = plr.run; run.stg = (run.stg || 0) + 1; run.list = plStages()[run.stg]; run.k = 0; plr = null; view = "run"; enter(); draw(true); } }
+  else if (a === "pldone") { if (plr && plr.mid) { run = plr.run; plDone(); } }
   else if (a === "resume") resume();
   else if (a === "words") { wordsOf = v; view = "words"; draw(true); if (v >= 0) warm(LS[v].words.map(rowAudio)); }
   else if (a === "say") play(b.dataset.id, +b.dataset.r || 1);

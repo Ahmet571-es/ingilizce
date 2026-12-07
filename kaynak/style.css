@@ -24,6 +24,7 @@ p{margin:0}
 .hero.a1 svg{display:block;width:224px;max-width:100%;height:auto;overflow:visible}
 .a1 .tk{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.7;stroke-linecap:round}
 .a1 .tk.on{stroke:#F4C95D;stroke-width:2.2}
+.a1 .tk.na{stroke:rgba(255,255,255,.07);stroke-dasharray:1.6 1.4}
 .a1.full .tk.on{stroke:#FFE39A}
 .a1 .stem{fill:none;stroke:#C9942E;stroke-width:1.5;stroke-linecap:round}
 .a1 .lf{fill:#F4C95D;transform-box:fill-box;transform-origin:50% 100%}
@@ -176,6 +177,11 @@ ul.pairs{list-style:none;padding-left:0}
 .unit{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .unit b{font-size:17px;font-weight:800}
 .unit span{font-size:13.5px;color:var(--muted)}
+button.unit{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0 10px;color:inherit}
+button.unit.fin b{color:var(--muted)}
+.unit i{font-style:normal}
+.unit .uok{color:var(--good);letter-spacing:.06em;margin-left:4px}
+.unit .ut{font-size:13.5px;font-weight:700;color:var(--violet);margin-top:4px}
 .games{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .gcard{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 6px;min-height:104px}
 .gcard .gi{font-size:26px;line-height:1.2}
@@ -209,6 +215,7 @@ ul.pairs{list-style:none;padding-left:0}
 @media (hover:hover){
   .row:hover,.secondary:hover,.chip:hover,.mi:hover,.say:hover,.gcard:hover,button.stt:hover{border-color:var(--ink)}
   .opt:not(.right):not(.wrong):not(.dim):hover{border-color:var(--ink)}
+  button.unit:hover .ut{text-decoration:underline}
   .primary:not(:disabled):hover{background:#D9603F}
 }
 @media (min-width:700px){ #app{padding-top:28px} .mem{grid-template-columns:repeat(4,1fr)} }

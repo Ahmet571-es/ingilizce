@@ -1,0 +1,14 @@
+# Yayındaki sayfa ile yeni derlemenin ders verisini karşılaştırır: dersler, sorular, sıra, seviye testi.
+import json, re, sys
+def course(p):
+    h = open(p, encoding='utf-8').read()
+    m = re.search(r'\nconst COURSE = (.*?);\nconst AM = (.*?);\nconst EMB', h, re.S)
+    return json.loads(m.group(1).replace('<\\/', '</')), json.loads(m.group(2))
+a, am_a = course(sys.argv[1]); b, am_b = course(sys.argv[2])
+print('dersler aynı:', a['lessons'] == b['lessons'], '| ders sayısı', len(a['lessons']), len(b['lessons']))
+print('soru kimlik ve sırası aynı:', [[json.dumps(q, sort_keys=True) for q in d['qs']] for d in a['lessons']] == [[json.dumps(q, sort_keys=True) for q in d['qs']] for d in b['lessons']])
+print('seviye testi aynı:', a['pl'] == b['pl'], len(a['pl']))
+print('ses numaraları (AM) aynı:', am_a == am_b, len(am_a))
+ua = [{k: v for k, v in u.items() if k != 'bd'} for u in a['units']]; ub = [{k: v for k, v in u.items() if k != 'bd'} for u in b['units']]
+print('üniteler aynı (rozet alanı hariç):', ua == ub)
+print('COURSE içinde değişen alanlar:', sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)))
