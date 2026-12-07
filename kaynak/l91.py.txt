@@ -1,0 +1,111 @@
+from dsl import *
+
+WORDS = [
+ ("opinion", "ıpinyın", "fikir, görüş"), ("agree", "ıgrii", "katılmak, aynı fikirde olmak"), ("disagree", "disıgrii", "katılmamak"), ("true", "truu", "doğru, gerçek"),
+ ("it depends", "it dipendz", "duruma göre değişir"), ("both", "bouth", "ikisi de, her ikisi"), ("neither", "niidır", "hiçbiri (ikisinden)"), ("prefer", "prifır", "tercih etmek, daha çok sevmek"),
+ ("sport", "sport", "spor"), ("win → won", "vin → van", "kazanmak → kazandı", "win, won"), ("game", "geym", "oyun; maç"), ("fan", "fen", "hayran, taraftar"),
+ ("programme", "prougrem", "program (televizyon, radyo)"), ("series", "siıriiz", "dizi"), ("song", "song", "şarkı"), ("band", "bend", "müzik grubu"),
+ ("newspaper", "nuuzpeypır", "gazete"), ("social media", "souşıl miidiı", "sosyal medya"), ("what kind of", "vat kaynd ıv", "ne tür, ne çeşit"),
+ ("What do you think about this city?", "vat du yu think ıbaut dis siti", "Bu şehir hakkında ne düşünüyorsun?"),
+ ("I think it's a great place.", "ay think its ı greyt pleys", "Bence harika bir yer."),
+ ("In my opinion, it's too expensive.", "in may ıpinyın its tuu ikspensiv", "Bana göre fazla pahalı."),
+ ("I agree with you.", "ay ıgrii vit yu", "Sana katılıyorum."), ("I don't agree.", "ay dount ıgrii", "Katılmıyorum."),
+ ("Me too.", "mi tuu", "Ben de."), ("Me neither.", "mi niidır", "Ben de (…mem)."), ("It depends.", "it dipendz", "Duruma göre değişir."),
+ ("I prefer tea to coffee.", "ay prifır tii tu kofi", "Çayı kahveye tercih ederim."),
+ ("What kind of music do you like?", "vat kaynd ıv myuuzik du yu layk", "Ne tür müzik seversin?"),
+]
+
+READS = {
+ "r91": ("Berlin or Ankara?", [
+   "People often ask me: which city do you prefer, Berlin or Ankara? My answer is: it depends. In my opinion, both cities are great places to live. Berlin is bigger and there are more things to do. There are concerts every night and the museums are amazing. But the winter is long and very cold.",
+   "Ankara is my home. My family and old friends live there, and the food is better! My wife agrees with me about the food, but she prefers Berlin to Ankara. She loves the parks and the public transport. What do you think? Write your opinion below."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: don't like, Yes I do, like + -ing · A2: karşılaştırma, enjoy + -ing, been to, when)
+ mc(0, "Boşluğu doldur: <b>I ___ like fish.</b> (Balık sevmem.)", ["don't", "doesn't", "not", "am not"], "I ile olumsuz: don't + fiil.", say="I don't like fish."),
+ mc(0, "<b>Do you like football?</b> Evet. Ne dersin?", ["Yes, I do.", "Yes, I like.", "Yes, I am.", "Yes, I does."], "Do ile sorulan soruya do ile cevap verilir.", say="Yes, I do."),
+ typ(0, "I like reading.", "“Okumayı severim” cümlesini İngilizce yaz (üç kelime).", "I like reading. Like'tan sonra fiil -ing alır."),
+ fill(0, "Boşluğu doldur: <b>London is ___ (expensive) than Ankara.</b>", ["more expensive"], "Uzun sıfat: more + sıfat + than.", "London is more expensive than Ankara."),
+ mc(0, "Boşluğu doldur: <b>I enjoy ___ to music.</b>", ["listening", "listen", "to listen", "listened"], "Enjoy'dan sonra fiil -ing alır: enjoy listening.", say="I enjoy listening to music."),
+ au(0, "Have you ever been to Paris?", ["Have you ever been to Paris?", "Have you ever gone to Paris?", "Did you go to Paris?", "Have you ever been to Berlin?"], "“Hiç Paris'e gittin mi?” hangisi?", "Have you ever been to…?: hiç …'e gittin mi?"),
+ mc(0, "Boşluğu doldur: <b>I was walking ___ I fell.</b>", ["when", "while", "so", "because"], "Süren iş (was walking) ve onu kesen olay (fell): when.", say="I was walking when I fell."),
+ # --- 1 · Fikir söylemek
+ info(1, "Bence: I think · In my opinion", [
+   "Fikrini söylemenin en kolay yolu: <b>I think (that)…</b> Bence… <b>I think it's a great place.</b> That çoğu zaman söylenmez.",
+   "Daha resmî: <b>In my opinion, …</b> Bana göre… <b>opinion</b>: fikir, görüş. Olumsuz fikir çoğu zaman <b>I don't think…</b> ile kurulur: <b>I don't think it's cheap.</b> Bence ucuz değil.",
+   "Birinin fikrini sormak: <b>What do you think about this city?</b> Bu şehir hakkında ne düşünüyorsun? Kısaca: <b>What do you think?</b>"],
+  [("I think it's a great place.", "ay think its ı greyt pleys", "Bence harika bir yer."), ("opinion", "ıpinyın", "fikir, görüş"), ("In my opinion, it's too expensive.", "in may ıpinyın its tuu ikspensiv", "Bana göre fazla pahalı."), ("I don't think it's cheap.", "ay dount think its çiip", "Bence ucuz değil."), ("What do you think about this city?", "vat du yu think ıbaut dis siti", "Bu şehir hakkında ne düşünüyorsun?"), ("What do you think?", "vat du yu think", "Sen ne düşünüyorsun?")]),
+ mc(1, "<b>In my opinion, it's too expensive</b> ne demek?", ["Bana göre fazla pahalı", "Bence yeterince ucuz", "Fikrimi söylemek pahalı", "Bence pahalı değil"], "In my opinion: bana göre. Too expensive: fazla pahalı.", say="In my opinion, it's too expensive."),
+ mc(1, "Birinin bu şehir hakkındaki fikrini soruyorsun. Hangisi doğru?", ["What do you think about this city?", "What do you think this city?", "How do you think about this city?", "What are you think about this city?"], "What do you think about …?: … hakkında ne düşünüyorsun?", say="What do you think about this city?"),
+ mc(1, "“Bence ucuz değil” İngilizcede en doğal nasıl söylenir?", ["I don't think it's cheap.", "I think it isn't cheap.", "I not think it's cheap.", "I think not cheap."], "İngilizcede olumsuz fikir genellikle I don't think ile kurulur.", say="I don't think it's cheap."),
+ fill(1, "Boşluğu doldur: <b>In my ___, the city is very safe.</b> (fikir)", ["opinion"], "In my opinion: bana göre.", "In my opinion, the city is very safe."),
+ fill(1, "Boşluğu doldur: <b>What do you ___ about the new flat?</b> (düşünmek)", ["think"], "What do you think about…?", "What do you think about the new flat?"),
+ build(1, "“Bence harika bir yer” cümlesini kur.", "I think it's a great place.", ["opinion", "thinks"], "I think + cümle: bence…", listen=True),
+ au(1, "I don't think it's a good idea.", ["I don't think it's a good idea.", "I think it's a good idea.", "I don't think it's a bad idea.", "I don't think it's a good place."], "“Bence iyi bir fikir değil” hangisi?", "I don't think…: bence … değil."),
+ mc(1, "<b>What do you think?</b> sorusuna fikir bildiren cevap hangisi?", ["I think it's a good idea.", "I'm thinking.", "Yes, I think.", "I thought."], "Fikrini I think + cümle ile söylersin.", say="I think it's a good idea."),
+ typ(1, "What do you think?", "“Sen ne düşünüyorsun?” cümlesini İngilizce yaz (What ile başla).", "What do you think?"),
+ # --- 2 · Katılmak, katılmamak
+ info(2, "Katılıyorum, katılmıyorum · Me too, Me neither", [
+   "<b>I agree.</b> Katılıyorum. <b>I agree with you.</b> Sana katılıyorum. Katılmıyorsan: <b>I don't agree.</b> ya da <b>I disagree.</b> Agree fiildir; “I am agree” denmez.",
+   "<b>That's true.</b> Doğru. <b>It depends.</b> Duruma göre değişir; kesin bir cevap vermek istemediğinde.",
+   "Kısa cevaplar: olumlu cümleye katılırken <b>Me too.</b> (I like tea. — Me too.) Olumsuz cümleye katılırken <b>Me neither.</b> (I don't like coffee. — Me neither.)"],
+  [("agree", "ıgrii", "katılmak, aynı fikirde olmak"), ("I agree with you.", "ay ıgrii vit yu", "Sana katılıyorum."), ("I don't agree.", "ay dount ıgrii", "Katılmıyorum."), ("disagree", "disıgrii", "katılmamak"), ("true", "truu", "doğru, gerçek"), ("That's true.", "dets truu", "Doğru."), ("It depends.", "it dipendz", "Duruma göre değişir."), ("Me too.", "mi tuu", "Ben de."), ("Me neither.", "mi niidır", "Ben de (…mem).")]),
+ mc(2, "Arkadaşın <b>I love this city.</b> dedi. Sen de seviyorsun. Ne dersin?", ["Me too.", "Me neither.", "I too.", "Me also."], "Olumlu cümleye katılırken: Me too.", say="Me too."),
+ mc(2, "Arkadaşın <b>I don't like cold weather.</b> dedi. Sen de sevmiyorsun. Ne dersin?", ["Me neither.", "Me too.", "Me not.", "I neither."], "Olumsuz cümleye katılırken: Me neither.", say="Me neither."),
+ mc(2, "Hangisi doğru?", ["I agree with you.", "I am agree with you.", "I agree to you.", "I'm agreeing you."], "Agree bir fiildir; am gelmez. Kişiyle: agree with.", say="I agree with you."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("agree", "katılmak"), ("disagree", "katılmamak"), ("true", "doğru"), ("opinion", "fikir")], "Tartışmanın dört kelimesi."),
+ fill(2, "Boşluğu doldur: <b>I don't ___ with you.</b> (katılmak)", ["agree"], "Don't + yalın fiil: I don't agree.", "I don't agree with you."),
+ mc(2, "<b>Is London expensive?</b> diye sordular. “Duruma göre değişir” diyorsun. Hangisi?", ["It depends.", "It's true.", "Me neither.", "I agree."], "It depends: duruma göre değişir.", say="It depends."),
+ fill(2, "Boşluğu doldur: <b>That's ___.</b> (doğru)", ["true"], "True: doğru, gerçek.", "That's true."),
+ au(2, "I disagree. I think it's a quiet area.", ["I disagree. I think it's a quiet area.", "I agree. I think it's a quiet area.", "I disagree. I think it's a noisy area.", "I disagree. I think it's a quiet place."], "“Katılmıyorum. Bence sakin bir bölge” hangisi?", "Disagree: katılmamak. Quiet: sakin, sessiz."),
+ typ(2, "I agree with you.", "“Sana katılıyorum” cümlesini İngilizce yaz (dört kelime).", "I agree with you. Agree: çift e."),
+ # --- 3 · Tercih: prefer … to … · both
+ info(3, "Tercih: prefer … to … · both", [
+   "<b>prefer</b>: tercih etmek, daha çok sevmek. İki şeyi karşılaştırırken: <b>prefer A to B</b>. <b>I prefer tea to coffee.</b> Çayı kahveye tercih ederim. Buradaki to “-e, -a” demektir.",
+   "Soru: <b>Which do you prefer?</b> Hangisini tercih edersin? <b>Do you prefer tea or coffee?</b> Çay mı, kahve mi?",
+   "<b>both</b>: ikisi de, her ikisi. <b>I like both.</b> İkisini de severim. <b>Both cities are beautiful.</b> İki şehir de güzel."],
+  [("prefer", "prifır", "tercih etmek, daha çok sevmek"), ("I prefer tea to coffee.", "ay prifır tii tu kofi", "Çayı kahveye tercih ederim."), ("Which do you prefer?", "viç du yu prifır", "Hangisini tercih edersin?"), ("Do you prefer tea or coffee?", "du yu prifır tii or kofi", "Çay mı kahve mi tercih edersin?"), ("both", "bouth", "ikisi de, her ikisi"), ("I like both.", "ay layk bouth", "İkisini de severim."), ("Both cities are beautiful.", "bouth sitiz ar byuutifıl", "İki şehir de güzel.")]),
+ mc(3, "<b>I prefer tea to coffee</b> ne demek?", ["Çayı kahveye tercih ederim", "Kahveyi çaya tercih ederim", "Çayı da kahveyi de severim", "Ne çay ne kahve severim"], "prefer A to B: A'yı B'ye tercih etmek.", say="I prefer tea to coffee."),
+ mc(3, "Boşluğu doldur: <b>I prefer the bus ___ the metro.</b>", ["to", "than", "from", "of"], "prefer A to B: to kullanılır, than kullanılmaz.", say="I prefer the bus to the metro."),
+ mc(3, "<b>Both</b> ne demek?", ["İkisi de", "Hiçbiri", "Biri", "Hangisi"], "Both: ikisi de, her ikisi.", say="both"),
+ fill(3, "Boşluğu doldur: <b>She ___ (prefer) the city to the village.</b>", ["prefers"], "She ile fiil -s alır: prefers.", "She prefers the city to the village."),
+ fill(3, "Boşluğu doldur: <b>I like ___ cities.</b> (ikisi de)", ["both"], "Both + çoğul isim: both cities.", "I like both cities."),
+ build(3, "“İki şehir de güzel” cümlesini kur.", "Both cities are beautiful.", ["is", "neither"], "Both + çoğul isim + are."),
+ au(3, "Which do you prefer, the red one or the blue one?", ["Which do you prefer, the red one or the blue one?", "Which do you prefer, the red one or the black one?", "Which do you like, the red one or the blue one?", "Why do you prefer the red one?"], "“Hangisini tercih edersin, kırmızı olanı mı mavi olanı mı?” hangisi?", "Which do you prefer?: hangisini tercih edersin?"),
+ typ(3, "I prefer tea to coffee.", "“Çayı kahveye tercih ederim” cümlesini İngilizce yaz (I ile başla).", "I prefer tea to coffee. Prefer A to B."),
+ # --- 4 · Spor, televizyon, müzik
+ info(4, "Spor, televizyon, müzik · What kind of…?", [
+   "Sohbetin sık konuları: <b>sport</b> spor · <b>game</b> oyun, maç · <b>win</b> kazanmak; geçmişi düzensiz: <b>won</b>. <b>Our team won the game.</b> Takımımız maçı kazandı.",
+   "Televizyon ve müzik: <b>programme</b> program · <b>series</b> dizi (tekili de çoğulu da series) · <b>song</b> şarkı · <b>band</b> müzik grubu · <b>newspaper</b> gazete · <b>social media</b> sosyal medya.",
+   "<b>What kind of…?</b> Ne tür…? Buradaki <b>kind</b> “nazik” değil, “tür” demektir. <b>fan</b>: hayran, taraftar. <b>I'm a big fan of this band.</b>"],
+  [("sport", "sport", "spor"), ("game", "geym", "oyun; maç"), ("win → won", "vin → van", "kazanmak → kazandı", "win, won"), ("Our team won the game.", "auır tiim van dı geym", "Takımımız maçı kazandı."), ("programme", "prougrem", "program (televizyon, radyo)"), ("series", "siıriiz", "dizi"), ("song", "song", "şarkı"), ("band", "bend", "müzik grubu"), ("newspaper", "nuuzpeypır", "gazete"), ("social media", "souşıl miidiı", "sosyal medya"), ("What kind of music do you like?", "vat kaynd ıv myuuzik du yu layk", "Ne tür müzik seversin?"), ("fan", "fen", "hayran, taraftar"), ("I'm a big fan of this band.", "aym ı big fen ıv dis bend", "Bu grubun büyük hayranıyım.")]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("song", "şarkı"), ("band", "müzik grubu"), ("newspaper", "gazete"), ("series", "dizi")], "Medyanın dört kelimesi."),
+ mc(4, "<b>Win</b> fiilinin geçmiş zamanı hangisi?", ["won", "winned", "wan", "wins"], "Win düzensizdir: win → won.", say="Our team won the game."),
+ mc(4, "<b>What kind of music do you like?</b> sorusuna uygun cevap hangisi?", ["I like Turkish songs.", "Yes, I like it.", "It's very kind.", "I like it very much, thanks."], "What kind of…?: ne tür? Cevapta bir tür söylenir.", say="I like Turkish songs."),
+ mc(4, "<b>What kind of film is it?</b> cümlesinde <b>kind</b> ne demek?", ["tür", "nazik", "çocuk", "iyi"], "What kind of: ne tür. Kind'in bilinen anlamı nazikti; burada tür demek.", say="What kind of film is it?"),
+ fill(4, "Boşluğu doldur: <b>Who ___ (win) the match yesterday?</b>", ["won"], "Win → won. Yesterday: geçmiş zaman.", "Who won the match yesterday?"),
+ fill(4, "Boşluğu doldur: <b>I read the ___ every morning.</b> (gazete)", ["newspaper"], "Newspaper: gazete.", "I read the newspaper every morning."),
+ mc(4, "<b>I'm a big fan of this band</b> ne demek?", ["Bu grubun büyük hayranıyım", "Bu grubun şarkılarını bilmem", "Bu grubu hiç sevmem", "Bu grupta çalıyorum"], "Fan: hayran. Band: müzik grubu.", say="I'm a big fan of this band."),
+ build(4, "“En sevdiğin dizi hangisi?” cümlesini kur.", "What is your favourite series?", ["kind", "who"], "Favourite: en sevilen. Series: dizi."),
+ au(4, "I don't watch TV. I prefer social media.", ["I don't watch TV. I prefer social media.", "I don't watch TV. I prefer the newspaper.", "I watch TV. I prefer social media.", "I don't watch TV. I prefer my phone."], "“Televizyon izlemem. Sosyal medyayı tercih ederim” hangisi?", "Prefer: tercih etmek. Social media: sosyal medya."),
+ typ(4, "What kind of music do you like?", "“Ne tür müzik seversin?” cümlesini İngilizce yaz (What ile başla).", "What kind of music do you like?"),
+ # --- 5 · Karma tekrar
+ rep(5, [("What do you think about this city?", "vat du yu think ıbaut dis siti", "Bu şehir hakkında ne düşünüyorsun?"), ("I think it's a great place.", "ay think its ı greyt pleys", "Bence harika bir yer."), ("I agree with you.", "ay ıgrii vit yu", "Sana katılıyorum."), ("I prefer tea to coffee.", "ay prifır tii tu kofi", "Çayı kahveye tercih ederim.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["What do you think about this series?", "In my opinion, it's boring.", "Really? I think it's great.", "I prefer films to series.", "Me too, but this series is different.", "OK, maybe I'll watch it again."], "Fikir sorulur, iki farklı fikir söylenir, sonunda biri ikna olur.", say="@d91"),
+ read("r91", mc(5, "Yazara göre hangi şehir daha iyi?", ["Duruma göre değişir; ikisi de harika", "Kesinlikle Berlin", "Kesinlikle Ankara", "İkisi de yaşamak için kötü"], "My answer is: it depends. In my opinion, both cities are great places to live.")),
+ read("r91", mc(5, "Yazarın eşi hangi konuda ona katılıyor?", ["Ankara'nın yemeklerinin daha iyi olduğunda", "Berlin'in kışının soğuk olduğunda", "Ankara'yı Berlin'e tercih etmekte", "Berlin'in pahalı olduğunda"], "My wife agrees with me about the food.")),
+ read("r91", fill(5, "Metne göre boşluğu doldur: <b>She prefers Berlin ___ Ankara.</b>", ["to"], "prefer A to B: She prefers Berlin to Ankara.", "She prefers Berlin to Ankara.")),
+ lau(5, "@d91a", "Dinle. Dün akşamki maçı kim kazandı?", "Kadın <b>Yes! Our team won. It was a great game.</b> dedi. Maçı kim kazandı?", ["Kadının tuttuğu takım", "Öbür takım", "Kimse; berabere bitti", "Maç oynanmadı"], "Our team won: bizim takım kazandı.", ll=True),
+ lau(5, "@d91a", "Yeniden dinle. Adam maç hakkında ne düşünüyor?", "Adam <b>In my opinion, the other team was better.</b> dedi. Ne düşünüyor?", ["Öbür takım daha iyi oynadı", "Maç çok sıkıcıydı", "Kendi takımları çok iyi oynadı", "Maçı izlemeye gerek yoktu"], "In my opinion, the other team was better: bana göre öbür takım daha iyiydi.", ll=True),
+ lau(5, "@d91a", "Son kez dinle. Kadın sonraki maç için ne diyor?", "Kadın <b>Of course. I'm a big fan. Do you want to come?</b> dedi. Sonraki maç için ne diyor?", ["İzleyecek; büyük bir taraftar ve adamı da çağırıyor", "İzlemeyecek; zamanı yok", "İzleyecek ama yalnız", "Bilmiyor; duruma göre değişir"], "I'm a big fan: büyük bir taraftarım. Do you want to come?: gelmek ister misin?", ll=True, tr=True),
+ mc(5, "Fikrini doğru söyleyen hangisi?", ["In my opinion, both films are good, but I prefer the first one to the second one.", "In my opinion, both films is good, but I prefer the first one than the second one.", "On my opinion, both film are good, but I'm prefer the first one to the second one.", "In my opinion, both films are good, but I prefer the first one of the second one."], "In my opinion; both + çoğul + are; prefer … to …. Artık fikrini söyleyebilir, katılıp katılmadığını belirtebilirsin.", say="In my opinion, both films are good, but I prefer the first one to the second one."),
+]
+
+LESSON = lesson(91, "Bence, bana göre", "I think, In my opinion · agree, Me too, Me neither · prefer … to …, both · spor ve medya",
+  ["Tekrar · Ders 1–90", "91.1 · Bence: I think · In my opinion", "91.2 · Katılıyorum, katılmıyorum", "91.3 · Tercih: prefer … to … · both", "91.4 · Spor, televizyon, müzik", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–90'ın") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d91": [("f", "What do you think about this series?"), ("m", "In my opinion, it's boring."), ("f", "Really? I think it's great."), ("m", "I prefer films to series."), ("f", "Me too, but this series is different."), ("m", "OK, maybe I'll watch it again.")],
+ "d91a": [("m", "Did you watch the match last night?"), ("f", "Yes! Our team won. It was a great game."), ("m", "I agree. But in my opinion, the other team was better."), ("f", "I don't agree. We were better."), ("m", "Are you going to watch the next game?"), ("f", "Of course. I'm a big fan. Do you want to come?"), ("m", "Sure. It's more fun with friends.")],
+}

@@ -1,0 +1,113 @@
+from dsl import *
+
+WORDS = [
+ ("tennis", "tenis", "tenis"), ("basketball", "beskıtbol", "basketbol"), ("volleyball", "volibol", "voleybol"), ("chess", "çes", "satranç"),
+ ("cycling", "sayklıng", "bisiklete binme"), ("hiking", "hayking", "doğa yürüyüşü"), ("camping", "kemping", "kamp yapma"), ("yoga", "yougı", "yoga"), ("gym", "cim", "spor salonu"),
+ ("hobby", "habi", "hobi"), ("instrument", "instrımınt", "çalgı, enstrüman"), ("guitar", "gitar", "gitar"), ("piano", "pienou", "piyano"),
+ ("draw", "dro", "resim çizmek"), ("dance", "dens", "dans etmek; dans"), ("sing → sang", "sing → seng", "şarkı söylemek → söyledi", "sing, sang"),
+ ("club", "klab", "kulüp"), ("member", "membır", "üye"), ("membership", "membırşip", "üyelik"), ("nature", "neyçır", "doğa"), ("library", "laybreri", "kütüphane"),
+ ("I play tennis twice a week.", "ay pley tenis tvays ı viik", "Haftada iki kez tenis oynarım."),
+ ("I go running every morning.", "ay gou raning evri morning", "Her sabah koşuya giderim."),
+ ("I do yoga.", "ay du yougı", "Yoga yaparım."),
+ ("I'd like to join the gym.", "ayd layk tu coyn dı cim", "Spor salonuna üye olmak istiyorum."),
+ ("How much is the membership?", "hau maç iz dı membırşip", "Üyelik ne kadar?"),
+ ("I'm good at dancing.", "aym gud et densing", "Dans etmekte iyiyim."),
+ ("I can play the guitar.", "ay ken pley dı gitar", "Gitar çalabilirim."),
+ ("I prefer cycling to running.", "ay prifır sayklıng tu raning", "Bisiklete binmeyi koşmaya tercih ederim."),
+]
+
+READS = {
+ "r93": ("Join our club!", [
+   "Are you new in the city? Do you want to meet people? Join the Green Park Club! You can play tennis or basketball every day. We go cycling on Saturday mornings, and once a month we go hiking in the mountains. Do you prefer something quiet? You can play chess in our café or do yoga in the garden.",
+   "The membership is twenty-five euros a month. Students pay fifteen euros. You don't have to bring anything: we have all the things you need. Come and see us! We are open every day from seven in the morning to ten at night."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: like + -ing, never, listen to music · A2: tarife saati, that, too many, yours)
+ mc(0, "<b>I like swimming</b> ne demek?", ["Yüzmeyi severim", "Yüzmek istiyorum", "Şu anda yüzüyorum", "Yüzebilirim"], "Like + -ing: … yapmayı sevmek.", say="I like swimming."),
+ mc(0, "Boşluğu doldur: <b>She ___ goes to the cinema.</b> (asla)", ["never", "ever", "always", "often"], "Never: asla, hiç. Fiilden önce gelir.", say="She never goes to the cinema."),
+ typ(0, "I like listening to music.", "“Müzik dinlemeyi severim” cümlesini İngilizce yaz (I like ile başla).", "I like listening to music. Listen to: dinlemek."),
+ au(0, "The train leaves at nine fifteen.", ["The train leaves at nine fifteen.", "The train leaves at nine fifty.", "The bus leaves at nine fifteen.", "The train arrives at nine fifteen."], "“Tren dokuzu çeyrek geçe kalkıyor” hangisi?", "Tarifede geniş zaman: The train leaves at 9.15."),
+ mc(0, "Boşluğu doldur: <b>This is the key ___ opens the door.</b>", ["that", "who", "where", "what"], "Eşya için that ya da which; kişi için who.", say="This is the key that opens the door."),
+ mc(0, "Boşluğu doldur: <b>There are too ___ people here.</b>", ["many", "much", "more", "lot"], "Sayılabilen çoğul isim (people): too many.", say="There are too many people here."),
+ fill(0, "Boşluğu doldur: <b>Is this bag ___?</b> (seninki)", ["yours"], "Seninki: yours.", "Is this bag yours?"),
+ # --- 1 · play, go, do
+ info(1, "play, go, do: hangi spora hangi fiil?", [
+   "Spor ve etkinlik üç fiille söylenir. Topla oynanan oyunlar ve satranç: <b>play</b>. <b>play tennis, play basketball, play volleyball, play chess</b>.",
+   "-ing ile biten etkinlikler: <b>go</b>. <b>go running, go swimming, go cycling, go hiking, go camping</b>. Gidip yaptığın bir şey gibi düşün.",
+   "Öbür etkinlikler: <b>do</b>. <b>do yoga, do exercise</b>. Spor salonu: <b>gym</b>. <b>I go to the gym.</b>"],
+  [("I play tennis twice a week.", "ay pley tenis tvays ı viik", "Haftada iki kez tenis oynarım."), ("tennis", "tenis", "tenis"), ("basketball", "beskıtbol", "basketbol"), ("volleyball", "volibol", "voleybol"), ("chess", "çes", "satranç"), ("I go running every morning.", "ay gou raning evri morning", "Her sabah koşuya giderim."), ("cycling", "sayklıng", "bisiklete binme"), ("hiking", "hayking", "doğa yürüyüşü"), ("camping", "kemping", "kamp yapma"), ("I do yoga.", "ay du yougı", "Yoga yaparım."), ("yoga", "yougı", "yoga"), ("gym", "cim", "spor salonu"), ("I go to the gym.", "ay gou tu dı cim", "Spor salonuna giderim.")]),
+ mc(1, "Boşluğu doldur: <b>I ___ tennis on Saturdays.</b>", ["play", "go", "do", "make"], "Topla oynanan oyun: play.", say="I play tennis on Saturdays."),
+ mc(1, "Boşluğu doldur: <b>We ___ cycling at the weekend.</b>", ["go", "play", "do", "make"], "-ing ile biten etkinlik: go cycling.", say="We go cycling at the weekend."),
+ mc(1, "Boşluğu doldur: <b>She ___ yoga every evening.</b>", ["does", "plays", "goes", "makes"], "Yoga: do. She ile does.", say="She does yoga every evening."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("cycling", "bisiklete binme"), ("hiking", "doğa yürüyüşü"), ("camping", "kamp yapma"), ("gym", "spor salonu")], "Dört etkinlik ve yer."),
+ fill(1, "Boşluğu doldur: <b>I go ___ (run) every morning.</b>", ["running"], "Run → running: n iki kez yazılır.", "I go running every morning."),
+ fill(1, "Boşluğu doldur: <b>Do you ___ basketball?</b>", ["play"], "Topla oynanan oyun: play basketball.", "Do you play basketball?"),
+ mc(1, "Hangisi YANLIŞ?", ["I play swimming.", "I go swimming.", "I play chess.", "I do yoga."], "Swimming -ing ile biter: go swimming. Play swimming denmez."),
+ build(1, "“Haftada iki kez tenis oynarım” cümlesini kur.", "I play tennis twice a week.", ["go", "once"], "Play tennis. Twice a week: haftada iki kez.", listen=True),
+ au(1, "We go hiking in the mountains.", ["We go hiking in the mountains.", "We go camping in the mountains.", "We go hiking in the park.", "We go cycling in the mountains."], "“Dağlarda doğa yürüyüşü yaparız” hangisi?", "Go hiking: doğa yürüyüşüne gitmek."),
+ typ(1, "I do yoga.", "“Yoga yaparım” cümlesini İngilizce yaz (üç kelime).", "I do yoga. Yoga ile do kullanılır."),
+ # --- 2 · Ne sıklıkla?
+ info(2, "Ne sıklıkla? once a week, twice a month", [
+   "Sıklık sorusu: <b>How often do you go to the gym?</b> Ne sıklıkla spor salonuna gidersin? (often: sık; A1'den biliyorsun.)",
+   "Cevap: <b>once a week</b> haftada bir · <b>twice a month</b> ayda iki kez · <b>three times a week</b> haftada üç kez · <b>every day</b> her gün. Cümlenin sonuna gelir: <b>I play chess once a month.</b>",
+   "Always, usually, often, sometimes, never ise fiilden önce gelir: <b>I sometimes go camping.</b>"],
+  [("How often do you go to the gym?", "hau ofın du yu gou tu dı cim", "Ne sıklıkla spor salonuna gidersin?"), ("once a week", "vans ı viik", "haftada bir kez"), ("twice a month", "tvays ı manth", "ayda iki kez"), ("three times a week", "trii taymz ı viik", "haftada üç kez"), ("I play chess once a month.", "ay pley çes vans ı manth", "Ayda bir satranç oynarım."), ("I sometimes go camping.", "ay samtaymz gou kemping", "Bazen kampa giderim.")]),
+ mc(2, "<b>How often do you go swimming?</b> sorusuna uygun cevap hangisi?", ["Twice a week.", "For two hours.", "At the pool.", "Yes, I do."], "How often: ne sıklıkla? Cevap: twice a week, haftada iki kez.", say="Twice a week."),
+ mc(2, "<b>Once a month</b> ne demek?", ["Ayda bir", "Haftada bir", "Bir ay önce", "Bir ay boyunca"], "Once: bir kez. A month: ayda.", say="once a month"),
+ mc(2, "Boşluğu doldur: <b>I go to the gym three ___ a week.</b>", ["times", "time", "twice", "once"], "Üç kez ve daha fazlası: three times, four times.", say="I go to the gym three times a week."),
+ fill(2, "Boşluğu doldur: <b>How ___ do you play basketball?</b> (sık)", ["often"], "How often: ne sıklıkla?", "How often do you play basketball?"),
+ fill(2, "Boşluğu doldur: <b>She does yoga ___ a week.</b> (iki kez)", ["twice"], "İki kez: twice.", "She does yoga twice a week."),
+ mc(2, "Hangisi doğru?", ["I sometimes go hiking.", "I go sometimes hiking.", "Sometimes I hiking go.", "I go hiking sometimes a week."], "Sometimes fiilden (go) önce gelir.", say="I sometimes go hiking."),
+ au(2, "I play volleyball once a week.", ["I play volleyball once a week.", "I play volleyball twice a week.", "I play basketball once a week.", "I play volleyball once a month."], "“Haftada bir voleybol oynarım” hangisi?", "Once a week: haftada bir."),
+ typ(2, "How often do you go to the gym?", "“Ne sıklıkla spor salonuna gidersin?” cümlesini İngilizce yaz (How ile başla).", "How often do you go to the gym?"),
+ # --- 3 · Hobiler
+ info(3, "Hobiler · be good at + -ing", [
+   "<b>hobby</b> hobi. Çalgılar (<b>instrument</b>): <b>guitar</b> gitar, <b>piano</b> piyano. Çalgıyla <b>play the</b> kullanılır: <b>I can play the guitar.</b> Gitar çalabilirim.",
+   "Fiiller: <b>draw</b> resim çizmek · <b>dance</b> dans etmek · <b>sing</b> şarkı söylemek; geçmişi düzensiz: <b>sang</b>. <b>She sang a song at the wedding.</b>",
+   "Ders 69'daki <b>be good at + -ing</b> burada da kullanılır: <b>I'm good at dancing.</b> Dans etmekte iyiyim. <b>He isn't good at drawing.</b>"],
+  [("hobby", "habi", "hobi"), ("instrument", "instrımınt", "çalgı, enstrüman"), ("guitar", "gitar", "gitar"), ("piano", "pienou", "piyano"), ("I can play the guitar.", "ay ken pley dı gitar", "Gitar çalabilirim."), ("draw", "dro", "resim çizmek"), ("dance", "dens", "dans etmek; dans"), ("sing → sang", "sing → seng", "şarkı söylemek → söyledi", "sing, sang"), ("She sang a song at the wedding.", "şi seng ı song et dı veding", "Düğünde bir şarkı söyledi."), ("I'm good at dancing.", "aym gud et densing", "Dans etmekte iyiyim."), ("He isn't good at drawing.", "hi izınt gud et droing", "Resim çizmekte iyi değil.")]),
+ mc(3, "Boşluğu doldur: <b>I can play ___ piano.</b>", ["the", "a", "to", "at"], "Çalgıyla play the: play the piano.", say="I can play the piano."),
+ mc(3, "<b>Sing</b> fiilinin geçmiş zamanı hangisi?", ["sang", "singed", "sanged", "sings"], "Sing düzensizdir: sing → sang.", say="She sang a song at the wedding."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("draw", "resim çizmek"), ("dance", "dans etmek"), ("sing", "şarkı söylemek"), ("hobby", "hobi")], "Dört hobi kelimesi."),
+ fill(3, "Boşluğu doldur: <b>I'm good at ___ (draw).</b>", ["drawing"], "Good at + fiil-ing: drawing.", "I'm good at drawing."),
+ fill(3, "Boşluğu doldur: <b>We ___ (sing) a song for her birthday yesterday.</b>", ["sang"], "Yesterday: geçmiş zaman. Sing → sang.", "We sang a song for her birthday yesterday."),
+ mc(3, "<b>What's your hobby?</b> sorusuna uygun cevap hangisi?", ["I play chess.", "I'm a teacher.", "I'm fine, thanks.", "It's Monday."], "Hobby: hobi. Cevapta boş zamanda yaptığın şey söylenir.", say="I play chess."),
+ mc(3, "<b>The guitar is my favourite instrument</b> ne demek?", ["Gitar en sevdiğim çalgı", "Gitar en sevdiğim hobi", "Gitarım çok pahalı", "Gitarı yeni aldım"], "Instrument: çalgı. Favourite: en sevilen.", say="The guitar is my favourite instrument."),
+ au(3, "She is really good at singing.", ["She is really good at singing.", "She is really good at dancing.", "She is really good at swimming.", "He is really good at singing."], "“Şarkı söylemekte gerçekten çok iyi” hangisi?", "Good at singing: şarkı söylemekte iyi."),
+ typ(3, "I can play the guitar.", "“Gitar çalabilirim” cümlesini İngilizce yaz (I can ile başla).", "I can play the guitar. Çalgıyla the kullanılır."),
+ # --- 4 · Kulüp, spor salonu, doğa · prefer + -ing
+ info(4, "Kulüp ve spor salonu · prefer + -ing", [
+   "<b>club</b> kulüp · <b>member</b> üye · <b>membership</b> üyelik. <b>I'd like to join the gym.</b> Spor salonuna üye olmak istiyorum. <b>How much is the membership?</b> Üyelik ne kadar?",
+   "<b>nature</b> doğa: hiking ve camping doğada yapılır. <b>library</b> kütüphane: kitap ödünç almak için de üye olunur.",
+   "Ders 91'deki <b>prefer A to B</b> fiillerle de kullanılır; iki fiil de -ing alır: <b>I prefer cycling to running.</b> Bisiklete binmeyi koşmaya tercih ederim."],
+  [("club", "klab", "kulüp"), ("member", "membır", "üye"), ("membership", "membırşip", "üyelik"), ("I'd like to join the gym.", "ayd layk tu coyn dı cim", "Spor salonuna üye olmak istiyorum."), ("How much is the membership?", "hau maç iz dı membırşip", "Üyelik ne kadar?"), ("nature", "neyçır", "doğa"), ("library", "laybreri", "kütüphane"), ("I prefer cycling to running.", "ay prifır sayklıng tu raning", "Bisiklete binmeyi koşmaya tercih ederim."), ("I prefer reading to watching TV.", "ay prifır riiding tu vaçing tii vii", "Okumayı televizyon izlemeye tercih ederim.")]),
+ mc(4, "Spor salonuna üye olmak istiyorsun. Ne dersin?", ["I'd like to join the gym.", "I'd like to member the gym.", "I'd like join to the gym.", "I like to joining the gym."], "I'd like to + fiil. Join: katılmak, üye olmak.", say="I'd like to join the gym."),
+ mc(4, "<b>How much is the membership?</b> ne demek?", ["Üyelik ne kadar?", "Kaç üye var?", "Üye misin?", "Kulüp ne kadar uzakta?"], "Membership: üyelik. How much: ne kadar (fiyat).", say="How much is the membership?"),
+ fill(4, "Boşluğu doldur: <b>Are you a ___ of this club?</b> (üye)", ["member"], "Member: üye.", "Are you a member of this club?"),
+ fill(4, "Boşluğu doldur: <b>I prefer cycling to ___ (run).</b>", ["running"], "prefer A to B: iki fiil de -ing alır. Run → running.", "I prefer cycling to running."),
+ mc(4, "Kitap ödünç almak için nereye gidersin?", ["library", "gym", "club", "pharmacy"], "Library: kütüphane.", say="library"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("member", "üye"), ("membership", "üyelik"), ("nature", "doğa"), ("library", "kütüphane")], "Kulüp ve şehir kelimeleri."),
+ mc(4, "Boşluğu doldur: <b>I prefer ___ to watching TV.</b>", ["reading", "read", "to read", "reads"], "prefer A to B: fiiller -ing alır.", say="I prefer reading to watching TV."),
+ build(4, "“Doğayı sevdiğimiz için kampa gideriz” cümlesini kur.", "We go camping because we love nature.", ["goes", "so"], "Go camping. Because: çünkü."),
+ au(4, "The membership is thirty euros a month.", ["The membership is thirty euros a month.", "The membership is thirteen euros a month.", "The membership is thirty euros a week.", "The member is thirty euros a month."], "“Üyelik ayda otuz euro” hangisi?", "Thirty: otuz. Thirteen: on üç."),
+ typ(4, "I'd like to join the gym.", "“Spor salonuna üye olmak istiyorum” cümlesini İngilizce yaz (I'd like ile başla).", "I'd like to join the gym.", ans=["I'd like to join the gym", "I would like to join the gym"]),
+ # --- 5 · Karma tekrar
+ rep(5, [("I play tennis twice a week.", "ay pley tenis tvays ı viik", "Haftada iki kez tenis oynarım."), ("I go running every morning.", "ay gou raning evri morning", "Her sabah koşuya giderim."), ("I'd like to join the gym.", "ayd layk tu coyn dı cim", "Spor salonuna üye olmak istiyorum."), ("I prefer cycling to running.", "ay prifır sayklıng tu raning", "Bisiklete binmeyi koşmaya tercih ederim.")]),
+ order(5, "Spor salonundaki konuşmayı sıraya diz.", ["Hello. I'd like to join the gym.", "Great. Have you been a member before?", "No, I haven't. How much is the membership?", "It's thirty euros a month.", "OK. Can I do yoga here?", "Yes, of course. Yoga is on Mondays and Thursdays."], "Önce isteğini söylersin, sonra fiyatı ve yogayı sorarsın.", say="@d93"),
+ read("r93", mc(5, "Kulüp doğa yürüyüşüne ne sıklıkla gidiyor?", ["Ayda bir", "Her cumartesi sabahı", "Haftada iki kez", "Her gün"], "Once a month we go hiking in the mountains.")),
+ read("r93", mc(5, "Sessiz bir şey isteyen biri kulüpte ne yapabilir?", ["Kafede satranç oynayabilir ya da bahçede yoga yapabilir", "Dağlarda kamp yapabilir", "Her gün basketbol oynayabilir", "Kütüphanede kitap okuyabilir"], "You can play chess in our café or do yoga in the garden.")),
+ read("r93", fill(5, "Metne göre boşluğu doldur: <b>Students pay ___ euros.</b>", ["fifteen", "15"], "Students pay fifteen euros: öğrenciler on beş euro öder.", "Students pay fifteen euros.")),
+ lau(5, "@d93a", "Dinle. Tom ne sıklıkla basketbol oynuyor?", "Tom <b>I play basketball twice a week.</b> dedi. Ne sıklıkla basketbol oynuyor?", ["Haftada iki kez", "Haftada bir kez", "Her gün", "Ayda iki kez"], "Twice a week: haftada iki kez.", ll=True),
+ lau(5, "@d93a", "Yeniden dinle. Kadın ne yapmayı tercih ediyor?", "Kadın <b>I'm not good at sports. I prefer dancing.</b> dedi. Ne yapmayı tercih ediyor?", ["Dans etmeyi", "Basketbol oynamayı", "Kitap okumayı", "Yüzmeyi"], "I prefer dancing: dans etmeyi tercih ederim.", ll=True),
+ lau(5, "@d93a", "Son kez dinle. Dans kulübü nerede, kadın ne zaman gidiyor?", "Kadın <b>There's a dance club near the library. I go every Friday.</b> dedi. Kulüp nerede, ne zaman gidiyor?", ["Kütüphanenin yakınında; her cuma", "Spor salonunun içinde; her cuma", "Kütüphanenin yakınında; her pazartesi", "Parkın yanında; haftada iki kez"], "Near the library: kütüphanenin yakınında. Every Friday: her cuma.", ll=True, tr=True),
+ mc(5, "Boş zamanını doğru anlatan hangisi?", ["I play tennis twice a week, I go running every morning and I do yoga at the weekend.", "I play tennis twice a week, I go run every morning and I make yoga at the weekend.", "I go tennis two times in week, I play running every morning and I do yoga at the weekend.", "I play the tennis twice in a week, I do running every morning and I go yoga at the weekend."], "Topla oynanan oyun play, -ing etkinlik go, yoga do. Artık boş zamanını ve sporunu anlatabiliyorsun.", say="I play tennis twice a week, I go running every morning and I do yoga at the weekend."),
+]
+
+LESSON = lesson(93, "Boş zaman ve spor", "play, go, do · once a week, twice a month · hobiler, good at + -ing · kulüp, prefer + -ing",
+  ["Tekrar · Ders 1–92", "93.1 · play, go, do", "93.2 · Ne sıklıkla? once a week", "93.3 · Hobiler · good at + -ing", "93.4 · Kulüp ve spor salonu · prefer + -ing", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–92'nin") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d93": [("m", "Hello. I'd like to join the gym."), ("f", "Great. Have you been a member before?"), ("m", "No, I haven't. How much is the membership?"), ("f", "It's thirty euros a month."), ("m", "OK. Can I do yoga here?"), ("f", "Yes, of course. Yoga is on Mondays and Thursdays.")],
+ "d93a": [("f", "What do you do in your free time, Tom?"), ("m", "I play basketball twice a week. And you?"), ("f", "I'm not good at sports. I prefer dancing."), ("m", "Really? Where do you go?"), ("f", "There's a dance club near the library. I go every Friday."), ("m", "That sounds fun. Can I come with you next time?"), ("f", "Of course!")],
+}

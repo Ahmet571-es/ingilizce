@@ -1,0 +1,141 @@
+# Ünite 16 · İnsanlar ve sosyal hayat (Ders 89–94). Paralel sohbette yazıldı (7 Aralık 2026), dal: unite-16.
+# Birleştirme sohbeti için notlar:
+#  1. Ünite 13–15 bu sohbette yoktu. Geçici derlemede Ders 71–88 için yalnız PLAN.md tablolarındaki kelimeleri taşıyan sessiz yer tutucular
+#     kullanıldı (depoya girmedi). Tekrar bölümleri her derste 3 A1 sorusu ve 4 A2 sorusudur; A2 soruları Ünite 8–15'in PLAN.md listelerinden:
+#     Ders 89 past continuous (I was sleeping when you called), who (the woman who lives upstairs), bored / boring; Ders 90 birinci koşul,
+#     when + geniş zaman, mine; Ders 91 enjoy + -ing, when (I was walking when I fell); Ders 92 broke my arm, excited, If it rains…;
+#     Ders 93 tarife saati (nine fifteen), the key that opens the door, too many, yours.
+#  2. Bilgi kartlarında Ünite 13–15'e iki gönderme var: Ders 89.1 “look like kalıbını Ders 75'te eşyalar için gördün (What does it look like?)”,
+#     Ders 92.1 “Ders 84'te pass abonman kartıydı”. İkisi de PLAN.md tablosuna dayanır; Ünite 13 ve 15 dalları bu kalıpları öğretmediyse cümleler düzeltilmeli.
+#  3. “blond” yerine “blonde” yazıldı (Ders 89 ve 94): konuşma tanıma “blond” kelimesini her seste “blonde” yazıyor, gen.same() bunu eşleştiremiyor ve
+#     kayıt takılıyordu. İki yazım da doğru; kelime kartında “blond diye de yazılır” notu var.
+#  4. meta.py seviye testi için öneri (Ders 89–93, ikişer soru; her biri yalnız o derse kadar öğretilmiş kelimelerle):
+#     P(88, "<b>What does she look like?</b> sorusuna uygun cevap hangisi?", ["She is tall and she has long dark hair.", "She is very kind and funny.", "She likes music.", "She is fine, thanks."], "Look like: görünüş sorulur; boy ve saç anlatılır."),
+#     P(88, "Boşluğu doldur: <b>He ___ a beard.</b>", ["has", "is", "have", "does"], "Saç ve sakal has ile söylenir: He has a beard."),
+#     P(89, "Telefonda Emma'yı istiyorsun. Ne dersin?", ["Can I speak to Emma, please?", "Can I speak Emma, please?", "Are you Emma, please?", "I want Emma, please."], "Can I speak to …, please?: … ile görüşebilir miyim?"),
+#     P(89, "Boşluğu doldur: <b>Can you ask her ___ call me back?</b>", ["to", "for", "that", "and"], "ask + kişi + to + fiil: ask her to call me back."),
+#     P(90, "Arkadaşın <b>I don't like coffee.</b> dedi. Sen de sevmiyorsun. Ne dersin?", ["Me neither.", "Me too.", "Me not.", "I neither."], "Olumsuz cümleye katılırken: Me neither."),
+#     P(90, "Boşluğu doldur: <b>I prefer tea ___ coffee.</b>", ["to", "than", "from", "of"], "prefer A to B: to kullanılır."),
+#     P(91, "Arkadaşın <b>I lost my job.</b> dedi. Ne dersin?", ["I'm sorry to hear that.", "I'm glad to hear that.", "Congratulations!", "Well done!"], "Kötü habere: I'm sorry to hear that."),
+#     P(91, "Boşluğu doldur: <b>___ a great idea!</b>", ["What", "How", "So", "What's"], "What a + sıfat + isim!"),
+#     P(92, "Boşluğu doldur: <b>I ___ yoga twice a week.</b>", ["do", "play", "go", "make"], "Yoga ile do: I do yoga."),
+#     P(92, "Boşluğu doldur: <b>We go ___ at the weekend.</b>", ["cycling", "tennis", "chess", "yoga"], "-ing ile biten etkinlik go ile: go cycling."),
+#  5. Ses: 348 yeni kaydın hepsi üretimde ve ayrıca yayın klasöründen audit.py ile yeniden dinlenerek geçti. İlk seste geçmeyip başka sesle geçenler:
+#     aunt, band, blonde, both, chess, glad (6. ses), gym, quite, rude, sad, series, sport, uncle, volleyball, what kind of, Me neither, win, won,
+#     I like both, I passed my exam!, He isn't good at drawing., Who won the game?, I can't log in to the website. (9. seste, bm_george)
+#     ve d90a (bf_emma + bm_george). Uzun dinlemeler 19–22 saniye. PHON gerekmedi (geçmiş zamanda read, sıfat live / close yok).
+#  6. Ünite 13–15 dallarında aynı metinle (dolayısıyla aynı adla) üretilmiş olabilecek kayıtlar: pass (Ders 84 kartı), thewomanwholivesupstairsisanurse ve
+#     thisisthekeythatopensthedoor (Ders 80 kalıpları), iwaswalkingwhenifell (Ders 72 kalıbı). Metinler aynı olduğu için aynı ses sayılır; iki dalda farklı
+#     baytla gelip git çakışma verirse main'e önce giren dalın kaydı kalsın.
+from dsl import *
+
+WORDS = [
+ ("hair", "heır", "saç"), ("dark", "dark", "koyu; esmer"), ("blonde", "bland", "sarı (saç), sarışın; blond diye de yazılır"), ("beard", "biırd", "sakal"),
+ ("slim", "slim", "ince, zayıf"), ("pretty", "priti", "güzel, hoş"),
+ ("funny", "fani", "komik, eğlenceli"), ("shy", "şay", "utangaç"), ("rude", "ruud", "kaba"), ("honest", "anıst", "dürüst"),
+ ("lazy", "leyzi", "tembel"), ("clever", "klevır", "zeki, akıllı"), ("patient", "peyşınt", "sabırlı"), ("helpful", "helpfıl", "yardımsever"),
+ ("quite", "kvayt", "oldukça"),
+ ("grandmother", "grenmadır", "büyükanne, nine"), ("grandfather", "grenfadır", "büyükbaba, dede"), ("uncle", "ankıl", "amca, dayı"), ("aunt", "ent", "teyze, hala"), ("cousin", "kazın", "kuzen"),
+ ("What does she look like?", "vat daz şi luk layk", "(Görünüş olarak) nasıl biri?"),
+ ("She is tall and she has long dark hair.", "şi iz tol end şi hez long dark heır", "Uzun boylu ve uzun, koyu renk saçları var."),
+ ("What is he like?", "vat iz hi layk", "(Kişilik olarak) nasıl biri?"),
+ ("He is very kind and funny.", "hi iz veri kaynd end fani", "Çok nazik ve komik biri."),
+ ("She looks like her grandmother.", "şi luks layk hör grenmadır", "Büyükannesine benziyor."),
+ ("He is quite shy.", "hi iz kvayt şay", "Oldukça utangaç."),
+]
+
+READS = {
+ "r89": ("My new flatmate", [
+   "Hi Lisa! I have a new flatmate. Her name is Anna and she is from Canada. She is twenty-five and she is studying at the university here. She is tall and slim, and she has long dark hair. She looks like her mother. I saw a photo of her family yesterday.",
+   "Anna is very friendly and really clever, but she is quite shy with new people. She is also very helpful: she cooked dinner for me on Monday! The only problem: she is a bit lazy in the kitchen. She never washes the cups. Write soon, Emma"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: has, who, tall · A2: past continuous, who ilgi cümleciği, -ed / -ing sıfatı, karşılaştırma)
+ mc(0, "Boşluğu doldur: <b>My brother ___ two children.</b>", ["has", "have", "is", "are"], "He, she ile has gelir: My brother has two children.", say="My brother has two children."),
+ mc(0, "<b>Who is that woman?</b> Ne cevap verirsin?", ["She's my sister.", "She's twenty years.", "Yes, she is.", "Her is my sister."], "Who: kim. Cevap kişiyi söyler: She's my sister.", say="She's my sister."),
+ typ(0, "My sister is tall.", "“Kız kardeşim uzun boylu” cümlesini İngilizce yaz (My ile başla).", "My sister is tall. Tall: uzun boylu."),
+ mc(0, "Boşluğu doldur: <b>I was ___ when you called.</b>", ["sleeping", "slept", "sleep", "sleeps"], "O sırada süren iş: was + -ing (past continuous).", say="I was sleeping when you called."),
+ build(0, "“Üst katta yaşayan kadın hemşire” cümlesini kur.", "The woman who lives upstairs is a nurse.", ["which", "live"], "Kişi için who: the woman who lives upstairs."),
+ mc(0, "Boşluğu doldur: <b>I was ___ because the film was boring.</b>", ["bored", "boring", "tiring", "interesting"], "Kişinin hissettiği -ed (bored), ona bu hissi veren şey -ing (boring).", say="I was bored because the film was boring."),
+ au(0, "My brother is taller than me.", ["My brother is taller than me.", "My brother is older than me.", "My brother is as tall as me.", "My sister is taller than me."], "“Erkek kardeşim benden uzun” hangisi?", "Taller than: -den daha uzun."),
+ # --- 1 · Görünüş: What does she look like?
+ info(1, "Nasıl görünüyor? What does she look like?", [
+   "<b>What does she look like?</b> Görünüşünü sorar: boyu, bedeni, saçı. <b>look like</b> kalıbını Ders 75'te eşyalar için gördün (What does it look like?); insanlar için de aynısı kullanılır.",
+   "Cevapta iki fiil var: boy ve beden için <b>is</b> (She is tall. He is slim.), saç ve sakal için <b>has</b> (She has long hair. He has a beard.).",
+   "<b>hair</b> saç; tek kelimedir, -s almaz: long hair, short hair. Renkler: <b>dark</b> koyu, <b>blonde</b> sarı (blond diye de yazılır), grey kır. <b>slim</b> ince, <b>pretty</b> güzel, hoş."],
+  [("What does she look like?", "vat daz şi luk layk", "(Görünüş olarak) nasıl biri?"), ("She is tall and slim.", "şi iz tol end slim", "Uzun boylu ve ince."), ("hair", "heır", "saç"), ("She has long dark hair.", "şi hez long dark heır", "Uzun, koyu renk saçları var."), ("blonde", "bland", "sarı (saç), sarışın; blond diye de yazılır"), ("He has short blonde hair.", "hi hez şort bland heır", "Kısa sarı saçları var."), ("beard", "biırd", "sakal"), ("He has a grey beard.", "hi hez ı grey biırd", "Kır sakalı var."), ("slim", "slim", "ince, zayıf"), ("pretty", "priti", "güzel, hoş")]),
+ mc(1, "<b>What does she look like?</b> ne sorar?", ["Görünüşünü", "Kişiliğini", "Neyi sevdiğini", "Nerede olduğunu"], "Look like: görünüş. Boyunu, saçını anlatırsın.", say="What does she look like?"),
+ mc(1, "Boşluğu doldur: <b>He ___ short blonde hair.</b>", ["has", "is", "have", "does"], "Saç has ile söylenir: He has short blonde hair.", say="He has short blonde hair."),
+ mc(1, "Boşluğu doldur: <b>She ___ tall and slim.</b>", ["is", "has", "have", "does"], "Boy ve beden is ile söylenir: She is tall and slim.", say="She is tall and slim."),
+ fill(1, "Boşluğu doldur: <b>My father ___ (have) a grey beard.</b>", ["has"], "He, she ile has: My father has a grey beard.", "My father has a grey beard."),
+ fill(1, "Boşluğu doldur: <b>She has long dark ___.</b> (saç)", ["hair"], "Hair tek kelimedir; -s almaz.", "She has long dark hair."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("hair", "saç"), ("beard", "sakal"), ("slim", "ince"), ("blonde", "sarı (saç)")], "Görünüşü anlatan dört kelime."),
+ mc(1, "Hangisi doğru?", ["She has long hair.", "She has long hairs.", "She is long hair.", "She have long hair."], "Has + sıfat + hair. Hair -s almaz.", say="She has long hair."),
+ build(1, "“Uzun boylu ve uzun, koyu renk saçları var” cümlesini kur.", "She is tall and she has long dark hair.", ["have", "hairs"], "Boy is ile, saç has ile.", listen=True),
+ au(1, "He is short and he has a dark beard.", ["He is short and he has a dark beard.", "He is tall and he has a dark beard.", "He is short and he has dark hair.", "She is short and she has dark hair."], "“Kısa boylu ve koyu renk sakalı var” hangisi?", "Short: kısa boylu. Beard: sakal."),
+ typ(1, "He has a beard.", "“Sakalı var” cümlesini İngilizce yaz (He ile başla, dört kelime).", "He has a beard. Beard: b-e-a-r-d."),
+ # --- 2 · Kişilik: What is he like?
+ info(2, "Nasıl biri? What is he like?", [
+   "<b>What is he like?</b> Kişiliğini sorar: nasıl biri? Buradaki <b>like</b> “sevmek” değil, “gibi” demektir. Cevap: <b>He is very kind and funny.</b>",
+   "İyi özellikler: <b>funny</b> komik, eğlenceli · <b>honest</b> dürüst (h okunmaz: “anıst”) · <b>clever</b> zeki · <b>patient</b> sabırlı · <b>helpful</b> yardımsever.",
+   "Hoş olmayan özellikler: <b>shy</b> utangaç · <b>rude</b> kaba · <b>lazy</b> tembel."],
+  [("What is he like?", "vat iz hi layk", "(Kişilik olarak) nasıl biri?"), ("He is very kind and funny.", "hi iz veri kaynd end fani", "Çok nazik ve komik biri."), ("funny", "fani", "komik, eğlenceli"), ("honest", "anıst", "dürüst"), ("clever", "klevır", "zeki, akıllı"), ("patient", "peyşınt", "sabırlı"), ("helpful", "helpfıl", "yardımsever"), ("shy", "şay", "utangaç"), ("rude", "ruud", "kaba"), ("lazy", "leyzi", "tembel")]),
+ mc(2, "<b>What is he like?</b> ne sorar?", ["Nasıl biri olduğunu (kişiliğini)", "Neyi sevdiğini", "Görünüşünü", "Hasta olup olmadığını"], "What is he like?: nasıl biri? Like burada “gibi” demektir.", say="What is he like?"),
+ mc(2, "<b>What is she like?</b> sorusuna uygun cevap hangisi?", ["She is very patient and helpful.", "She likes coffee.", "She has long dark hair.", "She is fine, thanks."], "Kişiliği soruluyor: patient, helpful gibi sıfatlarla cevap verilir.", say="She is very patient and helpful."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("funny", "komik"), ("honest", "dürüst"), ("lazy", "tembel"), ("rude", "kaba")], "Kişiliği anlatan dört sıfat."),
+ mc(2, "Arkadaşın herkese yardım eder. O nasıl biridir?", ["helpful", "rude", "lazy", "shy"], "Helpful: yardımsever.", say="helpful"),
+ mc(2, "<b>He never says thank you or please.</b> O nasıl biri?", ["rude", "patient", "honest", "clever"], "Teşekkür etmeyen, lütfen demeyen biri kabadır: rude.", say="He never says thank you or please."),
+ fill(2, "Boşluğu doldur: <b>My teacher is very ___.</b> (sabırlı)", ["patient"], "Patient: sabırlı. Okunuşu “peyşınt”.", "My teacher is very patient."),
+ build(2, "“Erkek kardeşim biraz tembel ama çok komik” cümlesini kur.", "My brother is a bit lazy but very funny.", ["has", "and"], "A bit: biraz. But: ama."),
+ au(2, "My friend is honest and clever.", ["My friend is honest and clever.", "My friend is honest and lazy.", "My flatmate is honest and clever.", "My friend is funny and clever."], "“Arkadaşım dürüst ve zeki” hangisi?", "Honest: “anıst”, h okunmaz."),
+ typ(2, "He is very funny.", "“Çok komik biri” cümlesini İngilizce yaz (He ile başla).", "He is very funny. Funny: iki n ile.", ans=["He is very funny", "He's very funny"]),
+ # --- 3 · quite, very, really · look like
+ info(3, "Ne kadar? a bit, quite, very, really", [
+   "Sıfatın gücünü ayarlarsın: <b>a bit</b> biraz · <b>quite</b> oldukça · <b>very</b> çok · <b>really</b> gerçekten çok. Hepsi sıfattan önce gelir: <b>He is quite shy.</b>",
+   "Hoş olmayan bir özelliği yumuşatmak için çoğu zaman <b>a bit</b> kullanılır: <b>He is a bit lazy.</b> <b>quite</b> (oldukça) ile <b>quiet</b> (sessiz) karıştırılmasın.",
+   "<b>look like</b> + kişi: birine benzemek. <b>She looks like her mother.</b> Annesine benziyor. She ile looks olur (-s)."],
+  [("quite", "kvayt", "oldukça"), ("He is quite shy.", "hi iz kvayt şay", "Oldukça utangaç."), ("She is really clever.", "şi iz riıli klevır", "Gerçekten çok zeki."), ("He is a bit lazy.", "hi iz ı bit leyzi", "Biraz tembel."), ("She looks like her mother.", "şi luks layk hör madır", "Annesine benziyor."), ("You look like your father.", "yu luk layk yur fadır", "Babana benziyorsun.")]),
+ mc(3, "<b>He is quite shy</b> ne demek?", ["Oldukça utangaç", "Hiç utangaç değil", "Utangaç değil, sessiz", "Gerçekten çok kaba"], "Quite: oldukça.", say="He is quite shy."),
+ mc(3, "En güçlüden en zayıfa doğru hangi sıra doğru?", ["really · very · quite · a bit", "a bit · quite · very · really", "quite · really · a bit · very", "very · a bit · really · quite"], "Really gerçekten çok, very çok, quite oldukça, a bit biraz."),
+ mc(3, "Boşluğu doldur: <b>She ___ like her mother.</b>", ["looks", "look", "is look", "looking"], "Benzemek: look like. She ile looks.", say="She looks like her mother."),
+ fill(3, "Boşluğu doldur: <b>Tom ___ (look) like his father.</b>", ["looks"], "Tom (he) ile fiil -s alır: looks.", "Tom looks like his father."),
+ fill(3, "Boşluğu doldur: <b>He is ___ clever.</b> (gerçekten çok)", ["really"], "Really: gerçekten çok. Sıfattan önce gelir.", "He is really clever."),
+ mc(3, "<b>quite</b> ile <b>quiet</b> aynı kelime mi?", ["Hayır: quite oldukça, quiet sessiz", "Evet, ikisi de sessiz demek", "Evet, ikisi de oldukça demek", "Hayır: quite sessiz, quiet oldukça"], "Quite “kvayt”: oldukça. Quiet “kvayıt”: sessiz."),
+ build(3, "“Oldukça utangaç ama çok nazik” cümlesini kur.", "She is quite shy but very kind.", ["quiet", "has"], "Quite: oldukça. Kind: nazik."),
+ au(3, "He is a bit lazy, but he is really clever.", ["He is a bit lazy, but he is really clever.", "He is a bit shy, but he is really clever.", "He is quite lazy, but he is really clever.", "He is a bit lazy, but he is really funny."], "“Biraz tembel ama gerçekten çok zeki” hangisi?", "A bit lazy: biraz tembel. Really clever: gerçekten çok zeki."),
+ typ(3, "She looks like her mother.", "“Annesine benziyor” cümlesini İngilizce yaz (She ile başla).", "She looks like her mother. She ile looks."),
+ # --- 4 · Büyük aile
+ info(4, "Büyük aile", [
+   "Aileni Ders 27'de öğrendin. Şimdi büyük aile: <b>grandmother</b> büyükanne, <b>grandfather</b> büyükbaba. Okunuşta d çoğu zaman duyulmaz: “grenmadır”.",
+   "İngilizcede amca ile dayı aynı kelimedir: <b>uncle</b>. Teyze ile hala da öyle: <b>aunt</b>. <b>cousin</b> kuzen; kız da olabilir, erkek de.",
+   "Birini anlatırken öğrendiklerini birleştirirsin: <b>My uncle is tall and he has a beard.</b>"],
+  [("grandmother", "grenmadır", "büyükanne, nine"), ("grandfather", "grenfadır", "büyükbaba, dede"), ("She looks like her grandmother.", "şi luks layk hör grenmadır", "Büyükannesine benziyor."), ("uncle", "ankıl", "amca, dayı"), ("aunt", "ent", "teyze, hala"), ("cousin", "kazın", "kuzen"), ("My uncle is tall and he has a beard.", "may ankıl iz tol end hi hez ı biırd", "Amcam uzun boylu ve sakallı."), ("My cousin is quite shy.", "may kazın iz kvayt şay", "Kuzenim oldukça utangaç.")]),
+ mc(4, "<b>Uncle</b> ne demek?", ["Amca ya da dayı", "Teyze ya da hala", "Kuzen", "Dede"], "Uncle: amca ya da dayı. İngilizcede ikisi aynı kelimedir.", say="uncle"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("grandmother", "büyükanne"), ("grandfather", "büyükbaba"), ("aunt", "teyze, hala"), ("cousin", "kuzen")], "Büyük ailenin dört kelimesi."),
+ mc(4, "Annenin kız kardeşi senin neyin olur?", ["aunt", "uncle", "cousin", "sister"], "Teyze: aunt. Halaya da aunt denir.", say="aunt"),
+ mc(4, "Amcanın oğlu senin neyin olur?", ["cousin", "uncle", "brother", "son"], "Cousin: kuzen.", say="cousin"),
+ fill(4, "Boşluğu doldur: <b>My mother's father is my ___.</b>", ["grandfather"], "Annenin babası: büyükbaba, grandfather.", "My mother's father is my grandfather."),
+ fill(4, "Boşluğu doldur: <b>My aunt ___ (have) two children.</b>", ["has"], "My aunt (she) ile has.", "My aunt has two children."),
+ au(4, "My grandmother is eighty and she has grey hair.", ["My grandmother is eighty and she has grey hair.", "My grandmother is eighteen and she has grey hair.", "My grandfather is eighty and he has grey hair.", "My grandmother is eighty and she has dark hair."], "“Büyükannem seksen yaşında ve saçları kır” hangisi?", "Eighty: seksen. Eighteen: on sekiz."),
+ build(4, "“Büyükanneme benziyorum” cümlesini kur.", "I look like my grandmother.", ["looks", "her"], "I ile look (‑s yok): I look like…"),
+ typ(4, "My uncle is very patient.", "“Amcam çok sabırlıdır” cümlesini İngilizce yaz (My ile başla).", "My uncle is very patient. Patient: p-a-t-i-e-n-t."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What does she look like?", "vat daz şi luk layk", "(Görünüş olarak) nasıl biri?"), ("She is tall and she has long dark hair.", "şi iz tol end şi hez long dark heır", "Uzun boylu ve uzun, koyu renk saçları var."), ("What is he like?", "vat iz hi layk", "(Kişilik olarak) nasıl biri?"), ("He is very kind and funny.", "hi iz veri kaynd end fani", "Çok nazik ve komik biri.")]),
+ order(5, "Fotoğraftaki kişiyi soran konuşmayı sıraya diz.", ["Who is this in the photo?", "That's my cousin, Anna.", "She's very pretty. What is she like?", "She's really funny, but she's quite shy.", "She looks like you!", "Yes, everybody says that."], "Önce kim olduğu, sonra nasıl biri olduğu, en sonda benzerlik.", say="@d89"),
+ read("r89", mc(5, "Anna nasıl görünüyor?", ["Uzun boylu, ince; uzun, koyu renk saçlı", "Kısa boylu; sarı saçlı", "Uzun boylu; kısa, koyu renk saçlı", "İnce; kır saçlı"], "She is tall and slim, and she has long dark hair.")),
+ read("r89", mc(5, "Emma'ya göre Anna'nın tek kusuru ne?", ["Mutfakta biraz tembel", "Yeni insanlara karşı kaba", "Hiç yardım etmiyor", "Çok gürültücü"], "The only problem: she is a bit lazy in the kitchen.")),
+ read("r89", fill(5, "Metne göre boşluğu doldur: <b>Anna is quite ___ with new people.</b>", ["shy"], "She is quite shy with new people: yeni insanlarla oldukça utangaç.", "Anna is quite shy with new people.")),
+ lau(5, "@d89a", "Dinle. David'in kardeşi nasıl görünüyor?", "David <b>He's tall and he has short blonde hair. He has a beard too.</b> dedi. Kardeşi nasıl görünüyor?", ["Uzun boylu, kısa sarı saçlı, sakallı", "Kısa boylu, uzun koyu renk saçlı", "Uzun boylu, kısa koyu renk saçlı, sakalsız", "Kısa boylu, sarı saçlı, sakallı"], "Tall: uzun boylu. Short blonde hair: kısa sarı saç. Beard: sakal.", ll=True),
+ lau(5, "@d89a", "Yeniden dinle. Kardeşi nasıl biri?", "David <b>He's really funny and very helpful.</b> dedi. Kardeşi nasıl biri?", ["Gerçekten komik ve çok yardımsever", "Çok sabırlı ve dürüst", "Biraz tembel ama zeki", "Çok kaba ve sessiz"], "Funny: komik. Helpful: yardımsever.", ll=True),
+ lau(5, "@d89a", "Son kez dinle. Kardeşi yeni insanlarla nasıl?", "David <b>But he's a bit shy with new people.</b> dedi. Kardeşi yeni insanlarla nasıl?", ["Biraz utangaç", "Çok konuşkan", "Biraz kaba", "Çok sabırsız"], "A bit shy: biraz utangaç.", ll=True, tr=True),
+ mc(5, "Birini doğru anlatan hangisi?", ["My aunt is quite short and she has grey hair. She is really patient.", "My aunt is quite short and she is grey hair. She has really patient.", "My aunt has quite short and she has grey hairs. She is really patient.", "My aunt is quite short and she have grey hair. She really patient."], "Boy is ile, saç has ile; hair -s almaz. Artık birinin hem görünüşünü hem kişiliğini anlatabiliyorsun.", say="My aunt is quite short and she has grey hair. She is really patient."),
+]
+
+LESSON = lesson(89, "Nasıl biri?", "görünüş: What does she look like? · kişilik: What is he like? · quite, really · büyük aile",
+  ["Tekrar · Ders 1–88", "89.1 · Görünüş: What does she look like?", "89.2 · Kişilik: What is he like?", "89.3 · quite, very, really · look like", "89.4 · Büyük aile", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–88'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d89": [("f", "Who is this in the photo?"), ("m", "That's my cousin, Anna."), ("f", "She's very pretty. What is she like?"), ("m", "She's really funny, but she's quite shy."), ("f", "She looks like you!"), ("m", "Yes, everybody says that.")],
+ "d89a": [("f", "Hi David. Is your brother coming to the party tonight?"), ("m", "Yes. Have you met him?"), ("f", "No, I haven't. What does he look like?"), ("m", "He's tall and he has short blonde hair. He has a beard too."), ("f", "And what is he like?"), ("m", "He's really funny and very helpful. But he's a bit shy with new people."), ("f", "Great. I'll say hello to him.")],
+}
