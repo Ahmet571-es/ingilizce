@@ -1,0 +1,118 @@
+from dsl import *
+
+WORDS = [
+ ("check in", "çek in", "check-in yapmak (havaalanında, otelde kayıt)", "I'd like to check in, please."), ("boarding pass", "bording paas", "biniş kartı"),
+ ("luggage", "lagic", "bagaj (sayılamaz)"), ("hand luggage", "hend lagic", "kabin bagajı"), ("weigh", "vey", "tartmak; ağırlığında olmak", "Can you weigh my suitcase?"),
+ ("aisle", "ayl", "koridor (uçakta, otobüste)", "an aisle seat"), ("terminal", "törminıl", "terminal"), ("pack", "pek", "bavul hazırlamak, toplamak"),
+ ("passenger", "pesincır", "yolcu"), ("connecting flight", "kınekting flayt", "aktarmalı uçuş, bağlantılı uçuş"),
+ ("hate", "heyt", "nefret etmek"), ("mind", "maynd", "sakınca görmek (I don't mind: fark etmez)", "I don't mind."),
+ ("security", "sikyurıti", "güvenlik kontrolü"), ("passport control", "paaspoort kıntroul", "pasaport kontrolü"), ("customs", "kastımz", "gümrük"),
+ ("boarding", "bording", "uçağa biniş"), ("announcement", "ınaunsmınt", "anons, duyuru"), ("land", "lend", "(uçak) inmek", "The plane lands at eleven."),
+ ("take off", "teyk of", "(uçak) kalkmak, havalanmak", "The plane takes off at nine."),
+ ("I'd like to check in, please.", "ayd layk tu çek in, pliiz", "Check-in yapmak istiyorum, lütfen."),
+ ("Would you like a window seat or an aisle seat?", "vud yu layk ı vindou siit or en ayl siit", "Cam kenarı mı, koridor tarafı mı istersiniz?"),
+ ("I enjoy travelling.", "ay incoy treveling", "Seyahat etmekten zevk alırım."),
+ ("I don't mind waiting.", "ay dount maynd veyting", "Beklemek benim için sorun değil."),
+ ("I forgot to bring my charger.", "ay forgat tu bring may çarcır", "Şarj aletimi getirmeyi unuttum."),
+ ("I came here to study.", "ay keym hiır tu stadi", "Buraya okumak için geldim."),
+ ("Boarding starts at ten.", "bording starts et ten", "Biniş saat onda başlar."),
+]
+
+READS = {
+ "r85": ("My first flight to Canada", [
+   "Last month I flew to Toronto to start my course at a university. I packed my suitcase the night before, but in the morning I forgot to bring my charger! At the airport I checked in and the woman weighed my suitcase. It weighed twenty-four kilos. I asked for an aisle seat because I don't like sitting next to the window.",
+   "After security and passport control, I waited at the gate for an hour. I don't mind waiting, so I listened to music. The plane took off at ten and landed in Toronto at one in the afternoon. I enjoyed the flight!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: can, bought, like + -ing · A2: caught, direct, the right way, yours)
+ mc(0, "Boşluğu doldur: <b>Can I ___ by card?</b>", ["pay", "to pay", "paying", "pays"], "Can'den sonra fiil yalın gelir: Can I pay…? Bu derste to ve -ing'in hangi fiillerden sonra geldiğini öğreneceksin.", say="Can I pay by card?"),
+ au(0, "I bought a ticket yesterday.", ["I bought a ticket yesterday.", "I bought two tickets yesterday.", "I booked a ticket yesterday.", "I bought a ticket today."], "“Dün bir bilet aldım” hangisi?", "Buy → bought. Book: ayırtmak."),
+ mc(0, "Boşluğu doldur: <b>I like ___ to music.</b>", ["listening", "listens", "listened", "listen"], "like + -ing: I like listening to music.", say="I like listening to music."),
+ fill(0, "Boşluğu doldur: <b>I ___ (catch) the eight o'clock bus.</b> Yetiştim.", ["caught"], "Catch → caught.", "I caught the eight o'clock bus."),
+ typ(0, "Is it a direct train?", "“Direkt tren mi?” cümlesini İngilizce yaz (beş kelime).", "Is it a direct train? Direct: aktarmasız."),
+ mc(0, "<b>Is this the right way to the airport?</b> ne demek?", ["Havaalanına giden doğru yol bu mu?", "Havaalanı sağda mı?", "Havaalanına yürüyerek gidilir mi?", "Havaalanı buraya uzak mı?"], "The right way: doğru yol.", say="Is this the right way to the airport?"),
+ mc(0, "Bu bavul senin mi? <b>Is this suitcase ___?</b>", ["yours", "your", "you", "yourself"], "Yours: seninki. Arkasından isim gelmez.", say="Is this suitcase yours?"),
+ # --- 1 · Check-in
+ info(1, "Check-in: biniş kartı, bagaj, koltuk", [
+   "Havaalanına gelince önce check-in yaparsın: <b>I'd like to check in, please.</b> Görevli pasaportunu ister ve <b>boarding pass</b>, yani biniş kartı verir. Otele girerken de check in denir.",
+   "Bavullar: <b>luggage</b> bagaj. Sayılamaz; “luggages” denmez. <b>hand luggage</b> kabin bagajı. Görevli bavulunu tartar: <b>weigh</b>. <b>Can you weigh my suitcase?</b> · <b>It weighs twenty kilos.</b> Yirmi kilo geliyor.",
+   "Koltuk sorusu: <b>Would you like a window seat or an aisle seat?</b> Window seat cam kenarı, aisle seat koridor tarafı. Aisle “ayl” okunur; s okunmaz.",
+   "İki kelime daha: <b>terminal</b> terminal; <b>pack</b> bavul hazırlamak. <b>I packed my suitcase last night.</b>"],
+  [("I'd like to check in, please.", "ayd layk tu çek in, pliiz", "Check-in yapmak istiyorum, lütfen."), ("boarding pass", "bording paas", "biniş kartı"), ("luggage", "lagic", "bagaj"), ("hand luggage", "hend lagic", "kabin bagajı"), ("Can you weigh my suitcase?", "ken yu vey may suutkeys", "Bavulumu tartar mısınız?"), ("It weighs twenty kilos.", "it veyz tventi kiilouz", "Yirmi kilo geliyor."), ("Would you like a window seat or an aisle seat?", "vud yu layk ı vindou siit or en ayl siit", "Cam kenarı mı, koridor tarafı mı istersiniz?"), ("terminal", "törminıl", "terminal"), ("I packed my suitcase last night.", "ay pekt may suutkeys laast nayt", "Bavulumu dün gece hazırladım.")]),
+ mc(1, "<b>I'd like to check in, please</b> ne demek?", ["Check-in yapmak istiyorum, lütfen", "Biniş kartımı istiyorum, lütfen", "Bavulumu tartar mısınız?", "Uçuşum iptal mi?"], "Check in: havaalanında ya da otelde kayıt yaptırmak.", say="I'd like to check in, please."),
+ mc(1, "Görevli <b>Window or aisle?</b> diye soruyor. Koridor tarafında oturmak istiyorsun. Ne dersin?", ["An aisle seat, please.", "A window seat, please.", "A hand seat, please.", "A boarding seat, please."], "Aisle seat: koridor tarafındaki koltuk. Aisle sesli harfle başlar: an aisle seat.", say="An aisle seat, please."),
+ fill(1, "Boşluğu doldur: <b>Here is your ___ pass.</b> (biniş kartı)", ["boarding"], "Boarding pass: biniş kartı.", "Here is your boarding pass."),
+ fill(1, "Boşluğu doldur: <b>It ___ (weigh) twenty-three kilos.</b>", ["weighs"], "It ile -s: weighs. Weigh “vey” okunur; gh okunmaz.", "It weighs twenty-three kilos."),
+ au(1, "This is my hand luggage.", ["This is my hand luggage.", "This is my luggage.", "This is my boarding pass.", "This is her hand luggage."], "“Bu benim kabin bagajım” hangisi?", "Hand luggage: kabin bagajı."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("boarding pass", "biniş kartı"), ("luggage", "bagaj"), ("aisle seat", "koridor koltuğu"), ("weigh", "tartmak")], "Dördü de check-in'de duyulur."),
+ build(1, "“Bavulumu dün gece hazırladım” cümlesini kur.", "I packed my suitcase last night.", ["pack", "yesterday"], "Pack → packed: düzenli fiil."),
+ typ(1, "I'd like to check in, please.", "“Check-in yapmak istiyorum, lütfen” cümlesini İngilizce yaz (I'd like ile başla).", "I'd like to check in, please.", ans=["I'd like to check in, please", "I would like to check in, please"]),
+ mc(1, "Hangisi doğru?", ["I have two pieces of luggage.", "I have two luggages.", "I have two luggage.", "I have a two luggage."], "Luggage sayılamaz, -s almaz. Sayarken two pieces of luggage ya da two suitcases denir.", say="I have two pieces of luggage."),
+ # --- 2 · Fiil + to
+ info(2, "Fiil + to: want to, plan to, decide to, hope to, forget to", [
+   "Bazı fiillerden sonra ikinci fiil <b>to</b> ile gelir. Bunların bir kısmını biliyorsun: <b>want to</b>, <b>need to</b>, <b>would like to</b>. <b>I want to sit next to the window.</b>",
+   "Aynı kurala uyan dört fiil daha: <b>plan to</b> planlamak, <b>decide to</b> karar vermek, <b>hope to</b> ummak, <b>forget to</b> unutmak. <b>I forgot to bring my charger.</b> Şarj aletimi getirmeyi unuttum.",
+   "to'dan sonra fiil hep yalın hâldedir; -s, -ed, -ing almaz: <b>She decided to stay.</b> (to stayed değil).",
+   "İki yeni kelime: <b>passenger</b> yolcu, <b>connecting flight</b> aktarmalı uçuş. <b>I need to catch a connecting flight.</b>"],
+  [("I want to sit next to the window.", "ay vant tu sit nekst tu dı vindou", "Cam kenarında oturmak istiyorum."), ("We're planning to visit Paris.", "vir pleening tu vizit peris", "Paris'i ziyaret etmeyi planlıyoruz."), ("She decided to stay.", "şi disaydıd tu stey", "Kalmaya karar verdi."), ("I hope to see you soon.", "ay houp tu sii yu suun", "Seni yakında görmeyi umuyorum."), ("I forgot to bring my charger.", "ay forgat tu bring may çarcır", "Şarj aletimi getirmeyi unuttum."), ("passenger", "pesincır", "yolcu"), ("connecting flight", "kınekting flayt", "aktarmalı uçuş"), ("I need to catch a connecting flight.", "ay niid tu keç ı kınekting flayt", "Aktarmalı bir uçuşa yetişmem gerek.")]),
+ mc(2, "<b>I forgot to bring my charger</b> ne demek?", ["Şarj aletimi getirmeyi unuttum", "Şarj aletimi kaybettim", "Şarj aletimi getirmem gerek", "Şarj aletimi getirdim"], "Forget to: …meyi unutmak.", say="I forgot to bring my charger."),
+ mc(2, "Boşluğu doldur: <b>We decided ___ a taxi.</b>", ["to take", "taking", "take", "took"], "Decide to + yalın fiil.", say="We decided to take a taxi."),
+ fill(2, "Boşluğu doldur: <b>I hope ___ (see) you in London.</b>", ["to see"], "Hope to + yalın fiil: to see.", "I hope to see you in London."),
+ fill(2, "Boşluğu doldur: <b>She's planning to ___ (visit) Canada next year.</b>", ["visit"], "to'dan sonra fiil yalın kalır: to visit.", "She's planning to visit Canada next year."),
+ au(2, "I need to catch a connecting flight.", ["I need to catch a connecting flight.", "I need to catch a direct flight.", "I want to catch a connecting flight.", "I need to check a connecting flight."], "“Aktarmalı bir uçuşa yetişmem gerek” hangisi?", "Connecting flight: aktarmalı uçuş."),
+ build(2, "“Kalmaya karar verdi” cümlesini kur.", "She decided to stay.", ["staying", "stayed"], "Decide to + yalın fiil: decided to stay."),
+ typ(2, "I forgot to bring my passport.", "“Pasaportumu getirmeyi unuttum” cümlesini İngilizce yaz (altı kelime).", "I forgot to bring my passport. Forget → forgot."),
+ mc(2, "Hangisi YANLIŞ?", ["He wants to visiting his family.", "He wants to visit his family.", "He would like to visit his family.", "He needs to visit his family."], "to'dan sonra fiil yalın gelir: to visit."),
+ mc(2, "Boşluğu doldur: <b>All ___ must show their passports.</b> (yolcular)", ["passengers", "passenger", "passports", "guests"], "Passenger: yolcu. Çoğulu passengers.", say="All passengers must show their passports."),
+ # --- 3 · Fiil + -ing
+ info(3, "Fiil + -ing: enjoy, love, hate, don't mind, finish", [
+   "Bazı fiillerden sonra ikinci fiil <b>-ing</b> alır. like + -ing'i A1'den biliyorsun: <b>I like reading.</b> Aynı kurala uyanlar: <b>love</b> çok sevmek, <b>enjoy</b> zevk almak, <b>hate</b> nefret etmek, <b>finish</b> bitirmek.",
+   "<b>I enjoy travelling.</b> Seyahat etmekten zevk alırım. <b>I hate flying.</b> Uçmaktan nefret ederim. <b>Have you finished packing?</b> Bavulunu hazırlamayı bitirdin mi?",
+   "<b>I don't mind</b>: benim için sorun değil, fark etmez. <b>I don't mind waiting.</b> Beklemek benim için sorun değil.",
+   "Dikkat: enjoy, finish ve don't mind'dan sonra to gelmez: <b>I enjoy travelling.</b> (to travel değil). Travel'ın -ing hâli İngiliz yazımında çift l ile yazılır: travelling."],
+  [("I enjoy travelling.", "ay incoy treveling", "Seyahat etmekten zevk alırım."), ("hate", "heyt", "nefret etmek"), ("I hate flying.", "ay heyt flaying", "Uçmaktan nefret ederim."), ("mind", "maynd", "sakınca görmek"), ("I don't mind waiting.", "ay dount maynd veyting", "Beklemek benim için sorun değil."), ("Have you finished packing?", "hev yu finişt peking", "Bavul hazırlamayı bitirdin mi?"), ("She loves walking in the city.", "şi lavz vooking in dı siti", "Şehirde yürümeyi çok sever.")]),
+ mc(3, "<b>I don't mind waiting</b> ne demek?", ["Beklemek benim için sorun değil", "Beklemekten nefret ederim", "Beklemeyi unuttum", "Beklemek zorunda değilim"], "I don't mind: benim için sorun değil, fark etmez.", say="I don't mind waiting."),
+ mc(3, "Boşluğu doldur: <b>I enjoy ___ new places.</b>", ["visiting", "to visit", "visit", "visited"], "Enjoy + -ing.", say="I enjoy visiting new places."),
+ fill(3, "Boşluğu doldur: <b>I hate ___ (fly).</b>", ["flying"], "Hate + -ing: flying.", "I hate flying."),
+ fill(3, "Boşluğu doldur: <b>Have you finished ___ (pack)?</b>", ["packing"], "Finish + -ing: packing.", "Have you finished packing?"),
+ au(3, "My sister loves travelling.", ["My sister loves travelling.", "My sister hates travelling.", "My sister loves cooking.", "My brother loves travelling."], "“Kız kardeşim seyahat etmeyi çok sever” hangisi?", "Loves: çok sever. Hates: nefret eder."),
+ build(3, "“Ailemle seyahat etmekten zevk alırım” cümlesini kur.", "I enjoy travelling with my family.", ["to", "travel"], "Enjoy + -ing: enjoy travelling.", listen=True),
+ typ(3, "I don't mind waiting.", "“Beklemek benim için sorun değil” cümlesini İngilizce yaz (I don't mind ile başla).", "I don't mind waiting.", ans=["I don't mind waiting", "I do not mind waiting"]),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("hate", "nefret etmek"), ("mind", "sakınca görmek"), ("enjoy", "zevk almak"), ("pack", "bavul hazırlamak")], "Hate, mind ve enjoy'dan sonra ikinci fiil -ing alır."),
+ mc(3, "Hangisi doğru?", ["I enjoy flying, but I hate waiting at the airport.", "I enjoy to fly, but I hate wait at the airport.", "I enjoy fly, but I hate to waiting at the airport.", "I enjoying flying, but I hating waiting at the airport."], "Enjoy + -ing, hate + -ing.", say="I enjoy flying, but I hate waiting at the airport."),
+ # --- 4 · Amaç: to · güvenlik, gümrük, kalkış, iniş
+ info(4, "Neden? to + fiil · güvenlik, gümrük, kalkış, iniş", [
+   "Bir şeyi neden yaptığını <b>to</b> + fiil ile söylersin: <b>I came here to study.</b> Buraya okumak için geldim. <b>I went to the bank to open an account.</b> Türkçedeki “-mek için”.",
+   "Havaalanında sırayla: <b>security</b> güvenlik kontrolü, <b>passport control</b> pasaport kontrolü; inince <b>customs</b> gümrük. <b>Go through security.</b>",
+   "Uçak: <b>take off</b> kalkmak, havalanmak; <b>land</b> inmek. <b>The plane takes off at nine and lands at eleven.</b> · <b>boarding</b> uçağa biniş: <b>Boarding starts at ten.</b> · <b>announcement</b> anons: <b>Listen to the announcement.</b>"],
+  [("I came here to study.", "ay keym hiır tu stadi", "Buraya okumak için geldim."), ("I went to the bank to open an account.", "ay vent tu dı benk tu oupın en ıkaunt", "Hesap açmak için bankaya gittim."), ("security", "sikyurıti", "güvenlik kontrolü"), ("passport control", "paaspoort kıntroul", "pasaport kontrolü"), ("customs", "kastımz", "gümrük"), ("The plane takes off at nine.", "dı pleyn teyks of et nayn", "Uçak dokuzda kalkar."), ("The plane lands at eleven.", "dı pleyn lendz et ilevın", "Uçak on birde iner."), ("Boarding starts at ten.", "bording starts et ten", "Biniş saat onda başlar."), ("announcement", "ınaunsmınt", "anons, duyuru")]),
+ mc(4, "<b>I came here to study</b> ne demek?", ["Buraya okumak için geldim", "Buraya gelip okumaya başladım", "Burada okumak istiyorum", "Buraya okuldan geldim"], "to + fiil: -mek için.", say="I came here to study."),
+ mc(4, "Boşluğu doldur: <b>I went to the pharmacy ___ buy some medicine.</b>", ["to", "for", "because", "so"], "Amaç: to + fiil. Fiilden önce for kullanılmaz.", say="I went to the pharmacy to buy some medicine."),
+ fill(4, "Boşluğu doldur: <b>The plane ___ off at six thirty.</b> (kalkar)", ["takes"], "Take off: (uçak) kalkmak. The plane = it: takes off.", "The plane takes off at six thirty."),
+ fill(4, "Boşluğu doldur: <b>___ starts at ten.</b> (Biniş)", ["Boarding"], "Boarding: uçağa biniş.", "Boarding starts at ten."),
+ au(4, "Please go through security.", ["Please go through security.", "Please go through passport control.", "Please go to security.", "Please go through customs."], "“Lütfen güvenlik kontrolünden geçin” hangisi?", "Security: güvenlik kontrolü. Through: içinden geçerek."),
+ build(4, "“Buraya iş bulmak için geldim” cümlesini kur.", "I came here to find a job.", ["for", "finding"], "Amaç: to + yalın fiil."),
+ typ(4, "The plane lands at eleven.", "“Uçak saat on birde iner” cümlesini İngilizce yaz (beş kelime).", "The plane lands at eleven. Land: inmek.", ans=["The plane lands at eleven", "The plane lands at 11"]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("security", "güvenlik kontrolü"), ("customs", "gümrük"), ("land", "inmek"), ("take off", "kalkmak (uçak)")], "Land ile take off zıt anlamlıdır."),
+ mc(4, "Anons: <b>The flight to London is now boarding at gate twelve.</b> Ne yapmalısın?", ["On iki numaralı kapıya gitmelisin; biniş başladı", "Bavulunu tartmalısın", "Gümrükten geçmelisin", "Gişeye gitmelisin; uçuş iptal"], "Is now boarding: biniş şimdi başladı. Gate twelve: on iki numaralı kapı."),
+ # --- 5 · Karma tekrar
+ rep(5, [("I'd like to check in, please.", "ayd layk tu çek in, pliiz", "Check-in yapmak istiyorum, lütfen."), ("Would you like a window seat or an aisle seat?", "vud yu layk ı vindou siit or en ayl siit", "Cam kenarı mı, koridor tarafı mı istersiniz?"), ("I don't mind waiting.", "ay dount maynd veyting", "Beklemek benim için sorun değil."), ("I came here to study.", "ay keym hiır tu stadi", "Buraya okumak için geldim.")]),
+ order(5, "Check-in'deki konuşmayı sıraya diz.", ["Good morning. Can I see your passport, please?", "Here you are. I'd like to check in.", "Would you like a window seat or an aisle seat?", "A window seat, please. I enjoy looking out of the window.", "Here is your boarding pass. Boarding starts at nine forty.", "Thank you very much."], "Pasaport, check-in isteği, koltuk sorusu, cevap, biniş kartı, en sonda teşekkür.", say="@d85"),
+ read("r85", mc(5, "Metni yazan kişi neden Toronto'ya uçtu?", ["Üniversitede kursuna başlamak için", "Ailesini ziyaret etmek için", "İş görüşmesine gitmek için", "Tatil yapmak için"], "I flew to Toronto to start my course at a university: amaç bildiren to.")),
+ read("r85", mc(5, "Neden koridor tarafındaki koltuğu istedi?", ["Cam kenarında oturmayı sevmiyor", "Cam kenarı doluydu", "Uçmaktan nefret ediyor", "Kabin bagajı büyüktü"], "I don't like sitting next to the window.")),
+ read("r85", fill(5, "Metne göre boşluğu doldur: <b>In the morning he forgot to ___ his charger.</b>", ["bring"], "I forgot to bring my charger: to'dan sonra fiil yalın.", "In the morning he forgot to bring his charger.")),
+ lau(5, "@d85a", "Dinle. Anons hangi uçuş için?", "Anonsta <b>all passengers on the flight to New York</b> denildi. Hangi uçuş?", ["New York uçuşu", "Londra uçuşu", "Toronto uçuşu", "Paris uçuşu"], "The flight to New York: New York uçuşu.", ll=True),
+ lau(5, "@d85a", "Yeniden dinle. Uçak saat kaçta kalkacak, biniş nerede?", "Anonsta <b>The plane will now take off at four fifteen. Boarding starts at three forty-five at gate twenty-one</b> denildi.", ["4.15'te kalkacak; biniş 21 numaralı kapıda", "3.45'te kalkacak; biniş 21 numaralı kapıda", "4.15'te kalkacak; biniş 12 numaralı kapıda", "4.50'de kalkacak; biniş 20 numaralı kapıda"], "Take off at four fifteen: 4.15'te kalkış. Gate twenty-one: 21 numaralı kapı.", ll=True),
+ lau(5, "@d85a", "Son kez dinle. Aktarmalı uçuşu olan yolcular ne yapmalı?", "Anonsta <b>Passengers with connecting flights, please go to the information desk</b> denildi.", ["Danışma masasına gitmeli", "Kapıda beklemeli", "Gümrükten geçmeli", "Yeni bilet almalı"], "Information desk: danışma masası.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("passenger", "yolcu"), ("announcement", "anons"), ("terminal", "terminal"), ("connecting flight", "aktarmalı uçuş")], "Dördü de havaalanında karşına çıkar."),
+ mc(5, "Doğru kurulmuş hangisi?", ["I came here to study. I enjoy living abroad, but I forgot to bring my winter coat.", "I came here for study. I enjoy to live abroad, but I forgot bringing my winter coat.", "I came here to studying. I enjoy live abroad, but I forgot to brought my winter coat.", "I came here study. I enjoying living abroad, but I forget to bring my winter coat yesterday."], "Amaç: to study. Enjoy + -ing. Forget to + yalın fiil. Artık havaalanındaki işlerini İngilizce yapabiliyorsun.", say="I came here to study. I enjoy living abroad, but I forgot to bring my winter coat."),
+]
+
+LESSON = lesson(85, "Havaalanında", "fiil + to · fiil + -ing · amaç bildiren to · check-in, güvenlik, biniş",
+  ["Tekrar · Ders 1–84", "85.1 · Check-in", "85.2 · Fiil + to", "85.3 · Fiil + -ing", "85.4 · Amaç: to · güvenlik ve biniş", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–84'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d85": [("f", "Good morning. Can I see your passport, please?"), ("m", "Here you are. I'd like to check in."), ("f", "Would you like a window seat or an aisle seat?"), ("m", "A window seat, please. I enjoy looking out of the window."), ("f", "Here is your boarding pass. Boarding starts at nine forty."), ("m", "Thank you very much.")],
+ "d85a": [("f", "Good afternoon. This is an announcement for all passengers on the flight to New York. The flight is delayed. The plane will now take off at four fifteen. Boarding starts at three forty-five at gate twenty-one. Please have your passport and boarding pass ready. Passengers with connecting flights, please go to the information desk. Thank you.")],
+}

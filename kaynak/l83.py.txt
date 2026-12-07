@@ -1,0 +1,123 @@
+from dsl import *
+
+WORDS = [
+ ("into", "intu", "içine", "Go into the station."), ("out of", "aut ıv", "içinden dışarı", "Come out of the station."),
+ ("across", "ıkros", "karşıya, bir yandan öbür yana", "Go across the bridge."), ("along", "ılong", "boyunca", "Walk along the river."),
+ ("through", "tru", "içinden (geçerek)", "Go through the park."), ("past", "paast", "yanından geçerek (yeni anlam; half past'teki past)", "Go past the bank."),
+ ("up", "ap", "yukarı", "Go up the hill."), ("down", "daun", "aşağı", "Go down the stairs."),
+ ("over", "ouvır", "üzerinden (yeni anlam; over there'deki over)", "Walk over the bridge."), ("towards", "tıvordz", "-e doğru", "Walk towards the river."),
+ ("around", "ıraund", "etrafında, çevresinde", "Walk around the square."),
+ ("bridge", "bric", "köprü"), ("river", "rivır", "nehir"), ("square", "skveır", "meydan"), ("hill", "hil", "tepe"),
+ ("crossroads", "krosroudz", "kavşak"), ("roundabout", "raundıbaut", "göbekli kavşak"), ("end", "end", "son, uç (at the end of: …nin sonunda)"),
+ ("map", "mep", "harita"), ("way", "vey", "yol, yön", "the right way"), ("follow", "falou", "takip etmek, izlemek"), ("continue", "kıntinyuu", "devam etmek"),
+ ("direction", "dırekşın", "yön"),
+ ("Go across the bridge.", "gou ıkros dı bric", "Köprüden karşıya geç."),
+ ("Walk along the river.", "vook ılong dı rivır", "Nehir boyunca yürü."),
+ ("Go past the bank.", "gou paast dı benk", "Bankanın yanından geç."),
+ ("Go through the park.", "gou tru dı park", "Parkın içinden geç."),
+ ("It's at the end of the street.", "its et di end ıv dı striit", "Sokağın sonunda."),
+ ("Excuse me, I'm lost.", "ekskyuuz mi, aym lost", "Affedersiniz, kayboldum."),
+ ("You can't miss it.", "yu kaant mis it", "Kolayca bulursun (gözden kaçıramazsın)."),
+ ("Is this the right way to the station?", "iz dis dı rayt vey tu dı steyşın", "İstasyona giden doğru yol bu mu?"),
+]
+
+READS = {
+ "r83": ("How to get to my flat", [
+   "Hi Anna! Here is the way to my flat from the station. Come out of the station and turn right. Walk along the river for five minutes. Then go across the old bridge and go through the park.",
+   "At the end of the park, there is a big square with a café. Walk around the square and take the second street on the left. Go up the hill and go past the bank. My building is at the end of the street, opposite the supermarket. You can't miss it! My flat is on the third floor. Call me if you're lost. Emma"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: turn, How can I get to…?, Is there…? · A2: when, if, that, more slowly)
+ mc(0, "Boşluğu doldur: <b>Go straight and ___ left.</b>", ["turn", "take", "get", "stop"], "Turn left: sola dön. Bu derste yol tarifini ayrıntılı hâle getireceğiz.", say="Go straight and turn left."),
+ au(0, "How can I get to the station?", ["How can I get to the station?", "How can I get to the hospital?", "How can I go to the station?", "Where can I get the train?"], "“İstasyona nasıl gidebilirim?” hangisi?", "How can I get to…?: …'e nasıl gidebilirim?"),
+ typ(0, "Is there a bank near here?", "“Buralarda banka var mı?” cümlesini İngilizce yaz (Is there ile başla).", "Is there a bank near here? Near here: buralarda."),
+ mc(0, "Boşluğu doldur: <b>I was crossing the road ___ I saw the accident.</b>", ["when", "while", "because", "so"], "Uzun süren eylem (was crossing) sürerken kısa bir olay oldu (saw): when.", say="I was crossing the road when I saw the accident."),
+ mc(0, "Boşluğu doldur: <b>If you take the metro, you ___ arrive early.</b>", ["will", "are", "did", "would"], "If + geniş zaman, ana cümlede will.", say="If you take the metro, you will arrive early."),
+ build(0, "“Bu, otele giden otobüs” cümlesini kur.", "This is the bus that goes to the hotel.", ["who", "go"], "Eşya ve araç için that ya da which; insan için who."),
+ mc(0, "<b>Could you speak more slowly, please?</b> ne demek?", ["Daha yavaş konuşabilir misiniz, lütfen?", "Daha yüksek sesle konuşabilir misiniz, lütfen?", "Tekrar edebilir misiniz, lütfen?", "Daha hızlı konuşabilir misiniz, lütfen?"], "More slowly: daha yavaş. Yol tarifini anlamadığında çok işine yarar.", say="Could you speak more slowly, please?"),
+ # --- 1 · across, along, through, past
+ info(1, "Nereden geçeceksin? across, along, through, past", [
+   "Yol tarifinde fiil çoğu zaman <b>go</b> ya da <b>walk</b>'tur; asıl bilgiyi fiilden sonraki küçük kelime verir. Bu kelimelere hareket edatı denir.",
+   "<b>across</b>: bir yandan öbür yana, karşıya. <b>Go across the bridge.</b> Köprüden karşıya geç. · <b>along</b>: boyunca. <b>Walk along the river.</b> Nehir boyunca yürü.",
+   "<b>through</b>: içinden geçerek. <b>Go through the park.</b> Parkın içinden geç. Through “tru” okunur; th sesinde dilin ucu dişlerin arasına değer. · <b>past</b>: yanından geçerek. <b>Go past the bank.</b> Bankanın yanından geç. Past'i “half past” kalıbından biliyorsun; burada yeni anlamıyla kullanılıyor.",
+   "İki yeni kelime: <b>bridge</b> köprü, <b>river</b> nehir."],
+  [("Go across the bridge.", "gou ıkros dı bric", "Köprüden karşıya geç."), ("Walk along the river.", "vook ılong dı rivır", "Nehir boyunca yürü."), ("Go through the park.", "gou tru dı park", "Parkın içinden geç."), ("Go past the bank.", "gou paast dı benk", "Bankanın yanından geç."), ("bridge", "bric", "köprü"), ("river", "rivır", "nehir"), ("Walk across the street.", "vook ıkros dı striit", "Sokağın karşısına geç.")]),
+ mc(1, "<b>Go across the bridge</b> ne demek?", ["Köprüden karşıya geç", "Köprünün altından geç", "Köprünün yanından geç", "Köprüye kadar git"], "Across: bir yandan öbür yana, karşıya.", say="Go across the bridge."),
+ mc(1, "Nehrin kenarından, nehir boyunca yürüyorsun. Hangisi?", ["Walk along the river.", "Walk across the river.", "Walk through the river.", "Walk into the river."], "Along: boyunca.", say="Walk along the river."),
+ fill(1, "Boşluğu doldur: <b>Go ___ the park.</b> Parkın içinden geç.", ["through"], "Through: içinden geçerek. “Tru” okunur ama t-h-r-o-u-g-h yazılır.", "Go through the park."),
+ fill(1, "Boşluğu doldur: <b>Go ___ the bank and turn left.</b> Bankanın yanından geç.", ["past"], "Past: yanından geçerek.", "Go past the bank and turn left."),
+ build(1, "“Köprüden karşıya geç ve sağa dön” cümlesini kur.", "Go across the bridge and turn right.", ["along", "through"], "Across the bridge: köprüden karşıya."),
+ au(1, "Walk along the river.", ["Walk along the river.", "Walk across the river.", "Walk along the street.", "Go along the river."], "“Nehir boyunca yürü” hangisi?", "Along: “ılong”. Across: “ıkros”."),
+ typ(1, "Go through the park.", "“Parkın içinden geç” cümlesini İngilizce yaz (dört kelime).", "Go through the park. Through: t-h-r-o-u-g-h."),
+ match(1, "Kelimeyi anlamıyla eşleştir.", [("across", "karşıya"), ("along", "boyunca"), ("through", "içinden"), ("past", "yanından")], "Dördü de yol tarifinin temel kelimeleri."),
+ mc(1, "Hangisi YANLIŞ?", ["Go past of the bank.", "Go past the bank.", "Go across the bridge.", "Walk along the river."], "Past, across ve along'dan sonra of gelmez: Go past the bank."),
+ # --- 2 · up, down, over, around, towards
+ info(2, "Yukarı, aşağı, üzerinden, etrafında, doğru", [
+   "<b>up</b> yukarı, <b>down</b> aşağı. <b>Go up the hill.</b> Tepeye çık. <b>Go down the stairs.</b> Merdivenlerden in.",
+   "<b>over</b>: üzerinden. <b>Walk over the bridge.</b> Köprünün üzerinden yürü. Over'ı “over there” kalıbından biliyorsun; burada “üzerinden” demek. Köprü için across da, over da olur.",
+   "<b>around</b>: etrafında, çevresinde. <b>Walk around the square.</b> Meydanın etrafında yürü. · <b>towards</b>: -e doğru. <b>Walk towards the river.</b> Nehre doğru yürü.",
+   "İki yeni kelime: <b>hill</b> tepe, <b>square</b> meydan."],
+  [("Go up the hill.", "gou ap dı hil", "Tepeye çık."), ("Go down the stairs.", "gou daun dı steırz", "Merdivenlerden in."), ("Walk over the bridge.", "vook ouvır dı bric", "Köprünün üzerinden yürü."), ("Walk around the square.", "vook ıraund dı skveır", "Meydanın etrafında yürü."), ("Walk towards the river.", "vook tıvordz dı rivır", "Nehre doğru yürü."), ("hill", "hil", "tepe"), ("square", "skveır", "meydan")]),
+ mc(2, "<b>Go up the hill</b> ne demek?", ["Tepeye çık", "Tepeden in", "Tepenin etrafında dolaş", "Tepenin yanından geç"], "Up: yukarı. Go up the hill: tepeye çık.", say="Go up the hill."),
+ mc(2, "Merdivenlerden aşağı iniyorsun. Hangisi?", ["Go down the stairs.", "Go up the stairs.", "Go over the stairs.", "Go around the stairs."], "Down: aşağı.", say="Go down the stairs."),
+ fill(2, "Boşluğu doldur: <b>Walk ___ the square.</b> Meydanın etrafında yürü.", ["around"], "Around: etrafında, çevresinde.", "Walk around the square."),
+ fill(2, "Boşluğu doldur: <b>Walk ___ the river.</b> Nehre doğru yürü.", ["towards", "toward"], "Towards: -e doğru. Amerikan İngilizcesinde toward da denir.", "Walk towards the river."),
+ au(2, "Go over the bridge.", ["Go over the bridge.", "Go under the bridge.", "Go over the hill.", "Go down the bridge."], "“Köprünün üzerinden geç” hangisi?", "Over: üzerinden. Under: altında."),
+ build(2, "“Tepeden aşağı in, sonra sola dön” cümlesini kur.", "Go down the hill and then turn left.", ["up", "right"], "Down the hill: tepeden aşağı.", listen=True),
+ typ(2, "Walk towards the square.", "“Meydana doğru yürü” cümlesini İngilizce yaz (dört kelime).", "Walk towards the square. Towards: t-o-w-a-r-d-s.", ans=["Walk towards the square", "Walk toward the square"]),
+ match(2, "Kelimeyi anlamıyla eşleştir.", [("up", "yukarı"), ("down", "aşağı"), ("over", "üzerinden"), ("around", "etrafında")], "Up ve down zıt anlamlıdır."),
+ mc(2, "Boşluğu doldur: <b>The children are running ___ the park.</b> (Parkın etrafında.)", ["around", "into", "up", "down"], "Around: etrafında.", say="The children are running around the park."),
+ # --- 3 · into, out of · kavşak ve sokağın sonu
+ info(3, "İçine, dışına: into, out of · kavşaklar", [
+   "<b>into</b>: içine. <b>Go into the station.</b> İstasyona gir. · <b>out of</b>: içinden dışarı. <b>Come out of the station.</b> İstasyondan çık.",
+   "Taksi ve araba için de aynı kelimeler kullanılır: <b>Get into the taxi.</b> Taksiye bin. <b>Get out of the car.</b> Arabadan in.",
+   "Yol tarifinin üç yeni yeri: <b>crossroads</b> kavşak, iki yolun kesiştiği yer; <b>roundabout</b> göbekli kavşak; <b>the end of the street</b> sokağın sonu. <b>At the roundabout, take the second exit.</b> Göbekli kavşakta ikinci çıkışa gir."],
+  [("Go into the station.", "gou intu dı steyşın", "İstasyona gir."), ("Come out of the station.", "kam aut ıv dı steyşın", "İstasyondan çık."), ("Get out of the car.", "get aut ıv dı kar", "Arabadan in."), ("crossroads", "krosroudz", "kavşak"), ("At the crossroads, turn left.", "et dı krosroudz, törn left", "Kavşakta sola dön."), ("roundabout", "raundıbaut", "göbekli kavşak"), ("At the roundabout, take the second exit.", "et dı raundıbaut, teyk dı sekınd egzit", "Göbekli kavşakta ikinci çıkışa gir."), ("It's at the end of the street.", "its et di end ıv dı striit", "Sokağın sonunda.")]),
+ mc(3, "<b>Come out of the station</b> ne demek?", ["İstasyondan çık", "İstasyona gir", "İstasyonun yanından geç", "İstasyonda bekle"], "Out of: içinden dışarı.", say="Come out of the station."),
+ mc(3, "Boşluğu doldur: <b>Get ___ the taxi, please.</b> (Taksiye bin.)", ["into", "out of", "across", "along"], "Into: içine. Get into the taxi: taksiye bin.", say="Get into the taxi, please."),
+ fill(3, "Boşluğu doldur: <b>Get out ___ the car.</b>", ["of"], "Out of iki kelimedir: get out of the car.", "Get out of the car."),
+ fill(3, "Boşluğu doldur: <b>It's at the ___ of the street.</b> (Sokağın sonunda.)", ["end"], "At the end of: …nin sonunda.", "It's at the end of the street."),
+ au(3, "At the roundabout, take the second exit.", ["At the roundabout, take the second exit.", "At the roundabout, take the first exit.", "At the crossroads, take the second exit.", "At the roundabout, take the second street."], "“Göbekli kavşakta ikinci çıkışa gir” hangisi?", "Roundabout: göbekli kavşak. Second: ikinci."),
+ build(3, "“Kavşakta sağa dön” cümlesini kur.", "At the crossroads, turn right.", ["left", "roundabout"], "At the crossroads: kavşakta."),
+ typ(3, "It's at the end of the street.", "“Sokağın sonunda” cümlesini İngilizce yaz (It's ile başla).", "It's at the end of the street.", ans=["It's at the end of the street", "It is at the end of the street"]),
+ match(3, "Kelimeyi anlamıyla eşleştir.", [("into", "içine"), ("out of", "dışına"), ("crossroads", "kavşak"), ("roundabout", "göbekli kavşak")], "Into ile out of zıt anlamlıdır."),
+ mc(3, "Hangisi doğru?", ["Get out of the taxi here, please.", "Get out the of taxi here, please.", "Get of out the taxi here, please.", "Get out from of the taxi here, please."], "Sıra: get out of + yer.", say="Get out of the taxi here, please."),
+ # --- 4 · Yol sormak, tarifi anlamak
+ info(4, "Kaybolduğunda: yol sor, tarifi anla", [
+   "Yolunu kaybettiysen: <b>Excuse me, I'm lost.</b> Lost'u “I lost my suitcase” cümlesinden biliyorsun; <b>I'm lost</b> “kayboldum, yolumu bulamıyorum” demek.",
+   "Doğru yolda mısın? <b>Is this the right way to the station?</b> Way: yol, yön. Yanlış yoldaysan sana şöyle denebilir: <b>You're going in the wrong direction.</b> Direction: yön.",
+   "Tarifte iki yeni fiil: <b>follow</b> takip etmek, <b>continue</b> devam etmek. <b>Follow this road.</b> · <b>Continue along the river.</b> Haritada göstermesini iste: <b>Can you show me on the map?</b>",
+   "Tarifin sonunda sık duyulan kalıp: <b>You can't miss it.</b> Kolayca bulursun. Miss burada “özlemek” değil, “gözden kaçırmak” demek."],
+  [("Excuse me, I'm lost.", "ekskyuuz mi, aym lost", "Affedersiniz, kayboldum."), ("Is this the right way to the station?", "iz dis dı rayt vey tu dı steyşın", "İstasyona giden doğru yol bu mu?"), ("You're going in the wrong direction.", "yur gouing in dı rong dırekşın", "Yanlış yöne gidiyorsun."), ("Follow this road.", "falou dis roud", "Bu yolu takip et."), ("Continue along the river.", "kıntinyuu ılong dı rivır", "Nehir boyunca devam et."), ("Can you show me on the map?", "ken yu şou mi an dı mep", "Bana haritada gösterebilir misin?"), ("You can't miss it.", "yu kaant mis it", "Kolayca bulursun (gözden kaçıramazsın).")]),
+ mc(4, "<b>Excuse me, I'm lost</b> ne demek?", ["Affedersiniz, kayboldum", "Affedersiniz, bir şey kaybettim", "Affedersiniz, geç kaldım", "Affedersiniz, yoruldum"], "I'm lost: kayboldum, yolumu bulamıyorum.", say="Excuse me, I'm lost."),
+ mc(4, "Tarifin sonunda biri <b>You can't miss it</b> dedi. Ne demek?", ["Kolayca bulursun", "Oraya gidemezsin", "Orayı özleyeceksin", "Orası kapalı"], "Miss burada “gözden kaçırmak”: gözden kaçıramazsın, yani kolayca bulursun.", say="You can't miss it."),
+ fill(4, "Boşluğu doldur: <b>Is this the right ___ to the station?</b> (yol)", ["way"], "Way: yol, yön. The right way: doğru yol.", "Is this the right way to the station?"),
+ fill(4, "Boşluğu doldur: <b>___ this road.</b> Bu yolu takip et.", ["Follow"], "Follow: takip etmek.", "Follow this road."),
+ au(4, "You're going in the wrong direction.", ["You're going in the wrong direction.", "You're going in the right direction.", "You're going to the wrong station.", "You're walking in the wrong direction."], "“Yanlış yöne gidiyorsun” hangisi?", "Direction: yön. Wrong: yanlış."),
+ build(4, "“Bana haritada gösterebilir misin?” cümlesini kur.", "Can you show me on the map?", ["in", "way"], "On the map: haritada."),
+ typ(4, "Excuse me, I'm lost.", "“Affedersiniz, kayboldum” cümlesini İngilizce yaz (Excuse me ile başla).", "Excuse me, I'm lost.", ans=["Excuse me, I'm lost", "Excuse me, I am lost"]),
+ mc(4, "Biri sana yol tarif etti ama anlamadın. Hangisini söylersin?", ["Can you show me on the map, please?", "You can't miss it.", "You're going in the wrong direction.", "Continue along the river."], "Haritada göstermesini istemek en kolay yoldur.", say="Can you show me on the map, please?"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("map", "harita"), ("way", "yol"), ("follow", "takip etmek"), ("continue", "devam etmek")], "Dördü de yol sorarken ve tarif ederken işine yarar."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Go across the bridge.", "gou ıkros dı bric", "Köprüden karşıya geç."), ("Walk along the river.", "vook ılong dı rivır", "Nehir boyunca yürü."), ("Go past the bank.", "gou paast dı benk", "Bankanın yanından geç."), ("Is this the right way to the station?", "iz dis dı rayt vey tu dı steyşın", "İstasyona giden doğru yol bu mu?")]),
+ order(5, "Yol soran kadınla yoldan geçen adamın konuşmasını sıraya diz.", ["Excuse me, I'm lost. Is this the right way to the museum?", "No, you're going in the wrong direction.", "Really? How can I get there?", "Go back to the square and walk along the river.", "Is it far?", "No, it's ten minutes on foot. You can't miss it."], "Soru, cevap, nasıl giderim, tarif, uzak mı, en sonda kaç dakika.", say="@d83"),
+ read("r83", mc(5, "Köprüden karşıya geçtikten sonra ne yapılıyor?", ["Parkın içinden geçiliyor", "Nehir boyunca yürünüyor", "Tepeye çıkılıyor", "Meydanda sağa dönülüyor"], "Go across the old bridge and go through the park.")),
+ read("r83", mc(5, "Emma'nın binası nerede?", ["Sokağın sonunda, süpermarketin karşısında", "Meydanda, kafenin yanında", "Tepede, bankanın arkasında", "İstasyonun karşısında"], "My building is at the end of the street, opposite the supermarket.")),
+ read("r83", fill(5, "Metne göre boşluğu doldur: <b>Walk ___ the river for five minutes.</b>", ["along"], "Walk along the river: nehir boyunca yürü.", "Walk along the river for five minutes.")),
+ lau(5, "@d83a", "Dinle. Kadın nereyi arıyor?", "Kadın <b>I'm looking for the town hall</b> dedi. Nereyi arıyor?", ["Belediye binasını", "Postaneyi", "İstasyonu", "Hastaneyi"], "Town hall: belediye binası.", ll=True),
+ lau(5, "@d83a", "Yeniden dinle. Kavşakta ne yapacak?", "Adam <b>At the crossroads, turn left and go past the post office</b> dedi. Kavşakta ne yapacak?", ["Sola dönüp postanenin yanından geçecek", "Sağa dönüp postaneye girecek", "Düz gidip köprüden geçecek", "Sola dönüp nehir boyunca yürüyecek"], "Turn left: sola dön. Go past the post office: postanenin yanından geç.", ll=True),
+ lau(5, "@d83a", "Son kez dinle. Belediye binası nerede, yürüyerek ne kadar sürüyor?", "Adam <b>The town hall is the big building at the end of the square. It takes ten minutes</b> dedi. Nerede, ne kadar sürüyor?", ["Meydanın sonunda; on dakika", "Meydanın ortasında; beş dakika", "Postanenin karşısında; on dakika", "Sokağın sonunda; yirmi dakika"], "At the end of the square: meydanın sonunda. It takes ten minutes: on dakika sürer.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("bridge", "köprü"), ("river", "nehir"), ("square", "meydan"), ("hill", "tepe")], "Dördü de şehirde yol tarifinde sık geçer."),
+ mc(5, "Yol tarifini doğru anlatan hangisi?", ["Go across the bridge, walk along the river and go past the bank. The hotel is at the end of the street.", "Go across of the bridge, walk along of the river and go past from the bank. The hotel is in the end the street.", "Go across the bridge, walk the river along and go the bank past. The hotel is at end of the street.", "Go the bridge across, walk along to the river and go past to the bank. The hotel is at the end the street."], "Across, along, past'ten sonra doğrudan yer gelir; at the end of: …nin sonunda. Artık ayrıntılı bir yol tarifini anlayabiliyor ve verebiliyorsun.", say="Go across the bridge, walk along the river and go past the bank. The hotel is at the end of the street."),
+]
+
+LESSON = lesson(83, "Köprüden geç", "hareket edatları: across, along, through, past, up, down… · ayrıntılı yol tarifi",
+  ["Tekrar · Ders 1–82", "83.1 · across, along, through, past", "83.2 · up, down, over, around, towards", "83.3 · into, out of · kavşaklar", "83.4 · Yol sormak, tarifi anlamak", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–82'nin") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+# "Excuse me" ses motorunda isim gibi ("ekskyuus") okunuyor; fiil okunuşu "ekskyuuz" (Ders 53, 54, 57, 62, 64 ile aynı düzeltme).
+PHON = {k: [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")] for k in ["Excuse me, I'm lost.", "@d83", "@d83a"]}
+DIALOGS = {
+ "d83": [("f", "Excuse me, I'm lost. Is this the right way to the museum?"), ("m", "No, you're going in the wrong direction."), ("f", "Really? How can I get there?"), ("m", "Go back to the square and walk along the river."), ("f", "Is it far?"), ("m", "No, it's ten minutes on foot. You can't miss it.")],
+ "d83a": [("f", "Excuse me, I'm looking for the town hall. Is it far?"), ("m", "No, it isn't. Go straight along this street."), ("f", "OK. And then?"), ("m", "At the crossroads, turn left and go past the post office."), ("f", "Past the post office. And then?"), ("m", "Then walk across the square. The town hall is the big building at the end of the square."), ("f", "How long does it take on foot?"), ("m", "It takes ten minutes. You can't miss it.")],
+}

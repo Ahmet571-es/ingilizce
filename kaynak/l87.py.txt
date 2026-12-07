@@ -1,0 +1,115 @@
+from dsl import *
+# Ses notu: "wear, wore" her seste "where war" diye tanındı; satırın ses metni bu yüzden "I wear. I wore." (Ders 66'daki "I see. I saw." gibi).
+
+WORDS = [
+ ("bored", "bord", "sıkılmış"), ("boring", "boring", "sıkıcı"), ("tiring", "tayıring", "yorucu"), ("interesting", "intrısting", "ilginç"),
+ ("excited", "iksaytıd", "heyecanlı"), ("exciting", "iksayting", "heyecan verici"), ("surprised", "sırprayzd", "şaşırmış"), ("surprising", "sırprayzing", "şaşırtıcı"),
+ ("relaxed", "rileksd", "rahatlamış"), ("relaxing", "rileksing", "dinlendirici"), ("amazing", "ımeyzing", "harika, inanılmaz"), ("awful", "ooful", "berbat"),
+ ("swim → swam", "svim → svem", "yüzmek → yüzdü", "swim, swam"), ("ride → rode", "rayd → roud", "binmek → bindi", "ride, rode"),
+ ("drive → drove", "drayv → drouv", "sürmek → sürdü", "drive, drove"), ("wear → wore", "veır → voor", "giymek → giydi", "I wear. I wore."),
+ ("spend → spent", "spend → spent", "geçirmek, harcamak → geçirdi, harcadı", "spend, spent"),
+ ("tour", "tuır", "tur"), ("guide", "gayd", "rehber"), ("tourist", "turist", "turist"), ("sightseeing", "saytsiing", "gezip görme"), ("island", "aylınd", "ada"),
+ ("Spain", "speyn", "İspanya"), ("Italy", "itıli", "İtalya"),
+ ("What was your holiday like?", "vat voz yur halıdey layk", "Tatilin nasıldı?"),
+ ("It was amazing.", "it voz ımeyzing", "Harikaydı."),
+ ("The trip was tiring, so I was tired.", "dı trip voz tayıring, sou ay voz tayıd", "Yolculuk yorucuydu, bu yüzden yorgundum."),
+ ("We spent three days there.", "vi spent trii deyz deır", "Orada üç gün geçirdik."),
+ ("I was bored because the film was boring.", "ay voz bord bikoz dı film voz boring", "Sıkıldım çünkü film sıkıcıydı."),
+ ("I'm interested in this tour.", "aym intrıstıd in dis tuır", "Bu turla ilgileniyorum."),
+]
+
+READS = {
+ "r87": ("My holiday in Spain", [
+   "Last summer I spent two weeks in Spain with my sister. First we stayed in a big city. We went sightseeing every day and we visited three museums with a guide. The museums were interesting, but the city was too crowded, so in the evenings we were very tired.",
+   "After that we flew to a small island. It was amazing! The sea was warm and we swam every morning. We drove around the island in a small car and ate delicious fish. The only bad thing was the hotel: the rooms were too small and the service was awful. But I want to go back next year!"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: was, went, visited · A2: too many, enough, enjoy + -ing, was raining)
+ mc(0, "<b>How was the weather?</b> Güneşliydi. Ne dersin?", ["It was sunny.", "It is sunny.", "It were sunny.", "It sunny was."], "Geçmiş: it was. Bu derste tatilini anlatacaksın.", say="It was sunny."),
+ fill(0, "Boşluğu doldur: <b>We ___ (go) to the beach on Saturday.</b>", ["went"], "Go düzensizdir: go → went.", "We went to the beach on Saturday."),
+ au(0, "We visited a museum.", ["We visited a museum.", "We visited a market.", "We watched a film.", "We visited the museum."], "“Bir müzeyi ziyaret ettik” hangisi?", "Visit → visited."),
+ mc(0, "Boşluğu doldur: <b>There were too ___ tourists.</b>", ["many", "much", "enough", "lot"], "Tourists sayılabilir: too many.", say="There were too many tourists."),
+ typ(0, "The room isn't clean enough.", "“Oda yeterince temiz değil” cümlesini İngilizce yaz (The room ile başla).", "The room isn't clean enough. Enough sıfattan sonra gelir.", ans=["The room isn't clean enough", "The room is not clean enough"]),
+ mc(0, "Boşluğu doldur: <b>I enjoy ___ in the sea.</b>", ["swimming", "to swim", "swim", "swam"], "Enjoy + -ing.", say="I enjoy swimming in the sea."),
+ mc(0, "Boşluğu doldur: <b>It ___ raining when we arrived.</b>", ["was", "were", "is", "did"], "Past continuous: it was raining.", say="It was raining when we arrived."),
+ # --- 1 · -ed mi, -ing mi?
+ info(1, "-ed mi, -ing mi? bored ve boring", [
+   "Birçok duygu sıfatının iki biçimi var. <b>-ed</b> ile biten, insanın ne hissettiğini anlatır: <b>I was bored.</b> Sıkıldım. <b>-ing</b> ile biten, o duyguyu neyin verdiğini anlatır: <b>The film was boring.</b> Film sıkıcıydı.",
+   "İkisi bir cümlede: <b>I was bored because the film was boring.</b> · <b>The trip was tiring, so I was tired.</b> Yolculuk yorucuydu, bu yüzden yorgundum.",
+   "Aynı çift: <b>interested</b> ilgili (Ders 69: interested in) ve <b>interesting</b> ilginç. <b>The museum was very interesting.</b>"],
+  [("bored", "bord", "sıkılmış"), ("boring", "boring", "sıkıcı"), ("tiring", "tayıring", "yorucu"), ("interesting", "intrısting", "ilginç"), ("I was bored because the film was boring.", "ay voz bord bikoz dı film voz boring", "Sıkıldım çünkü film sıkıcıydı."), ("The trip was tiring, so I was tired.", "dı trip voz tayıring, sou ay voz tayıd", "Yolculuk yorucuydu, bu yüzden yorgundum."), ("The museum was very interesting.", "dı myuziım voz veri intrısting", "Müze çok ilginçti.")]),
+ mc(1, "<b>The film was boring</b> ne demek?", ["Film sıkıcıydı", "Film ilginçti", "Film uzundu", "Film heyecan vericiydi"], "-ing: duyguyu veren şey. Boring: sıkıcı.", say="The film was boring."),
+ mc(1, "Boşluğu doldur: <b>I'm ___. Let's go out.</b> (Sıkıldım.)", ["bored", "boring", "tiring", "interesting"], "Kendi hissin: -ed. I'm bored: sıkıldım.", say="I'm bored. Let's go out."),
+ fill(1, "Boşluğu doldur: <b>The journey was very ___.</b> (yorucu)", ["tiring"], "Yorgunluğu veren şey: -ing. Tiring: yorucu.", "The journey was very tiring."),
+ fill(1, "Boşluğu doldur: <b>This book is very ___.</b> (ilginç)", ["interesting"], "Interesting: ilginç. Interested: ilgili.", "This book is very interesting."),
+ au(1, "I was tired after the flight.", ["I was tired after the flight.", "The flight was tiring.", "I was bored after the flight.", "I was tired after the trip."], "“Uçuştan sonra yorgundum” hangisi?", "Tired: yorgun (kişi). Tiring: yorucu (şey)."),
+ build(1, "“Film sıkıcıydı, bu yüzden sıkıldım” cümlesini kur.", "The film was boring, so I was bored.", ["tired", "because"], "Film için -ing (boring), kendin için -ed (bored)."),
+ typ(1, "The museum was very interesting.", "“Müze çok ilginçti” cümlesini İngilizce yaz (beş kelime).", "The museum was very interesting."),
+ mc(1, "Hangisi YANLIŞ?", ["I was boring in the lesson.", "I was bored in the lesson.", "The lesson was boring.", "The lesson was interesting."], "Kendi hissin için -ed: I was bored. “I was boring” “sıkıcı biriydim” demek olur."),
+ match(1, "Kelimeyi anlamıyla eşleştir.", [("bored", "sıkılmış"), ("boring", "sıkıcı"), ("tired", "yorgun"), ("tiring", "yorucu")], "-ed: kişi ne hissediyor. -ing: o duyguyu ne veriyor."),
+ # --- 2 · excited, surprised, relaxed · amazing, awful
+ info(2, "Daha çok duygu: excited, surprised, relaxed · amazing, awful", [
+   "Aynı kural: <b>excited</b> heyecanlı / <b>exciting</b> heyecan verici; <b>surprised</b> şaşırmış / <b>surprising</b> şaşırtıcı; <b>relaxed</b> rahatlamış / <b>relaxing</b> dinlendirici. Relax'ı Ders 47'den biliyorsun.",
+   "İki güçlü sıfat: <b>amazing</b> harika, inanılmaz; <b>awful</b> berbat. <b>The food was amazing.</b> · <b>The weather was awful.</b>",
+   "<b>The match was exciting.</b> Maç heyecan vericiydi. <b>We were very excited.</b> Çok heyecanlıydık."],
+  [("excited", "iksaytıd", "heyecanlı"), ("exciting", "iksayting", "heyecan verici"), ("surprised", "sırprayzd", "şaşırmış"), ("surprising", "sırprayzing", "şaşırtıcı"), ("relaxed", "rileksd", "rahatlamış"), ("relaxing", "rileksing", "dinlendirici"), ("amazing", "ımeyzing", "harika, inanılmaz"), ("awful", "ooful", "berbat"), ("The food was amazing.", "dı fuud voz ımeyzing", "Yemek harikaydı."), ("The weather was awful.", "dı vedır voz ooful", "Hava berbattı.")]),
+ mc(2, "<b>It was amazing</b> ne demek?", ["Harikaydı", "Berbattı", "Sıkıcıydı", "Şaşırtıcı değildi"], "Amazing: harika, inanılmaz.", say="It was amazing."),
+ mc(2, "Boşluğu doldur: <b>A day at the beach is very ___.</b> (dinlendirici)", ["relaxing", "relaxed", "relax", "surprised"], "Dinlenmeyi veren şey: -ing. Relaxing: dinlendirici.", say="A day at the beach is very relaxing."),
+ fill(2, "Boşluğu doldur: <b>We were very ___ before the concert.</b> (heyecanlı)", ["excited"], "Kişinin hissi: -ed. Excited: heyecanlı.", "We were very excited before the concert."),
+ fill(2, "Boşluğu doldur: <b>The news was ___.</b> (şaşırtıcı)", ["surprising"], "Şaşkınlığı veren şey: -ing. Surprising: şaşırtıcı.", "The news was surprising."),
+ au(2, "The weather was awful.", ["The weather was awful.", "The weather was amazing.", "The water was awful.", "The weather is awful."], "“Hava berbattı” hangisi?", "Awful: berbat. “Ooful” okunur."),
+ build(2, "“Maç çok heyecan vericiydi” cümlesini kur.", "The match was very exciting.", ["excited", "is"], "Heyecanı veren şey: exciting.", listen=True),
+ typ(2, "It was amazing.", "“Harikaydı” cümlesini İngilizce yaz (üç kelime).", "It was amazing. Amazing: a-m-a-z-i-n-g."),
+ match(2, "Kelimeyi anlamıyla eşleştir.", [("excited", "heyecanlı"), ("surprised", "şaşırmış"), ("relaxing", "dinlendirici"), ("awful", "berbat")], "Excited ve surprised kişinin hissini, relaxing ise o hissi veren şeyi anlatır."),
+ mc(2, "Boşluğu doldur: <b>I was ___ when I saw my old friend at the airport.</b> (şaşırdım)", ["surprised", "surprising", "relaxing", "boring"], "Kişinin hissi: surprised.", say="I was surprised when I saw my old friend at the airport."),
+ # --- 3 · swam, rode, drove, wore, spent
+ info(3, "Düzensiz fiiller 5: swim, ride, drive, wear, spend", [
+   "Tatil anlatırken çok kullanılan beş düzensiz fiil: <b>swim → swam</b> yüzmek, <b>ride → rode</b> (bisiklete, motora) binmek, <b>drive → drove</b> araba sürmek, <b>wear → wore</b> giymek, <b>spend → spent</b> geçirmek, harcamak.",
+   "<b>spend</b> iki anlamlıdır: zaman geçirmek ve para harcamak. <b>We spent three days there.</b> Orada üç gün geçirdik. <b>I spent two hundred euros.</b> İki yüz euro harcadım.",
+   "Olumsuz ve soruda did gelir, fiil yalın kalır: <b>Did you swim in the sea?</b> · <b>We didn't drive.</b>"],
+  [("swim → swam", "svim → svem", "yüzmek → yüzdü", "swim, swam"), ("ride → rode", "rayd → roud", "binmek → bindi", "ride, rode"), ("drive → drove", "drayv → drouv", "sürmek → sürdü", "drive, drove"), ("wear → wore", "veır → voor", "giymek → giydi", "I wear. I wore."), ("spend → spent", "spend → spent", "geçirmek, harcamak", "spend, spent"), ("We spent three days there.", "vi spent trii deyz deır", "Orada üç gün geçirdik."), ("I spent two hundred euros.", "ay spent tuu handrıd yuurouz", "İki yüz euro harcadım."), ("Did you swim in the sea?", "did yu svim in dı sii", "Denizde yüzdün mü?")]),
+ mc(3, "<b>drive</b> fiilinin geçmişi hangisi?", ["drove", "drived", "drives", "driving"], "Drive düzensizdir: drive → drove.", say="drive, drove"),
+ mc(3, "<b>We spent three days there</b> ne demek?", ["Orada üç gün geçirdik", "Orada üç gün çalıştık", "Orada üç günlük para harcadık", "Oraya üç günde gittik"], "Spend → spent: (zaman) geçirmek.", say="We spent three days there."),
+ fill(3, "Boşluğu doldur: <b>We ___ (swim) in the sea every morning.</b>", ["swam"], "Swim → swam.", "We swam in the sea every morning."),
+ fill(3, "Boşluğu doldur: <b>She ___ (wear) her new dress at the party.</b>", ["wore"], "Wear → wore.", "She wore her new dress at the party."),
+ fill(3, "Boşluğu doldur: <b>I ___ (spend) too much money on holiday.</b>", ["spent"], "Spend → spent: (para) harcamak.", "I spent too much money on holiday."),
+ au(3, "We drove to the beach.", ["We drove to the beach.", "We walked to the beach.", "We drove to the museum.", "We rode to the beach."], "“Arabayla plaja gittik” hangisi?", "Drove: (araba) sürdük."),
+ build(3, "“Tatilde bisiklete bindim” cümlesini kur.", "I rode a bicycle on holiday.", ["ride", "drove"], "Ride → rode."),
+ typ(3, "We spent a week there.", "“Orada bir hafta geçirdik” cümlesini İngilizce yaz (beş kelime).", "We spent a week there. Spent: geçirdik."),
+ match(3, "Fiili geçmişiyle eşleştir.", [("swim", "swam"), ("ride", "rode"), ("wear", "wore"), ("spend", "spent")], "Beşi de düzensiz; drive → drove da öyle."),
+ # --- 4 · What was it like? · gezi
+ info(4, "What was it like? · gezip görmek", [
+   "Bir şeyin nasıl olduğunu sormak için: <b>What was your holiday like?</b> Tatilin nasıldı? Ders 51'deki “What's the weather like?” ile aynı kalıp. Cevap: <b>It was amazing.</b> Aynı soru kısaca: <b>How was your holiday?</b>",
+   "Gezi kelimeleri: <b>tourist</b> turist, <b>tour</b> tur, <b>guide</b> rehber, <b>sightseeing</b> gezip görme, <b>island</b> ada. Island “aylınd” okunur; s okunmaz.",
+   "<b>We went sightseeing.</b> Gezip görmeye gittik. <b>I'm interested in this tour.</b> Bu turla ilgileniyorum."],
+  [("What was your holiday like?", "vat voz yur halıdey layk", "Tatilin nasıldı?"), ("It was amazing.", "it voz ımeyzing", "Harikaydı."), ("tourist", "turist", "turist"), ("tour", "tuır", "tur"), ("guide", "gayd", "rehber"), ("sightseeing", "saytsiing", "gezip görme"), ("island", "aylınd", "ada"), ("We went sightseeing.", "vi vent saytsiing", "Gezip görmeye gittik."), ("I'm interested in this tour.", "aym intrıstıd in dis tuır", "Bu turla ilgileniyorum.")]),
+ mc(4, "<b>What was your holiday like?</b> ne demek?", ["Tatilin nasıldı?", "Tatilini sevdin mi?", "Tatilde nereye gittin?", "Tatilin ne zamandı?"], "What was … like?: … nasıldı?", say="What was your holiday like?"),
+ mc(4, "Arkadaşın <b>What was the hotel like?</b> diye sordu. Hangisi cevap olur?", ["It was very nice, but too expensive.", "Yes, I liked it.", "I was in the hotel.", "It was on Monday."], "What was it like? sorusuna nasıl olduğunu anlatarak cevap verilir.", say="It was very nice, but too expensive."),
+ fill(4, "Boşluğu doldur: <b>What ___ the food like?</b> (geçmiş)", ["was"], "Geçmiş: What was … like?", "What was the food like?"),
+ fill(4, "Boşluğu doldur: <b>We went ___ in the old city.</b> (gezip görmeye)", ["sightseeing"], "Go sightseeing: gezip görmeye gitmek.", "We went sightseeing in the old city."),
+ au(4, "The guide was very friendly.", ["The guide was very friendly.", "The guide was very polite.", "The guides were very friendly.", "The tour was very friendly."], "“Rehber çok cana yakındı” hangisi?", "Guide: rehber. “Gayd” okunur."),
+ build(4, "“Bu turla ilgileniyorum” cümlesini kur.", "I'm interested in this tour.", ["interesting", "at"], "Interested in: …ile ilgili."),
+ typ(4, "What was your holiday like?", "“Tatilin nasıldı?” cümlesini İngilizce yaz (What ile başla).", "What was your holiday like?"),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("tourist", "turist"), ("guide", "rehber"), ("island", "ada"), ("tour", "tur")], "Dördü de tatilde sık geçer."),
+ mc(4, "Hangisi doğru?", ["What was the island like?", "How was the island like?", "What the island was like?", "What was like the island?"], "Kalıp: What was + şey + like?", say="What was the island like?"),
+ # --- 5 · Karma tekrar
+ rep(5, [("What was your holiday like?", "vat voz yur halıdey layk", "Tatilin nasıldı?"), ("It was amazing.", "it voz ımeyzing", "Harikaydı."), ("We spent three days there.", "vi spent trii deyz deır", "Orada üç gün geçirdik."), ("The trip was tiring, so I was tired.", "dı trip voz tayıring, sou ay voz tayıd", "Yolculuk yorucuydu, bu yüzden yorgundum.")]),
+ order(5, "İki arkadaşın konuşmasını sıraya diz.", ["Hi Tom! What was your holiday like?", "It was amazing! We spent a week on an island.", "Really? What did you do there?", "We swam in the sea every day and rode bicycles.", "That's great. Was the flight tiring?", "Yes, it was. But the island was very relaxing."], "Soru, kısa cevap, ne yaptın sorusu, anlatım, uçuş sorusu, en sonda cevap.", say="@d87"),
+ read("r87", mc(5, "Şehirle ilgili hangisi doğru?", ["Müzeler ilginçti ama şehir fazla kalabalıktı", "Şehir sessiz ve dinlendiriciydi", "Müzeler sıkıcıydı", "Şehirde rehber yoktu"], "The museums were interesting, but the city was too crowded.")),
+ read("r87", mc(5, "Adada neler yaptılar?", ["Her sabah yüzdüler ve arabayla adayı gezdiler", "Bisiklete binip müzeleri gezdiler", "Her gün otelde dinlendiler", "Tura katılıp dağa çıktılar"], "We swam every morning. We drove around the island in a small car.")),
+ read("r87", fill(5, "Metne göre boşluğu doldur: <b>The only bad thing was the ___.</b>", ["hotel"], "The only bad thing was the hotel: tek kötü şey oteldi.", "The only bad thing was the hotel.")),
+ lau(5, "@d87a", "Dinle. Anna İtalya'da kaç gün kaldı?", "Anna <b>We spent ten days there</b> dedi. Kaç gün kaldı?", ["On gün", "İki gün", "Sekiz gün", "Bir hafta"], "Ten days: on gün.", ll=True),
+ lau(5, "@d87a", "Yeniden dinle. Hava nasıldı?", "Anna <b>It was sunny every day, but the first two days were awful. It rained all day</b> dedi.", ["İlk iki gün berbattı; sonra hep güneşliydi", "Her gün güneşliydi", "Her gün yağmur yağdı", "İlk iki gün güneşliydi; sonra yağmur yağdı"], "The first two days were awful: ilk iki gün berbattı.", ll=True),
+ lau(5, "@d87a", "Son kez dinle. Tur hakkında hangisi doğru?", "Anna <b>The guide was very interesting, but the tour was too long</b> dedi.", ["Rehber ilginçti ama tur fazla uzundu", "Tur kısaydı ama sıkıcıydı", "Rehber sıkıcıydı, tur da uzundu", "Tur iptal edildi"], "Too long: fazla uzun. Eight hours: sekiz saat.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("sightseeing", "gezip görme"), ("spend", "geçirmek, harcamak"), ("awful", "berbat"), ("relaxing", "dinlendirici")], "Dördü de tatil anlatırken işine yarar."),
+ mc(5, "Tatilini doğru anlatan hangisi?", ["We spent a week on an island. The sea was amazing and the hotel was relaxing, but the flight was tiring.", "We spended a week on an island. The sea was surprised and the hotel was relaxed, but the flight was tired.", "We spent a week in an island. The sea was amazing and the hotel was relaxing, but I was tiring.", "We spend a week on an island yesterday. The sea is amazing and the hotel was relax, but the flight was tiring."], "Spend → spent. Durumu anlatan -ing: amazing, relaxing, tiring. Artık tatilini İngilizce anlatabiliyorsun.", say="We spent a week on an island. The sea was amazing and the hotel was relaxing, but the flight was tiring."),
+]
+
+LESSON = lesson(87, "Tatil nasıldı?", "-ed ve -ing sıfatları: bored, boring… · What was it like? · swam, rode, drove, wore, spent",
+  ["Tekrar · Ders 1–86", "87.1 · -ed mi, -ing mi?", "87.2 · excited, surprised, amazing…", "87.3 · swam, rode, drove, wore, spent", "87.4 · What was it like? · gezi", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–86'nın") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d87": [("f", "Hi Tom! What was your holiday like?"), ("m", "It was amazing! We spent a week on an island."), ("f", "Really? What did you do there?"), ("m", "We swam in the sea every day and rode bicycles."), ("f", "That's great. Was the flight tiring?"), ("m", "Yes, it was. But the island was very relaxing.")],
+ "d87a": [("m", "Hi Anna! How was your holiday in Italy?"), ("f", "It was great, thanks. We spent ten days there."), ("m", "What was the weather like?"), ("f", "It was sunny every day, but the first two days were awful. It rained all day."), ("m", "Did you go on a tour?"), ("f", "Yes, we did. The guide was very interesting, but the tour was too long. It was eight hours!"), ("m", "That sounds tiring."), ("f", "It was, but it wasn't boring.")],
+}

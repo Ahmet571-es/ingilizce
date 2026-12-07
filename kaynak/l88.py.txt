@@ -1,0 +1,90 @@
+from dsl import *
+
+WORDS = [
+ ("Excuse me, I'm lost.", "ekskyuuz mi, aym lost", "Affedersiniz, kayboldum."), ("Go across the bridge.", "gou ıkros dı bric", "Köprüden karşıya geç."),
+ ("What time does the next train leave?", "vat taym daz dı nekst treyn liiv", "Sıradaki tren saat kaçta kalkıyor?"), ("A return ticket, please.", "ı ritörn tikit, pliiz", "Gidiş-dönüş bileti, lütfen."),
+ ("I'd like to check in, please.", "ayd layk tu çek in, pliiz", "Check-in yapmak istiyorum, lütfen."), ("I don't mind waiting.", "ay dount maynd veyting", "Beklemek benim için sorun değil."),
+ ("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vid may ruum", "Maalesef odamla ilgili bir sorun var."), ("The room is too noisy.", "dı ruum iz tuu noyzi", "Oda fazla gürültülü."),
+ ("What was your holiday like?", "vat voz yur halıdey layk", "Tatilin nasıldı?"), ("It was amazing.", "it voz ımeyzing", "Harikaydı."),
+]
+
+READS = {
+ "r88a": ("Welcome to the Sea View Hotel!", [
+   "Breakfast is served in the restaurant from seven to ten. The swimming pool is open from nine to eight, and towels are free. There is an extra charge for room service. If there is a problem with your room, please call reception: we will try to help you right away.",
+   "The hotel bus goes to the airport every hour. The journey takes about forty minutes. If you want to catch an early flight, please tell reception the day before. Please leave your key at reception when you go. We hope you enjoy staying with us!"]),
+ "r88b": ("My trip to London", [
+   "Last month I flew to London to visit my brother. The flight was delayed for two hours, so I was very tired when the plane landed. I didn't want to take a taxi because it is too expensive, so I took the underground. I had to change once.",
+   "My brother's flat is near a river, but I got lost! A kind woman showed me the way on the map: I walked along the river, went across a small bridge and there it was. We spent five days together. We went sightseeing and rode bicycles in the parks. It was amazing!"]),
+}
+
+QS = [
+ # --- 0 · Ders 83
+ mc(0, "Boşluğu doldur: <b>Go ___ the park.</b> (Parkın içinden geç.)", ["through", "along", "over", "up"], "Through: içinden geçerek.", say="Go through the park."),
+ mc(0, "<b>You can't miss it</b> ne demek?", ["Kolayca bulursun", "Orası çok uzak", "Oraya gidemezsin", "Orayı özleyeceksin"], "Miss burada: gözden kaçırmak.", say="You can't miss it."),
+ fill(0, "Boşluğu doldur: <b>Walk ___ the river.</b> (boyunca)", ["along"], "Along: boyunca.", "Walk along the river."),
+ build(0, "“Bankanın yanından geç ve sola dön” cümlesini kur.", "Go past the bank and turn left.", ["across", "right"], "Past: yanından geçerek."),
+ au(0, "Is this the right way to the museum?", ["Is this the right way to the museum?", "Is this the right way to the station?", "Is this the wrong way to the museum?", "Is this the right bus to the museum?"], "“Müzeye giden doğru yol bu mu?” hangisi?", "The right way: doğru yol."),
+ match(0, "Kelimeyi anlamıyla eşleştir.", [("across", "karşıya"), ("through", "içinden"), ("towards", "-e doğru"), ("around", "etrafında")], "Dördü de hareket edatıdır."),
+ typ(0, "Go up the hill.", "“Tepeye çık” cümlesini İngilizce yaz (dört kelime).", "Go up the hill. Up: yukarı."),
+ # --- 1 · Ders 84
+ au(1, "The train leaves at seven forty-five.", ["The train leaves at seven forty-five.", "The train leaves at seven fifteen.", "The train arrives at seven forty-five.", "The train leaves at eleven forty-five."], "“Tren 7.45'te kalkar” hangisi?", "Seven forty-five: 7.45. Tarifede geniş zaman: leaves."),
+ mc(1, "Gidiş-dönüş bileti istiyorsun. Ne dersin?", ["A return ticket, please.", "A single ticket, please.", "A monthly pass, please.", "A direct ticket, please."], "Return ticket: gidiş-dönüş bileti.", say="A return ticket, please."),
+ fill(1, "Boşluğu doldur: <b>It isn't a direct train. You have to ___ in Paris.</b> (aktarma yapmak)", ["change"], "Change: aktarma yapmak.", "It isn't a direct train. You have to change in Paris."),
+ fill(1, "Boşluğu doldur: <b>I ___ (miss) the train, so I took a taxi.</b>", ["missed"], "Miss → missed: kaçırdım.", "I missed the train, so I took a taxi."),
+ mc(1, "<b>How far is the airport?</b> sorusunun cevabı hangisi?", ["It's about thirty kilometres.", "It takes thirty kilometres.", "It's at thirty.", "It leaves at thirty."], "How far?: ne kadar uzak? About: yaklaşık.", say="It's about thirty kilometres."),
+ typ(1, "The train is delayed.", "“Tren gecikmeli” cümlesini İngilizce yaz (dört kelime).", "The train is delayed. Delayed: gecikmeli."),
+ match(1, "Kelimeleri Türkçeleriyle eşleştir.", [("timetable", "tarife"), ("platform", "peron"), ("journey", "yolculuk"), ("departure", "kalkış")], "Dördü de istasyonda karşına çıkar."),
+ # --- 2 · Ders 85
+ mc(2, "Boşluğu doldur: <b>I don't mind ___ an aisle seat.</b>", ["having", "to have", "have", "had"], "Don't mind + -ing.", say="I don't mind having an aisle seat."),
+ mc(2, "Boşluğu doldur: <b>She decided ___ in Canada.</b>", ["to stay", "staying", "stay", "stayed"], "Decide to + yalın fiil.", say="She decided to stay in Canada."),
+ fill(2, "Boşluğu doldur: <b>I went to the airport ___ meet my brother.</b>", ["to"], "Amaç: to + fiil (-mek için).", "I went to the airport to meet my brother."),
+ au(2, "Boarding starts at nine thirty.", ["Boarding starts at nine thirty.", "Boarding starts at nine fifteen.", "Boarding starts at ten thirty.", "The flight starts at nine thirty."], "“Biniş 9.30'da başlar” hangisi?", "Boarding: uçağa biniş."),
+ build(2, "“Pasaportumu getirmeyi unuttum” cümlesini kur.", "I forgot to bring my passport.", ["bringing", "forget"], "Forget to + yalın fiil.", listen=True),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("boarding pass", "biniş kartı"), ("hand luggage", "kabin bagajı"), ("passport control", "pasaport kontrolü"), ("connecting flight", "aktarmalı uçuş")], "Dördü de havaalanında geçer."),
+ mc(2, "Hangisi YANLIŞ?", ["I enjoy to travel by plane.", "I enjoy travelling by plane.", "I'd like to travel by plane.", "I hate travelling by plane."], "Enjoy'dan sonra -ing gelir: I enjoy travelling."),
+ # --- 3 · Ders 86
+ mc(3, "Boşluğu doldur: <b>The room is too ___.</b> Uyuyamıyorum.", ["noisy", "quiet", "clean", "comfortable"], "Too + sıfat bir sorunu anlatır: too noisy.", say="The room is too noisy."),
+ mc(3, "Boşluğu doldur: <b>There are too ___ people in the swimming pool.</b>", ["many", "much", "enough", "more"], "People sayılabilir: too many.", say="There are too many people in the swimming pool."),
+ fill(3, "Boşluğu doldur: <b>The bed isn't big ___.</b>", ["enough"], "Enough sıfattan sonra gelir: big enough.", "The bed isn't big enough."),
+ au(3, "I'm afraid the lamp doesn't work.", ["I'm afraid the lamp doesn't work.", "I'm afraid the air conditioning doesn't work.", "I'm afraid the lamp is missing.", "I think the lamp doesn't work."], "“Maalesef lamba çalışmıyor” hangisi?", "I'm afraid: maalesef."),
+ typ(3, "Could I change rooms, please?", "“Oda değiştirebilir miyim, lütfen?” cümlesini İngilizce yaz (Could I ile başla).", "Could I change rooms, please? Could: l okunmaz."),
+ mc(3, "Görevli <b>We'll replace them right away</b> dedi. Ne yapacak?", ["Hemen yenilerini getirecek", "Yarın bakacak", "Parayı geri ödeyecek", "Hiçbir şey yapamayacak"], "Replace: yenisiyle değiştirmek. Right away: hemen.", say="We'll replace them right away."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("disappointed", "hayal kırıklığına uğramış"), ("satisfied", "memnun"), ("complaint", "şikâyet"), ("charge", "ücret")], "Şikâyetin dört kelimesi."),
+ # --- 4 · Ders 87
+ mc(4, "Boşluğu doldur: <b>The tour was very ___. I want to go again!</b>", ["interesting", "interested", "bored", "tired"], "Turun kendisi için -ing: interesting.", say="The tour was very interesting. I want to go again!"),
+ mc(4, "Boşluğu doldur: <b>We ___ a lot of money in London.</b> (harcadık)", ["spent", "spend", "spended", "spending"], "Spend → spent.", say="We spent a lot of money in London."),
+ fill(4, "Boşluğu doldur: <b>I ___ (drive) to the beach yesterday.</b>", ["drove"], "Drive → drove.", "I drove to the beach yesterday."),
+ fill(4, "Boşluğu doldur: <b>I was ___ because the lesson was boring.</b> (sıkılmış)", ["bored"], "Kendi hissin: -ed. Bored: sıkılmış.", "I was bored because the lesson was boring."),
+ au(4, "What was the island like?", ["What was the island like?", "What was the hotel like?", "Where was the island?", "What is the island like?"], "“Ada nasıldı?” hangisi?", "What was … like?: … nasıldı?"),
+ typ(4, "We swam in the sea.", "“Denizde yüzdük” cümlesini İngilizce yaz (beş kelime).", "We swam in the sea. Swim → swam."),
+ match(4, "Fiili geçmişiyle eşleştir.", [("swim", "swam"), ("drive", "drove"), ("wear", "wore"), ("ride", "rode")], "Dördü de düzensiz."),
+ # --- 5 · Büyük final
+ rep(5, [("Excuse me, I'm lost. Is this the right way to the station?", "ekskyuuz mi, aym lost. iz dis dı rayt vey tu dı steyşın", "Affedersiniz, kayboldum. İstasyona giden doğru yol bu mu?"), ("A return ticket, please. Is it a direct train?", "ı ritörn tikit, pliiz. iz it ı dırekt treyn", "Gidiş-dönüş bileti, lütfen. Direkt tren mi?"), ("I'd like to check in, please.", "ayd layk tu çek in, pliiz", "Check-in yapmak istiyorum, lütfen."), ("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vid may ruum", "Maalesef odamla ilgili bir sorun var.")],
+  p="Yolculuğa çıkıyorsun: yolunu bulacak, bilet alacak, uçağa binecek ve otelde bir sorunu çözeceksin. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ lau(5, "@d88a", "Dinle. Kadın nasıl bir bilet aldı?", "Kadın <b>A single ticket to London, please</b> dedi. Nasıl bir bilet aldı?", ["Londra'ya tek yön bileti", "Londra'ya gidiş-dönüş bileti", "Aylık abonman", "İki tek yön bileti"], "Single ticket: tek yön bileti.", ll=True),
+ lau(5, "@d88a", "Yeniden dinle. Tren saat kaçta kalkacak?", "Görevli <b>At ten twenty, from platform eight. But I'm afraid it's delayed. It will leave at ten fifty</b> dedi.", ["10.50'de, sekiz numaralı perondan", "10.20'de, sekiz numaralı perondan", "10.50'de, altı numaralı perondan", "8.20'de, on numaralı perondan"], "Delayed: gecikmeli. It will leave at ten fifty: 10.50'de kalkacak.", ll=True),
+ lau(5, "@d88a", "Son kez dinle. Yolculuk hakkında hangisi doğru?", "Görevli <b>Yes, it is. The journey takes two hours</b> dedi.", ["Direkt; iki saat sürüyor", "Aktarmalı; iki saat sürüyor", "Direkt; üç saat sürüyor", "Aktarmalı; bir saat sürüyor"], "Is it a direct train? Yes, it is. The journey takes two hours.", ll=True, tr=True),
+ order(5, "Havaalanındaki konuşmayı sıraya diz.", ["Good afternoon. Where are you flying to today?", "To Toronto. I'd like to check in, please.", "Can I see your passport? Do you have any luggage?", "Yes, one suitcase. And this is my hand luggage.", "Your suitcase weighs twenty kilos. Here is your boarding pass.", "Thank you. What time does boarding start?"], "Selam ve soru, check-in isteği, pasaport ve bagaj, bavul, biniş kartı, en sonda biniş saati sorusu.", say="@d88"),
+ read("r88a", mc(5, "Yüzme havuzu hakkında hangisi doğru?", ["Dokuzdan sekize açık; havlular ücretsiz", "Yediden ona açık; havlular ücretli", "Bütün gün açık; ek ücret var", "Yalnız sabah açık"], "The swimming pool is open from nine to eight, and towels are free.")),
+ read("r88a", mc(5, "Erken bir uçuşun varsa ne yapmalısın?", ["Bir gün önce resepsiyona söylemelisin", "Otel otobüsünü aramalısın", "Taksi çağırmalısın", "Kahvaltıyı odaya istemelisin"], "If you want to catch an early flight, please tell reception the day before.")),
+ read("r88a", tf(5, "Oda servisi için ek ücret ödenir.", True, "There is an extra charge for room service.")),
+ lau(5, "@d88b", "Dinle. Adamın şikâyeti ne?", "Adam <b>There's too much noise from the street and the room is too hot</b> dedi.", ["Sokaktan fazla gürültü geliyor, oda da fazla sıcak", "Oda fazla küçük, havlu eksik", "Klima fazla soğuk", "Lamba ve duş çalışmıyor"], "Too much noise: fazla gürültü. Too hot: fazla sıcak.", ll=True),
+ lau(5, "@d88b", "Yeniden dinle. Görevli ne öneriyor?", "Görevli <b>Would you like a quieter room? We have one with a sea view</b> dedi.", ["Daha sessiz, deniz manzaralı bir oda", "Klimayı hemen tamir etmeyi", "Parasını geri vermeyi", "Başka bir oteli"], "A quieter room: daha sessiz bir oda. Sea view: deniz manzarası.", ll=True),
+ lau(5, "@d88b", "Son kez dinle. Adam sonunda ne alıyor?", "Görevli <b>Here is your new key. And breakfast is free for you tomorrow</b> dedi.", ["Yeni anahtar ve yarın için ücretsiz kahvaltı", "Yeni anahtar ve ücretsiz akşam yemeği", "İndirim ve yeni havlular", "Yalnız bir özür"], "Breakfast is free: kahvaltı ücretsiz.", ll=True, tr=True),
+ read("r88b", mc(5, "Uçak inince neden çok yorgundu?", ["Uçuş iki saat gecikmişti", "Uçağı kaçırmıştı", "Bütün gece çalışmıştı", "Uçakta yer yoktu"], "The flight was delayed for two hours, so I was very tired.")),
+ read("r88b", mc(5, "Neden taksiye binmedi?", ["Taksi fazla pahalı", "Taksi yoktu", "Kardeşi metroyu önermişti", "Havaalanı çok yakındı"], "I didn't want to take a taxi because it is too expensive.")),
+ read("r88b", fill(5, "Metne göre boşluğu doldur: <b>I walked ___ the river and went across a small bridge.</b>", ["along"], "Walk along: boyunca yürümek.", "I walked along the river and went across a small bridge.")),
+ mc(5, "Yolculuğunu doğru anlatan hangisi?", ["I missed my train, so I took a taxi to the airport. The flight was tiring, but the island was amazing and we spent a week there.", "I missed my train, so I taked a taxi to the airport. The flight was tired, but the island was surprised and we spended a week there.", "I missed my train, because I took a taxi to the airport. The flight was tiring, but the island was amazing and we spend a week there yesterday.", "I did miss my train, so I take a taxi to airport. The flight was tiring, but the island is amazing and we spent week there."], "Missed, took, spent; tiring, amazing. Ünite 15'i bitirdin: yol tarifi alabiliyor, bilet alabiliyor, havaalanında işlerini yapabiliyor, otelde şikâyet edebiliyor ve tatilini anlatabiliyorsun.", say="I missed my train, so I took a taxi to the airport. The flight was tiring, but the island was amazing and we spent a week there."),
+]
+
+LESSON = lesson(88, "Yolculuk sınavı", "Ders 83–87'nin karması · yol tarifi, bilet, havaalanı, otelde şikâyet",
+  ["88.1 · Ders 83: yol tarifi", "88.2 · Ders 84: bilet ve tarife", "88.3 · Ders 85: havaalanı, to ve -ing", "88.4 · Ders 86: too, enough, şikâyet", "88.5 · Ders 87: -ed, -ing, tatil", "Büyük final · Yolculuk"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 83–87 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde bilet alacak, havaalanında işlerini yapacak, otelde şikâyet edecek ve iki metin okuyacaksın; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+# "Excuse me" ses motorunda isim gibi ("ekskyuus") okunuyor; fiil okunuşu "ekskyuuz" (Ders 53, 54, 57, 62, 64 ile aynı düzeltme).
+PHON = {k: [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")] for k in ["Excuse me, I'm lost.", "Excuse me, I'm lost. Is this the right way to the station?", "@d88b"]}
+DIALOGS = {
+ "d88": [("f", "Good afternoon. Where are you flying to today?"), ("m", "To Toronto. I'd like to check in, please."), ("f", "Can I see your passport? Do you have any luggage?"), ("m", "Yes, one suitcase. And this is my hand luggage."), ("f", "Your suitcase weighs twenty kilos. Here is your boarding pass."), ("m", "Thank you. What time does boarding start?")],
+ "d88a": [("f", "Good morning. A single ticket to London, please."), ("m", "Here you are. That's thirty-five euros."), ("f", "What time does the next train leave?"), ("m", "At ten twenty, from platform eight. But I'm afraid it's delayed. It will leave at ten fifty."), ("f", "Is it a direct train?"), ("m", "Yes, it is. The journey takes two hours."), ("f", "Great. Can I pay by card?"), ("m", "Of course.")],
+ "d88b": [("m", "Excuse me. I'm afraid there's a problem with my room."), ("f", "I'm sorry. What's the problem, sir?"), ("m", "There's too much noise from the street and the room is too hot. The air conditioning doesn't work."), ("f", "I'm very sorry. Would you like a quieter room? We have one with a sea view."), ("m", "Yes, please. That would be great."), ("f", "Here is your new key. And breakfast is free for you tomorrow."), ("m", "Thank you. I'm very satisfied now.")],
+}

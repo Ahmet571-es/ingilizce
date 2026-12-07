@@ -1,0 +1,115 @@
+from dsl import *
+
+WORDS = [
+ ("too much", "tuu maç", "fazla (sayılamayan isimle)", "There is too much noise."), ("too many", "tuu meni", "fazla (sayılabilen isimle)", "There are too many people."),
+ ("complaint", "kımpleynt", "şikâyet"), ("reception", "risepşın", "resepsiyon"), ("view", "vyuu", "manzara"), ("sea", "sii", "deniz", "the sea"),
+ ("mountain", "mauntın", "dağ"), ("swimming pool", "sviming puul", "yüzme havuzu"), ("air conditioning", "eır kındişıning", "klima"),
+ ("sheet", "şiit", "çarşaf"), ("lamp", "lemp", "lamba"), ("missing", "mising", "eksik, kayıp (olması gerekirken yok)"),
+ ("service", "sörvis", "hizmet, servis"), ("charge", "çarc", "ücret"), ("disappointed", "disıpoyntıd", "hayal kırıklığına uğramış"),
+ ("satisfied", "setisfayd", "memnun"), ("replace", "ripleys", "yenisiyle değiştirmek"), ("right away", "rayt ıvey", "hemen"),
+ ("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vid may ruum", "Maalesef odamla ilgili bir sorun var."),
+ ("The room is too noisy.", "dı ruum iz tuu noyzi", "Oda fazla gürültülü."),
+ ("It isn't clean enough.", "it izınt kliin inaf", "Yeterince temiz değil."),
+ ("There is too much noise.", "deır iz tuu maç noyz", "Fazla gürültü var."),
+ ("There are too many people.", "deır ar tuu meni piipıl", "Fazla insan var."),
+ ("The air conditioning doesn't work.", "di eır kındişıning dazınt vörk", "Klima çalışmıyor."),
+ ("Could I change rooms, please?", "kud ay çeync ruumz, pliiz", "Oda değiştirebilir miyim, lütfen?"),
+ ("There's a mistake in the bill.", "deırz ı misteyk in dı bil", "Hesapta bir yanlışlık var."),
+]
+
+READS = {
+ "r86": ("A letter to the hotel manager", [
+   "Hello Mr Brown, I stayed at your hotel last weekend with my wife, and I'm afraid we were very disappointed. We booked a room with a sea view, but our window was opposite a wall. The air conditioning didn't work, so the room was too hot. One lamp was broken and two towels were missing.",
+   "The swimming pool was nice, but there were too many people. When we left, there was a mistake in the bill: there was an extra charge for dinner, but we didn't eat at the hotel. Could you check it, please? Thank you. Ali Kaya"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: I'd like, don't have any, Here is your key · A2: not big enough, don't mind, to + fiil, leaking)
+ mc(0, "Boşluğu doldur: <b>___ like a single room, please.</b>", ["I'd", "I'm", "I've", "It's"], "I'd like: isterim, istiyorum (kibar).", say="I'd like a single room, please."),
+ au(0, "We don't have any towels.", ["We don't have any towels.", "We don't have any keys.", "We have some towels.", "They don't have any towels."], "“Hiç havlumuz yok” hangisi?", "Don't have any: hiç yok."),
+ typ(0, "Here is your key.", "“İşte anahtarınız” cümlesini İngilizce yaz (dört kelime).", "Here is your key. Key: k-e-y."),
+ mc(0, "<b>It's not big enough</b> ne demek?", ["Yeterince büyük değil", "Fazla büyük", "Çok büyük değil mi?", "Biraz büyük"], "Enough: yeterince. Bu derste too ve enough'ı şikâyet ederken kullanacağız.", say="It's not big enough."),
+ fill(0, "Boşluğu doldur: <b>I don't mind ___ (wait).</b>", ["waiting"], "Don't mind + -ing.", "I don't mind waiting."),
+ mc(0, "Boşluğu doldur: <b>I came to London ___ learn English.</b>", ["to", "for", "because", "so"], "Amaç: to + fiil.", say="I came to London to learn English."),
+ mc(0, "<b>The tap in the bathroom is leaking</b> ne demek?", ["Banyodaki musluk damlatıyor", "Banyodaki musluk çalışmıyor", "Banyodaki lavabo kirli", "Banyodaki ışık yanmıyor"], "Leak: sızdırmak, damlatmak. Tap: musluk.", say="The tap in the bathroom is leaking."),
+ # --- 1 · too + sıfat, sıfat + enough
+ info(1, "too ve enough: fazla ve yeterince", [
+   "Ders 55'ten hatırla: <b>too</b> + sıfat “fazla” demektir ve bir sorun anlatır. <b>The room is too noisy.</b> Oda fazla gürültülü; bu yüzden uyuyamıyorum.",
+   "<b>enough</b> ise sıfattan SONRA gelir: <b>big enough</b> yeterince büyük. Olumsuzda bir şeyin yetmediğini anlatır: <b>It isn't clean enough.</b> Yeterince temiz değil.",
+   "Aynı şeyi iki yoldan söyleyebilirsin: <b>The room is too small.</b> = <b>The room isn't big enough.</b>",
+   "Dikkat: too ile very aynı değildir. <b>It's very hot.</b> Çok sıcak (belki güzel). <b>It's too hot.</b> Fazla sıcak, rahatsız edici."],
+  [("The room is too noisy.", "dı ruum iz tuu noyzi", "Oda fazla gürültülü."), ("It isn't clean enough.", "it izınt kliin inaf", "Yeterince temiz değil."), ("The room is too small.", "dı ruum iz tuu smool", "Oda fazla küçük."), ("The room isn't big enough.", "dı ruum izınt big inaf", "Oda yeterince büyük değil."), ("The water isn't hot enough.", "dı vootır izınt hat inaf", "Su yeterince sıcak değil.")]),
+ mc(1, "<b>The room is too noisy</b> ne demek?", ["Oda fazla gürültülü", "Oda çok sessiz", "Oda yeterince büyük değil", "Oda gürültülü değil"], "Too + sıfat: fazla, sorun yaratacak kadar.", say="The room is too noisy."),
+ mc(1, "Boşluğu doldur: <b>The towels aren't clean ___.</b>", ["enough", "too", "very", "much"], "Enough sıfattan sonra gelir: clean enough.", say="The towels aren't clean enough."),
+ mc(1, "<b>The room is too small</b> ile aynı anlamda olan hangisi?", ["The room isn't big enough.", "The room is big enough.", "The room isn't small enough.", "The room is very big."], "Fazla küçük = yeterince büyük değil.", say="The room isn't big enough."),
+ fill(1, "Boşluğu doldur: <b>The water isn't hot ___.</b> (yeterince)", ["enough"], "Hot enough: yeterince sıcak.", "The water isn't hot enough."),
+ fill(1, "Boşluğu doldur: <b>The bed is ___ small for two people.</b> (fazla)", ["too"], "Too small: fazla küçük.", "The bed is too small for two people."),
+ au(1, "The coffee is too cold.", ["The coffee is too cold.", "The coffee is very cold.", "The coffee isn't cold enough.", "The tea is too cold."], "“Kahve fazla soğuk” hangisi?", "Too cold: fazla soğuk."),
+ build(1, "“Oda yeterince temiz değil” cümlesini kur.", "The room isn't clean enough.", ["too", "very"], "Enough sıfattan sonra: clean enough."),
+ typ(1, "The room is too hot.", "“Oda fazla sıcak” cümlesini İngilizce yaz (beş kelime).", "The room is too hot. Too: çift o."),
+ mc(1, "Hangisi YANLIŞ?", ["The room isn't enough big.", "The room isn't big enough.", "The room is too small.", "The bed is too short."], "Enough sıfattan sonra gelir: big enough."),
+ # --- 2 · too much, too many, not enough
+ info(2, "too much, too many, not enough", [
+   "İsimle “fazla” derken: sayılamayan isimle <b>too much</b>, sayılabilen çoğul isimle <b>too many</b>. Kural Ders 56'daki much ve many ile aynı. <b>There is too much noise.</b> Fazla gürültü var. <b>There are too many people.</b> Fazla insan var.",
+   "Yetmediğini söylemek için <b>not enough</b> + isim: <b>There aren't enough towels.</b> Yeterince havlu yok. Dikkat: isimle kullanılınca enough ismin ÖNÜNE gelir; sıfatla kullanılınca sıfattan SONRA gelir."],
+  [("There is too much noise.", "deır iz tuu maç noyz", "Fazla gürültü var."), ("There are too many people.", "deır ar tuu meni piipıl", "Fazla insan var."), ("There is too much sugar in my tea.", "deır iz tuu maç şugır in may tii", "Çayımda fazla şeker var."), ("There aren't enough towels.", "deır aarınt inaf tauılz", "Yeterince havlu yok.")]),
+ mc(2, "Boşluğu doldur: <b>There are too ___ people at the beach.</b>", ["many", "much", "enough", "more"], "People sayılabilir ve çoğul: too many.", say="There are too many people at the beach."),
+ mc(2, "Boşluğu doldur: <b>There is too ___ noise.</b>", ["much", "many", "enough", "lot"], "Noise sayılamaz: too much.", say="There is too much noise."),
+ fill(2, "Boşluğu doldur: <b>There's too ___ salt in the soup.</b>", ["much"], "Salt sayılamaz: too much.", "There's too much salt in the soup."),
+ fill(2, "Boşluğu doldur: <b>There are too ___ cars in the city centre.</b>", ["many"], "Cars sayılabilir: too many.", "There are too many cars in the city centre."),
+ au(2, "There aren't enough towels.", ["There aren't enough towels.", "There are too many towels.", "There aren't enough pillows.", "There isn't enough water."], "“Yeterince havlu yok” hangisi?", "Not enough + isim: yeterince … yok."),
+ build(2, "“Odada fazla gürültü var” cümlesini kur.", "There is too much noise in the room.", ["many", "enough"], "Noise sayılamaz: too much.", listen=True),
+ mc(2, "<b>There are too many people</b> ne demek?", ["Fazla insan var", "Yeterince insan yok", "Çok az insan var", "Herkes burada"], "Too many: fazla (sayılabilen).", say="There are too many people."),
+ typ(2, "There are too many people.", "“Fazla insan var” cümlesini İngilizce yaz (There are ile başla).", "There are too many people.", ans=["There are too many people"]),
+ mc(2, "Hangisi doğru?", ["There is too much traffic and there are too many cars.", "There is too many traffic and there are too much cars.", "There are too much traffic and there is too many cars.", "There is too much traffic and there are too much cars."], "Traffic sayılamaz: too much. Cars sayılabilir: too many.", say="There is too much traffic and there are too many cars."),
+ # --- 3 · Otel odası
+ info(3, "Otel odası: manzara, havuz, klima, çarşaf", [
+   "Odada bir sorun olunca resepsiyonu ararsın: <b>reception</b>. <b>Please call reception.</b>",
+   "Odanın manzarası: <b>view</b>. <b>a room with a sea view</b> deniz manzaralı oda; <b>sea</b> deniz, <b>mountain</b> dağ. Otelin havuzu: <b>swimming pool</b>.",
+   "Odadaki eşyalar: <b>air conditioning</b> klima, <b>sheet</b> çarşaf, <b>lamp</b> lamba. Olması gereken bir şey yoksa <b>missing</b>: <b>Two towels are missing.</b> İki havlu eksik."],
+  [("reception", "risepşın", "resepsiyon"), ("I'd like a room with a sea view.", "ayd layk ı ruum vid ı sii vyuu", "Deniz manzaralı bir oda istiyorum."), ("view", "vyuu", "manzara"), ("sea", "sii", "deniz", "the sea"), ("mountain", "mauntın", "dağ"), ("swimming pool", "sviming puul", "yüzme havuzu"), ("air conditioning", "eır kındişıning", "klima"), ("sheet", "şiit", "çarşaf"), ("lamp", "lemp", "lamba"), ("Two towels are missing.", "tuu tauılz ar mising", "İki havlu eksik.")]),
+ mc(3, "<b>I'd like a room with a sea view</b> ne demek?", ["Deniz manzaralı bir oda istiyorum", "Denize yakın bir otel istiyorum", "Havuzlu bir oda istiyorum", "Dağ manzaralı bir oda istiyorum"], "Sea view: deniz manzarası.", say="I'd like a room with a sea view."),
+ mc(3, "Odada klima çalışmıyor. Ne dersin?", ["The air conditioning doesn't work.", "The air conditioning is missing.", "The lamp doesn't work.", "The heating doesn't work."], "Air conditioning: klima. Doesn't work: çalışmıyor.", say="The air conditioning doesn't work."),
+ fill(3, "Boşluğu doldur: <b>The ___ are dirty.</b> (çarşaflar)", ["sheets"], "Sheet: çarşaf. Çoğulu sheets.", "The sheets are dirty."),
+ fill(3, "Boşluğu doldur: <b>One towel is ___.</b> (eksik)", ["missing"], "Missing: eksik, olması gerekirken yok.", "One towel is missing."),
+ au(3, "Is there a swimming pool?", ["Is there a swimming pool?", "Is there a sea view?", "Is there a mountain view?", "Where is the swimming pool?"], "“Yüzme havuzu var mı?” hangisi?", "Swimming pool: yüzme havuzu."),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("sea", "deniz"), ("mountain", "dağ"), ("sheet", "çarşaf"), ("lamp", "lamba")], "Dördü de otel odasında ve manzarada geçer."),
+ build(3, "“Masadaki lamba çalışmıyor” cümlesini kur.", "The lamp on the desk doesn't work.", ["isn't", "in"], "On the desk: masanın üstünde."),
+ typ(3, "Please call reception.", "“Lütfen resepsiyonu arayın” cümlesini İngilizce yaz (üç kelime).", "Please call reception. Reception: r-e-c-e-p-t-i-o-n."),
+ mc(3, "Boşluğu doldur: <b>Our room has a beautiful ___ of the mountains.</b>", ["view", "sea", "lamp", "service"], "View: manzara.", say="Our room has a beautiful view of the mountains."),
+ # --- 4 · Kibarca şikâyet
+ info(4, "Kibarca şikâyet: I'm afraid…", [
+   "İngilizcede şikâyet kibarca başlar: <b>I'm afraid there's a problem with my room.</b> I'm afraid burada “korkarım” değil, “maalesef” demek; Ders 50'deki “I'm afraid I can't” gibi.",
+   "Sonra ne istediğini söyle: <b>Could I change rooms, please?</b> Oda değiştirebilir miyim? Görevli: <b>We'll replace it right away.</b> Hemen yenisiyle değiştireceğiz. <b>replace</b> yenisiyle değiştirmek, <b>right away</b> hemen.",
+   "Hesapta yanlışlık: <b>There's a mistake in the bill.</b> <b>charge</b> ücret: <b>There's an extra charge for breakfast.</b> · <b>service</b> hizmet: <b>The service was very slow.</b>",
+   "Duygular: <b>disappointed</b> hayal kırıklığına uğramış, <b>satisfied</b> memnun. Resmî şikâyet: <b>complaint</b>. <b>I'd like to make a complaint.</b>"],
+  [("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vid may ruum", "Maalesef odamla ilgili bir sorun var."), ("Could I change rooms, please?", "kud ay çeync ruumz, pliiz", "Oda değiştirebilir miyim, lütfen?"), ("We'll replace it right away.", "viil ripleys it rayt ıvey", "Hemen yenisiyle değiştireceğiz."), ("There's a mistake in the bill.", "deırz ı misteyk in dı bil", "Hesapta bir yanlışlık var."), ("There's an extra charge for breakfast.", "deırz en ekstrı çarc for brekfıst", "Kahvaltı için ek ücret var."), ("The service was very slow.", "dı sörvis voz veri slou", "Hizmet çok yavaştı."), ("I'm very disappointed.", "aym veri disıpoyntıd", "Çok hayal kırıklığına uğradım."), ("Are you satisfied with your room?", "ar yu setisfayd vid yur ruum", "Odanızdan memnun musunuz?"), ("I'd like to make a complaint.", "ayd layk tu meyk ı kımpleynt", "Şikâyette bulunmak istiyorum.")]),
+ mc(4, "<b>I'm afraid there's a problem with my room</b> ne demek?", ["Maalesef odamla ilgili bir sorun var", "Odamdan korkuyorum", "Odamda hiçbir sorun yok", "Korkarım odam çok küçük"], "I'm afraid: maalesef (kibar başlangıç).", say="I'm afraid there's a problem with my room."),
+ mc(4, "Görevli <b>We'll replace it right away</b> dedi. Ne demek?", ["Hemen yenisiyle değiştireceğiz", "Yarın tamir edeceğiz", "Paranızı hemen geri vereceğiz", "Değiştiremeyiz, üzgünüm"], "Replace: yenisiyle değiştirmek. Right away: hemen.", say="We'll replace it right away."),
+ fill(4, "Boşluğu doldur: <b>Could I change ___, please?</b> (oda değiştirmek)", ["rooms"], "Change rooms: oda değiştirmek. Rooms çoğul söylenir.", "Could I change rooms, please?"),
+ fill(4, "Boşluğu doldur: <b>There's a ___ in the bill.</b> (yanlışlık)", ["mistake"], "Mistake: yanlışlık, hata.", "There's a mistake in the bill."),
+ au(4, "There's an extra charge for breakfast.", ["There's an extra charge for breakfast.", "There's no charge for breakfast.", "There's an extra charge for dinner.", "Breakfast is included."], "“Kahvaltı için ek ücret var” hangisi?", "Extra charge: ek ücret."),
+ mc(4, "Otel çok kötüydü; hiç memnun kalmadın. Ne dersin?", ["I'm very disappointed.", "I'm very satisfied.", "I'm very happy.", "I'm very ready."], "Disappointed: hayal kırıklığına uğramış. Satisfied: memnun.", say="I'm very disappointed."),
+ build(4, "“Şikâyette bulunmak istiyorum” cümlesini kur.", "I'd like to make a complaint.", ["do", "complain"], "Make a complaint: şikâyette bulunmak."),
+ typ(4, "There's a mistake in the bill.", "“Hesapta bir yanlışlık var” cümlesini İngilizce yaz (There's ile başla).", "There's a mistake in the bill.", ans=["There's a mistake in the bill", "There is a mistake in the bill"]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("complaint", "şikâyet"), ("service", "hizmet"), ("replace", "yenisiyle değiştirmek"), ("right away", "hemen")], "Dördü de otelde şikâyet ederken işine yarar."),
+ # --- 5 · Karma tekrar
+ rep(5, [("I'm afraid there's a problem with my room.", "aym ıfreyd deırz ı prablım vid may ruum", "Maalesef odamla ilgili bir sorun var."), ("The room is too noisy.", "dı ruum iz tuu noyzi", "Oda fazla gürültülü."), ("There aren't enough towels.", "deır aarınt inaf tauılz", "Yeterince havlu yok."), ("Could I change rooms, please?", "kud ay çeync ruumz, pliiz", "Oda değiştirebilir miyim, lütfen?")]),
+ order(5, "Resepsiyondaki konuşmayı sıraya diz.", ["Good evening. I'm afraid there's a problem with my room.", "I'm sorry. What's the problem?", "The air conditioning doesn't work and the room is too hot.", "I'm very sorry. We'll send someone right away.", "Could I change rooms, please?", "Of course. Here is the key for room twenty-five."], "Şikâyet, soru, sorun, özür ve çözüm, oda değiştirme isteği, en sonda yeni anahtar.", say="@d86"),
+ read("r86", mc(5, "Ali ve eşi nasıl bir oda ayırtmıştı?", ["Deniz manzaralı bir oda", "Havuz manzaralı bir oda", "Dağ manzaralı bir oda", "Klimalı tek kişilik bir oda"], "We booked a room with a sea view.")),
+ read("r86", mc(5, "Odada neler sorunluydu?", ["Klima çalışmıyordu, bir lamba bozuktu, iki havlu eksikti", "Çarşaflar kirliydi, oda gürültülüydü", "Havuz kapalıydı, klima yoktu", "Banyo kirliydi, iki lamba eksikti"], "The air conditioning didn't work… One lamp was broken and two towels were missing.")),
+ read("r86", tf(5, "Ali ve eşi otelde akşam yemeği yemişler.", False, "We didn't eat at the hotel: otelde yemedik. Hesaptaki akşam yemeği ücreti yanlış.")),
+ lau(5, "@d86a", "Dinle. Banyoda sorun ne?", "Adam <b>There aren't enough towels in the bathroom</b> dedi. Sorun ne?", ["Yeterince havlu yok", "Su yeterince sıcak değil", "Lamba çalışmıyor", "Klima bozuk"], "Not enough towels: yeterince havlu yok.", ll=True),
+ lau(5, "@d86a", "Yeniden dinle. Gürültü nereden geliyor?", "Adam <b>There's too much noise from the room upstairs</b> dedi. Gürültü nereden geliyor?", ["Üst kattaki odadan", "Yüzme havuzundan", "Sokaktan", "Resepsiyondan"], "Upstairs: üst kat.", ll=True),
+ lau(5, "@d86a", "Son kez dinle. Adam oda değiştirmek istiyor mu?", "Görevli <b>Would you like to change rooms?</b> diye sordu; adam <b>No, thank you. If the noise stops, it's OK</b> dedi.", ["Hayır; gürültü durursa sorun yok", "Evet; deniz manzaralı oda istiyor", "Evet; hemen değiştirmek istiyor", "Hayır; ertesi gün otelden ayrılacak"], "No, thank you: hayır, teşekkürler. If the noise stops: gürültü durursa.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("disappointed", "hayal kırıklığına uğramış"), ("satisfied", "memnun"), ("missing", "eksik"), ("charge", "ücret")], "Şikâyet ederken bu dört kelime çok işine yarar."),
+ mc(5, "Kibar ve doğru kurulmuş şikâyet hangisi?", ["I'm afraid there's a problem: the room is too noisy and there aren't enough towels.", "I'm afraid there's a problem: the room is too much noisy and there aren't towels enough.", "I'm afraid there's a problem: the room is enough noisy and there are too much towels.", "I'm afraid there's problem: the room is noisy too and there isn't enough towels."], "Too + sıfat, enough + isim. Artık otelde bir sorunu kibarca anlatabiliyorsun.", say="I'm afraid there's a problem: the room is too noisy and there aren't enough towels."),
+]
+
+LESSON = lesson(86, "Bir sorunum var", "too + sıfat · sıfat + enough · too much, too many · I'm afraid… · otelde şikâyet",
+  ["Tekrar · Ders 1–85", "86.1 · too ve enough", "86.2 · too much, too many", "86.3 · Otel odası", "86.4 · Kibarca şikâyet", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–85'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d86": [("m", "Good evening. I'm afraid there's a problem with my room."), ("f", "I'm sorry. What's the problem?"), ("m", "The air conditioning doesn't work and the room is too hot."), ("f", "I'm very sorry. We'll send someone right away."), ("m", "Could I change rooms, please?"), ("f", "Of course. Here is the key for room twenty-five.")],
+ "d86a": [("m", "Hello, is this reception?"), ("f", "Yes, good evening. How can I help you?"), ("m", "I'm afraid there's a problem. There aren't enough towels in the bathroom and the sheets aren't clean."), ("f", "I'm very sorry. We'll bring new sheets and towels right away."), ("m", "Thank you. And there's too much noise from the room upstairs."), ("f", "I'll speak to them. Would you like to change rooms?"), ("m", "No, thank you. If the noise stops, it's OK.")],
+}
