@@ -1,0 +1,126 @@
+from dsl import *
+# Tarifedeki saatler ekranda rakamla (9.15), ses metninde kelimeyle (nine fifteen) yazılır; kelime ve bilgi satırlarında 4. öğe ses metnidir.
+# Ses notları: (1) Tek başına "seven forty-five" her seste "745" diye tanındı (gen.py 745'i saat okumasıyla eşlemiyor); 7.45 satırı bu yüzden
+# "The train leaves at seven forty-five." kaydını çalar (o cümlede "7.45" yazıldı). (2) "The bus arrives at eight forty." her seste "840" diye tanındı;
+# cümle "eight fifty" yapıldı ("8.50" yazıldı). (3) d84a ilk hâliyle 30 saniyeyi aştığı için (konuşma tanıma yalnız ilk 30 saniyeyi dinliyor) kısaltıldı.
+
+WORDS = [
+ ("timetable", "taymteybıl", "tarife, sefer çizelgesi"), ("platform", "pletform", "peron"), ("departure", "dipaarçır", "kalkış"), ("arrival", "ırayvıl", "varış"),
+ ("return ticket", "ritörn tikit", "gidiş-dönüş bileti"), ("a single ticket", "ı singıl tikit", "tek yön bileti (single burada: tek yön)"),
+ ("direct", "dırekt", "direkt, aktarmasız"), ("change", "çeync", "aktarma yapmak (yeni anlam)", "Do I have to change?"),
+ ("coach", "kouç", "şehirlerarası otobüs"), ("tram", "trem", "tramvay"), ("underground", "andırgraund", "metro (İngiltere'de)"), ("line", "layn", "hat (metro, tramvay)", "the red line"),
+ ("pass", "paas", "abonman, aylık kart", "a monthly pass"), ("top up", "tap ap", "(karta) para yüklemek", "I need to top up my card."), ("machine", "mışiin", "makine (ticket machine: bilet makinesi)"),
+ ("journey", "cörni", "yolculuk"), ("how far", "hau far", "ne kadar uzak", "How far is it?"), ("kilometre", "kilomiitır", "kilometre"),
+ ("about", "ıbaut", "yaklaşık (yeni anlam)", "It's about ten kilometres."),
+ ("catch → caught", "keç → koot", "yetişmek → yetişti", "catch, caught"), ("get on", "get an", "binmek (otobüs, tren, tramvay)", "Get on the bus here."), ("hurry up", "hari ap", "acele etmek", "Hurry up!"),
+ ("delay", "diley", "gecikme"), ("delayed", "dileyd", "gecikmeli"), ("miss", "mis", "kaçırmak (yeni anlam: treni kaçırmak)", "I missed my train."),
+ ("What time does the next train leave?", "vat taym daz dı nekst treyn liiv", "Sıradaki tren saat kaçta kalkıyor?"),
+ ("The train leaves from platform three.", "dı treyn liivz fram pletform trii", "Tren üç numaralı perondan kalkar."),
+ ("It takes two hours.", "it teyks tuu auırz", "İki saat sürer."),
+ ("Is it a direct train?", "iz it ı dırekt treyn", "Direkt tren mi?"),
+ ("Do I have to change?", "du ay hev tu çeync", "Aktarma yapmam gerekiyor mu?"),
+ ("The train is delayed.", "dı treyn iz dileyd", "Tren gecikmeli."),
+ ("A return ticket, please.", "ı ritörn tikit, pliiz", "Gidiş-dönüş bileti, lütfen."),
+ ("I missed my train.", "ay mist may treyn", "Trenimi kaçırdım."),
+ ("How far is it?", "hau far iz it", "Ne kadar uzak?"),
+]
+
+READS = {
+ "r84": ("My ticket to Berlin", [
+   "Hi Lisa! Good news: I have bought my ticket to Berlin. My train leaves Paris at 7.45 on Saturday morning from platform 5. It isn't a direct train, so I have to change in Amsterdam. The journey takes about nine hours, so I'm going to take a book and some sandwiches with me.",
+   "The train arrives in Berlin at 4.50 in the afternoon. Can you meet me at the station? If the train is delayed, I'll send you a message. I have a return ticket, so I'm going to come back on Tuesday. See you soon! Tom"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: half past, by bus, took · A2: along, across, it takes, have to)
+ mc(0, "<b>What time is it?</b> Saat 9.30. Ne dersin?", ["It's half past nine.", "It's half to nine.", "It's nine half.", "It's thirty past nine o'clock."], "Half past nine: dokuz buçuk. Bu derste saati bir yolla daha söyleyeceksin: nine thirty.", say="It's half past nine."),
+ au(0, "I go to work by bus.", ["I go to work by bus.", "I go to work on foot.", "I go to work by train.", "I go to school by bus."], "“İşe otobüsle giderim” hangisi?", "By bus: otobüsle. On foot: yürüyerek."),
+ fill(0, "Boşluğu doldur: <b>Yesterday I ___ (take) a taxi to the airport.</b>", ["took"], "Take düzensizdir: take → took.", "Yesterday I took a taxi to the airport."),
+ mc(0, "Boşluğu doldur: <b>Walk ___ the river.</b> Nehir boyunca yürü.", ["along", "across", "into", "up"], "Along: boyunca.", say="Walk along the river."),
+ typ(0, "Go across the bridge.", "“Köprüden karşıya geç” cümlesini İngilizce yaz (dört kelime).", "Go across the bridge. Across: karşıya."),
+ mc(0, "<b>It takes two days</b> ne demek?", ["İki gün sürer", "İki gün önce", "İki günde bir", "İki gün kaldı"], "It takes…: … sürer. Bu derste yolculuklar için kullanacağız.", say="It takes two days."),
+ mc(0, "Boşluğu doldur: <b>Do I ___ to pay now?</b>", ["have", "has", "must", "should"], "Do I have to…?: …mek zorunda mıyım?", say="Do I have to pay now?"),
+ # --- 1 · Tarife: The train leaves at 9.15.
+ info(1, "Tarifeler: The train leaves at 9.15.", [
+   "Tren, otobüs ve uçak saatleri, yani tarifeler, gelecekte olsa da geniş zamanla söylenir: <b>The train leaves at 9.15.</b> Tren 9.15'te kalkar. <b>The bus arrives at 10.30.</b> Otobüs 10.30'da varır.",
+   "Tarifedeki saat rakam rakam okunur: önce saat, sonra dakika. 9.15 = <b>nine fifteen</b>, 10.30 = <b>ten thirty</b>, 7.45 = <b>seven forty-five</b>. A1'de öğrendiğin “quarter past nine” da doğrudur; ama istasyonda ve anonslarda çoğunlukla bu kısa biçimi duyarsın.",
+   "Yeni kelimeler: <b>timetable</b> tarife, <b>platform</b> peron, <b>departure</b> kalkış, <b>arrival</b> varış. Soru: <b>What time does the next train leave?</b> Sıradaki tren saat kaçta kalkıyor?"],
+  [("9.15 → nine fifteen", "nayn fiftiin", "dokuz on beş", "nine fifteen"), ("10.30 → ten thirty", "ten törti", "on otuz", "ten thirty"), ("7.45 → seven forty-five", "sevın forti fayv", "yedi kırk beş", "The train leaves at seven forty-five."), ("The train leaves at 9.15.", "dı treyn liivz et nayn fiftiin", "Tren 9.15'te kalkar.", "The train leaves at nine fifteen."), ("What time does the next train leave?", "vat taym daz dı nekst treyn liiv", "Sıradaki tren saat kaçta kalkıyor?"), ("The train leaves from platform three.", "dı treyn liivz fram pletform trii", "Tren üç numaralı perondan kalkar."), ("timetable", "taymteybıl", "tarife"), ("departure", "dipaarçır", "kalkış"), ("arrival", "ırayvıl", "varış")]),
+ mc(1, "<b>The train leaves at 9.15</b> ne demek?", ["Tren 9.15'te kalkar", "Tren 9.15'te varır", "Tren 9.15'te kalktı", "Tren 9.15'ten beri bekliyor"], "Leave: (tren, otobüs) kalkmak. Tarifede geniş zaman kullanılır.", say="The train leaves at nine fifteen."),
+ mc(1, "<b>10.30</b> tarifede nasıl okunur?", ["ten thirty", "thirty ten", "ten three zero", "half ten thirty"], "Önce saat, sonra dakika: ten thirty.", say="ten thirty"),
+ match(1, "Saati okunuşuyla eşleştir.", [("9.15", "nine fifteen"), ("7.45", "seven forty-five"), ("10.30", "ten thirty"), ("8.20", "eight twenty")], "Önce saat, sonra dakika."),
+ fill(1, "Boşluğu doldur: <b>The bus ___ (arrive) at eight fifty.</b>", ["arrives"], "Tarife: geniş zaman. The bus = it, bu yüzden -s: arrives.", "The bus arrives at eight fifty."),
+ fill(1, "Boşluğu doldur: <b>What time ___ the next train leave?</b>", ["does"], "Geniş zaman sorusu; the next train = it, bu yüzden does.", "What time does the next train leave?"),
+ au(1, "The train leaves from platform four.", ["The train leaves from platform four.", "The train leaves from platform five.", "The train arrives at platform four.", "The bus leaves from platform four."], "“Tren dört numaralı perondan kalkar” hangisi?", "Platform: peron. Four: dört."),
+ build(1, "“Sıradaki tren saat kaçta kalkıyor?” cümlesini kur.", "What time does the next train leave?", ["is", "leaves"], "What time does…leave?: saat kaçta kalkıyor?"),
+ typ(1, "The train leaves at ten thirty.", "“Tren on otuzda kalkar” cümlesini İngilizce yaz; saati kelimeyle yaz (ten thirty).", "The train leaves at ten thirty.", ans=["The train leaves at ten thirty", "The train leaves at 10.30", "The train leaves at 10:30"]),
+ mc(1, "Tarifede <b>Departure 9.15 · Arrival 11.45</b> yazıyor. Ne demek?", ["Kalkış 9.15, varış 11.45", "Varış 9.15, kalkış 11.45", "Kalkış 9.15, gecikme 11.45", "Peron 9, varış 11.45"], "Departure: kalkış. Arrival: varış."),
+ # --- 2 · Bilet almak
+ info(2, "Bilet almak: single, return, direct, change", [
+   "İki çeşit bilet var: <b>a single ticket</b> tek yön bileti (single burada “tek yön” demek) ve <b>a return ticket</b> gidiş-dönüş bileti. <b>A return ticket to London, please.</b>",
+   "Aktarma var mı? <b>Is it a direct train?</b> Direkt tren mi? <b>Do I have to change?</b> Aktarma yapmam gerekiyor mu? Change burada “aktarma yapmak” demek. Cevap: <b>Yes, you have to change in Berlin.</b>",
+   "Şehirde: <b>tram</b> tramvay, <b>underground</b> metro (İngiltere'de; metro da denir), <b>line</b> hat: the red line, kırmızı hat. Şehirden şehre giden otobüs: <b>coach</b>.",
+   "Her gün yolculuk yapıyorsan <b>a monthly pass</b>, yani aylık abonman alırsın. Kartına para yüklemek: <b>top up</b>. <b>You can top up your card at the machine.</b>"],
+  [("a single ticket", "ı singıl tikit", "tek yön bileti"), ("A return ticket to London, please.", "ı ritörn tikit tu landın, pliiz", "Londra'ya gidiş-dönüş bileti, lütfen."), ("Is it a direct train?", "iz it ı dırekt treyn", "Direkt tren mi?"), ("Do I have to change?", "du ay hev tu çeync", "Aktarma yapmam gerekiyor mu?"), ("tram", "trem", "tramvay"), ("underground", "andırgraund", "metro (İngiltere'de)"), ("line", "layn", "hat", "the red line"), ("coach", "kouç", "şehirlerarası otobüs"), ("a monthly pass", "ı mantli paas", "aylık abonman"), ("You can top up your card at the machine.", "yu ken tap ap yur kard et dı mışiin", "Kartına makineden para yükleyebilirsin.")]),
+ mc(2, "<b>A return ticket to London, please</b> ne demek?", ["Londra'ya gidiş-dönüş bileti, lütfen", "Londra'ya tek yön bileti, lütfen", "Londra'dan dönüş bileti, lütfen", "Londra'ya iki bilet, lütfen"], "Return ticket: gidiş-dönüş bileti.", say="A return ticket to London, please."),
+ mc(2, "Gideceksin ve orada kalacaksın; dönmeyeceksin. Hangi bileti alırsın?", ["A single ticket.", "A return ticket.", "A monthly pass.", "A double ticket."], "Single ticket: tek yön bileti.", say="A single ticket."),
+ fill(2, "Boşluğu doldur: <b>Is it a ___ train?</b> (direkt, aktarmasız)", ["direct"], "Direct: direkt, aktarmasız.", "Is it a direct train?"),
+ fill(2, "Boşluğu doldur: <b>Do I have to ___?</b> Aktarma yapmam gerekiyor mu?", ["change"], "Change burada: aktarma yapmak.", "Do I have to change?"),
+ au(2, "You have to change in Berlin.", ["You have to change in Berlin.", "You don't have to change in Berlin.", "You have to change in Paris.", "You have to stay in Berlin."], "“Berlin'de aktarma yapman gerekiyor” hangisi?", "Have to change: aktarma yapmak zorundasın."),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("tram", "tramvay"), ("coach", "şehirlerarası otobüs"), ("line", "hat"), ("pass", "abonman")], "Dördü de şehirde ve şehirler arasında yolculukta işine yarar."),
+ build(2, "“Kartıma para yüklemem gerek” cümlesini kur.", "I need to top up my card.", ["on", "pay"], "Top up: (karta) para yüklemek."),
+ typ(2, "A return ticket, please.", "“Gidiş-dönüş bileti, lütfen” cümlesini İngilizce yaz (dört kelime).", "A return ticket, please. Return: r-e-t-u-r-n."),
+ mc(2, "Boşluğu doldur: <b>Take the red ___ to the airport.</b> (hat)", ["line", "pass", "platform", "machine"], "Line: metro ya da tramvay hattı.", say="Take the red line to the airport."),
+ # --- 3 · How far? How long does it take?
+ info(3, "Ne kadar uzak, ne kadar sürer?", [
+   "Bir yer ne kadar uzak? <b>How far is it?</b> Cevap kilometreyle ya da dakikayla verilir: <b>It's about ten kilometres.</b> About'u “hakkında” anlamıyla biliyorsun; burada “yaklaşık” demek. <b>It's five minutes on foot.</b>",
+   "Ne kadar sürer? <b>How long does it take?</b> · <b>It takes two hours.</b> Yolculuk: <b>journey</b>. <b>The journey takes three hours.</b>",
+   "Binmek: <b>get on</b> (otobüs, tren, metro, tramvay); inmek: <b>get off</b>. Yetişmek: <b>catch → caught</b>. <b>I caught the nine o'clock train.</b> Dokuz trenine yetiştim.",
+   "Acele et: <b>Hurry up!</b> <b>Hurry up! The train leaves in five minutes.</b>"],
+  [("How far is it?", "hau far iz it", "Ne kadar uzak?"), ("kilometre", "kilomiitır", "kilometre"), ("It's about ten kilometres.", "its ıbaut ten kilomiitırz", "Yaklaşık on kilometre."), ("How long does it take?", "hau long daz it teyk", "Ne kadar sürer?"), ("The journey takes three hours.", "dı cörni teyks trii auırz", "Yolculuk üç saat sürer."), ("Get on the bus here.", "get an dı bas hiır", "Otobüse buradan bin."), ("catch → caught", "keç → koot", "yetişmek → yetişti", "catch, caught"), ("I caught the nine o'clock train.", "ay koot dı nayn ıklak treyn", "Dokuz trenine yetiştim."), ("Hurry up! The train leaves in five minutes.", "hari ap! dı treyn liivz in fayv minits", "Acele et! Tren beş dakika sonra kalkıyor.")]),
+ mc(3, "<b>How far is it?</b> ne demek?", ["Ne kadar uzak?", "Ne kadar sürer?", "Ne kadar tutar?", "Saat kaçta kalkıyor?"], "Far: uzak. How far…?: ne kadar uzak?", say="How far is it?"),
+ mc(3, "<b>It's about twenty kilometres</b> ne demek?", ["Yaklaşık yirmi kilometre", "Tam yirmi kilometre", "Yirmi kilometreden fazla", "Yirmi dakika sürer"], "About burada: yaklaşık.", say="It's about twenty kilometres."),
+ fill(3, "Boşluğu doldur: <b>How long does the journey ___?</b> (sürer)", ["take"], "How long does it take?: ne kadar sürer? Does'tan sonra fiil yalın: take.", "How long does the journey take?"),
+ fill(3, "Boşluğu doldur: <b>I ___ (catch) the nine o'clock train.</b> Yetiştim.", ["caught"], "Catch düzensizdir: catch → caught.", "I caught the nine o'clock train."),
+ au(3, "Get on the tram at the square.", ["Get on the tram at the square.", "Get off the tram at the square.", "Get on the bus at the square.", "Get on the tram at the station."], "“Tramvaya meydandan bin” hangisi?", "Get on: binmek. Get off: inmek."),
+ build(3, "“Yolculuk iki saat sürer” cümlesini kur.", "The journey takes two hours.", ["is", "take"], "The journey = it, bu yüzden takes.", listen=True),
+ typ(3, "How far is it?", "“Ne kadar uzak?” cümlesini İngilizce yaz (dört kelime).", "How far is it? Far: f-a-r."),
+ mc(3, "Boşluğu doldur: <b>___ up! The bus leaves in two minutes.</b>", ["Hurry", "Catch", "Get", "Take"], "Hurry up: acele et.", say="Hurry up! The bus leaves in two minutes."),
+ match(3, "Fiili geçmişiyle eşleştir.", [("catch", "caught"), ("take", "took"), ("leave", "left"), ("get", "got")], "Dördü de düzensiz ve yolculukta çok kullanılır."),
+ # --- 4 · Gecikme, kaçırılan tren
+ info(4, "Gecikme ve kaçırılan tren", [
+   "Tren geç kalıyorsa: <b>The train is delayed.</b> Tren gecikmeli. <b>delayed</b> gecikmeli, <b>delay</b> gecikme. <b>There is a delay of twenty minutes.</b> Yirmi dakikalık gecikme var.",
+   "Treni kaçırdıysan: <b>I missed my train.</b> Miss burada “kaçırmak” demek; düzenli bir fiildir: missed. Geçen dersteki “You can't miss it” kalıbında “gözden kaçırmak” demekti.",
+   "Sonra sorarsın: <b>When is the next train?</b> Sıradaki tren ne zaman? Tabelada <b>Delayed</b> yazıyorsa sefer gecikmeli, <b>Cancelled</b> yazıyorsa iptal: <b>The flight is cancelled.</b>"],
+  [("The train is delayed.", "dı treyn iz dileyd", "Tren gecikmeli."), ("delay", "diley", "gecikme"), ("There is a delay of twenty minutes.", "deır iz ı diley ıv tventi minits", "Yirmi dakikalık gecikme var."), ("I missed my train.", "ay mist may treyn", "Trenimi kaçırdım."), ("When is the next train?", "ven iz dı nekst treyn", "Sıradaki tren ne zaman?"), ("The flight is cancelled.", "dı flayt iz kensıld", "Uçuş iptal.")]),
+ mc(4, "<b>The train is delayed</b> ne demek?", ["Tren gecikmeli", "Tren iptal", "Tren kalktı", "Tren direkt"], "Delayed: gecikmeli.", say="The train is delayed."),
+ mc(4, "Treni kaçırdın. Ne dersin?", ["I missed my train.", "I caught my train.", "I lost my train.", "I forgot my train."], "Miss: kaçırmak. Caught: yetiştim.", say="I missed my train."),
+ fill(4, "Boşluğu doldur: <b>I ___ (miss) the bus this morning.</b>", ["missed"], "Miss düzenlidir: missed.", "I missed the bus this morning."),
+ fill(4, "Boşluğu doldur: <b>There is a ___ of thirty minutes.</b> (gecikme)", ["delay"], "Delay: gecikme. Delayed: gecikmeli.", "There is a delay of thirty minutes."),
+ au(4, "The train to Paris is delayed.", ["The train to Paris is delayed.", "The train to Paris is cancelled.", "The train from Paris is delayed.", "The bus to Paris is delayed."], "“Paris treni gecikmeli” hangisi?", "Delayed: gecikmeli. Cancelled: iptal."),
+ build(4, "“Sıradaki tren ne zaman?” cümlesini kur.", "When is the next train?", ["What", "does"], "When: ne zaman. Next: sıradaki."),
+ typ(4, "I missed my train.", "“Trenimi kaçırdım” cümlesini İngilizce yaz (dört kelime).", "I missed my train. Missed: çift s."),
+ mc(4, "İstasyondaki tabelada <b>Toronto · 10.40 · Cancelled</b> yazıyor. Ne demek?", ["Toronto seferi iptal", "Toronto seferi gecikmeli", "Toronto treni 10.40'ta kalkacak", "Toronto treni dolu"], "Cancelled: iptal edildi."),
+ mc(4, "Hangisi doğru?", ["I missed the train, so I took a taxi.", "I missed the train, so I taked a taxi.", "I missed the train, so I take a taxi yesterday.", "I did missed the train, so I took a taxi."], "Miss → missed, take → took.", say="I missed the train, so I took a taxi."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What time does the next train leave?", "vat taym daz dı nekst treyn liiv", "Sıradaki tren saat kaçta kalkıyor?"), ("A return ticket, please.", "ı ritörn tikit, pliiz", "Gidiş-dönüş bileti, lütfen."), ("Do I have to change?", "du ay hev tu çeync", "Aktarma yapmam gerekiyor mu?"), ("How far is it?", "hau far iz it", "Ne kadar uzak?")]),
+ order(5, "Gişedeki konuşmayı sıraya diz.", ["Good morning. A return ticket to Berlin, please.", "Here you are. That's forty euros.", "Is it a direct train?", "No, you have to change in Amsterdam.", "What time does the train leave?", "It leaves at ten fifteen from platform two."], "Bilet isteği, fiyat, direkt mi sorusu, aktarma, saat sorusu, en sonda saat ve peron.", say="@d84"),
+ read("r84", mc(5, "Tom'un treni Paris'ten ne zaman kalkıyor?", ["Cumartesi sabahı 7.45'te", "Cumartesi akşamı 7.45'te", "Salı sabahı 7.45'te", "Cumartesi öğleden sonra 4.50'de"], "My train leaves Paris at 7.45 on Saturday morning.")),
+ read("r84", mc(5, "Tom neden yanına kitap ve sandviç alıyor?", ["Yolculuk yaklaşık dokuz saat sürüyor", "Trende kafe yok", "Tren gecikmeli", "Amsterdam'da uzun süre bekleyecek"], "The journey takes about nine hours, so I'm going to take a book and some sandwiches.")),
+ read("r84", tf(5, "Tom'un bileti tek yön.", False, "I have a return ticket: gidiş-dönüş bileti var; salı günü dönecek.")),
+ lau(5, "@d84a", "Dinle. Kadın neden gişeye gelmiş?", "Kadın <b>I missed my train to Berlin</b> dedi. Neden gelmiş?", ["Berlin trenini kaçırmış", "Biletini kaybetmiş", "Treni gecikmeli", "Gidiş-dönüş bileti almak istiyor"], "I missed my train: trenimi kaçırdım.", ll=True),
+ lau(5, "@d84a", "Yeniden dinle. Şehirlerarası otobüs (coach) için hangisi doğru?", "Görevli <b>There is also a coach at one fifteen. It's direct, but it takes nine hours</b> dedi. Hangisi doğru?", ["1.15'te kalkıyor; direkt ama dokuz saat sürüyor", "12.40'ta kalkıyor; aktarmalı", "1.15'te kalkıyor; yedi saat sürüyor", "Bugün otobüs yok"], "Coach at one fifteen: 1.15'teki otobüs. It takes nine hours: dokuz saat sürer.", ll=True),
+ lau(5, "@d84a", "Son kez dinle. Kadın yeni bilet almak zorunda mı?", "Görevli <b>No, your ticket is valid. Go to platform six</b> dedi. Yeni bilet alması gerekiyor mu?", ["Hayır; bileti geçerli, altı numaralı perona gidecek", "Evet; yeni bilet alacak", "Hayır; ama otobüse binecek", "Evet; otobüs bileti alacak"], "Your ticket is valid: biletin geçerli. Platform six: altı numaralı peron.", ll=True, tr=True),
+ match(5, "Kelimeleri Türkçeleriyle eşleştir.", [("timetable", "tarife"), ("platform", "peron"), ("journey", "yolculuk"), ("delay", "gecikme")], "Dördü de istasyonda karşına çıkar."),
+ mc(5, "Doğru kurulmuş hangisi?", ["My train leaves at nine fifteen, but it isn't direct, so I have to change in Paris.", "My train leave at nine fifteen, but it isn't direct, so I have to changing in Paris.", "My train is leave at nine fifteen, but it don't direct, so I must to change in Paris.", "My train leaves at nine fifteen, but it doesn't direct, so I have change in Paris."], "Tarife geniş zamanla (leaves), have to + yalın fiil. Artık bilet alıp tarifeyi okuyabiliyorsun.", say="My train leaves at nine fifteen, but it isn't direct, so I have to change in Paris."),
+]
+
+LESSON = lesson(84, "Bilet ve tarife", "tarifeler: The train leaves at 9.15. · How far…? · How long does it take? · bilet almak, gecikme",
+  ["Tekrar · Ders 1–83", "84.1 · Tarife: The train leaves at…", "84.2 · Bilet almak", "84.3 · How far? How long?", "84.4 · Gecikme ve kaçırılan tren", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–83'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+# "Excuse me" ses motorunda isim gibi ("ekskyuus") okunuyor; fiil okunuşu "ekskyuuz" (Ders 53, 54, 57, 62, 64 ile aynı düzeltme).
+PHON = {"@d84a": [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")]}
+DIALOGS = {
+ "d84": [("m", "Good morning. A return ticket to Berlin, please."), ("f", "Here you are. That's forty euros."), ("m", "Is it a direct train?"), ("f", "No, you have to change in Amsterdam."), ("m", "What time does the train leave?"), ("f", "It leaves at ten fifteen from platform two.")],
+ "d84a": [("f", "Excuse me, I missed my train to Berlin. When is the next one?"), ("m", "At twelve forty, but it isn't direct. You have to change."), ("f", "How long does the journey take?"), ("m", "About seven hours. There is also a coach at one fifteen. It's direct, but it takes nine hours."), ("f", "I'll take the train. Do I need a new ticket?"), ("m", "No, your ticket is valid. Go to platform six.")],
+}
