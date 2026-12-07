@@ -1,0 +1,110 @@
+from dsl import *
+
+WORDS = [
+ ("run", "ran", "koşmak"), ("sit", "sit", "oturmak"), ("stand", "stend", "ayakta durmak"), ("ride", "rayd", "binmek, sürmek (bisiklet, motosiklet)"),
+ ("laugh", "laf", "gülmek"), ("cry", "kray", "ağlamak"), ("shout", "şaut", "bağırmak"), ("hold", "hould", "tutmak, elinde tutmak"), ("climb", "klaym", "tırmanmak, çıkmak"),
+ ("stairs", "steırz", "merdiven"), ("road", "roud", "yol"), ("corner", "kornır", "köşe"), ("pavement", "peyvmınt", "kaldırım"),
+ ("motorbike", "moutırbayk", "motosiklet"), ("lorry", "lori", "kamyon", "a lorry"), ("all day", "ol dey", "bütün gün"),
+ ("What were you doing at eight o'clock?", "vat vör yu duuing et eyt ı klak", "Saat sekizde ne yapıyordun?"),
+ ("I was cooking dinner.", "ay vaz kuking dinır", "Akşam yemeği pişiriyordum."), ("It was raining.", "it vaz reyning", "Yağmur yağıyordu."),
+ ("They weren't working.", "dey vörnt vörking", "Çalışmıyorlardı."), ("Were you sleeping?", "vör yu sliiping", "Uyuyor muydun?"),
+]
+
+READS = {
+ "r71": ("A message from Lisa", [
+   "Hi Anna! I called you yesterday at six o'clock, but you didn't answer. What were you doing? I was at home all day, because it was raining.",
+   "At six o'clock I was sitting at the window. A lorry was waiting at the traffic lights, and two children were running on the pavement. Their mother was shouting, but they weren't listening. On the corner, a man was holding an umbrella and laughing. Call me tonight! Lisa"]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: şimdiki zaman, were, didn't · A2: might, been, should, first … then)
+ mc(0, "Boşluğu doldur: <b>Look! The children ___ football.</b>", ["are playing", "is playing", "are play", "playing"], "Şu anda olan iş: are + fiil-ing. Children çoğul olduğu için are.", say="Look! The children are playing football."),
+ mc(0, "Boşluğu doldur: <b>We ___ at home last night.</b>", ["were", "was", "are", "did"], "Last night geçmişi gösterir; we ile were gelir.", say="We were at home last night."),
+ typ(0, "I didn't go to work yesterday.", "“Dün işe gitmedim” cümlesini İngilizce yaz (I didn't ile başla).", "I didn't go to work yesterday. Didn't'ten sonra fiil yalın gelir: go.", ans=["I didn't go to work yesterday", "I did not go to work yesterday"]),
+ mc(0, "<b>It might rain tomorrow</b> ne demek?", ["Yarın yağmur yağabilir", "Yarın kesin yağmur yağacak", "Dün yağmur yağdı", "Yarın yağmur yağmayacak"], "Might: belki, -abilir. Kesin değil.", say="It might rain tomorrow."),
+ fill(0, "Boşluğu doldur: <b>Have you ever ___ (be) to Germany?</b>", ["been"], "Be fiilinin 3. hâli been: Have you ever been to…? Hiç …'e gittin mi?", "Have you ever been to Germany?"),
+ au(0, "You should register at the town hall.", ["You should register at the town hall.", "You shouldn't register at the town hall.", "You should go to the town hall.", "You must register at the town hall."], "“Belediyeye kaydolmalısın” hangisi?", "Should: -meli, tavsiye. Register: kaydolmak."),
+ build(0, "“Önce kahvaltı yaptım, sonra bankaya gittim” cümlesini kur.", "First I had breakfast, then I went to the bank.", ["after", "go"], "First … then: önce … sonra. İki fiil de geçmiş zamanda: had, went."),
+ # --- 1 · was, were + -ing
+ info(1, "Ne yapıyordun? was, were + -ing", [
+   "Geçmişte belli bir anda <b>süren</b> bir işi anlatmak için <b>was / were + fiil-ing</b> kullanılır. Türkçedeki <b>-iyordum</b> gibidir: <b>I was cooking dinner.</b> Akşam yemeği pişiriyordum.",
+   "I, he, she, it ile <b>was</b>; you, we, they ile <b>were</b>: <b>She was working.</b> · <b>They were sleeping.</b>",
+   "Hangi anda olduğunu <b>at + saat</b> söyler: <b>At eight o'clock I was cooking dinner.</b> <b>all day</b>: bütün gün.",
+   "Yeni fiiller: <b>run</b> koşmak, <b>sit</b> oturmak, <b>stand</b> ayakta durmak. Run ve sit -ing alırken son harf ikilenir: <b>running</b>, <b>sitting</b> (swimming gibi)."],
+  [("I was cooking dinner.", "ay vaz kuking dinır", "Akşam yemeği pişiriyordum."), ("She was working.", "şi vaz vörking", "Çalışıyordu."), ("They were sleeping.", "dey vör sliiping", "Uyuyorlardı."), ("At eight o'clock I was cooking dinner.", "et eyt ı klak ay vaz kuking dinır", "Saat sekizde akşam yemeği pişiriyordum."), ("It was raining all day.", "it vaz reyning ol dey", "Bütün gün yağmur yağıyordu."), ("run", "ran", "koşmak"), ("sit", "sit", "oturmak"), ("stand", "stend", "ayakta durmak"), ("He was running in the park.", "hi vaz raning in dı park", "Parkta koşuyordu.")]),
+ mc(1, "<b>I was cooking dinner</b> ne demek?", ["Akşam yemeği pişiriyordum", "Akşam yemeği pişirdim", "Akşam yemeği pişiriyorum", "Akşam yemeği pişireceğim"], "was + fiil-ing: geçmişte süren iş, -iyordum.", say="I was cooking dinner."),
+ mc(1, "Boşluğu doldur: <b>At nine o'clock last night they ___ watching TV.</b>", ["were", "was", "are", "did"], "Last night geçmiş; they ile were gelir: were watching.", say="At nine o'clock last night they were watching TV."),
+ mc(1, "Boşluğu doldur: <b>Emma ___ sitting at the table at seven o'clock yesterday.</b>", ["was", "were", "is", "did"], "Emma tek kişi (she): was sitting.", say="Emma was sitting at the table at seven o'clock yesterday."),
+ fill(1, "Boşluğu doldur: <b>At seven o'clock I was ___ (have) breakfast.</b>", ["having"], "have → having: sondaki e düşer.", "At seven o'clock I was having breakfast."),
+ fill(1, "Boşluğu doldur: <b>We ___ (wait) for the bus at eight o'clock.</b> (bekliyorduk)", ["were waiting"], "We ile were + fiil-ing: were waiting.", "We were waiting for the bus at eight o'clock."),
+ fill(1, "Boşluğu doldur: <b>Tom was ___ (run) in the park.</b>", ["running"], "run → running: son harf ikilenir.", "Tom was running in the park."),
+ mc(1, "Hangisi doğru?", ["I was standing at the door.", "I were standing at the door.", "I was stand at the door.", "I standing at the door."], "I ile was, ardından fiil-ing: was standing.", say="I was standing at the door."),
+ build(1, "“Saat dokuzda çalışıyordum” cümlesini kur.", "At nine o'clock I was working.", ["were", "work"], "At + saat, sonra was + fiil-ing."),
+ au(1, "The children were sitting at the table.", ["The children were sitting at the table.", "The children were standing at the table.", "The children are sitting at the table.", "The child was sitting at the table."], "“Çocuklar masada oturuyordu” hangisi?", "Were sitting: oturuyorlardı. Children çoğul: were."),
+ typ(1, "It was raining all day.", "“Bütün gün yağmur yağıyordu” cümlesini İngilizce yaz (It ile başla).", "It was raining all day. All day: bütün gün."),
+ # --- 2 · wasn't, weren't
+ info(2, "Yapmıyordum: wasn't, weren't", [
+   "Olumsuzda <b>wasn't / weren't + fiil-ing</b>: <b>They weren't working.</b> Çalışmıyorlardı. · <b>I wasn't sleeping.</b> Uyumuyordum.",
+   "Yeni fiiller: <b>laugh</b> gülmek (gh “f” okunur), <b>cry</b> ağlamak, <b>shout</b> bağırmak, <b>hold</b> elinde tutmak.",
+   "Cry -ing alınca değişmez: <b>crying</b>. Laugh, shout, hold da yalnız -ing alır: <b>laughing</b>, <b>shouting</b>, <b>holding</b>."],
+  [("They weren't working.", "dey vörnt vörking", "Çalışmıyorlardı."), ("I wasn't sleeping.", "ay vazınt sliiping", "Uyumuyordum."), ("laugh", "laf", "gülmek"), ("cry", "kray", "ağlamak"), ("shout", "şaut", "bağırmak"), ("hold", "hould", "tutmak, elinde tutmak"), ("The child was crying.", "dı çayld vaz kraying", "Çocuk ağlıyordu."), ("We were laughing.", "vi vör lafing", "Gülüyorduk."), ("She was holding a cup of coffee.", "şi vaz houlding ı kap ıv kofi", "Elinde bir fincan kahve tutuyordu.")]),
+ mc(2, "<b>They weren't working</b> ne demek?", ["Çalışmıyorlardı", "Çalışmadılar", "Çalışmıyorlar", "Çalışmayacaklar"], "weren't + fiil-ing: geçmişte süren işin olumsuzu.", say="They weren't working."),
+ mc(2, "Boşluğu doldur: <b>I ___ sleeping. I was reading a book.</b>", ["wasn't", "weren't", "didn't", "don't"], "I ile wasn't: wasn't sleeping.", say="I wasn't sleeping. I was reading a book."),
+ mc(2, "Boşluğu doldur: <b>The children ___ playing. They were sleeping.</b>", ["weren't", "wasn't", "didn't", "aren't"], "Children çoğul: weren't playing.", say="The children weren't playing. They were sleeping."),
+ match(2, "Fiilleri Türkçeleriyle eşleştir.", [("laugh", "gülmek"), ("cry", "ağlamak"), ("shout", "bağırmak"), ("hold", "elinde tutmak")], "Bir sahneyi anlatırken çok kullanılan dört fiil."),
+ fill(2, "Boşluğu doldur: <b>The child was ___ (cry).</b>", ["crying"], "cry → crying: y değişmez, yalnız -ing eklenir.", "The child was crying."),
+ fill(2, "Boşluğu doldur: <b>She ___ (not, listen) to me, so I shouted.</b> (dinlemiyordu)", ["wasn't listening", "was not listening"], "Olumsuz: wasn't + fiil-ing. Shouted: bağırdım (düzenli geçmiş).", "She wasn't listening to me, so I shouted."),
+ mc(2, "“Bağırmıyordum” nasıl denir?", ["I wasn't shouting.", "I didn't shouting.", "I weren't shouting.", "I wasn't shout."], "wasn't + fiil-ing: wasn't shouting.", say="I wasn't shouting."),
+ build(2, "“Elinde bir bavul tutuyordu” cümlesini kur.", "He was holding a suitcase.", ["were", "hold"], "Hold: elinde tutmak. was holding: tutuyordu."),
+ au(2, "We weren't laughing.", ["We weren't laughing.", "We were laughing.", "We weren't listening.", "He wasn't laughing."], "“Gülmüyorduk” hangisi?", "Laughing: “lafing”. Weren't: “vörnt”."),
+ typ(2, "They weren't working.", "“Çalışmıyorlardı” cümlesini İngilizce yaz (They ile başla).", "They weren't working. Weren't: were not.", ans=["They weren't working", "They were not working"]),
+ # --- 3 · Was…? Were…?
+ info(3, "Ne yapıyordun? Was…? Were…?", [
+   "Soruda <b>was / were</b> başa gelir: <b>Were you sleeping?</b> Uyuyor muydun? Kısa cevap: <b>Yes, I was.</b> · <b>No, I wasn't.</b>",
+   "Soru kelimesiyle: <b>What were you doing at eight o'clock?</b> Saat sekizde ne yapıyordun? · <b>Where was she going?</b> Nereye gidiyordu?",
+   "Yeni kelimeler: <b>ride</b> binmek, sürmek (bisiklet, motosiklet; e düşer: <b>riding</b>), <b>climb</b> tırmanmak, çıkmak (b okunmaz: “klaym”), <b>stairs</b> merdiven."],
+  [("Were you sleeping?", "vör yu sliiping", "Uyuyor muydun?"), ("Yes, I was.", "yes, ay vaz", "Evet, uyuyordum."), ("No, I wasn't.", "nou, ay vazınt", "Hayır, uyumuyordum."), ("What were you doing at eight o'clock?", "vat vör yu duuing et eyt ı klak", "Saat sekizde ne yapıyordun?"), ("Where was she going?", "ver vaz şi gouing", "Nereye gidiyordu?"), ("ride", "rayd", "binmek, sürmek"), ("He was riding a bicycle.", "hi vaz rayding ı baysikıl", "Bisiklete biniyordu."), ("climb", "klaym", "tırmanmak, çıkmak"), ("stairs", "steırz", "merdiven"), ("I was climbing the stairs.", "ay vaz klayming dı steırz", "Merdivenleri çıkıyordum.")]),
+ mc(3, "<b>Were you sleeping?</b> Hayır. Ne dersin?", ["No, I wasn't.", "No, I didn't.", "No, I weren't.", "No, I'm not."], "Were ile sorulan soruya was / wasn't ile cevap verilir: No, I wasn't.", say="No, I wasn't."),
+ mc(3, "Boşluğu doldur: <b>What ___ you doing at six o'clock yesterday?</b>", ["were", "was", "did", "are"], "You ile were: What were you doing?", say="What were you doing at six o'clock yesterday?"),
+ mc(3, "Boşluğu doldur: <b>___ Tom working at ten o'clock last night?</b>", ["Was", "Were", "Did", "Is"], "Tom tek kişi (he): Was Tom working?", say="Was Tom working at ten o'clock last night?"),
+ mc(3, "<b>What were you doing at eight o'clock?</b> sorusuna hangisi cevaptır?", ["I was having dinner.", "Yes, I was.", "I have dinner at eight.", "I'm going to have dinner."], "Aynı zamanla cevap verilir: I was having dinner.", say="I was having dinner."),
+ fill(3, "Boşluğu doldur: <b>Where ___ (you, go) at seven o'clock?</b> (gidiyordun)", ["were you going"], "Soru: were + özne + fiil-ing.", "Where were you going at seven o'clock?"),
+ fill(3, "Boşluğu doldur: <b>He was ___ (ride) his bicycle.</b>", ["riding"], "ride → riding: sondaki e düşer.", "He was riding his bicycle."),
+ build(3, "“Merdivenleri çıkıyordum” cümlesini kur.", "I was climbing the stairs.", ["were", "climb"], "Climb: “klaym”, b okunmaz. Stairs: merdiven.", listen=True),
+ au(3, "Were you sleeping?", ["Were you sleeping?", "Was he sleeping?", "Were you speaking?", "Are you sleeping?"], "“Uyuyor muydun?” hangisi?", "Were you…?: …uyor muydun?"),
+ typ(3, "What were you doing?", "“Ne yapıyordun?” cümlesini İngilizce yaz (dört kelime).", "What were you doing? Soru kelimesi, sonra were, özne ve fiil-ing."),
+ # --- 4 · Sokakta
+ info(4, "Sokakta ne oluyordu?", [
+   "Sokakta gördüklerini anlatırken: <b>road</b> yol (araçların gittiği yol), <b>pavement</b> kaldırım, <b>corner</b> köşe. <b>on the corner</b>: köşede.",
+   "<b>motorbike</b> motosiklet, <b>lorry</b> kamyon. <b>A man was riding a motorbike.</b> Bir adam motosiklet sürüyordu.",
+   "Past continuous bir sahneyi fotoğraf gibi anlatır: <b>Two people were standing on the corner. A lorry was waiting at the traffic lights.</b>"],
+  [("road", "roud", "yol"), ("pavement", "peyvmınt", "kaldırım"), ("corner", "kornır", "köşe"), ("on the corner", "an dı kornır", "köşede"), ("motorbike", "moutırbayk", "motosiklet"), ("lorry", "lori", "kamyon", "a lorry"), ("A man was riding a motorbike.", "ı men vaz rayding ı moutırbayk", "Bir adam motosiklet sürüyordu."), ("Two people were standing on the corner.", "tuu piipıl vör stending an dı kornır", "Köşede iki kişi duruyordu."), ("A lorry was waiting at the traffic lights.", "ı lori vaz veyting et dı trefik layts", "Bir kamyon trafik ışıklarında bekliyordu.")]),
+ match(4, "Kelimeleri Türkçeleriyle eşleştir.", [("road", "yol"), ("pavement", "kaldırım"), ("corner", "köşe"), ("lorry", "kamyon")], "Sokağın dört kelimesi."),
+ mc(4, "<b>Two people were standing on the corner</b> ne demek?", ["Köşede iki kişi duruyordu", "Köşede iki kişi oturuyordu", "Köşede iki kişi duruyor", "Yolda iki kişi koşuyordu"], "Were standing: duruyorlardı. On the corner: köşede.", say="Two people were standing on the corner."),
+ mc(4, "Yayalar araç yolunda değil, nerede yürür?", ["on the pavement", "on the road", "on the motorbike", "on the lorry"], "Pavement: kaldırım. Road araçların yoludur.", say="on the pavement"),
+ fill(4, "Boşluğu doldur: <b>Some children ___ (run) on the pavement.</b> (koşuyorlardı)", ["were running"], "Children çoğul: were running. Run → running.", "Some children were running on the pavement."),
+ fill(4, "Boşluğu doldur: <b>Two women were ___ (stand) on the corner.</b>", ["standing"], "stand → standing.", "Two women were standing on the corner."),
+ mc(4, "Boşluğu doldur: <b>It ___ raining and the road was wet.</b>", ["was", "were", "is", "did"], "It ile was: It was raining. Wet: ıslak.", say="It was raining and the road was wet."),
+ build(4, "“Bir kamyon trafik ışıklarında bekliyordu” cümlesini kur.", "A lorry was waiting at the traffic lights.", ["were", "corner"], "Lorry: kamyon. was waiting: bekliyordu."),
+ au(4, "A man was riding a motorbike.", ["A man was riding a motorbike.", "A man was riding a bicycle.", "A man is riding a motorbike.", "Two men were riding a motorbike."], "“Bir adam motosiklet sürüyordu” hangisi?", "Motorbike: “moutırbayk”."),
+ typ(4, "The road was wet.", "“Yol ıslaktı” cümlesini İngilizce yaz (dört kelime).", "The road was wet. Road: yol."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What were you doing at eight o'clock?", "vat vör yu duuing et eyt ı klak", "Saat sekizde ne yapıyordun?"), ("I was cooking dinner.", "ay vaz kuking dinır", "Akşam yemeği pişiriyordum."), ("It was raining.", "it vaz reyning", "Yağmur yağıyordu."), ("They weren't working.", "dey vörnt vörking", "Çalışmıyorlardı.")]),
+ order(5, "Telefondaki konuşmayı sıraya diz.", ["Hi, Tom. I called you at eight o'clock. Where were you?", "I was at home. I was having a shower.", "What were you doing at nine?", "I was cooking dinner. Why?", "We were waiting for you at the cinema!", "I'm really sorry. I forgot!"], "Önce soru, sonra saat saat ne yaptığı, en sonda neden sorulduğu.", say="@d71"),
+ read("r71", mc(5, "Lisa dün neden bütün gün evdeydi?", ["Yağmur yağıyordu", "Hastaydı", "Çalışıyordu", "Anna'yı bekliyordu"], "I was at home all day, because it was raining.")),
+ read("r71", tf(5, "Çocuklar annelerini dinliyordu.", False, "Their mother was shouting, but they weren't listening: annesi bağırıyordu ama dinlemiyorlardı.")),
+ read("r71", fill(5, "Metne göre boşluğu doldur: <b>A lorry was waiting at the traffic ___.</b>", ["lights"], "Traffic lights: trafik ışıkları.", "A lorry was waiting at the traffic lights.")),
+ lau(5, "@d71a", "Dinle. Saat onda David ne yapıyordu?", "David <b>I was sitting on the bus</b> dedi. Saat onda ne yapıyordu?", ["Otobüste oturuyordu", "Ofiste çalışıyordu", "Yağmurda yürüyordu", "Evde uyuyordu"], "I was sitting on the bus: otobüste oturuyordum. Trafik çoktu.", ll=True),
+ lau(5, "@d71a", "Yeniden dinle. Saat on birde ne yapıyordu?", "David <b>I was running to the office</b> dedi. Saat on birde ne yapıyordu?", ["Ofise koşuyordu", "Şemsiye arıyordu", "Müdürle konuşuyordu", "Otobüs bekliyordu"], "I was running to the office: ofise koşuyordum. Yağmur yağıyordu ve şemsiyesi yoktu.", ll=True),
+ lau(5, "@d71a", "Son kez dinle. David dün neden işe gelmedi?", "David <b>I was sick. I was in bed all day</b> dedi. Dün neden gelmedi?", ["Hastaydı; bütün gün yataktaydı", "Evden çalışıyordu", "Yağmur yağıyordu", "Otobüs gelmedi"], "I was sick: hastaydım. In bed all day: bütün gün yatakta.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["At nine o'clock we were having dinner.", "At nine o'clock we was having dinner.", "At nine o'clock we were have dinner.", "At nine o'clock we having dinner."], "We ile were, ardından fiil-ing.", say="At nine o'clock we were having dinner."),
+ mc(5, "Dün akşamki sahneyi doğru anlatan hangisi?", ["It was raining. A man was running on the pavement and two children were laughing.", "It was raining. A man were running on the pavement and two children was laughing.", "It raining. A man was run on the pavement and two children were laugh.", "It was rain. A man running on the pavement and two children laughing."], "was / were + fiil-ing. Artık geçmişte belli bir anda neler olduğunu anlatabiliyorsun.", say="It was raining. A man was running on the pavement and two children were laughing."),
+]
+
+LESSON = lesson(71, "O sırada ne yapıyordun?", "past continuous: was, were + -ing · wasn't, weren't · Was…? Were…? · sokakta",
+  ["Tekrar · Ders 1–70", "71.1 · was, were + -ing", "71.2 · wasn't, weren't", "71.3 · Was…? Were…?", "71.4 · Sokakta ne oluyordu?", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–70'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d71": [("f", "Hi, Tom. I called you at eight o'clock. Where were you?"), ("m", "I was at home. I was having a shower."), ("f", "What were you doing at nine?"), ("m", "I was cooking dinner. Why?"), ("f", "We were waiting for you at the cinema!"), ("m", "I'm really sorry. I forgot!")],
+ "d71a": [("f", "David, where were you this morning? The manager was looking for you."), ("m", "At ten o'clock I was sitting on the bus. There was a lot of traffic."), ("f", "And at eleven?"), ("m", "I was running to the office. It was raining, and I didn't have an umbrella."), ("f", "And yesterday? Were you working at home?"), ("m", "No, I wasn't. I was sick. I was in bed all day.")],
+}

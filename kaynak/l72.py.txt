@@ -1,0 +1,109 @@
+from dsl import *
+
+WORDS = [
+ ("while", "vayl", "-iken, sırasında"), ("suddenly", "sadınli", "birden, aniden"), ("happen", "hepın", "olmak, meydana gelmek"),
+ ("fall", "fol", "düşmek"), ("fell", "fel", "düştü"), ("break", "breyk", "kırmak (Ders 68'de mola)"), ("broke", "brouk", "kırdı"),
+ ("cut", "kat", "kesmek; kesti"), ("hit", "hit", "çarpmak, vurmak; çarptı"), ("burn", "börn", "yakmak, yanmak"), ("slip", "slip", "kaymak"),
+ ("ran", "ren", "koştu"), ("sat", "set", "oturdu"), ("stood", "stud", "ayakta durdu"),
+ ("accident", "eksidınt", "kaza"), ("arm", "arm", "kol"), ("leg", "leg", "bacak"), ("hand", "hend", "el"), ("finger", "fingır", "parmak"),
+ ("knee", "nii", "diz", "my knee"), ("eye", "ay", "göz"), ("shoulder", "şouldır", "omuz"),
+ ("What happened?", "vat hepınd", "Ne oldu?"), ("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."),
+ ("While I was cooking, I cut my finger.", "vayl ay vaz kuking, ay kat may fingır", "Yemek yaparken parmağımı kestim."),
+ ("I broke my arm.", "ay brouk may arm", "Kolumu kırdım."), ("Suddenly, a car stopped.", "sadınli, ı kar stapt", "Birden bir araba durdu."),
+]
+
+READS = {
+ "r72": ("My accident", [
+   "Last Friday I had a small accident. It was raining and the road was wet. I was riding my motorbike to work when suddenly a lorry stopped in front of me. I couldn't stop and I fell.",
+   "A woman ran to me and helped me. I hurt my leg and my shoulder, but I didn't break anything. While I was sitting on the pavement, a man from a shop brought me some water. Now I'm OK, but I'm not going to ride my motorbike in the rain again."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: My … hurts, bought, Turn right · A2: lost, so, carefully, going to)
+ mc(0, "<b>My head hurts.</b> ne demek?", ["Başım ağrıyor", "Başım dönüyor", "Başım iyi", "Saçım uzun"], "Hurt: ağrımak, acımak. My head hurts: başım ağrıyor.", say="My head hurts."),
+ mc(0, "Boşluğu doldur: <b>Yesterday I ___ some medicine at the pharmacy.</b>", ["bought", "buyed", "buy", "buys"], "Buy düzensizdir: geçmişi bought.", say="Yesterday I bought some medicine at the pharmacy."),
+ au(0, "Turn right at the bank.", ["Turn right at the bank.", "Turn left at the bank.", "Turn right at the station.", "Go straight to the bank."], "“Bankada sağa dön” hangisi?", "Turn right: sağa dön. Turn left: sola dön."),
+ fill(0, "Boşluğu doldur: <b>I ___ (lose) my suitcase at the airport.</b>", ["lost"], "Lose düzensizdir: geçmişi lost.", "I lost my suitcase at the airport."),
+ mc(0, "Boşluğu doldur: <b>I was tired, ___ I stayed at home.</b>", ["so", "because", "but", "or"], "So: bu yüzden. Yorgundum, bu yüzden evde kaldım.", say="I was tired, so I stayed at home."),
+ build(0, "“Lütfen dikkatli sür” cümlesini kur.", "Please drive carefully.", ["careful", "drives"], "Fiili anlatan zarf: carefully (dikkatlice)."),
+ typ(0, "I'm going to see a doctor.", "“Doktora görüneceğim” cümlesini İngilizce yaz (I'm going to ile başla).", "I'm going to see a doctor. Going to + yalın fiil: plan.", ans=["I'm going to see a doctor", "I am going to see a doctor"]),
+ # --- 1 · when
+ info(1, "Yürürken düştüm: when", [
+   "Uzun süren iş past continuous ile, onu yarıda kesen kısa iş geçmiş zamanla anlatılır. İkisini <b>when</b> bağlar: <b>I was walking when I fell.</b> Yürürken düştüm.",
+   "<b>We were having dinner when Tom called.</b> Tom aradığında akşam yemeği yiyorduk. Yemek uzun sürüyordu; arama bir anda oldu.",
+   "Yeni fiil: <b>fall</b> düşmek; geçmişi <b>fell</b>. Cümle when ile de başlayabilir; o zaman araya virgül konur: <b>When I arrived, it was raining.</b>"],
+  [("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."), ("We were having dinner when Tom called.", "vi vör heving dinır ven tam kold", "Tom aradığında akşam yemeği yiyorduk."), ("fall", "fol", "düşmek"), ("fell", "fel", "düştü"), ("When I arrived, it was raining.", "ven ay ırayvd, it vaz reyning", "Geldiğimde yağmur yağıyordu.")]),
+ mc(1, "<b>I was walking when I fell</b> ne demek?", ["Yürürken düştüm", "Düştüğüm için yürüyemedim", "Yürüdüm, sonra koştum", "Yürüyordum ama düşmedim"], "was walking: uzun süren iş; fell: onu kesen kısa iş.", say="I was walking when I fell."),
+ mc(1, "Boşluğu doldur: <b>I was sleeping when you ___.</b>", ["called", "was calling", "call", "calling"], "Kısa, bir anda olan iş geçmiş zamanla: called.", say="I was sleeping when you called."),
+ mc(1, "Boşluğu doldur: <b>She ___ a shower when I arrived.</b>", ["was having", "were having", "has", "is having"], "Uzun süren iş: was having. Ben geldiğimde duş alıyordu.", say="She was having a shower when I arrived."),
+ fill(1, "Boşluğu doldur: <b>He ___ (fall) when he was running.</b>", ["fell"], "Fall düzensizdir: geçmişi fell.", "He fell when he was running."),
+ fill(1, "Boşluğu doldur: <b>We were ___ (wait) for the bus when it started to rain.</b>", ["waiting"], "Uzun süren iş: were waiting.", "We were waiting for the bus when it started to rain."),
+ mc(1, "<b>I was cooking when Emma arrived.</b> Hangi iş uzun sürüyordu?", ["Yemek yapmak", "Emma'nın gelmesi", "İkisi de", "Hiçbiri"], "was cooking uzun süren iş; arrived bir anda olan iş.", say="I was cooking when Emma arrived."),
+ build(1, "“Geldiğimde yağmur yağıyordu” cümlesini kur.", "When I arrived, it was raining.", ["were", "rain"], "When ile başlayan cümleden sonra virgül gelir."),
+ au(1, "I was walking when I fell.", ["I was walking when I fell.", "I was running when I fell.", "I was walking when he fell.", "I walked and I fell."], "“Yürürken düştüm” hangisi?", "Fell: “fel”, düştüm."),
+ typ(1, "We were having dinner when Tom called.", "“Tom aradığında akşam yemeği yiyorduk” cümlesini İngilizce yaz (We ile başla).", "We were having dinner when Tom called. Uzun iş: were having; kısa iş: called."),
+ # --- 2 · while
+ info(2, "Yemek yaparken: while", [
+   "<b>while</b>: -iken, … sırasında. While'dan sonra genellikle uzun süren iş gelir: <b>While I was cooking, I cut my finger.</b> Yemek yaparken parmağımı kestim. (<b>cut</b>: kesmek; geçmişi de cut, <b>finger</b>: parmak)",
+   "İki iş aynı anda sürüyorsa ikisi de past continuous olur: <b>While I was cooking, Tom was watching TV.</b>",
+   "Kısaca: <b>when</b> çoğu zaman kısa işin, <b>while</b> uzun işin önüne gelir: <b>I was cooking when he arrived.</b> · <b>He arrived while I was cooking.</b>"],
+  [("while", "vayl", "-iken, sırasında"), ("While I was cooking, I cut my finger.", "vayl ay vaz kuking, ay kat may fingır", "Yemek yaparken parmağımı kestim."), ("cut", "kat", "kesmek; kesti"), ("finger", "fingır", "parmak"), ("While I was cooking, Tom was watching TV.", "vayl ay vaz kuking, tam vaz vaçing tii vii", "Ben yemek yaparken Tom televizyon izliyordu."), ("He arrived while I was cooking.", "hi ırayvd vayl ay vaz kuking", "Ben yemek yaparken geldi.")]),
+ mc(2, "<b>While I was cooking, I cut my finger</b> ne demek?", ["Yemek yaparken parmağımı kestim", "Yemek yapmadan önce parmağımı kestim", "Parmağımı kestiğim için yemek yapamadım", "Yemek yaparken parmağım ağrıyordu"], "While: -iken. Cut: kestim.", say="While I was cooking, I cut my finger."),
+ mc(2, "Boşluğu doldur: <b>___ I was walking, I saw my friend.</b>", ["While", "During", "So", "Or"], "While + cümle: -iken. During'den sonra cümle değil isim gelir (during the flight).", say="While I was walking, I saw my friend."),
+ mc(2, "Boşluğu doldur: <b>While I was working, my children ___ TV.</b>", ["were watching", "was watching", "watching", "are watching"], "İki iş aynı anda sürüyor: ikisi de past continuous. Children çoğul: were.", say="While I was working, my children were watching TV."),
+ mc(2, "Hangisi doğru?", ["He arrived while I was cooking.", "He arrived while I cooking.", "He arrived while I were cooking.", "He arrive while I was cooking."], "Kısa iş: arrived. Uzun iş: was cooking.", say="He arrived while I was cooking."),
+ fill(2, "Boşluğu doldur: <b>While she was ___ (cut) the bread, she cut her finger.</b>", ["cutting"], "cut → cutting: son harf ikilenir.", "While she was cutting the bread, she cut her finger."),
+ fill(2, "Boşluğu doldur: <b>While I ___ (sleep), Tom called me.</b>", ["was sleeping", "slept"], "While'dan sonra genellikle uzun süren iş: was sleeping (slept de doğrudur).", "While I was sleeping, Tom called me."),
+ build(2, "“Ben yemek yaparken Tom televizyon izliyordu” cümlesini kur.", "While I was cooking, Tom was watching TV.", ["when", "watched"], "İki iş aynı anda sürüyor: was cooking, was watching."),
+ au(2, "While I was cooking, I cut my finger.", ["While I was cooking, I cut my finger.", "While I was cooking, I cut my hand.", "While I was cutting the bread, I cut my finger.", "When I was cooking, I burned my finger."], "“Yemek yaparken parmağımı kestim” hangisi?", "Finger: parmak. Hand: el."),
+ typ(2, "He arrived while I was cooking.", "“Ben yemek yaparken geldi” cümlesini İngilizce yaz (He arrived ile başla).", "He arrived while I was cooking. Kısa iş geçmiş zaman, uzun iş was + -ing."),
+ # --- 3 · Düzensiz fiiller 4
+ info(3, "Düştü, kırdı, koştu: düzensiz fiiller", [
+   "Bu dersin düzensiz fiilleri: <b>fall → fell</b> düşmek, <b>break → broke</b> kırmak, <b>run → ran</b> koşmak, <b>sit → sat</b> oturmak, <b>stand → stood</b> ayakta durmak.",
+   "<b>cut</b> kesmek ve <b>hit</b> çarpmak, vurmak hiç değişmez; geçmişleri de cut, hit'tir: <b>A car hit my bicycle.</b> Bir araba bisikletime çarptı.",
+   "Dikkat: <b>break</b> Ders 68'de mola demekti; fiil olarak kırmak demektir. <b>burn</b> yakmak, yanmak ve <b>slip</b> kaymak düzenlidir: <b>burned</b>, <b>slipped</b> (slip'in son harfi ikilenir)."],
+  [("fall, fell", "fol, fel", "düşmek, düştü"), ("break, broke", "breyk, brouk", "kırmak, kırdı"), ("run, ran", "ran, ren", "koşmak, koştu"), ("sit, sat", "sit, set", "oturmak, oturdu"), ("stand, stood", "stend, stud", "ayakta durmak, durdu"), ("hit", "hit", "çarpmak, vurmak; çarptı"), ("A car hit my bicycle.", "ı kar hit may baysikıl", "Bir araba bisikletime çarptı."), ("burn", "börn", "yakmak, yanmak"), ("slip", "slip", "kaymak"), ("I slipped on the stairs.", "ay slipt an dı steırz", "Merdivende kaydım.")]),
+ match(3, "Fiili geçmiş hâliyle eşleştir.", [("fall", "fell"), ("break", "broke"), ("run", "ran"), ("stand", "stood")], "Dördü de düzensiz; ezberlemek gerekir."),
+ mc(3, "Boşluğu doldur: <b>Yesterday I ___ my phone.</b>", ["broke", "breaked", "breaks", "was break"], "Break düzensizdir: geçmişi broke.", say="Yesterday I broke my phone."),
+ mc(3, "Boşluğu doldur: <b>A car ___ my bicycle yesterday.</b>", ["hit", "hitted", "hits", "is hitting"], "Hit'in geçmişi de hit'tir.", say="A car hit my bicycle yesterday."),
+ fill(3, "Boşluğu doldur: <b>I ___ (run) to the station because I was late.</b>", ["ran"], "Run düzensizdir: geçmişi ran.", "I ran to the station because I was late."),
+ fill(3, "Boşluğu doldur: <b>She ___ (sit) on the pavement and waited.</b>", ["sat"], "Sit düzensizdir: geçmişi sat.", "She sat on the pavement and waited."),
+ fill(3, "Boşluğu doldur: <b>We ___ (stand) at the bus stop for an hour.</b>", ["stood"], "Stand düzensizdir: geçmişi stood.", "We stood at the bus stop for an hour."),
+ mc(3, "Boşluğu doldur: <b>I ___ on the stairs and fell.</b>", ["slipped", "sliped", "slip", "slips"], "Slip düzenlidir ama son harfi ikilenir: slipped.", say="I slipped on the stairs and fell."),
+ build(3, "“Pazartesi kaydım ve düştüm” cümlesini kur.", "I slipped and fell on Monday.", ["slip", "fall"], "İki fiil de geçmiş: slipped, fell."),
+ au(3, "A car hit my bicycle.", ["A car hit my bicycle.", "A car hit my motorbike.", "A lorry hit my bicycle.", "A car hits my bicycle."], "“Bir araba bisikletime çarptı” hangisi?", "Hit: çarptı. Geçmişi de hit."),
+ # --- 4 · Kaza ve vücut
+ info(4, "Ne oldu? Kaza ve vücut", [
+   "<b>accident</b>: kaza. <b>What happened?</b> Ne oldu? (happen: olmak, meydana gelmek) · <b>suddenly</b>: birden, aniden: <b>Suddenly, a car stopped.</b> Birden bir araba durdu.",
+   "Vücut: <b>arm</b> kol, <b>leg</b> bacak, <b>hand</b> el, <b>knee</b> diz (k okunmaz), <b>eye</b> göz, <b>shoulder</b> omuz. A1'de head, back, stomach, tooth, throat'u öğrenmiştin.",
+   "Kazayı anlatırken: <b>I broke my arm.</b> Kolumu kırdım. · <b>I hurt my knee.</b> Dizimi incittim. Hurt'ün geçmişi de hurt'tür."],
+  [("accident", "eksidınt", "kaza"), ("What happened?", "vat hepınd", "Ne oldu?"), ("suddenly", "sadınli", "birden, aniden"), ("Suddenly, a car stopped.", "sadınli, ı kar stapt", "Birden bir araba durdu."), ("arm", "arm", "kol"), ("leg", "leg", "bacak"), ("hand", "hend", "el"), ("knee", "nii", "diz", "my knee"), ("eye", "ay", "göz"), ("shoulder", "şouldır", "omuz"), ("I broke my arm.", "ay brouk may arm", "Kolumu kırdım."), ("I hurt my knee.", "ay hört may nii", "Dizimi incittim.")]),
+ match(4, "Vücudun bölümlerini Türkçeleriyle eşleştir.", [("arm", "kol"), ("leg", "bacak"), ("knee", "diz"), ("shoulder", "omuz")], "Kazayı anlatırken gerekecek dört kelime."),
+ mc(4, "<b>What happened?</b> ne demek?", ["Ne oldu?", "Ne yapıyordun?", "Nerede oldu?", "Ne zaman geldin?"], "Happen: olmak. What happened?: Ne oldu?", say="What happened?"),
+ mc(4, "Boşluğu doldur: <b>I fell and broke my ___.</b> (kol)", ["arm", "leg", "eye", "hand"], "Arm: kol. Leg: bacak.", say="I fell and broke my arm."),
+ mc(4, "Hangisiyle görürüz?", ["eye", "knee", "shoulder", "finger"], "Eye: göz; “ay” okunur.", say="eye"),
+ fill(4, "Boşluğu doldur: <b>I ___ (break) my leg last year.</b>", ["broke"], "Last year: geçmiş. Break → broke.", "I broke my leg last year."),
+ fill(4, "Boşluğu doldur: <b>What ___ (happen) to your hand?</b>", ["happened"], "Happen düzenlidir: happened.", "What happened to your hand?"),
+ build(4, "“Birden bir araba durdu” cümlesini kur.", "Suddenly, a car stopped.", ["stop", "when"], "Suddenly: birden. Cümlenin başına gelince ardından virgül konur.", listen=True),
+ au(4, "I hurt my shoulder.", ["I hurt my shoulder.", "I hurt my knee.", "My shoulder hurts.", "He hurt his shoulder."], "“Omzumu incittim” hangisi?", "Shoulder: omuz; “şouldır”."),
+ typ(4, "I broke my arm.", "“Kolumu kırdım” cümlesini İngilizce yaz (dört kelime).", "I broke my arm. Broke: break'in geçmişi."),
+ # --- 5 · Karma tekrar
+ rep(5, [("What happened?", "vat hepınd", "Ne oldu?"), ("I was walking when I fell.", "ay vaz voking ven ay fel", "Yürürken düştüm."), ("While I was cooking, I cut my finger.", "vayl ay vaz kuking, ay kat may fingır", "Yemek yaparken parmağımı kestim."), ("I broke my arm.", "ay brouk may arm", "Kolumu kırdım.")]),
+ order(5, "Konuşmayı sıraya diz.", ["What happened to your arm?", "I had an accident on Saturday.", "I'm sorry! What happened?", "I was riding my bicycle when a car hit me.", "Did you go to the hospital?", "Yes. I broke my arm, but I'm OK now."], "Soru, kaza, kazanın nasıl olduğu, en sonda hastane.", say="@d72"),
+ read("r72", mc(5, "Kaza olduğunda hava nasıldı?", ["Yağmur yağıyordu; yol ıslaktı", "Güneşliydi", "Kar yağıyordu", "Rüzgârlıydı"], "It was raining and the road was wet.")),
+ read("r72", tf(5, "Yazar kazada bacağını kırdı.", False, "I hurt my leg and my shoulder, but I didn't break anything: bacağını ve omzunu incitti ama bir yerini kırmadı.")),
+ read("r72", fill(5, "Metne göre boşluğu doldur: <b>A man from a shop brought me some ___.</b>", ["water"], "Bir dükkândan bir adam su getirdi.", "A man from a shop brought me some water.")),
+ lau(5, "@d72a", "Dinle. David neden toplantıda değil?", "David <b>I had an accident this morning</b> dedi. Neden toplantıda değil?", ["Bu sabah kaza geçirdi", "Otobüsü kaçırdı", "Toplantıyı unuttu", "Hasta olan birine yardım ediyor"], "I had an accident this morning: bu sabah kaza geçirdim.", ll=True),
+ lau(5, "@d72a", "Yeniden dinle. Kaza nasıl oldu?", "David <b>I was running to the bus stop when I slipped on the stairs</b> dedi. Kaza nasıl oldu?", ["Otobüs durağına koşarken merdivende kaydı", "Bisiklet sürerken bir araba çarptı", "Yemek yaparken parmağını kesti", "Otobüsten inerken düştü"], "was running … when I slipped: koşarken kaydım.", ll=True),
+ lau(5, "@d72a", "Son kez dinle. David şimdi nerede, neresini incitti?", "David <b>I hurt my knee. I'm at the hospital now</b> dedi. Şimdi nerede?", ["Hastanede; dizini incitti", "Evde; omzunu incitti", "Hastanede; kolunu kırdı", "Otobüste; elini incitti"], "I hurt my knee: dizimi incittim. I'm at the hospital: hastanedeyim.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["She was riding her bicycle when she fell.", "She was riding her bicycle when she was fall.", "She was ride her bicycle when she fell.", "She riding her bicycle when she fell."], "Uzun iş: was riding. Kısa iş: fell.", say="She was riding her bicycle when she fell."),
+ mc(5, "Bir kazayı doğru anlatan hangisi?", ["I was walking on the pavement when suddenly a motorbike hit me. I fell and hurt my knee.", "I walked on the pavement when suddenly a motorbike was hitting me. I falled and hurt my knee.", "I was walk on the pavement when suddenly a motorbike hit me. I fell and hurted my knee.", "I was walking on the pavement while suddenly a motorbike hit me. I was fall and hurt my knee."], "Uzun iş: was walking. Kısa işler: hit, fell, hurt. Artık bir kazayı İngilizce anlatabiliyorsun.", say="I was walking on the pavement when suddenly a motorbike hit me. I fell and hurt my knee."),
+]
+
+LESSON = lesson(72, "Yürürken düştüm", "past continuous ve geçmiş zaman: when, while · düzensiz fiiller 4 · kaza ve vücut",
+  ["Tekrar · Ders 1–71", "72.1 · when: yürürken düştüm", "72.2 · while: yemek yaparken", "72.3 · fell, broke, ran, sat, stood", "72.4 · Ne oldu? Kaza ve vücut", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–71'in") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d72": [("f", "What happened to your arm?"), ("m", "I had an accident on Saturday."), ("f", "I'm sorry! What happened?"), ("m", "I was riding my bicycle when a car hit me."), ("f", "Did you go to the hospital?"), ("m", "Yes. I broke my arm, but I'm OK now.")],
+ "d72a": [("f", "Hello, David. Where are you? The meeting started ten minutes ago."), ("m", "I'm sorry, Lisa. I had an accident this morning."), ("f", "What happened? Are you OK?"), ("m", "I was running to the bus stop when I slipped on the stairs."), ("f", "Did you hurt yourself?"), ("m", "Yes, I hurt my knee. I'm at the hospital now."), ("f", "Don't worry about the meeting. Call me later.")],
+}

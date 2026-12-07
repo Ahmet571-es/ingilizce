@@ -1,0 +1,108 @@
+from dsl import *
+
+WORDS = [
+ ("mine", "mayn", "benimki, benim"), ("yours", "yurz", "seninki, sizinki"), ("hers", "hörz", "onunki (kadın)"), ("ours", "auırz", "bizimki"), ("theirs", "deırz", "onlarınki"),
+ ("whose", "huuz", "kimin"), ("steal", "stiil", "çalmak"), ("stole", "stoul", "çaldı"), ("stolen", "stoulın", "çalmış, çalınmış (3. hâl)"), ("thief", "tiif", "hırsız"),
+ ("wallet", "volıt", "cüzdan"), ("backpack", "bekpek", "sırt çantası"), ("glasses", "glesız", "gözlük"),
+ ("leather", "ledır", "deri"), ("plastic", "plestik", "plastik"), ("metal", "metıl", "metal"), ("made of", "meyd ıv", "…-den yapılmış"),
+ ("look like", "luk layk", "-e benzemek"), ("describe", "diskrayb", "tarif etmek"), ("lost property", "lost propırti", "kayıp eşya (bürosu)"),
+ ("Whose bag is this?", "huuz beg iz dis", "Bu kimin çantası?"), ("It's mine.", "its mayn", "Benim."), ("Is this yours?", "iz dis yurz", "Bu seninki mi?"),
+ ("Somebody stole my wallet.", "sambadi stoul may volıt", "Biri cüzdanımı çaldı."), ("I've lost my keys.", "ayv lost may kiiz", "Anahtarlarımı kaybettim."),
+ ("What does it look like?", "vat daz it luk layk", "Neye benziyor? Nasıl bir şey?"), ("It's a small black bag.", "its ı smol blek beg", "Küçük siyah bir çanta."), ("It's made of leather.", "its meyd ıv ledır", "Deriden yapılmış."),
+]
+
+READS = {
+ "r75": ("Lost property at the station", [
+   "Did you lose something at the station last week? Come to the lost property office next to the ticket office. We are open from nine to five, Monday to Friday.",
+   "Here are some of the things we found: a brown leather wallet, some glasses in a small blue box, a big black backpack with some books in it, and a child's red plastic bicycle.",
+   "Is one of these things yours? You have to describe it, and you have to bring your ID."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: their, 's, those · A2: the blue one, had to, the cheapest, Who did you meet?)
+ mc(0, "Boşluğu doldur: <b>Emma and Tom are here. That is ___ car.</b>", ["their", "they", "there", "them"], "Their: onların. Their ile there aynı okunur ama anlamları farklıdır.", say="Emma and Tom are here. That is their car."),
+ mc(0, "Boşluğu doldur: <b>This is ___ bag.</b> (Ali'nin)", ["Ali's", "Alis", "Ali", "of Ali"], "İyelik: isim + 's. Ali's bag: Ali'nin çantası.", say="This is Ali's bag."),
+ au(0, "Those shoes are black.", ["Those shoes are black.", "These shoes are black.", "Those shoes are blue.", "Those shirts are black."], "“Şu ayakkabılar siyah” hangisi?", "Those: şunlar (uzaktakiler). These: bunlar."),
+ mc(0, "<b>Which one do you like?</b> Mavi olanı seviyorsun. Ne dersin?", ["I like the blue one.", "I like the blue.", "I like one the blue.", "I like blue the one."], "the blue one: mavi olan.", say="I like the blue one."),
+ fill(0, "Boşluğu doldur: <b>Yesterday I ___ (have to) wait for two hours.</b>", ["had to"], "Have to'nun geçmişi had to: zorunda kaldım.", "Yesterday I had to wait for two hours."),
+ mc(0, "Boşluğu doldur: <b>This is the ___ hotel in the city.</b> (en ucuz)", ["cheapest", "cheaper", "most cheap", "cheap"], "Kısa sıfatta en üstünlük: the + -est.", say="This is the cheapest hotel in the city."),
+ typ(0, "Who did you meet?", "“Kiminle buluştun?” cümlesini İngilizce yaz (Who ile başla, dört kelime).", "Who did you meet? Geçmişte soru: did + yalın fiil."),
+ # --- 1 · mine, yours, his, hers, ours, theirs
+ info(1, "Benimki, seninki: mine, yours…", [
+   "İsmin yerine geçen iyelik sözcükleri: <b>my → mine</b> benimki · <b>your → yours</b> seninki · <b>his → his</b> onunki (erkek) · <b>her → hers</b> onunki (kadın) · <b>our → ours</b> bizimki · <b>their → theirs</b> onlarınki.",
+   "my, your… yanında isim ister: <b>This is my bag.</b> mine, yours… tek başına durur, ismi tekrar etmezsin: <b>This bag is mine.</b> Bu çanta benim.",
+   "Soru: <b>Is this yours?</b> Bu seninki mi? Cevap: <b>Yes, it's mine.</b> · <b>No, it isn't. I think it's hers.</b>"],
+  [("mine", "mayn", "benimki, benim"), ("yours", "yurz", "seninki, sizinki"), ("his", "hiz", "onunki (erkek)"), ("hers", "hörz", "onunki (kadın)"), ("ours", "auırz", "bizimki"), ("theirs", "deırz", "onlarınki"), ("This bag is mine.", "dis beg iz mayn", "Bu çanta benim."), ("Is this yours?", "iz dis yurz", "Bu seninki mi?"), ("It's mine.", "its mayn", "Benim."), ("I think it's hers.", "ay tink its hörz", "Sanırım onunki.")]),
+ mc(1, "<b>This bag is mine</b> ne demek?", ["Bu çanta benim", "Bu benim çantam değil", "Bu çanta onun", "Bu çantayı istiyorum"], "Mine: benimki, benim.", say="This bag is mine."),
+ mc(1, "Boşluğu doldur: <b>Is this your phone? Yes, it's ___.</b>", ["mine", "my", "me", "I"], "İsim tekrar edilmiyor: mine. My'dan sonra isim gelmeli.", say="Is this your phone? Yes, it's mine."),
+ mc(1, "Boşluğu doldur: <b>That's Emma's bag. It's ___.</b>", ["hers", "her", "his", "she"], "Emma kadın: hers, onunki.", say="That's Emma's bag. It's hers."),
+ mc(1, "Hangisi doğru?", ["These keys are ours.", "These keys are our.", "These are ours keys.", "These keys are us."], "Ours tek başına durur; ardından isim gelmez.", say="These keys are ours."),
+ fill(1, "Boşluğu doldur: <b>This isn't Tom's car. ___ is red.</b> (onunki)", ["His"], "Tom erkek: his. His hem onun hem onunki demektir.", "This isn't Tom's car. His is red."),
+ fill(1, "Boşluğu doldur: <b>Is this pen ___?</b> (seninki)", ["yours"], "Yours: seninki.", "Is this pen yours?"),
+ build(1, "“Bu oda onlarınki” cümlesini kur.", "This room is theirs.", ["their", "there"], "Theirs: onlarınki. Their'dan sonra isim gelirdi."),
+ au(1, "Is this yours?", ["Is this yours?", "Is this ours?", "Is this hers?", "Is that yours?"], "“Bu seninki mi?” hangisi?", "Yours: “yurz”."),
+ typ(1, "This bag is mine.", "“Bu çanta benim” cümlesini İngilizce yaz (dört kelime).", "This bag is mine. Mine: benimki."),
+ # --- 2 · Whose…?
+ info(2, "Kimin? Whose…?", [
+   "<b>whose</b>: kimin. <b>Whose bag is this?</b> Bu kimin çantası? Cevap: <b>It's mine.</b> · <b>It's Emma's.</b> (Ders 27'deki 's)",
+   "Çoğulda: <b>Whose keys are these?</b> Bunlar kimin anahtarları? · <b>They're Tom's.</b> · <b>They are ours.</b>",
+   "Dikkat: <b>whose</b> (kimin) ile <b>who's</b> (who is: kim) aynı okunur, “huuz”; yazarken ayırırsın."],
+  [("whose", "huuz", "kimin"), ("Whose bag is this?", "huuz beg iz dis", "Bu kimin çantası?"), ("It's Emma's.", "its emız", "Emma'nın."), ("Whose keys are these?", "huuz kiiz ar diiz", "Bunlar kimin anahtarları?"), ("They're Tom's.", "deır tamz", "Tom'un."), ("They are ours.", "dey ar auırz", "Bizim.")]),
+ mc(2, "<b>Whose bag is this?</b> ne demek?", ["Bu kimin çantası?", "Bu çanta kimde?", "Bu çanta nerede?", "Bu kimin için?"], "Whose: kimin.", say="Whose bag is this?"),
+ mc(2, "Boşluğu doldur: <b>___ phone is this? It's Lisa's.</b>", ["Whose", "Who", "Who's", "Where"], "Kimin: whose. Who's = who is.", say="Whose phone is this? It's Lisa's."),
+ mc(2, "<b>Whose keys are these?</b> Anahtarlar Tom'un. Ne dersin?", ["They're Tom's.", "They're Tom.", "There Tom's.", "It's Tom."], "Keys çoğul: They're. Tom'un: Tom's.", say="They're Tom's."),
+ mc(2, "Hangisi doğru?", ["Whose jacket is this?", "Who's jacket is this?", "Whose is jacket this?", "Who jacket is this?"], "Whose + isim: whose jacket. Who's = who is; burada yanlış.", say="Whose jacket is this?"),
+ fill(2, "Boşluğu doldur: <b>___ umbrella is this?</b> (kimin)", ["Whose"], "Whose: kimin. W-h-o-s-e.", "Whose umbrella is this?"),
+ fill(2, "Boşluğu doldur: <b>Whose shoes are these? They're my ___.</b> (kız kardeşimin)", ["sister's"], "İyelik 's: my sister's.", "Whose shoes are these? They're my sister's."),
+ build(2, "“Bunlar kimin anahtarları?” cümlesini kur.", "Whose keys are these?", ["who", "this"], "Whose + isim. Çoğul: are these.", listen=True),
+ au(2, "Whose bag is this?", ["Whose bag is this?", "Whose bags are these?", "Who has this bag?", "Where is this bag?"], "“Bu kimin çantası?” hangisi?", "Whose: “huuz”."),
+ # --- 3 · stole, stolen
+ info(3, "Çaldılar! stole, stolen", [
+   "<b>steal → stole → stolen</b>: çalmak, çaldı, 3. hâl. <b>Somebody stole my wallet.</b> Biri cüzdanımı çaldı. · <b>Somebody has stolen my backpack.</b> Biri sırt çantamı çalmış.",
+   "<b>thief</b> hırsız · <b>wallet</b> cüzdan · <b>backpack</b> sırt çantası · <b>glasses</b> gözlük. Glass bardaktı; glasses gözlük demektir ve hep çoğul kullanılır: <b>My glasses are…</b>",
+   "Bir şeyi kaybettiysen present perfect (Ders 66): <b>I've lost my keys.</b> Anahtarlarımı kaybettim."],
+  [("steal", "stiil", "çalmak"), ("stole", "stoul", "çaldı"), ("stolen", "stoulın", "çalmış, çalınmış (3. hâl)"), ("Somebody stole my wallet.", "sambadi stoul may volıt", "Biri cüzdanımı çaldı."), ("Somebody has stolen my backpack.", "sambadi hez stoulın may bekpek", "Biri sırt çantamı çalmış."), ("thief", "tiif", "hırsız"), ("wallet", "volıt", "cüzdan"), ("backpack", "bekpek", "sırt çantası"), ("glasses", "glesız", "gözlük"), ("I've lost my keys.", "ayv lost may kiiz", "Anahtarlarımı kaybettim.")]),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("thief", "hırsız"), ("wallet", "cüzdan"), ("backpack", "sırt çantası"), ("glasses", "gözlük")], "Kayıp ve çalıntı eşyanın kelimeleri."),
+ mc(3, "Boşluğu doldur: <b>A thief ___ my phone yesterday.</b>", ["stole", "stealed", "stolen", "steals"], "Yesterday: geçmiş. Steal → stole.", say="A thief stole my phone yesterday."),
+ mc(3, "Boşluğu doldur: <b>Somebody has ___ my bicycle.</b>", ["stolen", "stole", "stealed", "steal"], "Has + 3. hâl: has stolen.", say="Somebody has stolen my bicycle."),
+ mc(3, "<b>I've lost my glasses</b> ne demek?", ["Gözlüğümü kaybettim", "Bardaklarımı kırdım", "Gözlüğümü buldum", "Gözlüğüm çalındı"], "Glasses: gözlük. Lost: kaybettim.", say="I've lost my glasses."),
+ fill(3, "Boşluğu doldur: <b>Somebody ___ (steal) my wallet on the bus.</b>", ["stole"], "Steal → stole: çaldı.", "Somebody stole my wallet on the bus."),
+ fill(3, "Boşluğu doldur: <b>I can't find my keys. I think I've ___ (lose) them.</b>", ["lost"], "Lose → lost → lost. Have + 3. hâl: I've lost.", "I can't find my keys. I think I've lost them."),
+ build(3, "“Biri cüzdanımı çaldı” cümlesini kur.", "Somebody stole my wallet.", ["stolen", "nobody"], "Stole: çaldı. Stolen 3. hâldir, have ile kullanılır."),
+ au(3, "Somebody has stolen my backpack.", ["Somebody has stolen my backpack.", "Somebody has stolen my bag.", "Nobody has stolen my backpack.", "Somebody stole my backpack."], "“Biri sırt çantamı çalmış” hangisi?", "Has stolen: çalmış. Backpack: sırt çantası."),
+ typ(3, "I've lost my keys.", "“Anahtarlarımı kaybettim” cümlesini İngilizce yaz (I've ile başla).", "I've lost my keys. I've = I have.", ans=["I've lost my keys", "I have lost my keys"]),
+ # --- 4 · Neye benziyor?
+ info(4, "Neye benziyor? Tarif etmek", [
+   "Kayıp eşya bürosunda (<b>lost property</b>) sorarlar: <b>What does it look like?</b> Neye benziyor, nasıl bir şey? (look like: -e benzemek) · <b>Can you describe it?</b> Tarif edebilir misiniz? (describe: tarif etmek)",
+   "Malzeme: <b>made of</b> …-den yapılmış. <b>It's made of leather.</b> Deriden. <b>leather</b> deri · <b>plastic</b> plastik · <b>metal</b> metal. Made burada make'in 3. hâlidir.",
+   "Sıfat sırası: önce büyüklük, sonra renk, sonra malzeme, en sonda isim: <b>a small black leather bag</b> küçük siyah deri bir çanta · <b>a big blue plastic box</b> büyük mavi plastik bir kutu."],
+  [("lost property", "lost propırti", "kayıp eşya (bürosu)"), ("What does it look like?", "vat daz it luk layk", "Neye benziyor? Nasıl bir şey?"), ("describe", "diskrayb", "tarif etmek"), ("Can you describe it?", "ken yu diskrayb it", "Tarif edebilir misiniz?"), ("made of", "meyd ıv", "…-den yapılmış"), ("It's made of leather.", "its meyd ıv ledır", "Deriden yapılmış."), ("leather", "ledır", "deri"), ("plastic", "plestik", "plastik"), ("metal", "metıl", "metal"), ("It's a small black bag.", "its ı smol blek beg", "Küçük siyah bir çanta."), ("a small black leather bag", "ı smol blek ledır beg", "küçük siyah deri bir çanta")]),
+ mc(4, "<b>What does it look like?</b> ne demek?", ["Neye benziyor? Nasıl bir şey?", "Ne kadar?", "Ne zaman kaybettin?", "Nereden aldın?"], "Look like: -e benzemek.", say="What does it look like?"),
+ mc(4, "Hangisi doğru sırada?", ["a small black leather bag", "a black small leather bag", "a leather small black bag", "a small leather black bag"], "Büyüklük, renk, malzeme, isim.", say="a small black leather bag"),
+ mc(4, "Boşluğu doldur: <b>My wallet is made ___ leather.</b>", ["of", "in", "at", "with"], "Kalıp: made of.", say="My wallet is made of leather."),
+ mc(4, "Kaybettiğin eşyayı nerede sorarsın?", ["lost property", "the bakery", "the cinema", "the museum"], "Lost property: kayıp eşya bürosu.", say="lost property"),
+ fill(4, "Boşluğu doldur: <b>Can you ___ your bag, please?</b> (tarif etmek)", ["describe"], "Describe: tarif etmek.", "Can you describe your bag, please?"),
+ fill(4, "Boşluğu doldur: <b>It's a big ___ box.</b> (plastik)", ["plastic"], "Plastic: plastik.", "It's a big plastic box."),
+ build(4, "“Küçük, siyah, deri bir cüzdan” cümlesini kur (It's ile).", "It's a small black leather wallet.", ["of", "brown"], "Sıra: büyüklük, renk, malzeme, isim."),
+ au(4, "It's made of metal.", ["It's made of metal.", "It's made of leather.", "It's made of plastic.", "It isn't made of metal."], "“Metalden yapılmış” hangisi?", "Metal: “metıl”."),
+ typ(4, "What does it look like?", "“Neye benziyor?” cümlesini İngilizce yaz (What ile başla, beş kelime).", "What does it look like? Look like: -e benzemek."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Whose bag is this?", "huuz beg iz dis", "Bu kimin çantası?"), ("It's mine.", "its mayn", "Benim."), ("Somebody stole my wallet.", "sambadi stoul may volıt", "Biri cüzdanımı çaldı."), ("It's made of leather.", "its meyd ıv ledır", "Deriden yapılmış.")]),
+ order(5, "Kayıp eşya bürosundaki konuşmayı sıraya diz.", ["Good morning. Can I help you?", "Yes, I've lost my backpack on the train.", "What does it look like?", "It's a small black backpack.", "Is this yours?", "Yes, it's mine! Thank you very much."], "Karşılama, kayıp, tarif, en sonda bulunan eşya.", say="@d75"),
+ read("r75", mc(5, "Kayıp eşya bürosu ne zaman açık?", ["Pazartesiden cumaya, dokuzdan beşe", "Her gün, dokuzdan beşe", "Pazartesiden cumaya, beşten dokuza", "Yalnız hafta sonu"], "We are open from nine to five, Monday to Friday.")),
+ read("r75", mc(5, "Bulunan cüzdan nasıl?", ["Kahverengi, deri", "Siyah, deri", "Kahverengi, plastik", "Mavi, metal"], "A brown leather wallet: kahverengi deri bir cüzdan.")),
+ read("r75", fill(5, "Metne göre boşluğu doldur: <b>You have to bring your ___.</b>", ["ID"], "ID: kimlik.", "You have to bring your ID.")),
+ lau(5, "@d75a", "Dinle. Kadının sırt çantası ne zaman, nerede çalındı?", "Kadın <b>Somebody stole my backpack on the bus this morning</b> dedi. Ne zaman, nerede?", ["Bu sabah otobüste", "Dün akşam trende", "Bu sabah istasyonda", "Dün otobüs durağında"], "On the bus this morning: bu sabah otobüste.", ll=True),
+ lau(5, "@d75a", "Yeniden dinle. Çantanın içinde ne vardı?", "Kadın <b>My laptop and my wallet were in it</b> dedi. İçinde ne vardı?", ["Dizüstü bilgisayarı ve cüzdanı", "Gözlüğü ve anahtarları", "Pasaportu ve telefonu", "Kitapları ve cüzdanı"], "My laptop and my wallet were in it.", ll=True),
+ lau(5, "@d75a", "Son kez dinle. Kadın hırsızı gördü mü?", "Kadın <b>No, I didn't. I was sitting near the door, and I was listening to music</b> dedi. Hırsızı gördü mü?", ["Hayır; kapının yanında oturuyor, müzik dinliyordu", "Evet; uzun boylu bir adamdı", "Hayır; uyuyordu", "Evet; ama yüzünü hatırlamıyor"], "I was sitting … and I was listening to music: o sırada ne yaptığını past continuous ile anlatıyor.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["Whose wallet is this? It's hers.", "Who's wallet is this? It's her.", "Whose wallet is this? It's her's.", "Whose is wallet this? It's hers."], "Whose + isim; hers tek başına durur, kesme işareti almaz.", say="Whose wallet is this? It's hers."),
+ mc(5, "Kayıp çantanı doğru tarif eden hangisi?", ["I've lost my bag. It's a big brown leather bag, and my glasses are in it.", "I've lose my bag. It's a brown big leather bag, and my glasses is in it.", "I lost mine bag. It's a big leather brown bag, and my glasses are in it.", "I've lost my bag. It's a leather big brown bag, and mine glasses are in it."], "Sıra: büyüklük, renk, malzeme. Artık kaybettiğin bir eşyayı tarif edebiliyorsun.", say="I've lost my bag. It's a big brown leather bag, and my glasses are in it."),
+]
+
+LESSON = lesson(75, "Kayıp ve çalıntı", "mine, yours, hers, ours, theirs · Whose…? · stole, stolen · made of, look like",
+  ["Tekrar · Ders 1–74", "75.1 · mine, yours, his, hers, ours, theirs", "75.2 · Whose…?", "75.3 · Çaldılar! stole, stolen", "75.4 · Neye benziyor? Tarif etmek", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–74'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d75": [("m", "Good morning. Can I help you?"), ("f", "Yes, I've lost my backpack on the train."), ("m", "What does it look like?"), ("f", "It's a small black backpack."), ("m", "Is this yours?"), ("f", "Yes, it's mine! Thank you very much.")],
+ "d75a": [("m", "Good afternoon. How can I help you?"), ("f", "Somebody stole my backpack on the bus this morning."), ("m", "I'm sorry. What does it look like?"), ("f", "It's a big grey backpack. My laptop and my wallet were in it."), ("m", "Did you see the thief?"), ("f", "No, I didn't. I was sitting near the door, and I was listening to music."), ("m", "OK. Please fill in this form.")],
+}

@@ -1,0 +1,109 @@
+from dsl import *
+
+WORDS = [
+ ("somebody", "sambadi", "biri, birisi"), ("someone", "samvan", "biri, birisi"), ("anybody", "enibadi", "kimse, biri (soru, olumsuz)"), ("anyone", "enivan", "kimse, biri (soru, olumsuz)"),
+ ("nobody", "noubadi", "hiç kimse"), ("everybody", "evribadi", "herkes"), ("everyone", "evrivan", "herkes"),
+ ("somewhere", "samveır", "bir yerde, bir yere"), ("anywhere", "eniveır", "hiçbir yerde, bir yerde (soru, olumsuz)"), ("nowhere", "nouveır", "hiçbir yerde"), ("everywhere", "evriveır", "her yerde"),
+ ("emergency", "imörcınsi", "acil durum"), ("ambulance", "embyulıns", "ambulans"), ("police", "pıliis", "polis"), ("fire", "fayır", "yangın, ateş (alev)"),
+ ("injured", "incırd", "yaralı"), ("floor", "flor", "kat; yer, zemin"), ("calm", "kaam", "sakin"), ("outside", "autsayd", "dışarıda, dışarı"), ("inside", "insayd", "içeride, içeri"),
+ ("alarm", "ılarm", "alarm"), ("danger", "deyncır", "tehlike"), ("immediately", "imiidiıtli", "hemen, derhâl"), ("move", "muuv", "kımıldamak (Ders 42'de taşınmak)"),
+ ("I need an ambulance.", "ay niid ın embyulıns", "Ambulans lazım."), ("There is a fire in the building.", "deır iz ı fayır in dı bilding", "Binada yangın var."),
+ ("Is anybody hurt?", "iz enibadi hört", "Yaralanan var mı?"), ("Nobody is injured.", "noubadi iz incırd", "Kimse yaralı değil."), ("Stay calm.", "stey kaam", "Sakin olun."),
+ ("Somebody help me, please!", "sambadi help mi, pliiz", "Biri bana yardım etsin, lütfen!"), ("Don't move.", "dount muuv", "Kımıldama."), ("We are on the third floor.", "vi ar an dı törd flor", "Üçüncü kattayız."),
+]
+
+READS = {
+ "r74": ("Fire! What should you do?", [
+   "Is there a fire in the building? Stay calm and leave the building immediately. Don't stop for your bags or your coat. Use the stairs and walk, don't run. Don't go back inside for anything.",
+   "Wait outside, on the corner in front of the bank. Is anybody injured? Call 112 and ask for an ambulance. Did somebody stay inside? Tell the police immediately. There is a fire alarm on every floor, next to the stairs."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: Is there…?, Don't worry, third · A2: any, mustn't, Could you…?, after)
+ mc(0, "Boşluğu doldur: <b>___ there a hospital near here?</b>", ["Is", "Are", "Do", "Does"], "Tek bir şey soruluyor: Is there…?", say="Is there a hospital near here?"),
+ mc(0, "<b>Don't worry.</b> ne demek?", ["Merak etme, endişelenme", "Acele etme", "Bekleme", "Unutma"], "Worry: endişelenmek. Don't worry: endişelenme.", say="Don't worry."),
+ mc(0, "“Üçüncü” İngilizcede hangisi?", ["third", "three", "thirty", "threeth"], "Third: üçüncü. First, second, third düzensizdir.", say="third"),
+ mc(0, "Boşluğu doldur: <b>There isn't ___ water in the bottle.</b>", ["any", "some", "no", "a"], "Olumsuz cümlede any: There isn't any water.", say="There isn't any water in the bottle."),
+ fill(0, "Boşluğu doldur: <b>You ___ smoke here. It's not allowed.</b> (yasak)", ["mustn't", "must not"], "Mustn't: yasak, yapmamalısın.", "You mustn't smoke here. It's not allowed."),
+ au(0, "Could you help me, please?", ["Could you help me, please?", "Can I help you, please?", "Could you call me, please?", "Would you help me?"], "“Bana yardım edebilir misiniz, lütfen?” hangisi?", "Could you…?: kibar rica."),
+ build(0, "“Öğle yemeğinden sonra hastaneye gittim” cümlesini kur.", "After lunch I went to the hospital.", ["before", "go"], "After + isim: …den sonra. Went: go'nun geçmişi."),
+ # --- 1 · somebody, anybody, nobody, everybody
+ info(1, "Biri, kimse, hiç kimse, herkes", [
+   "Kişiler için: <b>somebody</b> biri, birisi · <b>anybody</b> kimse, biri (soru ve olumsuz cümlede) · <b>nobody</b> hiç kimse · <b>everybody</b> herkes. -body yerine -one da olur: <b>someone, anyone, no one, everyone</b>; anlamları aynıdır.",
+   "Kural some / any / no ile aynıdır (Ders 57): olumluda some, soru ve olumsuzda any: <b>Somebody help me, please!</b> · <b>Is anybody hurt?</b> · <b>I didn't see anybody.</b>",
+   "<b>nobody</b> ve <b>everybody</b> tekil fiil alır: <b>Nobody is here.</b> · <b>Everybody is OK.</b> Nobody zaten olumsuzdur; yanına not gelmez."],
+  [("somebody", "sambadi", "biri, birisi"), ("someone", "samvan", "biri, birisi"), ("anybody", "enibadi", "kimse, biri (soru, olumsuz)"), ("anyone", "enivan", "kimse, biri (soru, olumsuz)"), ("nobody", "noubadi", "hiç kimse"), ("everybody", "evribadi", "herkes"), ("everyone", "evrivan", "herkes"), ("Somebody help me, please!", "sambadi help mi, pliiz", "Biri bana yardım etsin, lütfen!"), ("Is anybody hurt?", "iz enibadi hört", "Yaralanan var mı?"), ("Nobody is here.", "noubadi iz hiır", "Burada kimse yok."), ("Everybody is OK.", "evribadi iz ou key", "Herkes iyi.")]),
+ mc(1, "<b>Is anybody hurt?</b> ne demek?", ["Yaralanan var mı?", "Herkes iyi mi?", "Kim yaralandı?", "Kimse yaralanmadı."], "Anybody soruda: biri, kimse. Hurt: yaralı, incinmiş.", say="Is anybody hurt?"),
+ mc(1, "Boşluğu doldur: <b>I can't see ___.</b>", ["anybody", "somebody", "nobody", "nowhere"], "Olumsuz cümlede any: can't see anybody. Can't ile nobody birlikte kullanılmaz.", say="I can't see anybody."),
+ mc(1, "Boşluğu doldur: <b>___ called you this morning. I don't know his name.</b>", ["Somebody", "Anybody", "Nobody", "Everybody"], "Olumlu cümlede somebody: biri aradı.", say="Somebody called you this morning. I don't know his name."),
+ mc(1, "Boşluğu doldur: <b>Everybody ___ ready.</b>", ["is", "are", "am", "be"], "Everybody tekil fiil alır: is.", say="Everybody is ready."),
+ fill(1, "Boşluğu doldur: <b>The flat is empty. ___ lives there.</b> (hiç kimse)", ["Nobody", "No one"], "Nobody: hiç kimse. Tekil fiil alır: lives.", "The flat is empty. Nobody lives there."),
+ fill(1, "Boşluğu doldur: <b>Is ___ hurt?</b> (biri, kimse)", ["anybody", "anyone"], "Soruda any: anybody, anyone.", "Is anybody hurt?"),
+ build(1, "“Kimseyi görmedim” cümlesini kur.", "I didn't see anybody.", ["nobody", "saw"], "Olumsuz cümlede anybody. Didn't'ten sonra see."),
+ au(1, "Somebody help me, please!", ["Somebody help me, please!", "Somebody help him, please!", "Nobody can help me.", "Can anybody help me?"], "“Biri bana yardım etsin, lütfen!” hangisi?", "Somebody: “sambadi”."),
+ typ(1, "Everybody is OK.", "“Herkes iyi” cümlesini İngilizce yaz (Everybody ile başla).", "Everybody is OK. Everybody tekil fiil alır: is.", ans=["Everybody is OK", "Everybody is okay", "Everyone is OK", "Everyone is okay"]),
+ # --- 2 · somewhere, anywhere, nowhere, everywhere
+ info(2, "Bir yerde, hiçbir yerde, her yerde", [
+   "Yerler için de aynı kural: <b>somewhere</b> bir yerde, bir yere · <b>anywhere</b> hiçbir yerde, bir yerde (soru ve olumsuzda) · <b>nowhere</b> hiçbir yerde · <b>everywhere</b> her yerde.",
+   "<b>I left my phone somewhere.</b> Telefonumu bir yerde bıraktım. · <b>I can't find my keys anywhere.</b> Anahtarlarımı hiçbir yerde bulamıyorum. · <b>There was water everywhere.</b> Her yerde su vardı.",
+   "<b>nowhere</b> de nobody gibi zaten olumsuzdur; yanına not gelmez: <b>There is nowhere to sit.</b> Oturacak hiçbir yer yok."],
+  [("somewhere", "samveır", "bir yerde, bir yere"), ("anywhere", "eniveır", "hiçbir yerde, bir yerde (soru, olumsuz)"), ("nowhere", "nouveır", "hiçbir yerde"), ("everywhere", "evriveır", "her yerde"), ("I left my phone somewhere.", "ay left may foun samveır", "Telefonumu bir yerde bıraktım."), ("I can't find my keys anywhere.", "ay kent faynd may kiiz eniveır", "Anahtarlarımı hiçbir yerde bulamıyorum."), ("There was water everywhere.", "deır vaz votır evriveır", "Her yerde su vardı."), ("There is nowhere to sit.", "deır iz nouveır tu sit", "Oturacak hiçbir yer yok.")]),
+ match(2, "Kelimeleri Türkçeleriyle eşleştir.", [("somebody", "biri"), ("nobody", "hiç kimse"), ("everywhere", "her yerde"), ("nowhere", "hiçbir yerde")], "-body kişi, -where yer."),
+ mc(2, "Boşluğu doldur: <b>I can't find my passport ___.</b>", ["anywhere", "somewhere", "nowhere", "everybody"], "Olumsuz cümlede anywhere: hiçbir yerde.", say="I can't find my passport anywhere."),
+ mc(2, "<b>There was water everywhere</b> ne demek?", ["Her yerde su vardı", "Hiçbir yerde su yoktu", "Bir yerde su vardı", "Herkeste su vardı"], "Everywhere: her yerde.", say="There was water everywhere."),
+ mc(2, "Boşluğu doldur: <b>I looked for my keys ___, but I didn't find them.</b>", ["everywhere", "nowhere", "nobody", "anybody"], "Everywhere: her yerde. Her yere baktım ama bulamadım.", say="I looked for my keys everywhere, but I didn't find them."),
+ fill(2, "Boşluğu doldur: <b>I left my bag ___ in the station.</b> (bir yerde)", ["somewhere"], "Olumlu cümlede somewhere.", "I left my bag somewhere in the station."),
+ fill(2, "Boşluğu doldur: <b>We didn't go ___ last weekend.</b> (hiçbir yere)", ["anywhere"], "Olumsuz cümlede (didn't) anywhere.", "We didn't go anywhere last weekend."),
+ build(2, "“Anahtarlarımı hiçbir yerde bulamıyorum” cümlesini kur.", "I can't find my keys anywhere.", ["nowhere", "somewhere"], "Can't olduğu için anywhere; nowhere değil."),
+ au(2, "There is nowhere to sit.", ["There is nowhere to sit.", "There is somewhere to sit.", "There is nowhere to stand.", "Is there anywhere to sit?"], "“Oturacak hiçbir yer yok” hangisi?", "Nowhere: hiçbir yerde."),
+ # --- 3 · Acil numarayı aramak
+ info(3, "Acil numarayı aramak", [
+   "<b>emergency</b>: acil durum. Avrupa'da acil numara <b>112</b>'dir (İngiltere'de 999 da çalışır; Türkiye'de de 112). Kanada ve ABD'de <b>911</b>. Numara rakam rakam söylenir: <b>one, one, two</b>.",
+   "Ne istediğini söylersin: <b>I need an ambulance.</b> Ambulans lazım. · <b>I need the police.</b> Polis lazım. · <b>There is a fire in the building.</b> Binada yangın var. (<b>fire</b>: yangın, ateş; A1'deki fever ise vücut ateşidir)",
+   "Sonra yerini ve durumu anlatırsın: <b>We are on the third floor.</b> Üçüncü kattayız. (<b>floor</b>: kat) · <b>A man is injured.</b> Bir adam yaralı. (<b>injured</b>: yaralı)"],
+  [("emergency", "imörcınsi", "acil durum"), ("ambulance", "embyulıns", "ambulans"), ("police", "pıliis", "polis"), ("fire", "fayır", "yangın, ateş (alev)"), ("I need an ambulance.", "ay niid ın embyulıns", "Ambulans lazım."), ("I need the police.", "ay niid dı pıliis", "Polis lazım."), ("There is a fire in the building.", "deır iz ı fayır in dı bilding", "Binada yangın var."), ("floor", "flor", "kat"), ("We are on the third floor.", "vi ar an dı törd flor", "Üçüncü kattayız."), ("injured", "incırd", "yaralı"), ("A man is injured.", "ı men iz incırd", "Bir adam yaralı.")]),
+ match(3, "Kelimeleri Türkçeleriyle eşleştir.", [("emergency", "acil durum"), ("ambulance", "ambulans"), ("police", "polis"), ("fire", "yangın")], "Acil aramanın dört kelimesi."),
+ mc(3, "Arkadaşın düştü ve kalkamıyor. Acil numarayı aradın. Ne dersin?", ["I need an ambulance.", "I need a taxi.", "I need a prescription.", "I need a receipt."], "Ambulance: ambulans.", say="I need an ambulance."),
+ mc(3, "<b>There is a fire in the building</b> ne demek?", ["Binada yangın var", "Binada polis var", "Binada alarm çalışmıyor", "Binanın önünde ambulans var"], "Fire: yangın.", say="There is a fire in the building."),
+ mc(3, "Boşluğu doldur: <b>We are on the third ___.</b> (kat)", ["floor", "corner", "road", "room"], "Floor: kat. On the third floor: üçüncü katta.", say="We are on the third floor."),
+ ktyp(3, "d74_112", "Dinle ve yaz. Avrupa'da acil numara kaç?", "Avrupa'daki acil numarayı rakamla yaz.", ["112", "one one two"], "112: one, one, two. Türkiye'de de acil numara 112'dir; Kanada ve ABD'de 911."),
+ fill(3, "Boşluğu doldur: <b>Two people are ___.</b> (yaralı)", ["injured"], "Injured: yaralı; “incırd” okunur.", "Two people are injured."),
+ fill(3, "Boşluğu doldur: <b>Please call the ___!</b> (polis)", ["police"], "Police: polis; “pıliis” okunur.", "Please call the police!"),
+ au(3, "We are on the third floor.", ["We are on the third floor.", "We are on the first floor.", "We are on the fourth floor.", "We were on the third floor."], "“Üçüncü kattayız” hangisi?", "Third floor: üçüncü kat."),
+ typ(3, "I need an ambulance.", "“Ambulans lazım” cümlesini İngilizce yaz (I need ile başla).", "I need an ambulance. Ambulance: a-m-b-u-l-a-n-c-e. Sesli harfle başladığı için an."),
+ # --- 4 · Acil durumda emirler
+ info(4, "Sakin olun! Acil durumda emirler", [
+   "Acil durumda kısa emirler duyarsın: <b>Stay calm.</b> Sakin olun. (<b>calm</b>: sakin; l okunmaz) · <b>Don't move.</b> Kımıldama. (move burada kımıldamak demektir; Ders 42'de taşınmaktı.)",
+   "<b>outside</b> dışarıda, dışarı · <b>inside</b> içeride, içeri · <b>immediately</b> hemen, derhâl: <b>Go outside immediately!</b> Hemen dışarı çıkın!",
+   "<b>alarm</b>: alarm. <b>danger</b>: tehlike. Sıfatı dangerous'u Ders 54'te öğrenmiştin: <b>Don't go inside. It's dangerous.</b>"],
+  [("Stay calm.", "stey kaam", "Sakin olun."), ("calm", "kaam", "sakin"), ("Don't move.", "dount muuv", "Kımıldama."), ("outside", "autsayd", "dışarıda, dışarı"), ("inside", "insayd", "içeride, içeri"), ("immediately", "imiidiıtli", "hemen, derhâl"), ("Go outside immediately!", "gou autsayd imiidiıtli", "Hemen dışarı çıkın!"), ("alarm", "ılarm", "alarm"), ("danger", "deyncır", "tehlike"), ("Don't go inside. It's dangerous.", "dount gou insayd. its deyncırıs", "İçeri girme. Tehlikeli.")]),
+ mc(4, "<b>Stay calm</b> ne demek?", ["Sakin olun", "Burada kalın", "Hemen çıkın", "Kımıldamayın"], "Calm: sakin. Stay calm: sakin kalın.", say="Stay calm."),
+ mc(4, "Yerde yaralı biri var. Ona ne dersin?", ["Don't move. The ambulance is coming.", "Go outside immediately.", "Don't worry. Nobody is injured.", "Run to the stairs."], "Don't move: kımıldama. Yaralı biri kımıldamamalı.", say="Don't move. The ambulance is coming."),
+ mc(4, "Boşluğu doldur: <b>There is a fire! Go ___ immediately!</b>", ["outside", "inside", "nowhere", "somewhere"], "Outside: dışarı. Yangında dışarı çıkılır.", say="There is a fire! Go outside immediately!"),
+ mc(4, "<b>danger</b> ne demek?", ["tehlike", "acil durum", "kaza", "yangın"], "Danger: tehlike. Dangerous: tehlikeli.", say="danger"),
+ fill(4, "Boşluğu doldur: <b>Please stay ___.</b> (sakin)", ["calm"], "Calm: sakin. l okunmaz: “kaam”.", "Please stay calm."),
+ fill(4, "Boşluğu doldur: <b>It's raining. Let's stay ___.</b> (içeride)", ["inside"], "Inside: içeride.", "It's raining. Let's stay inside."),
+ build(4, "“Hemen dışarı çıkın!” cümlesini kur.", "Go outside immediately!", ["inside", "quickly"], "Immediately: hemen, derhâl.", listen=True),
+ au(4, "Don't go inside. It's dangerous.", ["Don't go inside. It's dangerous.", "Don't go outside. It's dangerous.", "Don't go inside. It's dirty.", "Go inside. It's dangerous."], "“İçeri girme. Tehlikeli.” hangisi?", "Inside: içeri. Dangerous: tehlikeli."),
+ typ(4, "Stay calm.", "“Sakin olun” cümlesini İngilizce yaz (iki kelime).", "Stay calm. Calm: c-a-l-m."),
+ # --- 5 · Karma tekrar
+ rep(5, [("Is anybody hurt?", "iz enibadi hört", "Yaralanan var mı?"), ("I need an ambulance.", "ay niid ın embyulıns", "Ambulans lazım."), ("There is a fire in the building.", "deır iz ı fayır in dı bilding", "Binada yangın var."), ("We are on the third floor.", "vi ar an dı törd flor", "Üçüncü kattayız.")]),
+ order(5, "Acil aramayı sıraya diz.", ["One, one, two. What's your emergency?", "There was an accident. I need an ambulance.", "Where are you?", "In front of the station.", "Is anybody injured?", "Yes, a man is injured. He can't move."], "Görevli önce ne olduğunu, sonra yeri, en sonda yaralıyı sorar.", say="@d74"),
+ read("r74", mc(5, "Yangında binadan nasıl çıkmalısın?", ["Merdivenlerden, yürüyerek", "Merdivenlerden, koşarak", "Önce çantanı alıp", "Pencereden"], "Use the stairs and walk, don't run.")),
+ read("r74", tf(5, "Çantanı almak için binaya geri dönebilirsin.", False, "Don't stop for your bags. Don't go back inside for anything.")),
+ read("r74", fill(5, "Metne göre boşluğu doldur: <b>There is a fire alarm on every ___.</b>", ["floor"], "On every floor: her katta.", "There is a fire alarm on every floor.")),
+ lau(5, "@d74a", "Dinle. Kadın neden arıyor?", "Kadın <b>There is a fire in our building</b> dedi. Neden arıyor?", ["Binalarında yangın var", "Bir kaza gördü", "Biri çantasını çaldı", "Asansörde kaldı"], "There is a fire in our building: binamızda yangın var.", ll=True),
+ lau(5, "@d74a", "Yeniden dinle. Yangın kaçıncı katta?", "Kadın <b>The fire is on the second floor</b> dedi. Yangın kaçıncı katta?", ["İkinci katta", "Dördüncü katta", "Üçüncü katta", "Birinci katta"], "On the second floor: ikinci katta. Kadınlar dördüncü kattaydı; şimdi dışarıdalar.", ll=True),
+ lau(5, "@d74a", "Son kez dinle. Kadın kimi göremiyor, görevli ne diyor?", "Kadın <b>I can't see Mr Smith anywhere</b> dedi; görevli <b>Stay calm and don't go back inside</b> dedi.", ["Bay Smith'i; görevli sakin olmasını ve içeri dönmemesini söylüyor", "Bay Smith'i; görevli içeri girip onu aramasını söylüyor", "Oğlunu; görevli merdivenlere koşmasını söylüyor", "Bayan Brown'u; görevli polisi aramasını söylüyor"], "Anywhere: hiçbir yerde. Don't go back inside: içeri geri dönme.", ll=True, tr=True),
+ mc(5, "Hangisi doğru?", ["Nobody is injured.", "Nobody isn't injured.", "Nobody are injured.", "Anybody is not injured."], "Nobody tekil fiil alır ve yanına not gelmez.", say="Nobody is injured."),
+ mc(5, "Acil aramada durumu doğru anlatan hangisi?", ["There is a fire in the building. We are on the third floor and somebody is injured.", "There is a fire in the building. We are in the third floor and anybody is injured.", "There are a fire in the building. We are on the three floor and somebody is injured.", "There is fire on the building. We are on third floor and nobody isn't injured."], "on the third floor, olumlu cümlede somebody. Artık acil numarayı arayıp durumu anlatabiliyorsun.", say="There is a fire in the building. We are on the third floor and somebody is injured."),
+]
+
+LESSON = lesson(74, "Acil durum", "somebody, anybody, nobody, everybody · somewhere, anywhere, nowhere, everywhere · acil arama",
+  ["Tekrar · Ders 1–73", "74.1 · somebody, anybody, nobody, everybody", "74.2 · somewhere, anywhere, nowhere, everywhere", "74.3 · Acil numarayı aramak", "74.4 · Sakin olun! Acil durumda emirler", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–73'ün") + ["Okuma parçası sorunun üstünde durur. Uzun dinlemede “Yavaş dinle” düğmesiyle kaydı yavaş dinleyebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d74_112": [("m", "One, one, two.")],
+ "d74": [("f", "One, one, two. What's your emergency?"), ("m", "There was an accident. I need an ambulance."), ("f", "Where are you?"), ("m", "In front of the station."), ("f", "Is anybody injured?"), ("m", "Yes, a man is injured. He can't move.")],
+ "d74a": [("m", "One, one, two. What's your emergency?"), ("f", "There is a fire in our building!"), ("m", "Where are you now?"), ("f", "We were on the fourth floor, but now we are outside. The fire is on the second floor."), ("m", "Is anybody inside?"), ("f", "I think so. I can't see Mr Smith anywhere."), ("m", "Stay calm and don't go back inside. Help is coming.")],
+}
