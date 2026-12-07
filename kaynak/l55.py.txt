@@ -1,0 +1,100 @@
+from dsl import *
+
+WORDS = [
+ ("one", "van", "olan, -ki (ismin yerine)"), ("ones", "vanz", "olanlar"), ("as big as", "ez big ez", "… kadar büyük"), ("enough", "inaf", "yeterince"),
+ ("same", "seym", "aynı"), ("other", "adır", "diğer, öbür"), ("choose", "çuuz", "seçmek"), ("chose", "çouz", "seçti"), ("put on", "put an", "giymek, üstüne geçirmek"),
+ ("trousers", "trauzırz", "pantolon"), ("jeans", "ciinz", "kot pantolon"), ("dress", "dres", "elbise"), ("skirt", "skört", "etek"), ("sweater", "svetır", "kazak"), ("T-shirt", "tiişört", "tişört"),
+ ("yellow", "yelou", "sarı"), ("brown", "braun", "kahverengi"), ("grey", "grey", "gri"), ("medium", "miidiım", "orta (beden)"), ("large", "larc", "büyük (beden)"), ("fit", "fit", "(bedeni) uymak, olmak"),
+ ("Which one do you like?", "viç van du yu layk", "Hangisini beğendin?"), ("I like the blue one.", "ay layk dı bluu van", "Mavi olanı beğendim."),
+ ("This one is not as expensive as that one.", "dis van iz nat ez ikspensiv ez det van", "Bu, şunun kadar pahalı değil."),
+ ("It's not big enough.", "its nat big inaf", "Yeterince büyük değil."), ("It doesn't fit.", "it dazınt fit", "Olmuyor, bedeni uymuyor."),
+]
+
+READS = {
+ "r55": ("A message from Emma", [
+   "Hi Lisa! I went to the shopping centre today. I saw two dresses. The blue one was more beautiful, but it was too expensive. The grey one was not as nice as the blue one, but it was cheaper.",
+   "I put on the grey one, but it did not fit. It was not long enough. So I chose a black skirt. It is perfect! See you on Friday."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 26 · A2: 43, 44, 48, 51)
+ mc(0, "Mağazada gömleği denemek istiyorsun. Ne dersin?", ["Can I try it on?", "Can I try on it?", "Can I pay it on?", "Can you try it on?"], "Try on: denemek. Kalıp: Can I try it on?", say="Can I try it on?"),
+ au(0, "The white shirt is too big.", ["The white shirt is too big.", "The white shirt is too small.", "The black shirt is too big.", "The white shoes are too big."], "“Beyaz gömlek fazla büyük” hangisi?", "Too big: fazla büyük."),
+ match(0, "Kelimeleri anlamlarıyla eşleştir.", [("these", "bunlar"), ("those", "şunlar"), ("cheap", "ucuz"), ("expensive", "pahalı")], "Ders 26'nın alışveriş kelimeleri."),
+ fill(0, "Boşluğu doldur: <b>She ___ (write) a letter to her mother.</b>", ["wrote"], "write fiilinin geçmişi wrote.", "She wrote a letter to her mother."),
+ mc(0, "Restoranda garson <b>Are you ready to order?</b> dedi. Çorba istiyorsun. Ne dersin?", ["I'll have the soup, please.", "I have the soup, please.", "I'll having the soup, please.", "I will the soup, please."], "Sipariş verirken: I'll have…", say="I'll have the soup, please."),
+ build(0, "“Önce kahvaltı yaptım, sonra bankaya gittim” cümlesini kur.", "First I had breakfast, then I went to the bank.", ["after", "have"], "First…, then…: önce…, sonra…"),
+ typ(0, "Take an umbrella.", "“Şemsiye al” cümlesini İngilizce yaz (üç kelime).", "Take an umbrella. Umbrella sesli harfle başlar: an."),
+ # --- 1 · kıyafetler, renkler
+ info(1, "Kıyafetler ve üç renk daha", ["Yeni kıyafetler: <b>trousers</b> pantolon, <b>jeans</b> kot pantolon, <b>dress</b> elbise, <b>skirt</b> etek, <b>sweater</b> kazak, <b>T-shirt</b> tişört.", "<b>Trousers</b> ve <b>jeans</b> İngilizcede hep çoğuldur: <b>These trousers are too long.</b> “A trousers” denmez.", "Üç renk daha: <b>yellow</b> sarı, <b>brown</b> kahverengi, <b>grey</b> gri. <b>put on</b> “giymek, üstüne geçirmek” demek: <b>Put on your coat.</b> Paltonu giy."],
+  [("trousers", "trauzırz", "pantolon"), ("jeans", "ciinz", "kot pantolon"), ("dress", "dres", "elbise"), ("skirt", "skört", "etek"), ("sweater", "svetır", "kazak"), ("T-shirt", "tiişört", "tişört"), ("yellow", "yelou", "sarı"), ("brown", "braun", "kahverengi"), ("grey", "grey", "gri"), ("These trousers are too long.", "diiz trauzırz ar tuu long", "Bu pantolon fazla uzun."), ("Put on your coat.", "put an yur kout", "Paltonu giy.")]),
+ mc(1, "<b>trousers</b> ne demek?", ["Pantolon", "Etek", "Kazak", "Elbise"], "Trousers: pantolon. Hep çoğul kullanılır.", say="trousers"),
+ mc(1, "<b>grey</b> hangi renk?", ["Gri", "Sarı", "Kahverengi", "Yeşil"], "Grey: gri. Yellow: sarı. Brown: kahverengi.", say="grey"),
+ au(1, "a yellow dress", ["a yellow dress", "a yellow skirt", "a brown dress", "a grey dress"], "“Sarı bir elbise” hangisi?", "Yellow: sarı. Dress: elbise."),
+ mc(1, "Boşluğu doldur: <b>My jeans ___ too small.</b>", ["are", "is", "am", "be"], "Jeans hep çoğuldur; are gelir.", say="My jeans are too small."),
+ match(1, "Kıyafetleri anlamlarıyla eşleştir.", [("sweater", "kazak"), ("skirt", "etek"), ("dress", "elbise"), ("T-shirt", "tişört")], "Sweater “svetır” diye okunur."),
+ build(1, "“Hava soğuk. Kazağını giy” cümlelerini kur.", "It is cold. Put on your sweater.", ["off", "skirt"], "Put on: giymek."),
+ typ(1, "Brown trousers.", "“Kahverengi pantolon” ifadesini İngilizce yaz (iki kelime).", "brown trousers. Trousers: t-r-o-u-s-e-r-s."),
+ mc(1, "Hangisi doğru?", ["I bought grey trousers and a yellow T-shirt.", "I bought a grey trousers and a yellow T-shirt.", "I bought grey trouser and yellow a T-shirt.", "I bought greys trousers and a yellow T-shirt."], "Trousers çoğuldur, önüne a gelmez. Renk isimden önce söylenir.", say="I bought grey trousers and a yellow T-shirt."),
+ # --- 2 · one, ones
+ info(2, "Which one? · the blue one", ["Aynı ismi iki kez söylememek için yerine <b>one</b> konur: <b>I like the blue shirt.</b> → <b>I like the blue one.</b> Mavi olanı beğendim. Buradaki one “bir” demek değildir; ismin yerini tutar.", "Çoğul için <b>ones</b>: <b>the black shoes</b> → <b>the black ones</b> siyah olanlar. <b>this one</b> bu, <b>that one</b> şu, <b>Which one?</b> Hangisi?", "Yeni kelimeler: <b>same</b> aynı, <b>other</b> diğer, <b>choose</b> seçmek. Geçmişi düzensiz: <b>chose</b> seçti."],
+  [("Which one do you like?", "viç van du yu layk", "Hangisini beğendin?"), ("I like the blue one.", "ay layk dı bluu van", "Mavi olanı beğendim."), ("this one", "dis van", "bu, bunu"), ("the black ones", "dı blek vanz", "siyah olanlar"), ("the other one", "di adır van", "diğeri"), ("Do you have the same one in black?", "du yu hev dı seym van in blek", "Bunun aynısının siyahı var mı?"), ("choose → chose", "çuuz → çouz", "seçmek → seçti", "choose, chose"), ("I chose the grey one.", "ay çouz dı grey van", "Gri olanı seçtim.")]),
+ mc(2, "<b>I like the blue one</b> ne demek?", ["Mavi olanı beğendim", "Bir tane mavi beğendim", "Maviyi sevmem", "Mavi olanlar güzel"], "One burada ismin yerini tutar: mavi olan.", say="I like the blue one."),
+ mc(2, "Boşluğu doldur: <b>These shoes are too small. Do you have bigger ___?</b>", ["ones", "one", "them", "it"], "Shoes çoğul; yerine ones gelir.", say="These shoes are too small. Do you have bigger ones?"),
+ mc(2, "Mağazada iki ceket var. Arkadaşına “Hangisini beğendin?” diye sor.", ["Which one do you like?", "What one do you like?", "Which do you like one?", "Which ones does you like?"], "Tek bir şey için Which one…?", say="Which one do you like?"),
+ au(2, "I'll take this one.", ["I'll take this one.", "I'll take that one.", "I'll take these ones.", "I'll take the other one."], "“Bunu alacağım” hangisi?", "This one: bu. That one: şu."),
+ fill(2, "Boşluğu doldur: <b>Yesterday I ___ (choose) the brown jacket.</b>", ["chose"], "choose fiilinin geçmişi chose; tek o ile yazılır.", "Yesterday I chose the brown jacket."),
+ build(2, "“Bunun aynısının siyahı var mı?” cümlesini kur.", "Do you have the same one in black?", ["ones", "other"], "The same one: aynısı. In black: siyahı."),
+ mc(2, "<b>the other one</b> ne demek?", ["Diğeri", "Aynısı", "Bir tane daha", "Hepsi"], "Other: diğer. The other one: diğeri.", say="the other one"),
+ match(2, "İfadeleri anlamlarıyla eşleştir.", [("this one", "bu"), ("that one", "şu"), ("the same one", "aynısı"), ("the other one", "diğeri")], "One, adını söylemediğin eşyanın yerini tutar."),
+ typ(2, "Which one do you like?", "“Hangisini beğendin?” sorusunu İngilizce yaz (Which ile başla, beş kelime).", "Which one do you like?"),
+ # --- 3 · as … as
+ info(3, "as … as: kadar", ["İki şey eşitse sıfat <b>as … as</b> arasına girer: <b>This shirt is as cheap as that one.</b> Bu gömlek şunun kadar ucuz. Sıfat değişmez; -er ya da more almaz.", "Olumsuzu “o kadar … değil” demek: <b>This one is not as expensive as that one.</b> Bu, şunun kadar pahalı değil.", "Aynı şeyi iki yoldan söyleyebilirsin: <b>The bus is not as fast as the train.</b> = <b>The train is faster than the bus.</b>"],
+  [("as big as", "ez big ez", "… kadar büyük"), ("This shirt is as cheap as that one.", "dis şört iz ez çiip ez det van", "Bu gömlek şunun kadar ucuz."), ("This one is not as expensive as that one.", "dis van iz nat ez ikspensiv ez det van", "Bu, şunun kadar pahalı değil."), ("I am as tall as my father.", "ay em ez tol ez may faadır", "Babam kadar uzunum."), ("The bus is not as fast as the train.", "dı bas iz nat ez fest ez dı treyn", "Otobüs tren kadar hızlı değil.")]),
+ mc(3, "<b>I am as tall as my brother</b> ne demek?", ["Erkek kardeşim kadar uzunum", "Erkek kardeşimden uzunum", "Erkek kardeşim benden uzun", "Erkek kardeşim kadar uzun değilim"], "as tall as: … kadar uzun.", say="I am as tall as my brother."),
+ mc(3, "Boşluğu doldur: <b>This dress is not as expensive ___ that one.</b>", ["as", "than", "like", "that"], "Kalıp iki as ile kurulur: as … as. Than yalnız -er ve more ile gelir.", say="This dress is not as expensive as that one."),
+ mc(3, "<b>The bus is not as fast as the train</b> cümlesiyle aynı anlama gelen hangisi?", ["The train is faster than the bus.", "The bus is faster than the train.", "The train is as fast as the bus.", "The train is slower than the bus."], "Otobüs tren kadar hızlı değilse tren daha hızlıdır.", say="The train is faster than the bus."),
+ au(3, "My flat is as big as your flat.", ["My flat is as big as your flat.", "My flat is bigger than your flat.", "My flat is not as big as your flat.", "My flat is as big as your house."], "“Benim dairem seninki kadar büyük” hangisi?", "as big as: … kadar büyük."),
+ mc(3, "Hangisi doğru?", ["Tom is as old as Anna.", "Tom is as older as Anna.", "Tom is as old than Anna.", "Tom is so old as Anna."], "as + sıfatın yalın hâli + as.", say="Tom is as old as Anna."),
+ build(3, "“Bu kazak şunun kadar güzel değil” cümlesini kur.", "This sweater is not as nice as that one.", ["than", "nicer"], "not as nice as: … kadar güzel değil."),
+ fill(3, "Boşluğu doldur: <b>The skirt is not as long ___ the dress.</b>", ["as"], "as long as: … kadar uzun.", "The skirt is not as long as the dress."),
+ typ(3, "I am as tall as my father.", "“Babam kadar uzunum” cümlesini İngilizce yaz (I am ile başla).", "I am as tall as my father.", ans=["I am as tall as my father", "I'm as tall as my father"]),
+ mc(3, "“Pazar süpermarket kadar pahalı değil” nasıl denir?", ["The market is not as expensive as the supermarket.", "The market is not expensive as the supermarket.", "The market is not as expensive than the supermarket.", "The market is as not expensive as the supermarket."], "not as + sıfat + as.", say="The market is not as expensive as the supermarket."),
+ # --- 4 · enough, too, fit · okuma
+ info(4, "Yeterince büyük değil: enough · It doesn't fit", ["<b>enough</b> “yeterince” demek ve sıfattan <b>sonra</b> gelir: <b>big enough</b> yeterince büyük. <b>It's not big enough.</b> Yeterince büyük değil.", "<b>too</b> ise sıfattan <b>önce</b> gelir ve “fazla” demek: <b>It's too small.</b> Fazla küçük. İki cümle aynı sorunu anlatır: too small = not big enough.", "Beden uymuyorsa: <b>It doesn't fit.</b> Olmuyor. Bedenler: <b>small</b> küçük, <b>medium</b> orta, <b>large</b> büyük."],
+  [("big enough", "big inaf", "yeterince büyük"), ("It's not big enough.", "its nat big inaf", "Yeterince büyük değil."), ("It's too small.", "its tuu smol", "Fazla küçük."), ("It doesn't fit.", "it dazınt fit", "Olmuyor, bedeni uymuyor."), ("medium", "miidiım", "orta beden"), ("large", "larc", "büyük beden"), ("Do you have a larger size?", "du yu hev ı larcır sayz", "Daha büyük bedeni var mı?")]),
+ mc(4, "<b>It's not big enough</b> ne demek?", ["Yeterince büyük değil", "Fazla büyük", "Yeterince küçük değil", "Çok büyük"], "Big enough: yeterince büyük. Not ile olumsuz.", say="It's not big enough."),
+ mc(4, "Boşluğu doldur: <b>These trousers are not long ___.</b>", ["enough", "too", "as", "more"], "Enough sıfattan sonra gelir: long enough.", say="These trousers are not long enough."),
+ mc(4, "Ceketi denedin, dar geldi. Ne dersin?", ["It doesn't fit. Do you have a larger size?", "It don't fit. Do you have a large size more?", "It doesn't fits. Do you have a larger size?", "It isn't fit. Have you a larger size?"], "It doesn't fit: olmuyor. A larger size: daha büyük beden.", say="It doesn't fit. Do you have a larger size?"),
+ au(4, "The jacket is too small.", ["The jacket is too small.", "The jacket is too short.", "The jacket is not small enough.", "The jacket is small."], "“Ceket fazla küçük” hangisi?", "Too small: fazla küçük."),
+ mc(4, "Hangisi doğru?", ["This room is not warm enough.", "This room is not enough warm.", "This room is not warm too.", "This room is enough not warm."], "Sıra: sıfat + enough.", say="This room is not warm enough."),
+ build(4, "“Bu elbise fazla uzun. Olmuyor” cümlelerini kur.", "This dress is too long. It doesn't fit.", ["enough", "fits"], "Too sıfattan önce gelir: too long."),
+ fill(4, "Boşluğu doldur: <b>The sweater is too small. It is not big ___.</b>", ["enough"], "too small = not big enough.", "The sweater is too small. It is not big enough."),
+ typ(4, "It doesn't fit.", "“Olmuyor” (bedeni uymuyor) cümlesini İngilizce yaz (üç kelime).", "It doesn't fit.", ans=["It doesn't fit", "It does not fit"]),
+ read("r55", mc(4, "Mavi elbiseyle ilgili hangisi doğru?", ["Daha güzeldi ama fazla pahalıydı", "Daha ucuzdu ama olmadı", "Yeterince uzun değildi", "Emma onu satın aldı"], "The blue one was more beautiful, but it was too expensive.")),
+ read("r55", tf(4, "Gri elbise Emma'ya oldu.", False, "It did not fit. It was not long enough: olmadı, yeterince uzun değildi.")),
+ read("r55", mc(4, "Emma sonunda ne aldı?", ["Siyah bir etek", "Mavi elbiseyi", "Gri elbiseyi", "Hiçbir şey almadı"], "So I chose a black skirt: siyah bir etek seçtim.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("Which one do you like?", "viç van du yu layk", "Hangisini beğendin?"), ("I like the blue one.", "ay layk dı bluu van", "Mavi olanı beğendim."), ("It's not big enough.", "its nat big inaf", "Yeterince büyük değil."), ("Do you have the same one in black?", "du yu hev dı seym van in blek", "Bunun aynısının siyahı var mı?")]),
+ order(5, "Mağazadaki konuşmayı sıraya diz.", ["Excuse me. Can I try on these trousers?", "Of course. Which size do you need?", "Medium, please. Do you have them in grey?", "Yes. Here you are. The grey ones are cheaper.", "Thank you. They fit. I'll take them."], "Rica, beden sorusu, beden ve renk, pantolonun verilmesi, karar.", say="@d55"),
+ lau(5, "@d55a", "Dinle. Adam mağazada ne arıyor?", "Adam <b>I'm looking for a sweater</b> dedi. Ne arıyor?", ["Kazak", "Ceket", "Pantolon", "Gömlek"], "I'm looking for a sweater: kazak arıyorum.", ll=True),
+ lau(5, "@d55a", "Yeniden dinle. Kahverengi kazakla ilgili sorun ne?", "Adam <b>It is too small</b>, kadın <b>We don't have the brown one in large</b> dedi. Sorun ne?", ["Fazla küçük ve büyük bedeni yok", "Fazla pahalı", "Fazla büyük ve küçük bedeni yok", "Adam kahverengiyi sevmiyor"], "Too small: fazla küçük. In large: büyük bedende.", ll=True),
+ lau(5, "@d55a", "Son kez dinle. Adam sonunda hangisini alıyor?", "Adam <b>I'll take the grey one</b> dedi. Hangisini alıyor?", ["Gri olanı", "Kahverengi olanı", "İkisini de", "Hiçbirini"], "I'll take the grey one: gri olanı alacağım.", ll=True, tr=True),
+ build(5, "Dinle ve cümleyi kur.", "This one is not as expensive as that one.", ["than", "ones"], "not as expensive as: … kadar pahalı değil.", listen=True),
+ mc(5, "Hangisi doğru?", ["This T-shirt is too big. Do you have a smaller one?", "This T-shirt is too big. Do you have a smaller ones?", "This T-shirt is too big. Do you have a more small one?", "This T-shirt is big too. Do you have a one smaller?"], "T-shirt tekil: one. Small kısa sıfat: smaller.", say="This T-shirt is too big. Do you have a smaller one?"),
+ fill(5, "Boşluğu doldur: <b>I like these jeans, but I don't like the black ___.</b>", ["ones"], "Jeans çoğul; yerine ones gelir.", "I like these jeans, but I don't like the black ones."),
+ match(5, "Kelimeleri anlamlarıyla eşleştir.", [("enough", "yeterince"), ("same", "aynı"), ("other", "diğer"), ("fit", "bedeni uymak")], "Mağazada en çok işine yarayacak dört kelime."),
+ mc(5, "<b>too small</b> ile aynı anlama gelen hangisi?", ["not big enough", "not small enough", "as big as", "big enough"], "Fazla küçük = yeterince büyük değil."),
+ mc(5, "Mağazada derdini doğru anlatan hangisi?", ["These shoes don't fit. They are too small. Do you have bigger ones?", "These shoes doesn't fit. They are too small. Do you have bigger one?", "These shoes don't fit. They are small enough. Do you have biggers?", "These shoes not fit. They are too small. Have you bigger ones?"], "Shoes çoğul: don't fit, bigger ones.", say="These shoes don't fit. They are too small. Do you have bigger ones?"),
+]
+
+LESSON = lesson(55, "Hangisi? Şu mavi olan", "Which one? · one, ones · as … as · enough · It doesn't fit",
+  ["Tekrar · Ders 1–52", "55.1 · Kıyafetler ve renkler", "55.2 · Which one? · the blue one", "55.3 · as … as", "55.4 · enough · It doesn't fit", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–52'nin") + ["Boşluk doldurma sorularında cevabı klavyeyle yazarsın. Uzun dinlemede “Yavaş dinle” düğmesi kaydı yavaşlatır."], minutes=20, reads=READS)
+DIALOGS = {
+ "d55": [("m", "Excuse me. Can I try on these trousers?"), ("f", "Of course. Which size do you need?"), ("m", "Medium, please. Do you have them in grey?"), ("f", "Yes. Here you are. The grey ones are cheaper."), ("m", "Thank you. They fit. I'll take them.")],
+ "d55a": [("f", "Hello. Can I help you?"), ("m", "Yes, please. I'm looking for a sweater."), ("f", "We have this brown one and that grey one."), ("m", "I like the brown one, but it is too small. Do you have a larger size?"), ("f", "I'm sorry. We don't have the brown one in large. But we have the grey one."), ("m", "OK. I'll take the grey one. It is as nice as the brown one.")],
+}
+# Okunuş düzeltmesi: ses motoru trousers kelimesini "trausırz" okuyor; doğrusu "trauzırz". "Excuse me" fiil olarak "ekskyuuz" okunmalı. Konuşma tanıma bu farkları yakalayamaz.
+PHON = {"trousers": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")], "These trousers are too long.": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")], "Brown trousers.": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")], "I bought grey trousers and a yellow T-shirt.": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")],
+ "These trousers are not long enough.": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")], "@d55": [("tɹˈaʊsɚz", "tɹˈaʊzɚz"), ("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")]}

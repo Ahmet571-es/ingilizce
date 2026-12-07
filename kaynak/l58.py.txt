@@ -1,0 +1,90 @@
+from dsl import *
+
+WORDS = [
+ ("This phone is cheaper than that one.", "dis foun iz çiipır den det van", "Bu telefon şundan daha ucuz."), ("Which one is better?", "viç van iz betır", "Hangisi daha iyi?"),
+ ("It's the cheapest shop near here.", "its dı çiipıst şap niır hiır", "Buraların en ucuz dükkânı."), ("What is the best area in the city?", "vat iz dı best eriı in dı siti", "Şehrin en iyi semti hangisi?"),
+ ("It doesn't fit.", "it dazınt fit", "Olmuyor, bedeni uymuyor."), ("Do you have a larger size?", "du yu hev ı larcır sayz", "Daha büyük bedeni var mı?"),
+ ("How many eggs do you need?", "hau meni egz du yu niid", "Kaç yumurta lazım?"), ("We don't have much milk.", "vi dount hev maç milk", "Çok sütümüz yok."),
+ ("I'd like to return this.", "ayd layk tu ritörn dis", "Bunu iade etmek istiyorum."), ("Can I have a refund?", "ken ay hev ı riifand", "Paramı geri alabilir miyim?"),
+]
+
+READS = {
+ "r58a": ("Two phones", [
+   "Lisa needs a new phone. In the shop she sees two phones. The black one costs three hundred euros. It has the biggest screen in the shop, but it is heavy.",
+   "The white one is fifty euros cheaper. It is lighter and the battery is better, but the screen is not as big as the black one. Lisa chooses the white one, because the battery is more important for her."]),
+ "r58b": ("RETURNS AND REFUNDS", [
+   "Is there a problem with your clothes or shoes? You can return them in fourteen days. Please bring the receipt and go to the checkout on the left.",
+   "You can choose: a refund or an exchange. We cannot give a refund without a receipt. There are no returns on food. Thank you for shopping with us."]),
+}
+
+QS = [
+ # --- 0 · Ders 53
+ mc(0, "Boşluğu doldur: <b>My new flat is bigger ___ my old flat.</b>", ["than", "then", "as", "from"], "-er ile karşılaştırmada than gelir.", say="My new flat is bigger than my old flat."),
+ fill(0, "Boşluğu doldur: <b>This laptop is ___ (heavy) than my old laptop.</b>", ["heavier"], "heavy → heavier: y, i olur.", "This laptop is heavier than my old laptop."),
+ build(0, "“Bu telefon daha pahalı ama pili daha iyi” cümlesini kur.", "This phone is more expensive, but the battery is better.", ["worse", "than"], "Uzun sıfat: more expensive. Good → better."),
+ au(0, "The screen is bigger and the battery is better.", ["The screen is bigger and the battery is better.", "The screen is bigger and the battery is worse.", "The screen is smaller and the battery is better.", "The screen is big and the battery is good."], "“Ekranı daha büyük, pili daha iyi” hangisi?", "Bigger: daha büyük. Better: daha iyi."),
+ typ(0, "Which is cheaper?", "“Hangisi daha ucuz?” sorusunu İngilizce yaz (üç kelime).", "Which is cheaper?"),
+ mc(0, "Hangisi YANLIŞ?", ["This chair is more comfortabler.", "This chair is more comfortable.", "This chair is cheaper.", "This chair is better."], "More ile -er birlikte kullanılmaz: more comfortable."),
+ # --- 1 · Ders 54
+ mc(1, "Boşluğu doldur: <b>It is the ___ famous museum in the city.</b>", ["most", "more", "much", "many"], "Uzun sıfatta en üstünlük: the most famous.", say="It is the most famous museum in the city."),
+ fill(1, "Boşluğu doldur: <b>This is the ___ (good) restaurant in the area.</b>", ["best"], "good → better → the best.", "This is the best restaurant in the area."),
+ build(1, "“En yakın süpermarket nerede?” cümlesini kur.", "Where is the nearest supermarket?", ["nearer", "most"], "The nearest: en yakın."),
+ au(1, "It's the quietest street in the city centre.", ["It's the quietest street in the city centre.", "It's the noisiest street in the city centre.", "It's the quietest shop in the city centre.", "It's a quiet street in the city centre."], "“Şehir merkezinin en sessiz sokağı” hangisi?", "The quietest: en sessiz."),
+ match(1, "Sıfatları anlamlarıyla eşleştir.", [("safe", "güvenli"), ("dangerous", "tehlikeli"), ("crowded", "kalabalık"), ("favourite", "en sevilen")], "Semt ve yer anlatırken kullandığın sıfatlar."),
+ mc(1, "Hangisi YANLIŞ?", ["It's the most cheap shop in the city.", "It's the cheapest shop in the city.", "It's the best shop in the city.", "It's the most popular shop in the city."], "Cheap kısa sıfat: the cheapest."),
+ # --- 2 · Ders 55
+ mc(2, "Mağazada iki kazak var. Gri olanı istiyorsun. Ne dersin?", ["I'll take the grey one.", "I'll take the grey ones.", "I'll take one grey.", "I'll take grey the one."], "Tek kazak: the grey one.", say="I'll take the grey one."),
+ fill(2, "Boşluğu doldur: <b>The bus is not as fast ___ the metro.</b>", ["as"], "Kalıp: as … as.", "The bus is not as fast as the metro."),
+ build(2, "“Bu pantolon yeterince uzun değil” cümlesini kur.", "These trousers are not long enough.", ["too", "is"], "Trousers çoğul: are. Enough sıfattan sonra gelir."),
+ au(2, "Do you have the same one in brown?", ["Do you have the same one in brown?", "Do you have the same one in black?", "Do you have the other one in brown?", "Do you have the same ones in brown?"], "“Bunun aynısının kahverengisi var mı?” hangisi?", "The same one: aynısı. In brown: kahverengisi."),
+ typ(2, "It's not big enough.", "“Yeterince büyük değil” cümlesini İngilizce yaz (It's ile başla).", "It's not big enough.", ans=["It's not big enough", "It is not big enough", "It isn't big enough"]),
+ mc(2, "Hangisi YANLIŞ?", ["This skirt is not enough long.", "This skirt is not long enough.", "This skirt is too short.", "This skirt is as long as that one."], "Enough sıfattan sonra gelir: long enough."),
+ # --- 3 · Ders 56
+ mc(3, "Boşluğu doldur: <b>How ___ potatoes do we need?</b>", ["many", "much", "more", "full"], "Potatoes sayılabilir: How many…?", say="How many potatoes do we need?"),
+ fill(3, "Boşluğu doldur (çok): <b>We don't have ___ rice.</b>", ["much"], "Rice sayılamaz; olumsuzda much.", "We don't have much rice."),
+ build(3, "“Birkaç elma ve biraz peynir aldım” cümlesini kur.", "I bought a few apples and a little cheese.", ["much", "many"], "Apples: a few. Cheese: a little."),
+ au(3, "There are a lot of people at the market.", ["There are a lot of people at the market.", "There are a few people at the market.", "There aren't many people at the market.", "There are a lot of people at the supermarket."], "“Pazarda çok insan var” hangisi?", "A lot of people: çok insan."),
+ match(3, "Yiyecekleri anlamlarıyla eşleştir.", [("onion", "soğan"), ("salt", "tuz"), ("oil", "yağ"), ("juice", "meyve suyu")], "Biri sayılabilir (onion), üçü sayılamaz."),
+ mc(3, "Hangisi YANLIŞ?", ["How many oil do we have?", "How much oil do we have?", "How many eggs do we have?", "How much juice do we have?"], "Oil sayılamaz: How much oil…?"),
+ # --- 4 · Ders 57
+ mc(4, "Boşluğu doldur: <b>There is ___ sugar. We need to buy some.</b>", ["no", "any", "not", "a"], "There is no sugar: şeker yok.", say="There is no sugar. We need to buy some."),
+ fill(4, "Boşluğu doldur (hiçbir şey): <b>I didn't buy ___ at the shopping centre.</b>", ["anything"], "Olumsuz cümlede anything.", "I didn't buy anything at the shopping centre."),
+ build(4, "“Bir şişe su ve bir dilim ekmek lütfen” cümlesini kur.", "A bottle of water and a slice of bread, please.", ["piece", "each"], "A bottle of: bir şişe. A slice of: bir dilim."),
+ au(4, "Can I exchange it for a bigger size?", ["Can I exchange it for a bigger size?", "Can I exchange it for a smaller size?", "Can I exchange it for a bigger one?", "Can he exchange it for a bigger size?"], "“Daha büyük bedenle değiştirebilir miyim?” hangisi?", "Exchange: değiştirmek. A bigger size: daha büyük beden."),
+ typ(4, "Do you have the receipt?", "“Fişiniz var mı?” sorusunu İngilizce yaz (Do you ile başla).", "Do you have the receipt? Receipt: r-e-c-e-i-p-t."),
+ mc(4, "Hangisi YANLIŞ?", ["I don't need nothing.", "I don't need anything.", "I need nothing.", "I need something."], "Don't ile nothing birlikte kullanılmaz: I don't need anything."),
+ # --- 5 · Büyük final
+ rep(5, [("This phone is cheaper than that one.", "dis foun iz çiipır den det van", "Bu telefon şundan daha ucuz."), ("I'd like a kilo of tomatoes and a few onions.", "ayd layk ı kiilou ıv tımeytouz end ı fyuu anyınz", "Bir kilo domates ve birkaç soğan istiyorum."), ("It doesn't fit. Do you have a larger size?", "it dazınt fit. du yu hev ı larcır sayz", "Olmuyor. Daha büyük bedeni var mı?"), ("I'd like to return this. Can I have a refund?", "ayd layk tu ritörn dis. ken ay hev ı riifand", "Bunu iade etmek istiyorum. Paramı geri alabilir miyim?")],
+  p="Yeni şehrinde alışveriş günü: telefon seçiyor, pazara gidiyor, olmayan bir pantolonu iade ediyorsun. Önce dört kilit cümleyi dinle ve sesli tekrar et."),
+ read("r58a", mc(5, "Beyaz telefon kaç avro?", ["250 avro", "300 avro", "350 avro", "50 avro"], "Siyah olan 300 avro; beyaz olan elli avro daha ucuz: fifty euros cheaper.")),
+ read("r58a", tf(5, "Siyah telefonun ekranı beyaz telefonunkinden daha büyük.", True, "It has the biggest screen in the shop; beyazın ekranı not as big as the black one.")),
+ read("r58a", mc(5, "Lisa neden beyaz telefonu seçiyor?", ["Onun için pil daha önemli", "Ekranı daha büyük", "Siyah olan daha hafif", "Mağazadaki en pahalı telefon o"], "Because the battery is more important for her.")),
+ lau(5, "@d58a", "Dinle. Telefon mağazasındasın. En popüler telefon kaç avro?", "Kadın <b>This one is the most popular. It costs four hundred euros</b> dedi. En popüler telefon kaç avro?", ["400 avro", "250 avro", "230 avro", "450 avro"], "It costs four hundred euros: dört yüz avro.", ll=True),
+ lau(5, "@d58a", "Yeniden dinle. Daha ucuz telefonla ilgili hangisi doğru?", "Kadın <b>It is not as fast as the first one, but the battery is better</b> dedi. Hangisi doğru?", ["İlki kadar hızlı değil ama pili daha iyi", "İlkinden daha hızlı ama pili daha kötü", "İlki kadar hızlı ve pili aynı", "İlkinden daha ağır ama ekranı daha büyük"], "Not as fast as: … kadar hızlı değil.", ll=True),
+ lau(5, "@d58a", "Son kez dinle. Kampanyayla kaç avro ödeyeceksin?", "Kadın <b>There is a special offer this week. You pay two hundred and thirty</b> dedi. Kaç avro ödeyeceksin?", ["230 avro", "250 avro", "400 avro", "200 avro"], "Two hundred and thirty: iki yüz otuz.", ll=True, tr=True),
+ mc(5, "İki telefonu karşılaştırıyorsun. Hangisi doğru?", ["This one is cheaper, but that one has a better screen.", "This one is more cheap, but that one has a gooder screen.", "This one is cheaper, but that one has a more better screen.", "This one cheaper is, but that one has better a screen."], "Cheap → cheaper, good → better.", say="This one is cheaper, but that one has a better screen."),
+ order(5, "Pazardaki konuşmayı sıraya diz.", ["Good morning. How much are the apples?", "They are two euros a kilo.", "I'd like two kilos, please. And a few oranges.", "Here you are. Do you need anything else?", "No, thank you. Nothing else."], "Fiyat sorusu, fiyat, sipariş, “başka?” sorusu, cevap.", say="@d58b"),
+ build(5, "Dinle ve cümleyi kur.", "I'd like a kilo of tomatoes and a few onions.", ["little", "much"], "A kilo of tomatoes; a few onions.", listen=True),
+ read("r58b", mc(5, "İade için kaç günün var?", ["14 gün", "4 gün", "40 gün", "Bir ay"], "You can return them in fourteen days: on dört gün içinde.")),
+ read("r58b", tf(5, "Fişin olmadan da para iadesi alabilirsin.", False, "We cannot give a refund without a receipt.")),
+ read("r58b", mc(5, "Hangisi iade edilemez?", ["Yiyecek", "Ayakkabı", "Kıyafet", "Hepsi iade edilir"], "There are no returns on food: yiyecekte iade yok.")),
+ lau(5, "@d58c", "Dinle. Adam mağazaya bir pantolon getirdi. Pantolonun sorunu ne?", "Adam <b>They don't fit. They are not long enough</b> dedi. Sorun ne?", ["Yeterince uzun değil", "Fazla uzun", "Fazla pahalı", "Rengi farklı"], "Not long enough: yeterince uzun değil.", ll=True),
+ lau(5, "@d58c", "Yeniden dinle. Mağazada büyük beden hangi pantolon var?", "Kadın <b>We have no large ones in grey. We only have black ones</b> dedi. Hangisi var?", ["Yalnız siyah", "Yalnız gri", "Gri ve siyah", "Hiçbiri"], "We only have black ones: yalnız siyah olanlar var.", ll=True),
+ lau(5, "@d58c", "Son kez dinle. Adam sonunda ne istiyor?", "Adam <b>Then I'd like a refund, please. Here is the receipt</b> dedi. Ne istiyor?", ["Para iadesi", "Siyah pantolonu", "Daha küçük beden", "İndirim"], "I'd like a refund: para iadesi istiyorum.", ll=True, tr=True),
+ typ(5, "Which one is better?", "“Hangisi daha iyi?” sorusunu İngilizce yaz (Which one ile başla).", "Which one is better?"),
+ fill(5, "Boşluğu doldur: <b>This is the ___ (cheap) phone in the shop.</b>", ["cheapest"], "cheap + est: the cheapest.", "This is the cheapest phone in the shop."),
+ mc(5, "Kazak küçük geldi; daha büyüğüyle değiştirmek istiyorsun. Ne dersin?", ["It is too small. Can I exchange it for a larger one?", "It is small enough. Can I exchange it for a large ones?", "It is too small. Can I refund it for a larger ones?", "It is not as small. Can I return a larger one?"], "Too small: fazla küçük. Exchange it for…: …ile değiştirmek.", say="It is too small. Can I exchange it for a larger one?"),
+ mc(5, "Alışveriş gününü doğru anlatan hangisi?", ["I bought the cheapest phone, a lot of fruit and a few vegetables. I returned a sweater, because it didn't fit.", "I bought the most cheap phone, much fruit and a little vegetables. I returned a sweater, because it didn't fit.", "I buyed the cheapest phone, a lot fruit and a few vegetable. I returned a sweater, because it didn't fits.", "I bought the cheaper phone in the shop, many fruit and few vegetables. I return a sweater, because it not fit."], "Karşılaştırdın, pazardan aldın, iade ettin. Altı ders önce bu cümlelerin hiçbirini kuramıyordun.", say="I bought the cheapest phone, a lot of fruit and a few vegetables. I returned a sweater, because it didn't fit."),
+]
+
+LESSON = lesson(58, "Alışveriş sınavı", "Ders 53–57'nin karması · karşılaştır, markette al, iade et",
+  ["58.1 · Ders 53: karşılaştırma", "58.2 · Ders 54: en üstünlük", "58.3 · Ders 55: one, as … as, enough", "58.4 · Ders 56: much, many, a few", "58.5 · Ders 57: some, any, no", "Büyük final · Alışveriş günü"],
+  WORDS, QS,
+  ["Bu derste yeni konu yok; Ders 53–57 karışık soruluyor.", "Cevabına dokun; doğrusu ve kısa açıklaması hemen gelir.", "Son bölümde iki telefonu karşılaştıracak, pazardan alışveriş yapacak ve bir ürünü iade edeceksin; hepsi İngilizce.", "Takıldığın yer olursa o dersin bölümüne dönüp yeniden çözebilirsin."], minutes=20, reads=READS)
+DIALOGS = {
+ "d58a": [("m", "Good morning. I'm looking for a new phone. Which one is the best?"), ("f", "This one is the most popular. It costs four hundred euros."), ("m", "That is too expensive. Do you have a cheaper one?"), ("f", "Yes. This one is two hundred and fifty euros. It is not as fast as the first one, but the battery is better."), ("m", "Good. Is there a discount?"), ("f", "Yes. There is a special offer this week. You pay two hundred and thirty.")],
+ "d58b": [("f", "Good morning. How much are the apples?"), ("m", "They are two euros a kilo."), ("f", "I'd like two kilos, please. And a few oranges."), ("m", "Here you are. Do you need anything else?"), ("f", "No, thank you. Nothing else.")],
+ "d58c": [("f", "Good afternoon. Can I help you?"), ("m", "Yes. I bought these trousers yesterday, but they don't fit. They are not long enough."), ("f", "Would you like to exchange them?"), ("m", "Do you have a larger size?"), ("f", "I'm sorry. We have no large ones in grey. We only have black ones."), ("m", "Then I'd like a refund, please. Here is the receipt.")],
+}
+# Okunuş düzeltmesi: trousers "trauzırz" okunmalı (ses motoru "trausırz" okuyor).
+PHON = {"@d58c": [("tɹˈaʊsɚz", "tɹˈaʊzɚz")]}

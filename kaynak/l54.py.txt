@@ -1,0 +1,102 @@
+from dsl import *
+
+WORDS = [
+ ("most", "moust", "en; en çok"), ("best", "best", "en iyi"), ("worst", "vörst", "en kötü"), ("world", "vörld", "dünya"),
+ ("shop", "şap", "dükkân, mağaza"), ("shopping centre", "şaping sentır", "alışveriş merkezi"), ("market", "markıt", "pazar"), ("city centre", "siti sentır", "şehir merkezi"),
+ ("area", "eriı", "bölge, semt"), ("place", "pleys", "yer"), ("building", "bilding", "bina"), ("local", "loukıl", "yerel, mahalledeki"),
+ ("famous", "feymıs", "ünlü"), ("popular", "papyulır", "popüler, sevilen"), ("safe", "seyf", "güvenli"), ("dangerous", "deyncırıs", "tehlikeli"),
+ ("quiet", "kvayıt", "sessiz, sakin"), ("noisy", "noyzi", "gürültülü"), ("dirty", "dörti", "kirli"), ("clean", "kliin", "temiz (sıfat)"), ("crowded", "kraudıd", "kalabalık"),
+ ("favourite", "feyvrıt", "en sevilen, favori"),
+ ("What is the best area in the city?", "vat iz dı best eriı in dı siti", "Şehrin en iyi semti hangisi?"),
+ ("It's the cheapest shop near here.", "its dı çiipıst şap niır hiır", "Buraların en ucuz dükkânı."),
+ ("This is the most beautiful place in the city.", "dis iz dı moust byuutıfıl pleys in dı siti", "Burası şehrin en güzel yeri."),
+ ("It's the worst hotel in the world.", "its dı vörst houtel in dı vörld", "Dünyanın en kötü oteli."),
+]
+
+READS = {
+ "r54": ("Anna's new city", [
+   "Anna lives in Amsterdam now. She has a small flat in the city centre. It is the most crowded area in the city, and the streets are noisy at night. But it is safe, and the best shops are near her flat.",
+   "Her favourite place is the local market. It is cheaper than the supermarket, and the people are very nice. On Sunday the city centre is quieter."]),
+}
+
+QS = [
+ # --- 0 · Tekrar (A1: 10, 25, 27 · A2: 42, 45, 49, 50)
+ build(0, "“Düz gidin ve sola dönün” cümlesini kur.", "Go straight and turn left.", ["right", "take"], "Go straight: düz git. Turn left: sola dön."),
+ au(0, "The supermarket is next to the bank.", ["The supermarket is next to the bank.", "The supermarket is behind the bank.", "The supermarket is in front of the bank.", "The supermarket is next to the station."], "“Süpermarket bankanın yanında” hangisi?", "Next to: yanında."),
+ mc(0, "“Annemin evi” nasıl denir?", ["my mother's house", "my mother house", "house my mother", "my mothers house"], "Sahiplik 's ile gösterilir: my mother's house.", say="my mother's house"),
+ fill(0, "Boşluğu doldur: <b>I ___ (grow) up in a small town.</b>", ["grew"], "grow up fiilinin geçmişi grew up.", "I grew up in a small town."),
+ mc(0, "Arkadaşın <b>Let's go to the cinema</b> dedi. Kabul ediyorsun. Ne dersin?", ["That sounds good.", "I'm afraid I can't.", "It might rain.", "I was born in Ankara."], "That sounds good: kulağa hoş geliyor, olur.", say="That sounds good."),
+ typ(0, "I'm meeting a friend at six.", "“Saat altıda bir arkadaşımla buluşuyorum” cümlesini İngilizce yaz (I'm ile başla).", "I'm meeting a friend at six. Kesinleşmiş plan şimdiki zamanla söylenir.", ans=["I'm meeting a friend at six", "I am meeting a friend at six", "I'm meeting a friend at 6", "I am meeting a friend at 6"]),
+ match(0, "Bağlaçları anlamlarıyla eşleştir.", [("because", "çünkü"), ("so", "bu yüzden"), ("also", "ayrıca"), ("only", "yalnızca")], "Dördünü de Ders 42'de öğrendin."),
+ # --- 1 · the + -est
+ info(1, "En ucuz: the + sıfat + -est", ["Üç ya da daha çok şeyin içinde “en” demek için kısa sıfata <b>-est</b> eklenir ve önüne <b>the</b> gelir: <b>cheap → the cheapest</b> en ucuz, <b>old → the oldest</b> en eski.", "Yazım kuralları -er ile aynı: <b>big → the biggest</b>, <b>easy → the easiest</b>, <b>nice → the nicest</b>.", "Yeni yerler: <b>shop</b> dükkân, mağaza, <b>market</b> pazar, <b>shopping centre</b> alışveriş merkezi, <b>city centre</b> şehir merkezi."],
+  [("cheap → the cheapest", "çiip → dı çiipıst", "ucuz → en ucuz", "cheap, the cheapest"), ("big → the biggest", "big → dı bigıst", "büyük → en büyük", "big, the biggest"), ("easy → the easiest", "iizi → di iiziıst", "kolay → en kolay", "easy, the easiest"), ("It's the cheapest shop near here.", "its dı çiipıst şap niır hiır", "Buraların en ucuz dükkânı."), ("The biggest shopping centre is in the city centre.", "dı bigıst şaping sentır iz in dı siti sentır", "En büyük alışveriş merkezi şehir merkezinde."), ("the oldest market", "di ouldıst markıt", "en eski pazar")]),
+ mc(1, "<b>the cheapest</b> ne demek?", ["En ucuz", "Daha ucuz", "Çok ucuz", "Ucuz değil"], "cheaper: daha ucuz. the cheapest: en ucuz.", say="the cheapest"),
+ mc(1, "Boşluğu doldur: <b>This is ___ shop near here.</b> (En ucuz.)", ["the cheapest", "cheaper", "the cheaper", "cheapest than"], "En üstünlük: the + sıfat + -est.", say="This is the cheapest shop near here."),
+ au(1, "It's the biggest market in the city.", ["It's the biggest market in the city.", "It's the biggest supermarket in the city.", "It's a big market in the city.", "It's the busiest market in the city."], "“Şehrin en büyük pazarı” hangisi?", "The biggest: en büyük. Market: pazar."),
+ fill(1, "Boşluğu doldur: <b>Tom is the ___ (tall) man in the office.</b>", ["tallest"], "tall + est: tallest.", "Tom is the tallest man in the office."),
+ build(1, "“En yakın eczane nerede?” cümlesini kur.", "Where is the nearest pharmacy?", ["nearer", "most"], "near + est: the nearest, en yakın."),
+ mc(1, "<b>shopping centre</b> ne demek?", ["Alışveriş merkezi", "Şehir merkezi", "Pazar", "Süpermarket"], "Shopping: alışveriş. Centre: merkez.", say="shopping centre"),
+ match(1, "Yerleri anlamlarıyla eşleştir.", [("shop", "dükkân"), ("market", "pazar"), ("shopping centre", "alışveriş merkezi"), ("city centre", "şehir merkezi")], "Alışveriş için gideceğin dört yer."),
+ typ(1, "It's the cheapest shop.", "“En ucuz dükkân o” cümlesini İngilizce yaz (It's ile başla).", "It's the cheapest shop. Cheapest: sonunda -est.", ans=["It's the cheapest shop", "It is the cheapest shop"]),
+ mc(1, "Hangisi doğru?", ["July is the hottest month of the year.", "July is the hotest month of the year.", "July is the most hot month of the year.", "July is hottest month of the year the."], "hot → the hottest: t çift yazılır, önüne the gelir.", say="July is the hottest month of the year."),
+ # --- 2 · the most
+ info(2, "Uzun sıfatlar: the most beautiful", ["Uzun sıfatlara -est eklenmez; önlerine <b>the most</b> gelir: <b>beautiful → the most beautiful</b> en güzel, <b>expensive → the most expensive</b> en pahalı.", "Karşılaştırmada more, en üstünlükte most: <b>more famous</b> daha ünlü, <b>the most famous</b> en ünlü.", "Yeni kelimeler: <b>famous</b> ünlü, <b>popular</b> popüler, <b>dangerous</b> tehlikeli, <b>crowded</b> kalabalık, <b>place</b> yer, <b>building</b> bina."],
+  [("the most beautiful", "dı moust byuutıfıl", "en güzel"), ("the most expensive", "dı moust ikspensiv", "en pahalı"), ("the most famous", "dı moust feymıs", "en ünlü"), ("the most popular", "dı moust papyulır", "en popüler"), ("This is the most beautiful place in the city.", "dis iz dı moust byuutıfıl pleys in dı siti", "Burası şehrin en güzel yeri."), ("It is the most famous building in London.", "it iz dı moust feymıs bilding in Landın", "Londra'nın en ünlü binası."), ("This is the most crowded street.", "dis iz dı moust kraudıd striit", "Burası en kalabalık sokak.")]),
+ mc(2, "<b>famous</b> ne demek?", ["Ünlü", "Kalabalık", "Tehlikeli", "Pahalı"], "Famous: ünlü. Okunuşu “feymıs”.", say="famous"),
+ mc(2, "Boşluğu doldur: <b>This is the ___ beautiful place in the city.</b>", ["most", "more", "much", "very"], "Uzun sıfatta en üstünlük: the most beautiful.", say="This is the most beautiful place in the city."),
+ mc(2, "Hangisi doğru?", ["It is the most expensive restaurant in Paris.", "It is the expensivest restaurant in Paris.", "It is the more expensive restaurant in Paris.", "It is most the expensive restaurant in Paris."], "Uzun sıfat: the most expensive.", say="It is the most expensive restaurant in Paris."),
+ au(2, "It is the most popular café in the city.", ["It is the most popular café in the city.", "It is the most popular cinema in the city.", "It is a popular café in the city.", "It is the most expensive café in the city."], "“Şehrin en popüler kafesi” hangisi?", "The most popular: en popüler, en sevilen."),
+ fill(2, "Boşluğu doldur (iki kelime): <b>This is the ___ (dangerous) street in the city.</b>", ["most dangerous"], "Uzun sıfat: the most dangerous.", "This is the most dangerous street in the city."),
+ build(2, "“Burası şehrin en ünlü binası” cümlesini kur.", "This is the most famous building in the city.", ["more", "famousest"], "The most famous: en ünlü."),
+ match(2, "Sıfatları anlamlarıyla eşleştir.", [("famous", "ünlü"), ("popular", "popüler"), ("dangerous", "tehlikeli"), ("crowded", "kalabalık")], "Dördü de the most ile kullanılır."),
+ typ(2, "The most beautiful place.", "“En güzel yer” ifadesini İngilizce yaz (dört kelime).", "The most beautiful place. Beautiful: b-e-a-u-t-i-f-u-l."),
+ mc(2, "<b>The metro is more crowded than the bus, but the train is the most crowded.</b> Bu cümleye göre en kalabalık hangisi?", ["Tren", "Metro", "Otobüs", "Üçü de aynı"], "More crowded: daha kalabalık. The most crowded: en kalabalık.", say="The metro is more crowded than the bus, but the train is the most crowded."),
+ # --- 3 · the best, the worst, favourite
+ info(3, "the best, the worst · in the world", ["Düzensiz iki sıfat burada da kurala uymaz: <b>good → better → the best</b> en iyi, <b>bad → worse → the worst</b> en kötü.", "“En”den sonra nerede olduğunu <b>in</b> ile söylersin: <b>in the city</b> şehirde, <b>in the world</b> dünyada. <b>area</b> bölge, semt demek: <b>What is the best area in the city?</b>", "<b>favourite</b> “en sevdiğim” demek: <b>My favourite café is near the station.</b> Favourite zaten “en” anlamı taşır; önüne most gelmez."],
+  [("good → better → the best", "gud → betır → dı best", "iyi → daha iyi → en iyi", "good, better, the best"), ("bad → worse → the worst", "bed → vörs → dı vörst", "kötü → daha kötü → en kötü", "bad, worse, the worst"), ("What is the best area in the city?", "vat iz dı best eriı in dı siti", "Şehrin en iyi semti hangisi?"), ("It's the worst hotel in the world.", "its dı vörst houtel in dı vörld", "Dünyanın en kötü oteli."), ("My favourite café is near the station.", "may feyvrıt kefey iz niır dı steyşın", "En sevdiğim kafe istasyonun yakınında."), ("in the world", "in dı vörld", "dünyada")]),
+ mc(3, "<b>good</b> sıfatının en üstünlük hâli hangisi?", ["the best", "the goodest", "the most good", "the better"], "good → better → the best.", say="the best"),
+ mc(3, "Boşluğu doldur: <b>It's the ___ hotel in the world.</b> (En kötü.)", ["worst", "worse", "baddest", "most bad"], "bad → worse → the worst.", say="It's the worst hotel in the world."),
+ mc(3, "Yeni şehrinde birine en iyi semti soruyorsun. Ne dersin?", ["What is the best area in the city?", "What is the better area in the city?", "What is the most good area in the city?", "Where is best the area in city?"], "The best area: en iyi semt.", say="What is the best area in the city?"),
+ au(3, "This is the best restaurant in the city.", ["This is the best restaurant in the city.", "This is the worst restaurant in the city.", "This is the best restaurant in the world.", "This is a good restaurant in the city."], "“Burası şehrin en iyi restoranı” hangisi?", "The best: en iyi. In the city: şehirde."),
+ fill(3, "Boşluğu doldur: <b>Today is the ___ (good) day of my life.</b>", ["best"], "good → the best.", "Today is the best day of my life."),
+ fill(3, "Boşluğu doldur: <b>It was the ___ (bad) flight of my life.</b>", ["worst"], "bad → the worst.", "It was the worst flight of my life."),
+ build(3, "“En sevdiğim mevsim yaz” cümlesini kur.", "My favourite season is summer.", ["most", "best"], "Favourite: en sevdiğim. Önüne most gelmez."),
+ mc(3, "<b>my favourite shop</b> ne demek?", ["En sevdiğim dükkân", "En ucuz dükkân", "En yakın dükkân", "En büyük dükkân"], "Favourite: en sevilen.", say="my favourite shop"),
+ typ(3, "It's the best café in the city.", "“Şehrin en iyi kafesi” cümlesini İngilizce yaz (It's ile başla).", "It's the best café in the city. Cafe yazımı da kabul edilir.", ans=["It's the best café in the city", "It is the best café in the city", "It's the best cafe in the city", "It is the best cafe in the city"]),
+ # --- 4 · safe, quiet, noisy · okuma
+ info(4, "Semtini anlat: safe, quiet, noisy", ["Ev ararken semti anlatan sıfatlar gerekir: <b>safe</b> güvenli, <b>quiet</b> sessiz, sakin, <b>noisy</b> gürültülü, <b>dirty</b> kirli.", "<b>clean</b> kelimesini “temizlemek” diye öğrenmiştin; sıfat olarak “temiz” demektir: <b>a clean street</b> temiz bir sokak.", "<b>local</b> “yerel, mahalledeki” demek: <b>the local market</b> mahalle pazarı. Bu sıfatlar -est alır: <b>the safest</b>, <b>the quietest</b>, <b>the noisiest</b>, <b>the dirtiest</b>, <b>the cleanest</b>."],
+  [("safe → safer → the safest", "seyf → seyfır → dı seyfıst", "güvenli → daha güvenli → en güvenli", "safe, safer, the safest"), ("quiet → the quietest", "kvayıt → dı kvayıtıst", "sessiz → en sessiz", "quiet, the quietest"), ("noisy → the noisiest", "noyzi → dı noyziıst", "gürültülü → en gürültülü", "noisy, the noisiest"), ("a clean street", "ı kliin striit", "temiz bir sokak"), ("a dirty street", "ı dörti striit", "kirli bir sokak"), ("This is the safest area in the city.", "dis iz dı seyfıst eriı in dı siti", "Burası şehrin en güvenli semti."), ("The local market is cheaper than the supermarket.", "dı loukıl markıt iz çiipır den dı suupırmarkıt", "Mahalle pazarı süpermarketten daha ucuz.")]),
+ mc(4, "<b>quiet</b> ne demek?", ["Sessiz, sakin", "Gürültülü", "Kalabalık", "Kirli"], "Quiet: sessiz. Okunuşu “kvayıt”.", say="quiet"),
+ mc(4, "<b>noisy</b> kelimesinin zıttı hangisi?", ["quiet", "dirty", "crowded", "dangerous"], "Noisy: gürültülü. Quiet: sessiz."),
+ au(4, "This is the safest area in the city.", ["This is the safest area in the city.", "This is the quietest area in the city.", "This is a safe area in the city.", "This is the safest area in the world."], "“Burası şehrin en güvenli semti” hangisi?", "Safe → the safest: en güvenli."),
+ fill(4, "Boşluğu doldur: <b>This is the ___ (quiet) street in the area.</b>", ["quietest"], "quiet + est: quietest.", "This is the quietest street in the area."),
+ build(4, "“Şehir merkezi gürültülü ve kalabalık” cümlesini kur.", "The city centre is noisy and crowded.", ["quiet", "most"], "Noisy: gürültülü. Crowded: kalabalık."),
+ mc(4, "Ev sahibine “Bu semt güvenli mi?” diye soruyorsun. Hangisi?", ["Is this area safe?", "Is safe this area?", "Does this area safe?", "This area is safe is?"], "Sıfatla soru is ile kurulur: Is this area safe?", say="Is this area safe?"),
+ typ(4, "The streets are clean.", "“Sokaklar temiz” cümlesini İngilizce yaz (dört kelime).", "The streets are clean. Clean burada sıfat: temiz."),
+ read("r54", mc(4, "Anna'nın dairesi nerede?", ["Şehir merkezinde", "Mahalle pazarının içinde", "Şehrin dışında, sakin bir semtte", "İstasyonun yanında"], "She has a small flat in the city centre.")),
+ read("r54", tf(4, "Anna'nın oturduğu semt gece sessizdir.", False, "The streets are noisy at night: sokaklar gece gürültülü.")),
+ read("r54", mc(4, "Anna'nın en sevdiği yer neresi ve neden?", ["Mahalle pazarı; süpermarketten ucuz ve insanlar çok iyi", "Alışveriş merkezi; en iyi dükkânlar orada", "Şehir merkezi; pazar günleri sakin", "Süpermarket; pazardan daha ucuz"], "Her favourite place is the local market. It is cheaper than the supermarket.")),
+ # --- 5 · Karma tekrar
+ rep(5, [("What is the best area in the city?", "vat iz dı best eriı in dı siti", "Şehrin en iyi semti hangisi?"), ("It's the cheapest shop near here.", "its dı çiipıst şap niır hiır", "Buraların en ucuz dükkânı."), ("This is the most beautiful place in the city.", "dis iz dı moust byuutıfıl pleys in dı siti", "Burası şehrin en güzel yeri."), ("It's the worst hotel in the world.", "its dı vörst houtel in dı vörld", "Dünyanın en kötü oteli.")]),
+ order(5, "Yeni komşunla konuşmayı sıraya diz.", ["Excuse me. I'm new here. Where is the nearest supermarket?", "It's on this street, next to the bank.", "Thanks. And what is the best café near here?", "My favourite is the small café in front of the station.", "Great. Thank you very much."], "İlk soru ve cevabı, ikinci soru ve cevabı, teşekkür.", say="@d54"),
+ lau(5, "@d54a", "Dinle. Lisa daire arıyor. En popüler ama en pahalı semt hangisi?", "David <b>The city centre is the most popular, but it is also the most expensive</b> dedi. En popüler ama en pahalı semt hangisi?", ["Şehir merkezi", "Parkın yakını", "İstasyonun yakını", "Pazarın yakını"], "The most popular: en popüler. The most expensive: en pahalı.", ll=True),
+ lau(5, "@d54a", "Yeniden dinle. En sessiz semt nerede?", "David <b>The quietest area is near the park</b> dedi. En sessiz semt nerede?", ["Parkın yakınında", "Şehir merkezinde", "Üniversitenin yakınında", "Havaalanının yakınında"], "The quietest area: en sessiz semt.", ll=True),
+ lau(5, "@d54a", "Son kez dinle. Lisa neye karar veriyor?", "Lisa <b>I'll look for a flat near the park</b> dedi. Neye karar veriyor?", ["Parkın yakınında daire aramaya", "Şehir merkezinde daire aramaya", "David'in evinde kalmaya", "Başka bir şehre taşınmaya"], "I'll look for a flat near the park: parkın yakınında daire arayacağım.", ll=True, tr=True),
+ build(5, "Dinle ve cümleyi kur.", "The local market is the cheapest place.", ["cheaper", "most"], "The cheapest place: en ucuz yer.", listen=True),
+ mc(5, "Hangisi doğru?", ["It's the best shop in the city centre.", "It's the goodest shop in the city centre.", "It's the most best shop in the city centre.", "It's best the shop in the city centre."], "good → the best. Most ile birlikte kullanılmaz.", say="It's the best shop in the city centre."),
+ fill(5, "Boşluğu doldur: <b>January is the ___ (cold) month of the year.</b>", ["coldest"], "cold + est: coldest.", "January is the coldest month of the year."),
+ typ(5, "What is the best area in the city?", "“Şehrin en iyi semti hangisi?” sorusunu İngilizce yaz (What ile başla).", "What is the best area in the city?", ans=["What is the best area in the city", "What's the best area in the city"]),
+ match(5, "Sıfatları anlamlarıyla eşleştir.", [("safe", "güvenli"), ("quiet", "sessiz"), ("noisy", "gürültülü"), ("dirty", "kirli")], "Semt anlatırken kullanacağın dört sıfat."),
+ mc(5, "Şehrini doğru anlatan hangisi?", ["Istanbul is the biggest city in Türkiye. It is also the most crowded.", "Istanbul is the bigger city in Türkiye. It is also the more crowded.", "Istanbul is the most big city in Türkiye. It is also the crowdedest.", "Istanbul is biggest the city in Türkiye. It is also most the crowded."], "Kısa sıfat: the biggest. Uzun sıfat: the most crowded.", say="Istanbul is the biggest city in Türkiye. It is also the most crowded."),
+]
+
+LESSON = lesson(54, "En iyisi hangisi?", "en üstünlük: the -est, the most · the best, the worst · in the city",
+  ["Tekrar · Ders 1–52", "54.1 · the cheapest", "54.2 · the most beautiful", "54.3 · the best, the worst", "54.4 · Semtini anlat", "Karma tekrar · Dersin tamamı"],
+  WORDS, QS, HOW("1–52'nin") + ["Boşluk doldurma sorularında cevabı klavyeyle yazarsın. Uzun dinlemede “Yavaş dinle” düğmesi kaydı yavaşlatır."], minutes=20, reads=READS)
+DIALOGS = {
+ "d54": [("f", "Excuse me. I'm new here. Where is the nearest supermarket?"), ("m", "It's on this street, next to the bank."), ("f", "Thanks. And what is the best café near here?"), ("m", "My favourite is the small café in front of the station."), ("f", "Great. Thank you very much.")],
+ "d54a": [("f", "David, I'm looking for a flat. What is the best area in the city?"), ("m", "The city centre is the most popular, but it is also the most expensive."), ("f", "Is it noisy?"), ("m", "Yes, it is the noisiest area. The quietest area is near the park."), ("f", "Is it safe there?"), ("m", "Yes, it is very safe, and the rent is lower."), ("f", "Good. I'll look for a flat near the park.")],
+}
+# Okunuş düzeltmesi: "Excuse me" fiil olarak "ekskyuuz" okunmalı (ses motoru "ekskyuus" okuyor).
+PHON = {"@d54": [("ɛkskjˈuːs mˌiː", "ɛkskjˈuːz mˌiː")]}
