@@ -77,6 +77,9 @@ Birleştirme (paralel ünite dalları; iki A2 birleştirmesinde de, 7 Aralık 20
   - Süre: tam ses denetimi (1653 yeni kayıt) ekran denemeleriyle aynı anda çalışınca yaklaşık 80 dakika sürdü (2 işlemcili çalışma alanı).
 
 Önemli:
+  - Bağlantı önizlemesi (11 Aralık 2026): WhatsApp, Telegram vb. linki paylaşınca kapak resmi çıkar. Resim depo kökündeki kapak.jpg (1200x630);
+    build.py üretmez, yayın kopyalamasında silinmez, olduğu gibi kalır. og: etiketleri build.py'deki OG sabitinden yalnız GitHub sayfasına
+    (page(..., og=True)) yazılır; tek dosyalı yedek ve Claude bağlantısı sürümünde yoktur. Kapak değişirse aynı adla değiştirilir.
   - Ses dosyası numaraları audiomap.json'da kalıcıdır; var olan numara asla değişmez, yeni kayıt sondan numara alır.
   - Soru kimlikleri "ders-sıra" biçimindedir; yayımlanmış bir derste soruların sırası değiştirilmez, yalnız sona eklenir.
   - Okunuş düzeltmeleri gen.py render() içinde: "ɔɪ" -> "oɪ" (lawyer, toilet), Türkiye -> tˈɜːkijɛ.

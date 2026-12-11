@@ -206,14 +206,16 @@ amap = json.load(open(mp)) if os.path.exists(mp) else {}
 for k in need0:
     if k not in amap: amap[k] = max(amap.values(), default=0) + 1
 json.dump(amap, open(mp, "w"), indent=0, sort_keys=True)
-def page(emb, web, pk="null", dat=None):
-    head = ('<link rel="apple-touch-icon" href="icon-192.png">\n' if web else "")
+# Bağlantı önizlemesi (WhatsApp, Telegram, Facebook …): yalnız GitHub sayfasında; resim depo kökündeki kapak.jpg (1200x630, build.py üretmez).
+OG = '<meta name="description" content="Sıfırdan B1\'e İngilizce: günde 15 dakika, telefonda dokunarak çözülen Türkçe açıklamalı, sesli dersler. Ücretsiz.">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="İngilizce B1">\n<meta property="og:locale" content="tr_TR">\n<meta property="og:url" content="https://ahmet571-es.github.io/ingilizce/">\n<meta property="og:title" content="İngilizce B1 · Sıfırdan B1\'e İngilizce">\n<meta property="og:description" content="Yurt dışına hazırlık: günde 15 dakika, telefonda dokunarak çözülen Türkçe açıklamalı, sesli dersler. Ücretsiz.">\n<meta property="og:image" content="https://ahmet571-es.github.io/ingilizce/kapak.jpg">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="İngilizce B1: altın defne dallı B1 amblemi, sıfırdan B1\'e günde 15 dakika">\n<meta name="twitter:card" content="summary_large_image">\n'
+def page(emb, web, pk="null", dat=None, og=False):
+    head = ('<link rel="apple-touch-icon" href="icon-192.png">\n' if web else "") + (OG if og else "")
     return ("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<meta name=\"theme-color\" content=\"#101B30\">\n<title>İngilizce B1</title>\n<link rel=\"icon\" href=\"" + ICON + "\">\n" + head +
         "<style>\n" + css + "</style>\n</head>\n<body>\n<div id=\"app\"></div>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n<script>\n"
         "const COURSE = " + (dat or data) + ";\nconst AM = " + json.dumps({k: amap[k] for k in need0}, separators=(",", ":")) + ";\nconst EMB = " + emb + ";\nconst PK = " + pk + ";\n" + js + "</script>\n</body>\n</html>\n")
 site = os.path.join(ROOT, "site"); os.makedirs(os.path.join(site, "audio"), exist_ok=True)
-html = page("null", True)
+html = page("null", True, og=True)
 open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(html)
 ver = hashlib.sha256(html.encode()).hexdigest()[:10]
 json.dump({"name": "İngilizce B1", "short_name": "İngilizce B1", "description": "Sıfırdan B1'e İngilizce: günde 15 dakikalık dersler", "lang": "tr", "start_url": "./", "scope": "./", "display": "standalone",
