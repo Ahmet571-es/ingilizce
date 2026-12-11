@@ -380,7 +380,7 @@ function vBackup(){
     if (!bk.code) h += `<p class="lead">Yedek hazırlanıyor…</p>`;
     else {
       h += `<p class="lead">Yedeğin hazır. Kendine WhatsApp'tan gönder ya da bir yere kaydet. Yeni telefonda "Yedeği geri yükle" ile geri gelir.</p><div class="cta">`
-        + (navigator.share ? `<button class="secondary" data-act="bkshare">Kendine gönder (WhatsApp vb.)</button>` : `<a class="secondary" href="https://wa.me/?text=${encodeURIComponent(bkText(bk.code))}" target="_blank" rel="noopener">WhatsApp'ta kendine gönder</a>`)
+        + (navigator.share && TOP ? `<button class="secondary" data-act="bkshare">Kendine gönder (WhatsApp vb.)</button>` : `<a class="secondary" href="https://wa.me/?text=${encodeURIComponent(bkText(bk.code))}" target="_blank" rel="noopener">WhatsApp'ta kendine gönder</a>`)
         + `<button class="secondary" data-act="bkcopy">${bk.copy === 1 ? "Kopyalandı" : "Yedeği kopyala"}</button><button class="ghost" data-act="bkno">Kapat</button></div>`;
       if (bk.copy === 2) h += `<pre class="copybox bkc">${esc(bkText(bk.code))}</pre><p class="foot">Kopyalama izni verilmedi. Yukarıdaki metne basılı tutup tamamını seç ve kopyala.</p>`;
     }
@@ -1023,7 +1023,7 @@ app.addEventListener("click", ev => {
   else if (a === "bkput") { bk.m = 2; bk.msg = ""; draw(); const t = document.getElementById("bkt"); if (t) t.focus(); }
   else if (a === "bkno") { bk.m = 0; bk.code = ""; bk.txt = ""; bk.msg = ""; bk.copy = 0; draw(); }
   else if (a === "bkcopy") copyText(bkText(bk.code), s => { bk.copy = s; if (view === "course") draw(); });
-  else if (a === "bkshare") { try { navigator.share({text: bkText(bk.code)}).catch(() => {}); } catch (e) {} }
+  else if (a === "bkshare") { const cp = () => copyText(bkText(bk.code), s => { bk.copy = s; if (view === "course") draw(); }); try { navigator.share({text: bkText(bk.code)}).catch(e => { if (!e || e.name !== "AbortError") cp(); }); } catch (e) { cp(); } }   /* paylaşım engelliyse (çerçeve, izin) panoya kopyalanır */
   else if (a === "bkload") {
     const t = document.getElementById("bkt"); if (t) bk.txt = t.value;
     bk.busy = true; bk.msg = ""; draw();

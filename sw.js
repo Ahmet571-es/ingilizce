@@ -1,4 +1,4 @@
-const V = "b1-ccc4023269";
+const V = "b1-79e7d23d06";
 const SES = "ses-1";
 /* Sayfa önce cihazdaki kopyadan açılır. Yeni sürüm, bu dosya değişince arkada iner (install) ve bir sonraki açılışta geçerli olur.
    İnen sayfa bu sürümün sayfası değilse (yayın yarıda yakalandıysa) kurulum vazgeçer; tarayıcı sonraki açılışta yeniden dener.
