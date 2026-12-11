@@ -243,6 +243,159 @@ async function initSync(){
   } catch (e) { ref = null; }
 }
 
+/* ---------- internetsiz kullanım: bütün sesler telefona (Cache Storage, SES) indirilir; sw.js internet yokken oradan çalar ----------
+   Yalnız GitHub sürümünde (WEB, PK yok, sesler sayfaya gömülü değil). Dinlenen her ses zaten kendiliğinden önbelleğe girer; düğme kalanları toplu indirir.
+   İndirme kaldığı yerden sürer (önbellekte olan atlanır); ?dl ile istenir ki service worker karışmasın. AMB: seslerin toplam boyutu (MB), build.py yazar.
+   Yeni dersler eklenince yeni sesler eksik görünür; panel yeniden üste çıkar. (11 Aralık 2026) */
+const SES = "ses-1", DLOK = WEB && !PK && !FILE && typeof caches !== "undefined" && "serviceWorker" in navigator;
+const ANUMS = DLOK ? Array.from(new Set(Object.values(AM))).sort((a, b) => a - b) : [];
+const DLKEY = KEY + "-dl";
+const dl = {have: -1, busy: false, err: "", del: 0, on: (() => { try { return !!localStorage.getItem(DLKEY); } catch (e) { return false; } })()};
+const fmt = n => (+n || 0).toLocaleString("tr-TR");
+const mbLeft = () => Math.max(1, Math.round(AMB * (ANUMS.length - Math.max(0, dl.have)) / Math.max(1, ANUMS.length)));
+async function dlCount(){
+  const c = await caches.open(SES), s = new Set();
+  (await c.keys()).forEach(r => { const m = /\/a\/(\d+)\.mp3$/.exec(r.url); if (m) s.add(+m[1]); });
+  dl.have = ANUMS.filter(n => s.has(n)).length;
+  return s;
+}
+let dlT = 0;
+function dlShow(){
+  const t = Date.now(); if (t - dlT < 200 && dl.have < ANUMS.length) return; dlT = t;
+  const i = document.getElementById("dli"), x = document.getElementById("dlt"), pc = Math.floor(100 * dl.have / ANUMS.length);
+  if (i) i.style.width = pc + "%";
+  if (x) x.textContent = fmt(dl.have) + " / " + fmt(ANUMS.length) + " · %" + pc;
+}
+async function dlStart(){
+  if (dl.busy || !DLOK) return;
+  dl.busy = true; dl.err = ""; dl.del = 0; dl.on = true;
+  try { localStorage.setItem(DLKEY, "1"); } catch (e) {}
+  draw();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  let stop = "", fail = 0;
+  try {
+    const c = await caches.open(SES), s = await dlCount(), todo = ANUMS.filter(n => !s.has(n));
+    const k0 = todo.indexOf(AM.hello); if (k0 > 0) { todo.splice(k0, 1); todo.unshift(AM.hello); }
+    let i = 0; dlShow();
+    const one = async n => {
+      const u = "a/" + n + ".mp3";
+      for (let t = 0; t < 3 && !stop; t++) {
+        try {
+          const r = await fetch(u + "?dl", {cache: "no-store"});
+          if (r.status !== 200) throw new Error("http " + r.status);
+          await c.put(u, r); dl.have++; dlShow(); return;
+        } catch (e) {
+          if (e && e.name === "QuotaExceededError") { stop = "yer"; return; }
+          await new Promise(ok => setTimeout(ok, 700 * (t + 1)));
+        }
+      }
+      if (++fail >= 12) stop = stop || "ag";
+    };
+    const work = async () => { while (!stop && i < todo.length) await one(todo[i++]); };
+    await Promise.all([work(), work(), work(), work()]);
+    await dlCount();
+  } catch (e) { stop = stop || "ag"; }
+  if (dl.have < ANUMS.length) dl.err = stop === "yer" ? "Telefonda yer kalmadı. Biraz yer açıp yeniden dene; inen sesler silinmedi."
+    : navigator.onLine === false ? "İnternet bağlantısı kesildi. Bağlanınca kaldığı yerden devam edebilirsin."
+    : "Bazı sesler inmedi. Biraz sonra kaldığı yerden devam et.";
+  else toast("Bütün sesler telefonda. Artık internetsiz de çalışır.");
+  dl.busy = false;
+  if (view === "course") draw();
+}
+async function dlDelete(){
+  dl.del = 0;
+  try { await caches.delete(SES); } catch (e) {}
+  dl.on = false; try { localStorage.removeItem(DLKEY); } catch (e) {}
+  try { await dlCount(); } catch (e) { dl.have = 0; }
+  if (view === "course") draw();
+}
+function vOffline(){
+  if (!DLOK || dl.have < 0) return "";
+  const N = ANUMS.length, full = dl.have >= N;
+  let h = `<section class="panel"><div class="lh">İnternetsiz kullanım</div>`;
+  if (dl.busy) {
+    const pc = Math.floor(100 * dl.have / N);
+    h += `<p class="lead">Sesler telefona iniyor…</p><div class="dlb"><span class="tr"><i id="dli" style="width:${pc}%"></i></span><b id="dlt">${fmt(dl.have)} / ${fmt(N)} · %${pc}</b></div>`
+      + `<p class="foot">Bu sırada ders çözebilirsin. Uygulamayı kapatırsan sonra kaldığı yerden devam eder.</p>`;
+  } else if (full) {
+    h += `<p class="lead">✓ Bütün sesler telefonda. İnternet olmadan da her ders sesli çalışır.</p>`;
+    h += dl.del ? `<p class="foot">Sesler telefondan silinsin mi? İnternet varken dersler yine sesli çalışır; internetsiz kullanmak için yeniden indirmen gerekir.</p><div class="two"><button class="secondary" data-act="dldel2">Sil</button><button class="secondary" data-act="dlno">Vazgeç</button></div>`
+      : `<button class="ghost lnk" data-act="dldel">Sesleri telefondan sil${AMB ? ` (yaklaşık ${AMB} MB yer açar)` : ""}</button>`;
+  } else {
+    h += dl.on ? `<p class="lead">Seslerin <b>${fmt(dl.have)} / ${fmt(N)}</b> tanesi telefonda. Kalanını da indir; internet olmadan da her ders sesli çalışsın.</p>`
+      : `<p class="lead">Derslerin bütün seslerini bir kez telefona indir; sonra internet olmadan da her ders sesli çalışır.</p>`;
+    if (dl.err) h += `<p class="foot err">${dl.err}</p>`;
+    h += `<p class="foot">${AMB ? `İndirilecek: yaklaşık ${mbLeft()} MB. ` : ""}Wi-Fi'deyken indirmen iyi olur.${IOS && !STANDALONE ? " iPhone'da önce uygulamayı ana ekrana ekle (aşağıda anlatılıyor), sesleri ana ekrandaki uygulamadan indir." : ""}</p>`
+      + `<button class="secondary" data-act="dl">${dl.on ? "Kaldığı yerden devam et" : "Sesleri telefona indir"}</button>`;
+  }
+  return h + `</section>`;
+}
+
+/* ---------- ilerleme yedeği: ilerleme bir koda (IB3-…) çevrilir, kişi kendine gönderir; başka telefonda yapıştırınca mergeIn ile eklenir (hiçbir şey silinmez) ----------
+   Kod: {v:3, r:[[ders no, [değer…]]…], run, xp, days, best, bd, pf, pl, start} → JSON → gzip → base64url. r'de dersin her sorusu sırayla bir sayıdır:
+   -1 çözülmemiş; yoksa zigzag(zaman − önceki çözülen sorunun zamanı) × 2 + (doğruysa 1). Zamanlar ardışık farkla tutulduğu için kod kısa kalır
+   (5.191 sorunun hepsi çözülmüşken yaklaşık 10 bin karakter; WhatsApp mesaj sınırı 65 bin). CompressionStream yoksa sıkıştırmasız: IB3J-…
+   Kod mesajın en sonundadır; geri yüklerken metnin içinden düzenli ifadeyle bulunur. (11 Aralık 2026) */
+const bk = {m: 0, code: "", copy: 0, txt: "", msg: "", busy: false};
+const b64u = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = t => { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const gz = async (u, on) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(on ? new CompressionStream("gzip") : new DecompressionStream("gzip"))).arrayBuffer());
+function bkPack(){
+  const r = []; let prev = 0;
+  LS.forEach((d, L) => {
+    const a = [];
+    d.qs.forEach(q => { const v = +save.res[q.id] || 0; if (!v) { a.push(-1); return; } const t = Math.abs(v), dd = t - prev; prev = t; a.push((dd >= 0 ? 2 * dd : -2 * dd - 1) * 2 + (v > 0 ? 1 : 0)); });
+    while (a.length && a[a.length - 1] === -1) a.pop();
+    if (a.length) r.push([L + 1, a]);
+  });
+  return {v: 3, r, run: save.run, xp: save.xp, days: save.days, best: save.best, bd: save.bd, pf: save.pf, pl: save.pl, start: save.start};
+}
+function bkUnpack(o){
+  if (!o || o.v !== 3 || !Array.isArray(o.r)) throw new Error("biçim");
+  const res = {}; let prev = 0;
+  o.r.forEach(e => { const L = +e[0]; (Array.isArray(e[1]) ? e[1] : []).forEach((x, i) => { x = +x; if (!(x >= 0)) return; const ok = x % 2, z = (x - ok) / 2; prev += z % 2 ? -(z + 1) / 2 : z / 2; if (prev > 0) res[L + "-" + i] = ok ? prev : -prev; }); });
+  return Object.assign({}, o, {res});
+}
+async function bkMake(){
+  const j = new TextEncoder().encode(JSON.stringify(bkPack())), z = typeof CompressionStream !== "undefined";
+  return (z ? "IB3-" : "IB3J-") + b64u(z ? await gz(j, true) : j);
+}
+const bkText = code => `İngilizce B1 ilerleme yedeğim (${new Date().toLocaleDateString("tr-TR")}: ${fmt(stat(G.filter(isQ)).done)} soru, ${fmt(save.xp)} puan).\nGeri yüklemek için uygulamada "Yedeği geri yükle"ye dokun ve bu mesajın tamamını yapıştır.\n\n${code}`;
+async function bkLoad(txt){
+  const m = /IB3(J?)-([A-Za-z0-9_-]{8,})/.exec(txt || "");
+  if (!m) return "Yedek kodu bulunamadı. Kendine gönderdiğin mesajın tamamını kopyalayıp buraya yapıştır.";
+  let o;
+  try {
+    let u = unb64u(m[2]);
+    if (!m[1]) { if (typeof DecompressionStream === "undefined") return "Bu telefonun tarayıcısı yedeği açamıyor. Tarayıcıyı güncelleyip yeniden dene."; u = await gz(u, false); }
+    o = bkUnpack(JSON.parse(new TextDecoder().decode(u)));
+  } catch (e) { return "Kod okunamadı. Mesajın tamamını eksiksiz yapıştırdığından emin ol."; }
+  const ch = mergeIn(o);
+  if (ch) { checkBadges(true); persist(); }
+  return ch ? "" : "Bu yedekteki ilerlemenin hepsi zaten bu telefonda var.";
+}
+function vBackup(){
+  let h = `<section class="panel"><div class="lh">İlerleme yedeği</div>`;
+  if (bk.m === 1) {
+    if (!bk.code) h += `<p class="lead">Yedek hazırlanıyor…</p>`;
+    else {
+      h += `<p class="lead">Yedeğin hazır. Kendine WhatsApp'tan gönder ya da bir yere kaydet. Yeni telefonda "Yedeği geri yükle" ile geri gelir.</p><div class="cta">`
+        + (navigator.share ? `<button class="secondary" data-act="bkshare">Kendine gönder (WhatsApp vb.)</button>` : `<a class="secondary" href="https://wa.me/?text=${encodeURIComponent(bkText(bk.code))}" target="_blank" rel="noopener">WhatsApp'ta kendine gönder</a>`)
+        + `<button class="secondary" data-act="bkcopy">${bk.copy === 1 ? "Kopyalandı" : "Yedeği kopyala"}</button><button class="ghost" data-act="bkno">Kapat</button></div>`;
+      if (bk.copy === 2) h += `<pre class="copybox bkc">${esc(bkText(bk.code))}</pre><p class="foot">Kopyalama izni verilmedi. Yukarıdaki metne basılı tutup tamamını seç ve kopyala.</p>`;
+    }
+  } else if (bk.m === 2) {
+    h += `<p class="lead">Kendine gönderdiğin yedek mesajının tamamını kopyala, aşağıya yapıştır. Yedekteki ilerleme bu telefondakiyle birleşir; hiçbir şey silinmez.</p>`
+      + `<textarea id="bkt" class="ti bkt" rows="4" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Yedek mesajını buraya yapıştır">${esc(bk.txt)}</textarea>`
+      + (bk.msg ? `<p class="foot err">${bk.msg}</p>` : "")
+      + `<div class="two"><button class="secondary" data-act="bkload"${bk.busy ? " disabled" : ""}>${bk.busy ? "Yükleniyor…" : "Yükle"}</button><button class="secondary" data-act="bkno">Vazgeç</button></div>`;
+  } else {
+    h += `<p class="lead">İlerlemen bu telefonda saklanıyor. Telefon değiştirirsen ya da tarayıcı verilerini silersen kaybolmasın diye arada bir yedek al.</p>`
+      + `<div class="cta"><button class="secondary" data-act="bkmake">Yedek al</button><button class="secondary" data-act="bkput">Yedeği geri yükle</button></div>`;
+  }
+  return h + `</section>`;
+}
+
 /* ---------- ekranlar ---------- */
 /* ---------- ana ekran başlığı: seviye ödül amblemi ----------
    Yazı yok: iki defne dalı, tepede yıldız, ortada çizilerek gelen seviye adı ("A1", "A2", "B1"). Amblem, sıradaki dersin seviyesini gösterir
@@ -303,6 +456,7 @@ function vCourse(){
   if (!save.pl && !any) h += `<section class="panel"><div class="lh">Biraz İngilizcen var mı?</div><p class="lead">Beş dakikalık testle sana uygun dersten başla. Hiç bilmiyorsan teste gerek yok; doğrudan Ders 1'e geç.</p><button class="secondary" data-act="pl">Seviyemi belirle</button></section>`;
   if (m) h += `<button class="secondary" data-act="mist">Yanlışlarımı tekrar çöz (${m})</button>`;
   h += `</div>`;
+  if (DLOK && dl.have >= 0 && (dl.busy || dl.have < ANUMS.length)) h += vOffline();
   h += `<div class="lh">Oyunlar</div><div class="games">`
     + `<button class="gcard" data-act="game" data-id="hiz"><span class="gi">🚀</span><b>Hız turu</b><span>60 saniyede kaç kelime?</span></button>`
     + (audioOK ? `<button class="gcard" data-act="game" data-id="dinle"><span class="gi">👂</span><b>Dinleme turu</b><span>Duyduğunu bul</span></button>` : "")
@@ -325,6 +479,8 @@ function vCourse(){
   const rn = LVF ? NV : LS.length, rp = LVF ? (LVL[LVF] || {n: NV}).n : COURSE.plan;
   h += `<section class="panel road"><div class="lh">Yol haritası</div><p class="lead">${COURSE.road}</p><div class="br"><span>${LVF ? `Bu dosyadaki ${LVF} dersleri` : "Hazır dersler"}</span><b>${rn} / ${rp}</b><span class="tr"><i style="width:${100 * rn / rp}%"></i></span></div><p class="foot">${LVF ? `Bu dosya yalnız ${LVF} derslerini taşır; her seviye ayrı dosyadır. ` : ""}${FILE ? "Yeni dersler hazır oldukça sana yeni dosya gönderilir." : "Yeni dersler eklendikçe bu sayfada kendiliğinden görünür."}</p></section>`;
   if (WEB && !STANDALONE) h += `<section class="panel"><div class="lh">Telefona kur</div>` + (deferred ? `<p class="lead">Uygulamayı ana ekranına ekle; bir dokunuşla açılır.</p><button class="secondary" data-act="install">Ana ekrana ekle</button>` : `<p class="lead">${IOS ? "Safari'de alttaki <b>Paylaş</b> düğmesine, sonra <b>Ana Ekrana Ekle</b>'ye dokun." : "Tarayıcı menüsünü (⋮) aç, <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'ye dokun."} Uygulama telefonunda simge olarak durur.</p>`) + `</section>`;
+  if (DLOK && !dl.busy && dl.have >= ANUMS.length) h += vOffline();
+  h += vBackup();
   h += `<section class="how"><h2>Nasıl çalışılır</h2><ul>` + COURSE.how.map(t => `<li>${t}</li>`).join("") + `</ul></section>`;
   h += `<div class="cta"><button class="secondary" data-act="words" data-v="-1">Bütün kelime kartları</button><button class="secondary" data-act="copyall">${copyAll === 1 ? "Kopyalandı" : "Sonuçlarımı kopyala"}</button>` + (save.pl || any ? `<button class="secondary" data-act="pl">Seviye testini ${save.pl ? "yeniden " : ""}çöz</button>` : "") + `</div>`;
   if (copyAll === 2) h += `<pre class="copybox">${esc(allText())}</pre><p class="foot">Kopyalama izni verilmedi. Yukarıdaki metne basılı tutup kopyalayabilirsin.</p>`;
@@ -859,9 +1015,23 @@ app.addEventListener("click", ev => {
   else if (a === "game") gNew(b.dataset.id);
   else if (a === "gpick") gPick(v);
   else if (a === "flip") gFlip(v);
+  else if (a === "dl") dlStart();
+  else if (a === "dldel") { dl.del = 1; draw(); }
+  else if (a === "dldel2") dlDelete();
+  else if (a === "dlno") { dl.del = 0; draw(); }
+  else if (a === "bkmake") { bk.m = 1; bk.code = ""; bk.copy = 0; draw(); bkMake().then(c => { bk.code = c; if (view === "course") draw(); }, () => { bk.m = 0; toast("Yedek hazırlanamadı."); if (view === "course") draw(); }); }
+  else if (a === "bkput") { bk.m = 2; bk.msg = ""; draw(); const t = document.getElementById("bkt"); if (t) t.focus(); }
+  else if (a === "bkno") { bk.m = 0; bk.code = ""; bk.txt = ""; bk.msg = ""; bk.copy = 0; draw(); }
+  else if (a === "bkcopy") copyText(bkText(bk.code), s => { bk.copy = s; if (view === "course") draw(); });
+  else if (a === "bkshare") { try { navigator.share({text: bkText(bk.code)}).catch(() => {}); } catch (e) {} }
+  else if (a === "bkload") {
+    const t = document.getElementById("bkt"); if (t) bk.txt = t.value;
+    bk.busy = true; bk.msg = ""; draw();
+    bkLoad(bk.txt).then(msg => { bk.busy = false; if (msg) bk.msg = msg; else { bk.m = 0; bk.txt = ""; toast("Yedek yüklendi. İlerlemen geri geldi."); } if (view === "course") draw(!msg); });
+  }
   else if (a === "install") { if (deferred) { try { deferred.prompt(); } catch (e) {} deferred = null; draw(); } }
 });
-app.addEventListener("input", ev => { if (ev.target && ev.target.id === "ti" && run && run.st) run.st.val = ev.target.value; });
+app.addEventListener("input", ev => { if (ev.target && ev.target.id === "ti" && run && run.st) run.st.val = ev.target.value; if (ev.target && ev.target.id === "bkt") bk.txt = ev.target.value; });
 
 /* bilgisayarda klavye: A–D ya da 1–4 ile cevap, Enter ile ilerle */
 document.addEventListener("keydown", ev => {
@@ -901,3 +1071,4 @@ if (WEB) {
   } catch (e) {}
 }
 initSync();
+if (DLOK) dlCount().then(() => { if (view === "course") draw(); }, () => {});

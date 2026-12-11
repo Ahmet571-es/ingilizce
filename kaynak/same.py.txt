@@ -2,7 +2,7 @@
 import json, re, sys
 def course(p):
     h = open(p, encoding='utf-8').read()
-    m = re.search(r'\nconst COURSE = (.*?);\nconst AM = (.*?);\nconst EMB', h, re.S)
+    m = re.search(r'\nconst COURSE = (.*?);\n(?:const AMB = \d+;\n)?const AM = (.*?);\nconst EMB', h, re.S)   # AMB 11 Aralık 2026'da eklendi
     return json.loads(m.group(1).replace('<\\/', '</')), json.loads(m.group(2))
 a, am_a = course(sys.argv[1]); b, am_b = course(sys.argv[2])
 print('dersler aynı:', a['lessons'] == b['lessons'], '| ders sayısı', len(a['lessons']), len(b['lessons']))

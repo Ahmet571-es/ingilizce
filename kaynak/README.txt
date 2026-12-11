@@ -8,7 +8,7 @@ Kurulum (boş bir çalışma alanında):
   /home/claude/work/app/src/        app.js, style.css
   /home/claude/work/app/content/    dsl.py, meta.py, l08.py … l100.py, l01_07.json (ilk 7 ders, eski biçim)
   /home/claude/work/tools/          tts.py, asr.py, gen.py, audit.py, uitest.py, scan.py, keycheck.py, sescheck.py, swtest.py, same.py, sameid.py, a2sahte.py, a2test.py,
-                                    phoncheck.py, plscan.py, audiocap.py
+                                    phoncheck.py, plscan.py, audiocap.py, offtest.py
   /home/claude/work/app/site/audio/ eski sesler: depodaki a/<numara>.mp3 dosyaları audiomap.json'a göre <ad>.mp3 adıyla kopyalanır
   (bu klasördeki *.py.txt dosyalarının sonundaki .txt atılır)
   pip install --break-system-packages kokoro-onnx sherpa-onnx playwright   (tarayıcı: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers hazır gelir)
@@ -45,6 +45,9 @@ Akış:
      python3 tools/plscan.py [ilk_soru]     -> seviye testi sorularında, sorunun dersine kadar öğretilmemiş kelime (birleştirmede eklenen sorular için; 7 Aralık 2026'da eklenenler 116'dan başlar)
      python3 tools/phoncheck.py [kelime …]   -> eş yazımlı kelimelerin okunuşu: her kaydın ses motoruna giden son fonemleri (gen.py düzeltmeleri ve PHON uygulanmış)
                                               kelime kelime kümelenir (excuse “ekskyuus/ekskyuuz”, use, geçmiş zamanda read, lives, close …). Konuşma tanıma bu farkları yakalayamaz.
+     python3 tools/offtest.py              -> internetsiz kullanım ve ilerleme yedeği (Playwright, /home/claude/s, seslerin hepsi gerekir; yaklaşık 1 dakika):
+                                              bütün sesleri indir, ağı kes, hiç dinlenmemiş derslerde ses çalıyor mu; indirme yarıda kesilince kaldığı yerden
+                                              sürüyor mu; sesleri sil; yedek kodu başka tarayıcıda aynı ilerlemeyi getiriyor mu; 360 px'te taşma.
      python3 tools/audiocap.py /home/claude/s -> bir oturumda 1100 farklı ses çalınınca ses hâlâ çalıyor mu (Chrome'un “too many WebMediaPlayers” engeli; app.js keepA)
      python3 tools/sameid.py               -> aynı dosya adına (aid) düşen farklı ses metni var mı (bütün dersler ve seviye testi; “were” / “We're”,
                                               “well” / “We'll”, “am” / “a.m.” gibi). Birleştirmede çalıştırılır; çıktı “farklı metinli ortak ad: 0” olmalı.
@@ -75,6 +78,20 @@ Birleştirme (paralel ünite dalları; iki A2 birleştirmesinde de, 7 Aralık 20
   - Bellek: uitest.py'nin bütün dersleri motorla çözen ve 360 px'te ölçen bölümleri 100 derste tek çağrıda tarayıcının belleğini dolduruyordu (Chromium
     DOM çöpünü ancak çağrı bitince toplar; 3,9 GB'ta süreç öldü). Artık ders ders ayrı çağrı yapılıyor, 360 px bölümünden önce sayfa yenileniyor.
   - Süre: tam ses denetimi (1653 yeni kayıt) ekran denemeleriyle aynı anda çalışınca yaklaşık 80 dakika sürdü (2 işlemcili çalışma alanı).
+
+İnternetsiz kullanım ve ilerleme yedeği (11 Aralık 2026):
+  - Sesler sw.js'de ayrı ve kalıcı "ses-1" önbelleğinde durur; sürüm önbelleği (b1-…) değişince silinmez. Önbellekte olan ses internetsiz çalar,
+    olmayan ses ağdan bir kez bütünüyle indirilip önbelleğe konur (dinlenen her ses kendiliğinden kalır). Ses öğelerinin parça (Range) isteklerine
+    önbellekten 206 döner (Safari bunu ister). İnternet varken önbellekteki ses her oturumda bir kez If-None-Match ile sorulur; düzeltilmişse yenisi gelir
+    (aynı numarada yeniden üretilen kayıtlar böylece telefonlara da ulaşır).
+  - Ana ekranda "İnternetsiz kullanım" paneli: "Sesleri telefona indir" bütün sesleri (AM'deki numaralar) ?dl ile ağdan çekip ses-1'e koyar; service worker
+    ?dl'li ses isteklerine karışmaz. Eksik ses varken panel ana düğmenin altında, hepsi inince altta durur. AMB (toplam MB) build.py'de site/audio'daki
+    seslerden hesaplanır; sesler orada yoksa 0 olur ve boyut yazılmaz. Yeni dersler eklenince yeni sesler eksik görünür, panel yeniden üste çıkar.
+    Yalnız GitHub sürümünde; tek dosyalı yedekte ve Claude bağlantısında yok.
+  - "İlerleme yedeği" paneli (bütün sürümlerde): ilerleme IB3-… koduna çevrilir (biçim app.js'de bkPack yanında), kişi kendine gönderir; başka telefonda
+    yapıştırınca mergeIn ile eklenir, hiçbir şey silinmez. 5.191 sorunun hepsi çözülmüşken kod yaklaşık 10 bin karakter.
+  - sw.js'nin ilk satırı hâlâ yalnız `const V = "b1-…";` (swtest.py ve offtest.py bu satırı düzenli ifadeyle değiştirir); SES ikinci satırda.
+  - Sayfaya `const AMB = …;` satırı eklendi; same.py bunu atlar.
 
 Önemli:
   - Bağlantı önizlemesi (11 Aralık 2026): WhatsApp, Telegram vb. linki paylaşınca kapak resmi çıkar. Resim depo kökündeki kapak.jpg (1200x630);

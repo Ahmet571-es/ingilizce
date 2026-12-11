@@ -36,7 +36,8 @@ def deploy(html_src, sw_src, mark, sw_only=False, html_only=False):
         sw = re.sub(r'const V = "b1-[0-9a-f]+";', 'const V = "b1-%s";' % ver, sw); open(D + '/sw.js', 'w', encoding='utf-8').write(sw)
     return ver
 for f in ('manifest.json', 'icon-192.png', 'icon-512.png'): shutil.copy('/home/claude/s/' + f, D + '/' + f)
-for n in (91,): shutil.copy('/home/claude/s/a/%d.mp3' % n, D + '/a/%d.mp3' % n)
+HELLO = json.load(open('/home/claude/work/app/audiomap.json'))['hello']
+for n in (91, HELLO): shutil.copy('/home/claude/s/a/%d.mp3' % n, D + '/a/%d.mp3' % n)
 OLD_HTML = '/home/claude/base/index.html'; OLD_SW = '/home/claude/ingilizce/sw.js'      # bugün yayında olan
 NEW_HTML = '/home/claude/s/index.html'; NEW_SW = '/home/claude/s/sw.js'
 URL = 'http://127.0.0.1:8770/ingilizce/'
@@ -52,8 +53,10 @@ with sync_playwright() as p:
         return time.time() - t
     def swinfo():
         return page.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration(); const ks = await caches.keys();
-          const c = ks.length ? await (await caches.open(ks[ks.length - 1])).keys() : [];
-          return {ctrl: navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL.split('/').pop() : null, waiting: !!(r && r.waiting), installing: !!(r && r.installing), caches: ks, n: c.length, title: document.title}; }""")
+          const vk = ks.filter(k => k.indexOf('b1-') === 0), c = vk.length ? await (await caches.open(vk[vk.length - 1])).keys() : [];
+          const sc = ks.indexOf('ses-1') >= 0 ? (await (await caches.open('ses-1')).keys()).map(r => r.url.split('/').pop()) : null;
+          return {ctrl: navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL.split('/').pop() : null, waiting: !!(r && r.waiting), installing: !!(r && r.installing), caches: vk, ses: sc, n: c.length, title: document.title}; }""")
+    # 11 Aralık 2026: sesler ayrı ve kalıcı 'ses-1' önbelleğinde; sürüm önbelleği (b1-…) denetimleri onu saymaz, i['ses'] o önbellekteki dosyalardır
     def settle(sec=3.0): time.sleep(sec)
     print('1) Bugünkü yayın (eski service worker) ile açılış')
     v0 = deploy(OLD_HTML, OLD_SW, 'surum-0'); load(); settle(); load(); i = swinfo()
@@ -64,6 +67,9 @@ with sync_playwright() as p:
     load(); i = swinfo(); check('sayfa yeni sürüm', i['title'] == 'surum-1', i['title'])
     page.evaluate("play('hello')"); time.sleep(.6)
     check('ses çalıyor (service worker üzerinden)', page.evaluate("curA && !curA.error && curA.readyState >= 2"), page.evaluate("curA ? [curA.readyState, curA.currentSrc.split('/').pop()] : null"))
+    i = swinfo(); check('dinlenen ses kalıcı ses önbelleğine girdi', i['ses'] and '%d.mp3' % HELLO in i['ses'], i['ses'])
+    rg = page.evaluate("fetch('a/%d.mp3', {headers: {Range: 'bytes=0-99'}}).then(async r => [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength])" % HELLO)
+    check('parça isteğine (Range) 206 ile doğru parça dönüyor', rg[0] == 206 and rg[2] == 100 and rg[1].startswith('bytes 0-99/'), rg)
     print('3) Çok yavaş ağ: sayfa cihazdaki kopyadan açılmalı')
     STATE['slow'] = True; t = load(); STATE['slow'] = False
     check('yavaş ağda açılış süresi 1,5 saniyenin altında', t < 1.5, '%.2f sn' % t)
@@ -79,6 +85,7 @@ with sync_playwright() as p:
     settle(4); toast = page.evaluate("document.getElementById('toast').textContent")
     check('“yeni sürüm indi” bildirimi çıktı', 'Yeni sürüm' in toast, toast)
     load(); i = swinfo(); check('sonraki açılışta yeni sayfa', i['title'] == 'surum-2' and i['caches'] == ['b1-' + v2], i)
+    check('sürüm değişince ses önbelleği silinmedi', i['ses'] and '%d.mp3' % HELLO in i['ses'], i['ses'])
     print('6) Yarım yayın: sw.js yeni, sayfa eski kalmış')
     v3 = deploy(NEW_HTML, NEW_SW, 'surum-3', sw_only=True); load(); settle(4); load(); i = swinfo()
     check('uyumsuz sürüm kurulmadı, eski sürüm çalışmaya devam ediyor', i['title'] == 'surum-2' and i['caches'][-1] != 'b1-' + v3 or (i['title'] == 'surum-2' and 'b1-' + v2 in i['caches']), i)

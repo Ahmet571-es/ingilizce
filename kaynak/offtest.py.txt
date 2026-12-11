@@ -1,0 +1,120 @@
+# İnternetsiz kullanım ve ilerleme yedeği denemesi (11 Aralık 2026): bütün sesleri indir, ağı kes, hiç dinlenmemiş derslerde ses çalıyor mu;
+# indirme yarıda kesilince kaldığı yerden sürüyor mu; yedek kodu başka telefonda aynı ilerlemeyi geri getiriyor mu; 360 px'te taşma var mı.
+# Kullanım: python3 tools/offtest.py   (önce python3 build.py; yayın klasörü /home/claude/s, seslerin hepsiyle)
+import os, sys, time, json, hashlib, shutil, threading, http.server, socketserver, re
+from playwright.sync_api import sync_playwright
+ROOT = '/tmp/offtest'; D = ROOT + '/ingilizce'; S = '/home/claude/s'
+shutil.rmtree(ROOT, ignore_errors=True); shutil.copytree(S, D)
+h = open(S + '/index.html', encoding='utf-8').read(); assert h.count('location.protocol === "https:"') == 1
+h = h.replace('location.protocol === "https:"', 'true'); open(D + '/index.html', 'w', encoding='utf-8').write(h)
+sw = open(S + '/sw.js', encoding='utf-8').read(); sw = re.sub(r'const V = "b1-[0-9a-f]+";', 'const V = "b1-%s";' % hashlib.sha256(h.encode()).hexdigest()[:10], sw)
+open(D + '/sw.js', 'w', encoding='utf-8').write(sw)
+STATE = {'down': False, 'n': 0, 'cut': 0}
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        p = self.path.split('?')[0]
+        if p.endswith('.mp3'): STATE['n'] += 1
+        if STATE['down'] or (STATE['cut'] and STATE['n'] > STATE['cut'] and p.endswith('.mp3')): self.connection.close(); return
+        if p.endswith('/'): p += 'index.html'
+        f = ROOT + p
+        if not os.path.isfile(f): self.send_response(404); self.end_headers(); return
+        b = open(f, 'rb').read(); ct = {'html': 'text/html; charset=utf-8', 'js': 'text/javascript', 'json': 'application/json', 'png': 'image/png', 'mp3': 'audio/mpeg'}.get(f.rsplit('.', 1)[-1], 'application/octet-stream')
+        self.send_response(200); self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(b))); self.send_header('Cache-Control', 'no-store')
+        self.send_header('ETag', '"%s"' % hashlib.md5(b).hexdigest()); self.end_headers()
+        try: self.wfile.write(b)
+        except Exception: pass
+class Srv(socketserver.ThreadingMixIn, socketserver.TCPServer): allow_reuse_address = True; daemon_threads = True
+srv = Srv(('127.0.0.1', 8771), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:8771/ingilizce/'
+ok = True
+def check(label, cond, extra=''):
+    global ok; ok = ok and bool(cond); print(('  TAMAM  ' if cond else '  HATA   ') + label + (' | ' + str(extra) if extra != '' else ''))
+def text(pg): return pg.evaluate("document.getElementById('app').innerText")
+def wait_dl(pg, limit=600):
+    t = time.time()
+    while time.time() - t < limit:
+        if pg.evaluate("!dl.busy"): return time.time() - t
+        time.sleep(.5)
+    return -1
+def ses_count(pg): return pg.evaluate("caches.open('ses-1').then(c => c.keys()).then(k => k.length)")
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    errs = []
+    def ctxpage(w=390):
+        c = b.new_context(viewport={'width': w, 'height': 800}); pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); return c, pg
+    def load(pg): pg.goto(URL, wait_until='domcontentloaded'); pg.wait_for_selector('.hero'); time.sleep(.8)
+    print('1) İlk açılış: üstte "Sesleri telefona indir" paneli')
+    c1, pg = ctxpage(); load(pg); time.sleep(2.5); load(pg)
+    t = text(pg); n = pg.evaluate("ANUMS.length")
+    check('panel görünüyor, boyut yazıyor', 'Sesleri telefona indir' in t and 'MB' in t, re.findall(r'İndirilecek[^.]*\.', t))
+    check('panel ana düğmenin hemen altında (oyunlardan önce)', t.index('bir kez telefona indir') < t.index('Hız turu'), '')
+    print('2) Hepsini indir')
+    pg.click('[data-act="dl"]'); time.sleep(1)
+    check('indirirken ilerleme çubuğu görünüyor', pg.evaluate("!!document.getElementById('dli')"), pg.evaluate("(document.getElementById('dlt')||{}).textContent"))
+    sec = wait_dl(pg); have = pg.evaluate("dl.have"); k = ses_count(pg)
+    check('bütün sesler indi', have == n and k >= n, '%d / %d ses, önbellekte %d kayıt, %.1f sn' % (have, n, k, sec))
+    t = text(pg); check('panel alta indi ve "tamam" yazıyor', 'Bütün sesler telefonda' in t and t.index('Bütün sesler telefonda') > t.index('Hazır dersler'), '')
+    print('3) İnternet yok (uçak modu): hiç dinlenmemiş derslerde ses')
+    STATE['down'] = True; c1.set_offline(True); load(pg)
+    check('sayfa internetsiz açıldı, ses düğmeleri var', pg.evaluate("audioOK") and pg.evaluate("!!document.querySelector('[data-act=\"game\"][data-id=\"dinle\"]')"), '')
+    sample = pg.evaluate("ANUMS.filter((_, i) => i % 97 === 0)")
+    res = pg.evaluate("""async ns => { const out = []; for (const n of ns) { try { const r = await fetch('a/' + n + '.mp3'); out.push(r.status === 200 && (await r.arrayBuffer()).byteLength > 500); } catch (e) { out.push(false); } } return out; }""", sample)
+    check('internetsiz %d farklı ses dosyası açıldı' % len(sample), all(res), '%d / %d' % (sum(res), len(res)))
+    played = []
+    for L in (37, 72, 99):
+        pg.evaluate("v => { wordsOf = v; view = 'words'; draw(true); }", L); time.sleep(.4)
+        sb = pg.query_selector_all('[data-act="say"]')
+        if sb: sb[len(sb) // 2].click(); time.sleep(1.0); played.append(pg.evaluate("curA ? [!curA.error, curA.readyState, curA.duration > 0, curA.currentSrc.split('/').pop()] : null"))
+        else: played.append(None)
+        pg.evaluate("view = 'course'; run = null; draw(true)")
+    check('Ders 38, 73, 100 kelime kartları: hoparlöre dokununca ses çalıyor (internetsiz)', all(x and x[0] and x[1] >= 2 and x[2] for x in played), played)
+    rg = pg.evaluate("fetch('a/%d.mp3', {headers: {Range: 'bytes=10-'}}).then(async r => [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength])" % sample[3])
+    check('internetsiz parça (Range) isteği 206', rg[0] == 206 and rg[1].startswith('bytes 10-'), rg)
+    STATE['down'] = False; c1.set_offline(False)
+    print('4) İndirme yarıda kesilip sürüyor')
+    c2, pg2 = ctxpage(); load(pg2); time.sleep(2.5); load(pg2)
+    STATE['n'] = 0; STATE['cut'] = 1500; pg2.click('[data-act="dl"]'); wait_dl(pg2); h1 = pg2.evaluate("dl.have"); t = text(pg2)
+    check('kesilince durdu, uyarı ve "kaldığı yerden devam" düğmesi çıktı', h1 < n and 'Kaldığı yerden devam et' in t, '%d indi | %s' % (h1, re.findall(r'(Bazı sesler[^.]*\.|İnternet bağlantısı[^.]*\.)', t)))
+    STATE['cut'] = 0; STATE['n'] = 0; load(pg2)
+    t = text(pg2); check('yeniden açınca kaç sesin indiğini gösteriyor', ('%s / %s' % (format(h1, ',').replace(',', '.'), format(n, ',').replace(',', '.'))) in t, re.findall(r'Seslerin [^.]*', t)[:1])
+    pg2.click('[data-act="dl"]'); wait_dl(pg2)
+    check('kaldığı yerden tamamlandı, yalnız eksikler indi', pg2.evaluate("dl.have") == n and STATE['n'] <= n - h1 + 5, 'ikinci turda %d istek (eksik %d)' % (STATE['n'], n - h1))
+    print('5) Sesleri sil')
+    pg2.click('[data-act="dldel"]'); time.sleep(.3); pg2.click('[data-act="dldel2"]'); time.sleep(1)
+    check('silindi, panel yeniden üstte', ses_count(pg2) == 0 and 'Sesleri telefona indir' in text(pg2), ses_count(pg2))
+    c2.close()
+    print('6) İlerleme yedeği')
+    c3, a = ctxpage(); load(a)
+    a.evaluate("""() => { let t = 20000000; G.forEach(q => { if (!isQ(q) || Math.random() < .2) return; t += 5 + Math.floor(Math.random() * 40); save.res[q.id] = Math.random() < .85 ? t : -t; });
+        save.xp = 51234; save.days = {"340": 260, "341": 410}; save.best = {hiz: 23}; save.pl = 1; save.start = 3; save.run = {5: {t: 123, k: 7}}; checkBadges(true); persistLocal(); draw(); }""")
+    ref = a.evaluate("JSON.parse(JSON.stringify({res: save.res, xp: save.xp, days: save.days, best: save.best, bd: save.bd, pl: save.pl, start: save.start, run: save.run}))")
+    a.click('[data-act="bkmake"]'); time.sleep(1.5)
+    code = a.evaluate("bk.code"); msg = a.evaluate("bkText(bk.code)")
+    check('yedek kodu hazır', code.startswith('IB3-') and 'Kendine gönder' in text(a) or 'WhatsApp' in text(a), '%d soru çözülmüş, mesaj %d karakter' % (len(ref['res']), len(msg)))
+    a.evaluate("delete window.CompressionStream"); codej = a.evaluate("bkMake()"); check('sıkıştırmasız yedek de üretiliyor (eski tarayıcı)', codej.startswith('IB3J-'), '%d karakter' % len(codej))
+    c4, bpg = ctxpage(); load(bpg)
+    bpg.click('[data-act="bkput"]'); time.sleep(.3); bpg.fill('#bkt', 'çöp metin 123'); bpg.click('[data-act="bkload"]'); time.sleep(.8)
+    check('yanlış metinde uyarı', 'Yedek kodu bulunamadı' in text(bpg), '')
+    bpg.fill('#bkt', msg[: len(msg) - 40]); bpg.click('[data-act="bkload"]'); time.sleep(.8)
+    check('eksik yapıştırılan kodda uyarı', 'Kod okunamadı' in text(bpg), '')
+    bpg.fill('#bkt', 'Tamam işte yedeğim:\n' + msg); bpg.click('[data-act="bkload"]'); time.sleep(1.2)
+    got = bpg.evaluate("JSON.parse(JSON.stringify({res: save.res, xp: save.xp, days: save.days, best: save.best, bd: save.bd, pl: save.pl, start: save.start, run: save.run}))")
+    check('başka telefonda geri yüklendi: sorular, puan, günler, rozetler, seviye testi aynı', got == ref, {k: got[k] == ref[k] for k in ref})
+    load(bpg); check('sayfa yenilenince de duruyor', bpg.evaluate("Object.keys(save.res).length") == len(ref['res']) and bpg.evaluate("save.xp") == ref['xp'], '')
+    bpg.click('[data-act="bkput"]'); time.sleep(.3); bpg.fill('#bkt', msg); bpg.click('[data-act="bkload"]'); time.sleep(.8)
+    check('aynı yedek ikinci kez: "zaten var" deniyor', 'zaten bu telefonda var' in text(bpg), '')
+    c5, cpg = ctxpage(); load(cpg); cpg.evaluate("v => bkLoad(v)", codej); time.sleep(.5)
+    check('sıkıştırmasız yedek de geri yükleniyor', cpg.evaluate("Object.keys(save.res).length") == len(ref['res']), '')
+    print('7) 360 px ekranda taşma')
+    c6, s6 = ctxpage(360); load(s6); time.sleep(2.5); load(s6)
+    ov = lambda: s6.evaluate("document.documentElement.scrollWidth")
+    w0 = ov(); s6.click('[data-act="bkmake"]'); time.sleep(1); w1 = ov(); s6.click('[data-act="bkno"]'); s6.click('[data-act="bkput"]'); time.sleep(.3); w2 = ov()
+    s6.click('[data-act="dl"]'); time.sleep(.8); w3 = ov(); s6.screenshot(path='/home/claude/kapak/ekran-indir.png'); wait_dl(s6); w4 = ov()
+    check('hiçbir durumda yatay taşma yok', max(w0, w1, w2, w3, w4) <= 360, [w0, w1, w2, w3, w4])
+    s6.evaluate("bk.m = 1; bkMake().then(c => { bk.code = c; draw(); })"); time.sleep(1)
+    el = s6.query_selector('text=İlerleme yedeği'); 
+    s6.screenshot(path='/home/claude/kapak/ekran-alt.png', full_page=True)
+    check('sayfa hatası yok', not errs, errs[:3])
+    b.close()
+print('SONUÇ:', 'HEPSİ TAMAM' if ok else 'HATA VAR')

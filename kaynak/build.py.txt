@@ -167,9 +167,14 @@ json.dump({"clips": clips, "dialogs": dialogs, "phon": phonfix}, open(os.path.jo
 
 # service worker: sayfa önce önbellekten açılır, yeni sürüm arkada iner (ayrıntı kaynak/README.txt)
 SW = r'''const V = "b1-__V__";
+const SES = "ses-1";
 /* Sayfa önce cihazdaki kopyadan açılır. Yeni sürüm, bu dosya değişince arkada iner (install) ve bir sonraki açılışta geçerli olur.
    İnen sayfa bu sürümün sayfası değilse (yayın yarıda yakalandıysa) kurulum vazgeçer; tarayıcı sonraki açılışta yeniden dener.
-   Sesler eskisi gibi önce ağdan istenir, ağ yoksa daha önce dinlenmiş kayıt önbellekten gelir. */
+   Sesler (a/<numara>.mp3) ayrı ve kalıcı bir önbellekte (SES) durur; sürüm değişince silinmez. Önbellekte olan ses internetsiz de çalar;
+   olmayan ses ağdan bir kez bütünüyle indirilip önbelleğe konur (dinlenen her ses kendiliğinden telefonda kalır). Ses öğeleri parça (Range)
+   ister; önbellekten verilen sese 206 ile parça döner (Safari bunu ister). Önbellekteki bir ses düzeltilmiş olabilir diye, internet varken
+   her oturumda bir kez If-None-Match ile sorulur; değişmişse yenisi konur. Sayfanın "Sesleri telefona indir" düğmesi sesleri ?dl ile
+   doğrudan ağdan çeker ve SES'e kendisi koyar (service worker o isteklere karışmaz). */
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 self.addEventListener("install", e => { e.waitUntil((async () => {
   const res = await fetch(new Request("./", {cache: "reload"}));
@@ -181,15 +186,40 @@ self.addEventListener("install", e => { e.waitUntil((async () => {
   await c.addAll(["manifest.json", "icon-192.png"].map(u => new Request(u, {cache: "reload"}))).catch(() => {});
   await self.skipWaiting();
 })()); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== SES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const BASE = new URL("./", location).pathname;
+async function part(res, r){
+  const rg = r.headers.get("range"), m = rg && /^bytes=(\d*)-(\d*)$/.exec(rg.trim());
+  if (!m || (!m[1] && !m[2])) return res;
+  const b = await res.blob(), n = b.size;
+  let s = m[1] ? +m[1] : Math.max(0, n - +m[2]), t = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (s >= n || t < s) return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + n}});
+  return new Response(b.slice(s, t + 1), {status: 206, headers: {"Content-Type": res.headers.get("Content-Type") || "audio/mpeg",
+    "Content-Range": "bytes " + s + "-" + t + "/" + n, "Content-Length": String(t - s + 1), "Accept-Ranges": "bytes"}});
+}
+const asked = new Set();
+function fresh(key, m){
+  const et = m.headers.get("ETag");
+  if (asked.has(key) || !et || self.navigator.onLine === false) return;
+  asked.add(key);
+  fetch(key, {cache: "no-store", headers: {"If-None-Match": et}}).then(res => { if (res.status === 200) return caches.open(SES).then(c => c.put(key, res)); }).catch(() => {});
+}
+async function sound(r, key){
+  const m = await caches.match(key, {ignoreVary: true});
+  if (m) { fresh(key, m); return part(m, r); }
+  const res = await fetch(key);
+  if (res.status !== 200) return res;
+  await caches.open(SES).then(c => c.put(key, res.clone())).catch(() => {});
+  return part(res, r);
+}
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url); if (u.origin !== location.origin) return;
   const net = () => fetch(r).then(res => { if (res.status === 200) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)).catch(() => {}); } return res; });
   const p = u.pathname.indexOf(BASE) === 0 ? u.pathname.slice(BASE.length) : null;
   const page = p === "" || p === "index.html";
-  if (page || p === "manifest.json" || /^icon-\d+\.png$/.test(p || ""))
+  if (p && /^a\/\d+\.mp3$/.test(p)) { if (!u.search) e.respondWith(sound(r, u.origin + u.pathname).catch(() => Response.error())); }
+  else if (page || p === "manifest.json" || /^icon-\d+\.png$/.test(p || ""))
     e.respondWith(caches.open(V).then(c => c.match(page ? "./" : r)).then(m => m || net()).catch(() => net()));
   else e.respondWith(net().catch(() => caches.match(r).then(m => m || Response.error())));
 });
@@ -208,12 +238,14 @@ for k in need0:
 json.dump(amap, open(mp, "w"), indent=0, sort_keys=True)
 # Bağlantı önizlemesi (WhatsApp, Telegram, Facebook …): yalnız GitHub sayfasında; resim depo kökündeki kapak.jpg (1200x630, build.py üretmez).
 OG = '<meta name="description" content="Sıfırdan B1\'e İngilizce: günde 15 dakika, telefonda dokunarak çözülen Türkçe açıklamalı, sesli dersler. Ücretsiz.">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="İngilizce B1">\n<meta property="og:locale" content="tr_TR">\n<meta property="og:url" content="https://ahmet571-es.github.io/ingilizce/">\n<meta property="og:title" content="İngilizce B1 · Sıfırdan B1\'e İngilizce">\n<meta property="og:description" content="Yurt dışına hazırlık: günde 15 dakika, telefonda dokunarak çözülen Türkçe açıklamalı, sesli dersler. Ücretsiz.">\n<meta property="og:image" content="https://ahmet571-es.github.io/ingilizce/kapak.jpg">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="İngilizce B1: altın defne dallı B1 amblemi, sıfırdan B1\'e günde 15 dakika">\n<meta name="twitter:card" content="summary_large_image">\n'
+# AMB: sayfanın istediği bütün seslerin toplam boyutu (MB, yuvarlak; site/audio'da sesler yoksa 0). "Sesleri telefona indir" düğmesinde yazar.
+AMB = round(sum(os.path.getsize(os.path.join(ROOT, "site", "audio", k + ".mp3")) for k in need0 if os.path.exists(os.path.join(ROOT, "site", "audio", k + ".mp3"))) / 1e6)
 def page(emb, web, pk="null", dat=None, og=False):
     head = ('<link rel="apple-touch-icon" href="icon-192.png">\n' if web else "") + (OG if og else "")
     return ("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<meta name=\"theme-color\" content=\"#101B30\">\n<title>İngilizce B1</title>\n<link rel=\"icon\" href=\"" + ICON + "\">\n" + head +
         "<style>\n" + css + "</style>\n</head>\n<body>\n<div id=\"app\"></div>\n<div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n<script>\n"
-        "const COURSE = " + (dat or data) + ";\nconst AM = " + json.dumps({k: amap[k] for k in need0}, separators=(",", ":")) + ";\nconst EMB = " + emb + ";\nconst PK = " + pk + ";\n" + js + "</script>\n</body>\n</html>\n")
+        "const COURSE = " + (dat or data) + ";\nconst AMB = " + str(AMB) + ";\nconst AM = " + json.dumps({k: amap[k] for k in need0}, separators=(",", ":")) + ";\nconst EMB = " + emb + ";\nconst PK = " + pk + ";\n" + js + "</script>\n</body>\n</html>\n")
 site = os.path.join(ROOT, "site"); os.makedirs(os.path.join(site, "audio"), exist_ok=True)
 html = page("null", True, og=True)
 open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(html)
